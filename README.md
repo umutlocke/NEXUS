@@ -2,9 +2,11 @@
 
 Multi-Agent Operating Workspace
 
+**Ansichten** · Im Graphen oben links wechseln. **Filter** kombiniert Agent, Projekt, Tag, Typ, Stärke und Datum. Für **Wissen** im Artefaktfeld pro Zeile einen Verweis mit optionalen Tags wie `Entwurf.md #planung` eintragen. **Lokal** zeigt nach der Knotensuche die unmittelbare Nachbarschaft.
+
 **Graph** · Mit dem Mausrad zoomen, die Fläche verschieben oder einen Knoten ziehen. Umschalt oder Strg erweitert die Auswahl. Rechtsklick öffnet das Menü. Ein Klick auf eine Linie zeigt den Verlauf, ein Doppelklick auf ein aktives Profil öffnet den Direktchat.
 
-**0.6.1 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update im Projektordner mit `npm.cmd start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.6.2 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update im Projektordner mit `npm.cmd start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 6c
+
+Dokumentverweise und Tags sind reine Textdaten. NEXUS öffnet keine Dateien oder Links. Der Zeitfilter blendet heutige Zuordnungen aus.
+
 ## 6b
 
 Die Karte lädt ausschließlich lokale Bibliotheken. Der PNG-Export enthält sichtbare Beschriftungen. Ein Doppelklick öffnet oder erstellt einen Direktchat ohne Versand.

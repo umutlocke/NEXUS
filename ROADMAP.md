@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**6c** Sieben Graphansichten und kombinierbare Filter ergänzen umgesetzt. 6d ergänzt Zeitleiste und Replay.
+
 **6b** Interaktives Netzwerk mit WebGL darstellen umgesetzt. 6c ergänzt Filter und Fachansichten.
 
 **6a** Graphdaten aus lokalen Ereignissen ableiten umgesetzt. 6b ergänzt die interaktive Graphansicht.

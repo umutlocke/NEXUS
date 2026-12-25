@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 6c · 0.6.2 · Sieben Graphansichten und kombinierbare Filter ergänzen
+
+Global, Agenten, Organisation, Aufgaben, Wissen, Live und Lokal teilen dieselbe Datenbasis. Artefaktzeilen und explizite Hashtags auf Karten verbinden Dokumentverweise und Aufgaben. Zeitfilter zeigen nur datierte Beziehungen. Live umfasst fünf Minuten und laufende Zustellungen. Maximal 500 Knoten und 3.000 Kanten werden gleichzeitig gezeichnet, der Suchindex umfasst die vollständige gefilterte Auswahl.
+
+**Prüfung** Build, 82 Tests und Windows-Graphprobe inklusive Organisation, Tag und lokaler Nachbarschaft bestanden.
+
+**Offen** Es gibt bislang einen lokalen Projektbereich. Wissensspeicher und Quellenversionen folgen in Phase 7. 6d ergänzt Zeitleiste und Replay.
+
 ## 6b · 0.6.1 · Interaktives Netzwerk mit WebGL darstellen
 
 Sigma 3 zeichnet die Graphology-Daten. ForceAtlas2 ordnet die Knoten an. Je Paar bündelt eine Kante beide Richtungen mit allen Einzelereignissen. Stärke und Größe spiegeln Verbindungszahl und Aktivität wider. Neue Nachrichten lösen gerichtete Impulse aus.

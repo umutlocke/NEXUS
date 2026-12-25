@@ -14,7 +14,9 @@ import {
   Search,
 } from 'lucide-react'
 import type { Atlas, Fact, Point } from '../shared/graph'
-import { network } from '../shared/network'
+import { initial, view, display, modes, type Filters, type Mode } from '../shared/views'
+import { palette } from '../shared/graph'
+import { SlidersHorizontal, Focus } from 'lucide-react'
 import { NetworkMap, tint } from './map'
 import './network.css'
 const empty: Atlas = { points: [], links: [], facts: [] }
@@ -37,19 +39,62 @@ export function Network({
   const [paused, pause] = useState(false)
   const [pins, setPins] = useState(new Set<string>())
   const [menu, context] = useState<{ x: number; y: number }>()
-  const scene = useMemo(() => network(data), [data])
+  const [filters, setFilters] = useState(false)
+  const [q, setQ] = useState(initial)
+  const [now, tick] = useState(Date.now)
+  const [details, more] = useState(60)
+  useEffect(() => {
+    if (q.mode !== 'Live') return
+    tick(Date.now())
+    const timer = setInterval(() => tick(Date.now()), 10000)
+    return () => clearInterval(timer)
+  }, [q.mode])
+  const index = useMemo(() => view(data, initial).scene, [data])
+  const filtered = useMemo(() => view(data, q, now), [data, q, now])
+  const full = filtered.scene
+  const scene = useMemo(
+    () => (full.points.length > 500 || full.edges.length > 3000 ? display(full, selection) : full),
+    [full, selection],
+  )
+  const change = (patch: Partial<Filters>) => {
+    setQ((old) => ({ ...old, ...patch }))
+    context(undefined)
+    inspect('')
+    map.current?.zoom(0)
+  }
+  function mode(name: Mode) {
+    setQ({ ...initial, mode: name, focus: name === 'Lokal' ? selection : [] })
+    choose('')
+    map.current?.zoom(0)
+  }
+  function local() {
+    change({ mode: 'Lokal', focus: selection })
+  }
+  const limited = scene.points.length < full.points.length || scene.edges.length < full.edges.length
+  const kinds = [...new Set(scene.points.map((p) => p.kind))]
+  const choices = (k: string) =>
+    index.points
+      .filter((p) => p.kind === k)
+      .map((p) => (
+        <option key={p.id} value={k === 'Projekt' ? p.id.slice(8) : p.id}>
+          {p.name}
+        </option>
+      ))
   const point = scene.points.find((p) => p.id === selection[0])
   const bundle = scene.edges.find((e) => e.id === edge)
   const detail =
     bundle?.items ??
     (point
-      ? scene.edges
+      ? full.edges
           .filter((b) => selection.includes(b.source) || selection.includes(b.target))
           .flatMap((e) => e.items)
           .sort((a, b) => a.at - b.at)
       : [])
-  const results = scene.points.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
+  const results = (q.mode === 'Lokal' || q.focus.length ? index : full).points.filter((p) =>
+    p.name.toLowerCase().includes(query.toLowerCase()),
+  )
   function choose(id: string, multi = false) {
+    more(60)
     context(undefined)
     inspect('')
     search('')
@@ -141,8 +186,9 @@ export function Network({
     return () => window.removeEventListener('keydown', exit)
   }, [])
   function locate(p: Point) {
+    if (q.mode === 'Lokal') change({ focus: [p.id] })
     choose(p.id)
-    map.current?.focus(p.id)
+    requestAnimationFrame(() => map.current?.focus(p.id))
   }
   function exportImage() {
     const url = map.current?.image()
@@ -171,7 +217,15 @@ export function Network({
   return (
     <div hidden={hidden} className={'network' + (large ? ' expanded' : '')}>
       <div className="tools">
-        <strong>Netzwerk</strong>
+        <select
+          aria-label="Graphansicht"
+          value={q.mode}
+          onChange={(e) => mode(e.target.value as Mode)}
+        >
+          {modes.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
         <label>
           <Search size={15} />
           <input
@@ -181,6 +235,19 @@ export function Network({
             placeholder="Knoten suchen …"
           />
         </label>
+        <button className={filters ? 'selected' : ''} onClick={() => setFilters(!filters)}>
+          <SlidersHorizontal />
+          Filter
+        </button>
+        {(q.focus.length > 0 ||
+          q.kind ||
+          q.agent ||
+          q.tag ||
+          q.strength > 1 ||
+          q.start ||
+          q.end ||
+          q.project ||
+          q.messages) && <button onClick={() => mode('Global')}>Zurücksetzen</button>}
         <div className="spacer" />
         <button
           title={paused ? 'Animation starten' : 'Animation pausieren'}
@@ -195,6 +262,73 @@ export function Network({
           {large ? <Minimize /> : <Maximize />}
         </button>
       </div>
+      {filters && (
+        <div className="tools filters">
+          <select
+            aria-label="Agentenfilter"
+            value={q.agent}
+            onChange={(e) => change({ agent: e.target.value })}
+          >
+            <option value="">Alle Agenten</option>
+            {choices('Agent')}
+          </select>
+          <select
+            aria-label="Projektfilter"
+            value={q.project}
+            onChange={(e) => change({ project: e.target.value })}
+          >
+            <option value="">Alle Projekte</option>
+            {choices('Projekt')}
+          </select>
+          <select
+            aria-label="Tagfilter"
+            value={q.tag}
+            onChange={(e) => change({ tag: e.target.value })}
+          >
+            <option value="">Alle Tags</option>
+            {choices('Tag')}
+          </select>
+          <select
+            aria-label="Knotentyp"
+            value={q.kind}
+            onChange={(e) => change({ kind: e.target.value })}
+          >
+            <option value="">Alle Typen</option>
+            {Object.keys(palette).map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <label>
+            Stärke ab
+            <input
+              type="number"
+              min={1}
+              value={q.strength}
+              onChange={(e) => change({ strength: Math.max(1, Number(e.target.value)) })}
+            />
+          </label>
+          <label>
+            Von
+            <input
+              type="date"
+              value={q.start}
+              onChange={(e) => change({ start: e.target.value })}
+            />
+          </label>
+          <label>
+            Bis
+            <input type="date" value={q.end} onChange={(e) => change({ end: e.target.value })} />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={q.messages}
+              onChange={(e) => change({ messages: e.target.checked })}
+            />
+            Nachrichten als Knoten
+          </label>
+        </div>
+      )}
       {error && (
         <button className="hint" onClick={() => warn('')}>
           {error} <X />
@@ -202,6 +336,25 @@ export function Network({
       )}
       <div className="mapArea">
         <div className="mapHost" ref={host} onContextMenu={(e) => e.preventDefault()} />
+        <div className="legend">
+          {kinds.map((k) => (
+            <span key={k}>
+              <i style={{ color: palette[k] }} />
+              {k}
+            </span>
+          ))}
+        </div>
+        {!scene.points.length && (
+          <div className="blank">
+            {q.mode === 'Lokal'
+              ? 'Knoten über die Suche auswählen.'
+              : q.mode === 'Wissen'
+                ? 'Aufgabenkarten mit Artefakten oder #Tags ergänzen.'
+                : q.mode === 'Live'
+                  ? 'Keine Aktivität in den letzten fünf Minuten.'
+                  : 'Keine passenden Ereignisse.'}
+          </div>
+        )}
         <div className="scale">
           {[1, 0, -1].map((v, i) => (
             <button
@@ -214,7 +367,11 @@ export function Network({
           ))}
         </div>
         <div className="counts">
-          {scene.points.length} Knoten · {scene.edges.length} Verbindungen
+          {scene.points.length}
+          {limited ? ' von ' + full.points.length : ''} Knoten · {scene.edges.length}
+          {limited ? ' von ' + full.edges.length : ''} Verbindungen
+          {q.mode === 'Live' ? ' · letzte 5 Minuten' : ''}
+          {q.start || q.end ? ' · nur datierte Ereignisse' : ''}
         </div>
         {!!query && (
           <div className="lookup">
@@ -238,6 +395,7 @@ export function Network({
             }}
           >
             <button onClick={() => locate(point)}>Zentrieren</button>
+            <button onClick={local}>Nachbarschaft</button>
             <button
               onClick={() => {
                 pin(point.id, !pins.has(point.id))
@@ -265,6 +423,11 @@ export function Network({
               <>
                 <p>{[point.info, point.state].filter(Boolean).join(' · ')}</p>
                 <div className="bar">
+                  <button onClick={() => change({ focus: selection })}>
+                    <Focus />
+                    Fokus
+                  </button>
+                  <button onClick={local}>Nachbarschaft</button>
                   <button onClick={() => pin(point.id, !pins.has(point.id))}>
                     <Pin />
                     {pins.has(point.id) ? 'Lösen' : 'Fixieren'}
@@ -278,7 +441,10 @@ export function Network({
                 </div>
               </>
             )}
-            {detail.slice().reverse().map(row)}
+            {detail.slice(-details).reverse().map(row)}
+            {detail.length > details && (
+              <button onClick={() => more(details + 60)}>Ältere Einträge</button>
+            )}
           </div>
         )}
       </div>

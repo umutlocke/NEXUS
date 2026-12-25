@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.2 · 6c
+
+Sieben Graphansichten und kombinierbare Filter ergänzen. Build, 82 Tests und Windows-Graphprobe inklusive Organisation, Tag und lokaler Nachbarschaft bestanden. Es gibt bislang einen lokalen Projektbereich. Wissensspeicher und Quellenversionen folgen in Phase 7. 6d ergänzt Zeitleiste und Replay.
+
 ## 0.6.1 · 6b
 
 Interaktives Netzwerk mit WebGL darstellen. Build, 79 Tests und node tests/graph-ui.mjs unter Windows bestanden. Fixierungen gelten für die geöffnete Ansicht. Die Grafik benötigt WebGL. 6c ergänzt Filter und Fachansichten.

@@ -151,3 +151,53 @@
   margin: 0;
   padding: 10px;
 }
+.network .legend {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  max-width: 90%;
+  font-size: 11px;
+  color: #b8c2de;
+  pointer-events: none;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.network .blank {
+  position: absolute;
+  top: 44%;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  color: #b5c3de;
+}
+.network .filters input[type='number'] {
+  width: 55px;
+}
+.network .filters input[type='date'] {
+  width: 115px;
+}
+.network .filters input[type='checkbox'] {
+  width: auto;
+}
+.network select {
+  max-width: 155px;
+}
+.network .tools select:first-child {
+  font-weight: 600;
+  color: #e1dbff;
+}
+.network .filters {
+  max-height: 160px;
+  overflow: auto;
+}
+.network .filters label,
+.network .filters select {
+  padding: 6px;
+  font-size: 12px;
+}

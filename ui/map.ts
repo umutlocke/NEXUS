@@ -97,7 +97,12 @@ export class NetworkMap {
   }
   update(scene: Scene, pins: Set<string>) {
     const g = this.graph
-    this.sigma.setCustomBBox(null)
+    const layout =
+      g.order !== scene.points.length ||
+      g.size !== scene.edges.length ||
+      scene.points.some((p) => !g.hasNode(p.id)) ||
+      scene.edges.some((e) => !g.hasEdge(e.id))
+    if (layout) this.sigma.setCustomBBox(null)
     g.clear()
     scene.points.forEach((p, i) => {
       const a = 2.39996 * i,
@@ -119,7 +124,7 @@ export class NetworkMap {
     g.forEachNode((id) =>
       g.setNodeAttribute(id, 'size', Math.min(20, 7 + 2 * Math.log2(1 + g.degree(id)))),
     )
-    if (g.order > 1)
+    if (layout && g.order > 1)
       force.assign(g, {
         iterations: g.order > 300 ? 12 : 65,
         settings: {

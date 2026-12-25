@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 6c · Sieben Graphansichten und kombinierbare Filter ergänzen
+
+Ab b6cf8f7. Eine fehlende JSX-Klammer wurde beim Build korrigiert. tests/graph.test.ts prüft unter anderem die Begrenzung einer synthetischen Auswahl mit 5.000 Kanten. Das ist ein Funktionstest der Auswahl und kein GPU-Benchmark. Windows-Probe mit sieben Testprofilen erfolgreich. Weiter mit 6d.
+
 ## 6b · Interaktives Netzwerk mit WebGL darstellen
 
 Auf 575fb8a aufgebaut. Sigma 3.0.3, Graphology 0.26.0 und ForceAtlas2 0.10.1 festgeschrieben. Die Electron-Probe mit Testprofilen prüft Suche, Fixieren, Ziehen, Vollbild, Animation, PNG-Daten und Direktchat per Doppelklick. Keine Onlineanfragen. Weiter mit 6c.
