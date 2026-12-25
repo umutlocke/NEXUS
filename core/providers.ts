@@ -1,0 +1,187 @@
+import { spawn, execFile } from 'node:child_process'
+import { join, delimiter, isAbsolute } from 'node:path'
+import { homedir } from 'node:os'
+import { existsSync } from 'node:fs'
+import type { Provider, Status } from '../shared/api'
+
+const win = process.platform === 'win32'
+function locate(p: Provider) {
+  const override = process.env['NEXUS_' + p.toUpperCase()]
+  if (override && isAbsolute(override)) return override
+  const dirs = [
+    join(homedir(), '.local', 'bin'),
+    ...(process.env.PATH ?? '').split(delimiter),
+    ...(win ? [] : ['/opt/homebrew/bin', '/usr/local/bin']),
+  ]
+  return dirs
+    .filter((d) => isAbsolute(d))
+    .map((d) => join(d, win ? p + '.exe' : p))
+    .find((f) => existsSync(f))
+}
+
+function terminate(child: ReturnType<typeof spawn>) {
+  if (!child.pid) return
+  if (win) {
+    execFile(
+      join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'taskkill.exe'),
+      ['/PID', String(child.pid), '/T', '/F'],
+      { windowsHide: true, timeout: 4000 },
+      (e) => {
+        if (e) child.kill()
+      },
+    )
+  } else {
+    try {
+      process.kill(-child.pid, 'SIGKILL')
+    } catch {
+      child.kill()
+    }
+  }
+}
+
+export function command(
+  file: string,
+  args: string[],
+  cwd: string,
+  input = '',
+  signal?: AbortSignal,
+  ms = 10000,
+) {
+  return new Promise<{ out: string; err: string; code: number | null }>((resolve, reject) => {
+    signal?.throwIfAborted()
+    const env = { ...process.env }
+    for (const key of Object.keys(env)) {
+      if (/^(OPENAI_|ANTHROPIC_|CODEX_API_KEY|CLAUDE_CODE_USE_|ELECTRON_RUN_AS_NODE)/i.test(key))
+        delete env[key]
+    }
+    const child = spawn(file, args, { cwd, env, windowsHide: true, shell: false, detached: !win })
+    let out = '',
+      err = '',
+      failure = ''
+    function cancel(reason: string) {
+      if (failure) return
+      failure = reason
+      terminate(child)
+    }
+    const abort = () => cancel('Abgebrochen.')
+    const timeout = setTimeout(() => cancel('Zeitlimit des CLI-Aufrufs erreicht.'), ms)
+    signal?.addEventListener('abort', abort, { once: true })
+    child.stdout.setEncoding('utf8').on('data', (data) => {
+      if (!failure) out += data
+      if (out.length > 2000000) cancel('Ausgabelimit erreicht.')
+    })
+    child.stderr.setEncoding('utf8').on('data', (data) => {
+      if (err.length < 16000) err += data
+    })
+    child.on('error', () => {
+      failure = 'CLI konnte nicht gestartet werden.'
+    })
+    child.on('close', (code) => {
+      clearTimeout(timeout)
+      signal?.removeEventListener('abort', abort)
+      if (failure) reject(Error(failure))
+      else resolve({ out, err, code })
+    })
+    child.stdin.on('error', () => {
+      /* Exitcode und strukturierte Ausgabe entscheiden. */
+    })
+    child.stdin.end(input)
+  })
+}
+
+export function parse(p: Provider, out: string): string {
+  try {
+    if (p === 'claude') {
+      const json = JSON.parse(out)
+      if (
+        json.type === 'result' &&
+        json.subtype === 'success' &&
+        !json.is_error &&
+        typeof json.result === 'string'
+      )
+        return json.result
+    } else {
+      let answer: string | undefined
+      for (const line of out.trim().split(/\r?\n/)) {
+        const event = JSON.parse(line)
+        if (event.type === 'turn.failed') break
+        if (event.type === 'item.completed' && event.item?.type === 'agent_message')
+          answer = event.item.text
+        if (event.type === 'turn.completed' && typeof answer === 'string') return answer
+      }
+    }
+  } catch {
+    /* Kein Rohprotokoll in die Historie übernehmen. */
+  }
+  throw Error('Keine vollständige Textantwort. CLI-Version und Anmeldung prüfen.')
+}
+
+export class Providers {
+  constructor(private cwd: string) {}
+  async probe(p: Provider): Promise<Status> {
+    const file = locate(p)
+    let version = ''
+    if (!file) return { version, ready: false, label: 'CLI fehlt' }
+    try {
+      const v = await command(file, ['--version'], this.cwd)
+      if (v.code !== 0) throw Error()
+      version = v.out.match(/\d+\.\d+\.\d+/)?.[0] ?? ''
+      const { code, out, err } = await command(
+        file,
+        p === 'codex' ? ['login', 'status'] : ['auth', 'status'],
+        this.cwd,
+      )
+      if (p === 'codex') {
+        if (!code && /Logged in using ChatGPT/i.test(out + err))
+          return { version, ready: true, label: 'ChatGPT' }
+      } else {
+        const status = JSON.parse(out)
+        if (
+          !code &&
+          status.loggedIn &&
+          status.authMethod === 'claude.ai' &&
+          status.apiProvider === 'firstParty'
+        )
+          return { version, ready: true, label: 'Claude.ai' }
+      }
+      return { version, ready: false, label: code ? 'Anmeldung nötig' : 'Kontotyp prüfen' }
+    } catch {
+      return { version, ready: false, label: 'Prüfung fehlgeschlagen' }
+    }
+  }
+  async invoke(p: Provider, prompt: string, signal: AbortSignal) {
+    const file = locate(p)
+    if (!file || !(await this.probe(p)).ready) throw Error('Anmeldung nicht mehr verfügbar.')
+    const args =
+      p === 'codex'
+        ? [
+            'exec',
+            '--json',
+            '--ephemeral',
+            '--ignore-user-config',
+            '--sandbox',
+            'read-only',
+            '--web-search',
+            'disabled',
+            '--no-subagents',
+            '--skip-git-repo-check',
+            '-',
+          ]
+        : [
+            '-p',
+            '--output-format',
+            'json',
+            '--safe-mode',
+            '--strict-mcp-config',
+            '--tools',
+            '',
+            '--permission-mode',
+            'dontAsk',
+            '--no-session-persistence',
+          ]
+    const { code, out } = await command(file, args, this.cwd, prompt, signal, 180000)
+    if (code !== 0)
+      throw Error(p + ' beendet (Exit ' + code + '). Netzwerk, CLI-Version und Kontingent prüfen.')
+    return parse(p, out)
+  }
+}
