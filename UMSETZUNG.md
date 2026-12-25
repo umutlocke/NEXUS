@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D3 · Beispiele für den gemeinsamen Test
+
+Zwei unveränderliche Testdateien bilden das Format der ersten Beta unabhängig vom aktuellen Exportcode ab. Der zusätzliche Test bestätigte fünf gemeinsam bestandene Punkte, eine abweichende Bewertung, eine gemeinsame Blockade und vier offene Punkte. Nur künstliche Beispieldaten, keine Nutzerbefunde. Die Beispiele verändern den Paketstand bfdc324 nicht.
+
 ## Beta D3 · Paketkandidat 0.9.0-beta.2
 
 Lokal unter Windows bestanden Paketbau, Downloadprüfung und Profilwechsel zwischen den entpackten Programmen aus Beta 1 und Beta 2. Der Test erzeugte einen künstlichen Bericht mit dem Programm aus Beta 1, bestätigte in Beta 2 die leere neue Liste, die Versionssperre und den Vergleich zweier älterer Berichte. Notizrevisionen, Profil, Berechtigungen, Raum und Karte blieben erhalten. Für die drei Markdown-Downloads prüft der Pakettest den tatsächlichen Dateiinhalt im temporären Testprofil. Die gehostete Prüfung folgt.

@@ -30,6 +30,8 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 ## Berichte in NEXUS vergleichen
 
+Zum Ausprobieren ohne eigene Berichte gibt es [zwei Beispieldateien und die erwarteten Ergebnisse](tests/fixtures/beta/README.md). Diese Daten sind künstlich. Für das Beispiel beide Seiten aus den Dateien laden.
+
 Ab Beta 2 im Dialog **Beta-Test → Berichte vergleichen** öffnen. A zeigt zunächst die lokale Liste. Über **Bericht B laden** den unveränderten Markdown-Export des zweiten Rechners auswählen. Um zwei ältere Berichte miteinander zu vergleichen, auch **Bericht A laden** verwenden. Das funktioniert bereits für zwei unveränderte Exporte aus Beta 1.
 
 - Beide Dateien müssen dieselbe Version und Startart haben. Betriebssystem und Prozessor dürfen unterschiedlich sein. Grenze pro Datei sind 16 KiB.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D3 · Beispiele für den gemeinsamen Test
+
+Für den ersten Vergleich stehen im Repository [zwei Beispielberichte](tests/fixtures/beta/README.md) mit einem dokumentierten Soll-Ergebnis bereit. Der zusätzliche Kompatibilitätstest hält das bisherige Format fest.
+
 ## Beta D3 · Paketkandidat 0.9.0-beta.2
 
 Beta 2 verbindet den Berichtsvergleich mit dem Prüfplan und der Vorbereitung einzelner Fehlermeldungen. Der erweiterte Pakettest speichert und liest die drei Markdown-Dateien. Der Versionswechseltest unterstützt zusätzlich Beta 1 als Ausgangspunkt.

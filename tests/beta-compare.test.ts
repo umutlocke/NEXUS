@@ -1,10 +1,23 @@
 import { expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { checks, choices, report, type Results } from '../shared/beta'
 import { parseReport, readReport, compareReports, maxReportBytes } from '../shared/beta-compare'
 const win = { version: '0.9.0-beta.1', platform: 'win32', arch: 'x64', packaged: true }
 const mac = { ...win, platform: 'darwin', arch: 'arm64' }
 const sample = (results: Results = {}, build = win) => parseReport(report(build, results))
 
+it('vergleicht zwei feste Beispielberichte aus dem Format der ersten Beta', () => {
+  const load = (side: string) =>
+    parseReport(
+      readFileSync(new URL('./fixtures/beta/Beispiel-' + side + '.md', import.meta.url), 'utf8'),
+    )
+  const { rows, differences } = compareReports(load('A'), load('B'))
+  expect(differences).toBe(1)
+  expect(rows.filter((r) => r.group === 'Bestanden')).toHaveLength(5)
+  expect(rows.filter((r) => r.group === 'Offen')).toHaveLength(4)
+  expect(rows[0]).toMatchObject({ id: 'notes', left: 'Fehler', right: 'Bestanden' })
+  expect(rows[1]).toMatchObject({ id: 'board', left: 'Blockiert', right: 'Blockiert' })
+})
 it('liest bisherige Exporte mit BOM, Windows-Zeilen und fehlendem letzten Umbruch', () => {
   const text = report(mac, { board: 'Fehler', graph: 'Blockiert' })
   const read = parseReport('\uFEFF' + text.trimEnd().replaceAll('\n', '\r\n'))
