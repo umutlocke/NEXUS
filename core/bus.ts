@@ -1,0 +1,181 @@
+import type { DatabaseSync } from 'node:sqlite'
+import { randomUUID } from 'node:crypto'
+import {
+  chatInput,
+  roomInput,
+  type Member,
+  type Room,
+  type Post,
+  type Receipt,
+  type Letter,
+} from '../shared/chat'
+import type { Agent } from '../shared/api'
+
+// One main process owns the queue. A claim never spans the provider call.
+export class MessageBus {
+  constructor(private db: DatabaseSync) {
+    db.exec(`
+   CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT NOT NULL,members TEXT NOT NULL,created INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS letters(
+    id TEXT PRIMARY KEY, room TEXT NOT NULL REFERENCES rooms(id),sender TEXT NOT NULL,name TEXT NOT NULL,
+    body TEXT NOT NULL,created INTEGER NOT NULL,kind TEXT NOT NULL,model TEXT NOT NULL,priority TEXT NOT NULL,
+    reply TEXT REFERENCES letters(id),task TEXT NOT NULL,project TEXT NOT NULL DEFAULT 'local',
+    attachments TEXT NOT NULL DEFAULT '[]');
+   CREATE INDEX IF NOT EXISTS chat_room ON letters(room);
+   CREATE INDEX IF NOT EXISTS chat_task ON letters(task);
+   CREATE TABLE IF NOT EXISTS deliveries(
+    message TEXT NOT NULL REFERENCES letters(id),target TEXT NOT NULL,
+    state TEXT NOT NULL DEFAULT 'queued', error TEXT NOT NULL DEFAULT '',PRIMARY KEY(message,target));
+   UPDATE deliveries SET state='paused',error='Beim Beenden unterbrochen. Zustellung prüfen.'
+    WHERE state IN ('running','queued');
+  `)
+  }
+  private atomic<T>(fn: () => T) {
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const value = fn()
+      this.db.exec('COMMIT')
+      return value
+    } catch (error) {
+      this.db.exec('ROLLBACK')
+      throw error
+    }
+  }
+  create(title: string, agents: Member[]) {
+    const input = roomInput.parse({ title, members: agents.map((a) => a.id) })
+    const id = randomUUID()
+    const snapshots = agents.map(({ id, name, position, provider }) => ({
+      id,
+      name,
+      position,
+      provider,
+    }))
+    this.db
+      .prepare('INSERT INTO rooms VALUES(?,?,?,?)')
+      .run(id, input.title, JSON.stringify(snapshots), Date.now())
+    return id
+  }
+  rooms(): Room[] {
+    return this.db
+      .prepare('SELECT * FROM rooms ORDER BY rowid DESC')
+      .all()
+      .map((row) => ({ ...row, members: JSON.parse(String(row.members)) })) as Room[]
+  }
+  room(id: string) {
+    const room = this.rooms().find((r) => r.id === id)
+    if (!room) throw Error('Chat nicht gefunden.')
+    return room
+  }
+  has(id: string) {
+    return !!this.db.prepare('SELECT 1 FROM letters WHERE id=?').get(id)
+  }
+  private insert(input: Post, task: string, agent?: Agent) {
+    const room = this.room(input.room)
+    const member = (id: string) => room.members.some((m) => m.id === id)
+    if (agent && !member(agent.id)) throw Error('Ungültiger Absender.')
+    if (input.targets.some((id) => !member(id))) throw Error('Empfänger gehört nicht zum Chat.')
+    if (
+      input.reply &&
+      !this.db.prepare('SELECT 1 FROM letters WHERE room=? AND id=?').get(input.room, input.reply)
+    )
+      throw Error('Bezug gehört nicht zum Chat.')
+    this.db
+      .prepare(
+        `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
+      )
+      .run(
+        input.id,
+        input.room,
+        agent?.id ?? 'user',
+        agent?.name ?? 'Du',
+        input.body,
+        Date.now(),
+        agent ? (input.targets.length ? 'handoff' : 'answer') : 'message',
+        agent?.model || '',
+        input.priority,
+        input.reply ?? null,
+        task,
+      )
+    const add = this.db.prepare('INSERT INTO deliveries(message,target) VALUES(?,?)')
+    for (const id of input.targets) add.run(input.id, id)
+  }
+  post(data: Post) {
+    const input = chatInput.parse(data)
+    return this.atomic(() => {
+      if (this.has(input.id)) return false
+      this.insert(input, input.id)
+      return true
+    })
+  }
+  claim(task: string) {
+    return this.db
+      .prepare(
+        `UPDATE deliveries SET state='running' WHERE rowid=(
+    SELECT d.rowid FROM deliveries d JOIN letters l ON l.id=d.message
+    WHERE l.task=? AND d.state='queued' ORDER BY l.priority='high' DESC,d.rowid LIMIT 1
+  ) RETURNING *`,
+      )
+      .get(task) as Receipt | undefined
+  }
+  complete(job: Receipt, agent: Agent, text: string, targets: string[] = []) {
+    const body = text.trim()
+    if (!body || body.length > 48000) throw Error('Antwort leer oder zu lang.')
+    return this.atomic(() => {
+      if (
+        job.target !== agent.id ||
+        !this.db
+          .prepare(
+            "UPDATE deliveries SET state='done' WHERE message=? AND target=? AND state='running'",
+          )
+          .run(job.message, agent.id).changes
+      )
+        throw Error('Zustellung nicht aktiv.')
+      const parent = this.db
+        .prepare('SELECT room,task,priority FROM letters WHERE id=?')
+        .get(job.message) as Pick<Letter,'room'|'task'|'priority'>
+      const id = randomUUID()
+      this.insert(
+        { id, room: parent.room, reply: job.message, priority: parent.priority, body, targets },
+        parent.task,
+        agent,
+      )
+      return id
+    })
+  }
+  fail(job: Receipt, error: string) {
+    this.db
+      .prepare(
+        "UPDATE deliveries SET state='failed',error=? WHERE message=? AND target=? AND state='running'",
+      )
+      .run(error, job.message, job.target)
+  }
+  stop(task: string, error = 'Gestoppt.') {
+    this.db
+      .prepare(
+        `UPDATE deliveries SET state='stopped',error=? WHERE state IN ('queued','running') AND message IN (SELECT id FROM letters WHERE task=?)`,
+      )
+      .run(error, task)
+  }
+  read(room: string): Letter[] {
+    const groups = new Map<string, Receipt[]>()
+    const receipts = this.db
+      .prepare(
+        'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.room=? ORDER BY d.rowid',
+      )
+      .all(room) as Receipt[]
+    for (const r of receipts) {
+      const list = groups.get(r.message) ?? []
+      list.push(r)
+      groups.set(r.message, list)
+    }
+    return this.db
+      .prepare('SELECT * FROM letters WHERE room=? ORDER BY rowid')
+      .all(room)
+      .map((row) => ({
+        ...row,
+        attachments: JSON.parse(String(row.attachments)),
+        receipts: groups.get(String(row.id)) ?? [],
+      })) as Letter[]
+  }
+}

@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import { Roster } from './roster'
+import { MessageBus } from './bus'
 
 export class History {
   private db: DatabaseSync
   readonly team: Roster
+  readonly bus: MessageBus
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec(`
@@ -29,6 +31,7 @@ export class History {
         WHERE state='running';
     `)
     this.team = new Roster(this.db)
+    this.bus = new MessageBus(this.db)
   }
   private resolve(input: Request) {
     if (!input.context) return []
