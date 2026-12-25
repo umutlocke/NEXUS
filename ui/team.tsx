@@ -14,6 +14,7 @@ import {
   type Provider,
 } from '../shared/api'
 import './team.css'
+import { templates, positionDraft } from '../shared/positions'
 
 const empty: Agent = {
   id: '',
@@ -45,6 +46,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
   const [page, go] = useState<number>(team.positions.length ? 0 : 1)
   const [agent, edit] = useState(empty)
   const [position, setPosition] = useState(unassigned)
+  const [template, preset] = useState('')
   const [unit, setUnit] = useState(root)
   const [error, warn] = useState('')
   const [notice, info] = useState('')
@@ -57,6 +59,16 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
     ...team.agents.filter((a) => a.provider === agent.provider && a.model).map((a) => a.model),
     ...(agent.provider === 'claude' ? ['sonnet', 'opus', 'haiku'] : []),
   ])
+  const role = team.positions.find((p) => p.id === agent.position)
+  const prior = team.agents.find((a) => a.id === agent.id)
+  const pendingActivation =
+    agent.state === 'inactive' &&
+    !!prior &&
+    (agent.name !== prior.name ||
+      agent.instructions !== prior.instructions ||
+      agent.position !== prior.position ||
+      agent.provider !== prior.provider ||
+      agent.model !== prior.model)
   const valid = modelId.safeParse(agent.model).success
   useEffect(() => {
     ref.current?.showModal()
@@ -64,6 +76,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
   function reset() {
     edit(empty)
     setPosition(unassigned)
+    preset('')
     setUnit(root)
     setCopy(null)
     warn('')
@@ -267,25 +280,70 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
               }}
             >
               <h3>{position.id ? 'Position bearbeiten' : 'Position hinzufügen'}</h3>
+              {!position.id && (
+                <label>
+                  Vorlage für die Position
+                  <select
+                    value={template}
+                    onChange={(e) => {
+                      const name = e.target.value
+                      preset(name)
+                      setPosition({ ...positionDraft(name), unit: position.unit })
+                      warn('')
+                      info('')
+                    }}
+                  >
+                    <option value="">Eigene Position</option>
+                    {[...new Set(templates.map((t) => t[0]))].map((group) => (
+                      <optgroup key={group} label={group}>
+                        {templates
+                          .filter((t) => t[0] === group)
+                          .map(([, name]) => (
+                            <option key={name}>{name}</option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <small>
+                    Ein Wechsel ersetzt Name und Beschreibung und setzt alle Rechte auf „Vorher
+                    fragen“.
+                  </small>
+                </label>
+              )}
+              <div className="pair">
+                <label>
+                  Name der Position
+                  <input
+                    required
+                    maxLength={48}
+                    placeholder="z. B. Entwicklung"
+                    value={position.name}
+                    onChange={(e) => setPosition({ ...position, name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Organisationseinheit
+                  <select
+                    value={position.unit ?? ''}
+                    onChange={(e) => setPosition({ ...position, unit: e.target.value || null })}
+                  >
+                    <option value="">Ohne Einheit</option>
+                    {options}
+                  </select>
+                </label>
+              </div>
               <label>
-                Name der Position
-                <input
-                  required
-                  maxLength={48}
-                  placeholder="z. B. Entwicklung"
-                  value={position.name}
-                  onChange={(e) => setPosition({ ...position, name: e.target.value })}
+                Aufgabenbeschreibung
+                <textarea
+                  value={position.brief ?? ''}
+                  maxLength={600}
+                  placeholder="Lokale Orientierung für die Besetzung"
+                  onChange={(e) => setPosition({ ...position, brief: e.target.value })}
                 />
-              </label>
-              <label>
-                Organisationseinheit
-                <select
-                  value={position.unit ?? ''}
-                  onChange={(e) => setPosition({ ...position, unit: e.target.value || null })}
-                >
-                  <option value="">Ohne Einheit</option>
-                  {options}
-                </select>
+                <small>
+                  Bleibt lokal. Anweisungen für das Modell trägst du im Profil unter Rollenhinweise
+                  ein.
+                </small>
               </label>
               <h3>Rechte für alle zugeordneten Profile</h3>
               {(Object.keys(rules) as (keyof Policy)[]).map((key) => (
@@ -387,6 +445,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
                 <label>
                   Position
                   <select
+                    aria-label="Position"
                     value={agent.position ?? ''}
                     onChange={(e) => edit({ ...agent, position: e.target.value || null })}
                   >
@@ -440,6 +499,31 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
                   onChange={(e) => edit({ ...agent, instructions: e.target.value })}
                 />
               </label>
+              {role && (
+                <div className="roleReview">
+                  <h3>Rechte der Position · {role.name}</h3>
+                  {role.brief && <p>{role.brief}</p>}
+                  <dl>
+                    {(Object.keys(rules) as (keyof Policy)[]).map((key) => (
+                      <div key={key}>
+                        <dt>{rules[key]}</dt>
+                        <dd data-right={role.policy[key]}>
+                          {
+                            { ask: 'Vorher fragen', deny: 'Verboten', allow: 'Erlaubt' }[
+                              role.policy[key]
+                            ]
+                          }
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+              {pendingActivation && (
+                <small>
+                  Vor der Aktivierung Änderungen speichern und das Profil erneut öffnen.
+                </small>
+              )}
               <button className="primary" disabled={busy || !agent.name.trim() || !valid}>
                 {agent.id ? 'Profil speichern' : 'Profil anlegen'}
               </button>
@@ -455,7 +539,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
                   </button>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || pendingActivation}
                     onClick={() => changeState(agent.state === 'active' ? 'inactive' : 'active')}
                   >
                     {agent.state === 'active' ? 'Deaktivieren' : 'Aktivieren'}

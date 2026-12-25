@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
+
+E2 ist unter Windows geprüft. E3 baut Beta 3 und prüft den Profilaustausch in den Paketen sowie das Upgrade von Beta 2.
+
 ## Beta E1 · Agentenprofile austauschen
 
 E1 ist unter Windows mit zwei Testprofilen abgenommen. E2 ergänzt Positionsvorlagen und die Prüfung der lokalen Rechte vor dem Aktivieren.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
+
+17 Positionsvorlagen sind im Teamdialog bearbeitbar. Die Rechte der gewählten Position lassen sich direkt am Profil kontrollieren. Die Aufgabenbeschreibung bleibt lokal. Die Windows-Prüfung bestand, die Paketprüfung folgt in E3.
+
 ## Beta E2 · Vorlagen und Aufgabenbeschreibung
 
 Optionale Aufgabenbeschreibungen werden zusammen mit der Position gespeichert. Beim Öffnen bestehender Datenbanken bleiben bisherige Positionen und Rechte unverändert.

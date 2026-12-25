@@ -18,6 +18,12 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 1](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) separat dokumentiert.
 
+## Eine Position aus einer Vorlage anlegen
+
+Unter **Agenten verwalten → Positionen & Rechte → Neue Position** eine der 17 Vorlagen auswählen, etwa **Reviewer**. Die Auswahl ersetzt den Namen und die Aufgabenbeschreibung im Entwurf und setzt alle vier Rechte auf **Vorher fragen**. Die Organisationseinheit bleibt erhalten. Namen, Beschreibung und Rechte prüfen und **Position anlegen** wählen. Bestehende Positionen ändern sich dadurch nicht.
+
+Zum Testen **Online-Modell aufrufen** auf **Verboten** stellen. Unter **Profile** ein inaktives importiertes Profil wählen, die Position zuweisen und die angezeigten Rechte prüfen. **Profil speichern**, erneut öffnen und **Aktivieren** wählen. Bei Auswahl des Profils im Chat sollte NEXUS auf die Sperre hinweisen. Dafür ist kein Modellaufruf nötig. Die lokale Aufgabenbeschreibung wird weder an das Modell gesendet noch beim Profilaustausch mitgegeben.
+
 ## Agentenprofile zwischen zwei Rechnern austauschen
 
 Ab Beta 3 steht unter **Agenten verwalten → Austausch** der lokale Profilaustausch zur Verfügung. Beide Personen benötigen für spätere Aufträge weiterhin ihre eigenen CLI-Anmeldungen.

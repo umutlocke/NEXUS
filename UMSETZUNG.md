@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
+
+Die 17 Vorlagen stehen beim Anlegen zur Verfügung. Am Profil zeigt NEXUS Beschreibung und Rechte der gewählten Position an. Änderungen an einem inaktiven Profil müssen vor der Aktivierung gespeichert werden. Build und 122 Tests bestanden. Unter Windows prüfte `node tests/profiles-ui.mjs` den Import, die bearbeitete Reviewer-Vorlage, die Sperre für Online-Aufrufe, die separate Aktivierung und den Neustart. Kein Modellaufruf.
+
 ## Beta E2 · Vorlagen und Aufgabenbeschreibung
 
 Alle 17 Vorlagen aus Abschnitt 4 sind als unabhängige Entwürfe verfügbar. Drei neue Tests prüfen gültige Vorlagen, die Trennung von lokalen Beschreibungen und Modellkontext sowie die Rücknahme einer Position bei Speicherfehlern. Die UI folgt als nächster Schritt.

@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
+
+Auf e99ed2d folgte f86ce9e mit Vorlagen und Speicherung. Der erste Windows-Durchlauf fand die Positionsauswahl nicht eindeutig. Das Feld hat nun den zugänglichen Namen „Position“. Die Wiederholung mit zwei getrennten Profilordnern bestand bis zum Neustart. Nächster Schritt ist der Pakettest einschließlich des Wechsels von Beta 2.
+
 ## Beta E1 · Agentenprofile austauschen
 
 Auf 46e1b70 aufgesetzt, Datenformat und Transaktion in 0525564. Der erste Dateitest verlor den verwalteten Download nach Schließen des Senderfensters. Nun kopiert der Test die geprüfte Datei vor dem Schließen in den temporären Austauschordner. Die Wiederholung mit zwei getrennten App-Profilen und Neustart bestand. Prüfen mit `node tests/profiles-ui.mjs` nach dem Build.

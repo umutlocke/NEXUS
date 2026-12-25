@@ -10,6 +10,10 @@ Multi-Agent Operating Workspace
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
+## Positionen und Rechte festlegen
+
+Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 bearbeitbare Vorlagen zur Auswahl. Alle vier Rechte beginnen mit **Vorher fragen**. Bei der Zuordnung zu einem Profil zeigt NEXUS die lokal geltenden Rechte an.
+
 ## Agentenprofile teilen
 
 Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](BETA.md)
