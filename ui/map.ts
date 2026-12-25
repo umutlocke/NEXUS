@@ -39,6 +39,20 @@ export class NetworkMap {
       stagePadding: 70,
       labelFont: 'Segoe UI',
       labelSize: 13,
+      defaultDrawNodeLabel: (ctx, d) => {
+        if (!d.label) return
+        ctx.save()
+        ctx.font = '500 13px Segoe UI, sans-serif'
+        ctx.lineWidth = 4
+        ctx.lineJoin = 'round'
+        ctx.strokeStyle = '#10172a'
+        ctx.fillStyle = '#e3ecff'
+        const x = d.x + d.size + 4,
+          y = d.y + 4
+        ctx.strokeText(d.label, x, y)
+        ctx.fillText(d.label, x, y)
+        ctx.restore()
+      },
       labelWeight: '500',
       labelColor: { color: '#e4e9ff' },
       labelRenderedSizeThreshold: 6,

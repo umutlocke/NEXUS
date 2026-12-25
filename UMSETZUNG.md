@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 6d · 0.6.3 · Zeitleiste und schreibgeschütztes Replay mit Export
+
+Beim Öffnen der Zeitleiste wird die gefilterte Ereignisfolge chronologisch eingefroren. Die Wiedergabe zeichnet nur den bereits erreichten Teil und zeigt daneben Ereignisse oder die adressierten Chatbeiträge. Die Geschwindigkeit steuert den Abstand zwischen Schritten. Aktuelle Zustellstatus und undatierte Beziehungen bleiben außen vor. Mehrere Empfänger erzeugen mehrere Ansichten einer Nachricht. Exportiert werden die gefilterten Einträge als JSON, Markdown, HTML oder CSV.
+
+**Prüfung** Build, 84 Tests und Windows-Proben für Graph, Chat und Aufgabenboard bestanden. Der Datenvergleich vor und nach dem Replay war identisch.
+
+**Offen** Windows-Abnahme mit Testdaten. Reale Modellaufrufe und macOS wurden in Phase 6 nicht getestet. Ältere Aufträge haben teils nur Textprotokolle. Phase 7 ergänzt abgeschirmte Wissensbereiche mit Quellen und Versionierung.
+
 ## 6c · 0.6.2 · Sieben Graphansichten und kombinierbare Filter ergänzen
 
 Global, Agenten, Organisation, Aufgaben, Wissen, Live und Lokal teilen dieselbe Datenbasis. Artefaktzeilen und explizite Hashtags auf Karten verbinden Dokumentverweise und Aufgaben. Zeitfilter zeigen nur datierte Beziehungen. Live umfasst fünf Minuten und laufende Zustellungen. Maximal 500 Knoten und 3.000 Kanten werden gleichzeitig gezeichnet, der Suchindex umfasst die vollständige gefilterte Auswahl.

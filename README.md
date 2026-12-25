@@ -2,15 +2,21 @@
 
 Multi-Agent Operating Workspace
 
-**Ansichten** · Im Graphen oben links wechseln. **Filter** kombiniert Agent, Projekt, Tag, Typ, Stärke und Datum. Für **Wissen** im Artefaktfeld pro Zeile einen Verweis mit optionalen Tags wie `Entwurf.md #planung` eintragen. **Lokal** zeigt nach der Knotensuche die unmittelbare Nachbarschaft.
-
-**Graph** · Mit dem Mausrad zoomen, die Fläche verschieben oder einen Knoten ziehen. Umschalt oder Strg erweitert die Auswahl. Rechtsklick öffnet das Menü. Ein Klick auf eine Linie zeigt den Verlauf, ein Doppelklick auf ein aktives Profil öffnet den Direktchat.
-
-**0.6.2 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update im Projektordner mit `npm.cmd start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.6.3 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
-![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
+![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
+
+## Den Graphen erkunden
+
+1. Links **Graph** öffnen. Mit dem Mausrad zoomen und die Fläche verschieben. Ein Klick zeigt Details, eine Linie öffnet die zugehörigen Ereignisse in beiden Richtungen. Ein Doppelklick auf ein aktives Profil öffnet den Direktchat.
+2. Knoten ziehen, um sie für diese Ansicht zu fixieren. Strg oder Umschalt beim Anklicken erweitert die Auswahl. **Fokus** beschränkt die aktuelle Ansicht auf die Auswahl und ihre Nachbarn. Über Rechtsklick und **Nachbarschaft** zu **Lokal** wechseln.
+3. Über das Menü oben links zwischen den sieben Ansichten wechseln. **Global** kombiniert alle Bereiche. **Agenten** zeigt Kommunikation, **Organisation** die aktuelle Struktur und **Aufgaben** die Verantwortung und Abhängigkeiten. **Live** umfasst die letzten fünf Minuten und aktive Zustellungen.
+4. Für **Wissen** im Artefaktfeld pro Zeile einen Verweis mit optionalen Tags wie `Entwurf.md #planung` eintragen. Auch Hashtags in Aufgabentiteln und Beschreibungen werden erfasst. NEXUS liest die Dateien dabei nicht.
+5. Über **Filter** Agent, Projekt, Tag, Typ, Mindeststärke und Zeitraum wählen. Ein Zeitraum schließt undatierte Zuordnungen aus. Ein Typ zeigt die passenden Knoten mit ihren direkten Verbindungen. Bei großen Graphen über die Suche weitere Knoten einblenden.
+6. **Zeitleiste** übernimmt die gefilterten Ereignisse. Zwischen **Ereignisse** und **Chatverlauf** wechseln. Mit dem Schieberegler springen oder die Wiedergabe starten. Der Graph folgt dem gewählten Zeitpunkt. **Replay beenden** lädt den aktuellen Stand. Laufende Aufträge arbeiten unabhängig davon weiter.
+7. Das Bildsymbol speichert den Graphen als PNG. **Exportieren** in der Zeitleiste umfasst die gesamte eingefrorene Auswahl, einschließlich späterer Einträge und Nachrichtentexte. Vor dem Teilen auf private Inhalte prüfen.
 
 ## Eine Aufgabe bearbeiten
 

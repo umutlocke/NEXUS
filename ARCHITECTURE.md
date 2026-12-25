@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 6d · Zeitleiste und schreibgeschütztes Replay mit Export
+
+Beim Öffnen der Zeitleiste wird die gefilterte Ereignisfolge chronologisch eingefroren. Die Wiedergabe zeichnet nur den bereits erreichten Teil und zeigt daneben Ereignisse oder die adressierten Chatbeiträge. Die Geschwindigkeit steuert den Abstand zwischen Schritten. Aktuelle Zustellstatus und undatierte Beziehungen bleiben außen vor. Mehrere Empfänger erzeugen mehrere Ansichten einer Nachricht. Exportiert werden die gefilterten Einträge als JSON, Markdown, HTML oder CSV.
+
 ## 6c · Sieben Graphansichten und kombinierbare Filter ergänzen
 
 Global, Agenten, Organisation, Aufgaben, Wissen, Live und Lokal teilen dieselbe Datenbasis. Artefaktzeilen und explizite Hashtags auf Karten verbinden Dokumentverweise und Aufgaben. Zeitfilter zeigen nur datierte Beziehungen. Live umfasst fünf Minuten und laufende Zustellungen. Maximal 500 Knoten und 3.000 Kanten werden gleichzeitig gezeichnet, der Suchindex umfasst die vollständige gefilterte Auswahl.

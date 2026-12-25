@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 6d · Zeitleiste und schreibgeschütztes Replay mit Export
+
+Auf 3e1affa aufgebaut. Die Windows-Probe spielte eine Testkette vorwärts und rückwärts ab und prüfte den Chatverlauf sowie unveränderte Graphdaten. Alle 84 Tests, Graph-, Chat- und Boardprobe erfolgreich. Die PNG-Prüfung fängt die Bilddaten vor dem Speichern ab. In Phase 7 zuerst Zugriffsrechte für Wissensquellen definieren und nur autorisierte Inhalte in die Projektion aufnehmen.
+
 ## 6c · Sieben Graphansichten und kombinierbare Filter ergänzen
 
 Ab b6cf8f7. Eine fehlende JSX-Klammer wurde beim Build korrigiert. tests/graph.test.ts prüft unter anderem die Begrenzung einer synthetischen Auswahl mit 5.000 Kanten. Das ist ein Funktionstest der Auswahl und kein GPU-Benchmark. Windows-Probe mit sieben Testprofilen erfolgreich. Weiter mit 6d.
@@ -49,7 +53,24 @@ Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war
 | 5c | b325a50 | core/tasks.ts, tests/runner.test.ts |
 | 5d | fa3368a | core/meter.ts, core/providers.ts |
 | 5e | 685b237 | core/tasks.ts, ui/board.tsx |
-| 5f | Version 0.5.5 auf main | core/runner.ts, tests/board-ui.mjs |
+| 5f | 59a4080 | core/runner.ts, tests/board-ui.mjs |
+| 6a | 575fb8a | core/graph.ts, shared/graph.ts |
+| 6b | b6cf8f7 | ui/map.ts, ui/network.tsx |
+| 6c | 3e1affa | shared/views.ts, shared/network.ts |
+| 6d | Version 0.6.3 auf main | shared/replay.ts, ui/timeline.tsx |
+
+### Phase 6 lokal prüfen
+
+Nach dem Aktualisieren auf main NEXUS schließen. Die folgenden Befehle in PowerShell im Projektordner ausführen.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd test
+node tests/graph-ui.mjs
+```
+
+Der Electron-Test erstellt isolierte Beispieldaten. Er prüft die Navigation im Replay, vergleicht den Datenbestand vor und nach der Wiedergabe und wechselt erst danach per Doppelklick in einen Direktchat. Für den grafischen Test wird WebGL benötigt. Nur das lokale Testprofil enthält die Beispieldaten.
 
 ### Phase 5 lokal prüfen
 

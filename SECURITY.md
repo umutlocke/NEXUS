@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 6d
+
+Die Wiedergabefunktion arbeitet ohne IPC auf einer Kopie der sichtbaren Ereignisse. Während des Replays ist die Direktchat-Aktion im Graphen deaktiviert. Die Anzeige pausiert keine extern laufenden Aufträge. Exporte enthalten Klartext und werden nur auf Wunsch ausgelöst. HTML maskiert Markup, CSV markiert potenzielle Formeln als Text.
+
 ## 6c
 
 Dokumentverweise und Tags sind reine Textdaten. NEXUS öffnet keine Dateien oder Links. Der Zeitfilter blendet heutige Zuordnungen aus.

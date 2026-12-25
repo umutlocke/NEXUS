@@ -19,6 +19,9 @@ import { palette } from '../shared/graph'
 import { SlidersHorizontal, Focus } from 'lucide-react'
 import { NetworkMap, tint } from './map'
 import './network.css'
+import { Timeline } from './timeline'
+import { snapshot, replay } from '../shared/replay'
+import { History } from 'lucide-react'
 const empty: Atlas = { points: [], links: [], facts: [] }
 const api = window.nexus
 export function Network({
@@ -32,6 +35,8 @@ export function Network({
   const map = useRef<NetworkMap | null>(null)
   const [data, replace] = useState<Atlas>(empty)
   const [error, warn] = useState('')
+  const [tape, freeze] = useState<Fact[]>()
+  const [count, seek] = useState(1)
   const [query, search] = useState('')
   const [selection, select] = useState<string[]>([])
   const [edge, inspect] = useState('')
@@ -44,14 +49,33 @@ export function Network({
   const [now, tick] = useState(Date.now)
   const [details, more] = useState(60)
   useEffect(() => {
-    if (q.mode !== 'Live') return
+    if (tape || q.mode !== 'Live') return
     tick(Date.now())
     const timer = setInterval(() => tick(Date.now()), 10000)
     return () => clearInterval(timer)
-  }, [q.mode])
+  }, [q.mode, tape])
   const index = useMemo(() => view(data, initial).scene, [data])
   const filtered = useMemo(() => view(data, q, now), [data, q, now])
-  const full = filtered.scene
+  const full = useMemo(
+    () => (tape ? replay(tape, count, q.messages) : filtered.scene),
+    [tape, count, filtered, q.messages],
+  )
+  function timeline() {
+    choose('')
+    setFilters(false)
+    map.current?.zoom(0)
+    if (tape) {
+      freeze(undefined)
+      return
+    }
+    if (!filtered.facts.length) {
+      warn('Keine datierten Ereignisse in dieser Ansicht. Bitte Global wählen.')
+      return
+    }
+    warn('')
+    seek(1)
+    freeze(snapshot(filtered.facts))
+  }
   const scene = useMemo(
     () => (full.points.length > 500 || full.edges.length > 3000 ? display(full, selection) : full),
     [full, selection],
@@ -90,8 +114,8 @@ export function Network({
           .flatMap((e) => e.items)
           .sort((a, b) => a.at - b.at)
       : [])
-  const results = (q.mode === 'Lokal' || q.focus.length ? index : full).points.filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase()),
+  const results = (!tape && (q.mode === 'Lokal' || q.focus.length) ? index : full).points.filter(
+    (p) => p.name.toLowerCase().includes(query.toLowerCase()),
   )
   function choose(id: string, multi = false) {
     more(60)
@@ -112,11 +136,13 @@ export function Network({
     })
   }
   function chat(id: string) {
+    if (tape) return
     if (/^Agent:[0-9a-f-]{36}$/i.test(id)) void open(id.slice(6)).catch((e) => warn(String(e)))
   }
   const onChat = useRef(chat)
   onChat.current = chat
   useEffect(() => {
+    if (tape) return
     let seq = 0,
       previous: Set<string> | undefined
     let timer: number | undefined
@@ -146,7 +172,7 @@ export function Network({
       off()
       clearTimeout(timer)
     }
-  }, [])
+  }, [tape])
   useEffect(() => {
     try {
       const view = (map.current = new NetworkMap(host.current!, {
@@ -173,6 +199,9 @@ export function Network({
   useEffect(() => {
     map.current?.update(scene, pins)
   }, [scene])
+  useEffect(() => {
+    if (tape) map.current?.pulse([tape[count - 1]])
+  }, [tape, count])
   useEffect(() => map.current?.select(selection), [selection, scene])
   useEffect(() => map.current?.pause(paused || hidden), [paused, hidden])
   useEffect(() => {
@@ -186,7 +215,7 @@ export function Network({
     return () => window.removeEventListener('keydown', exit)
   }, [])
   function locate(p: Point) {
-    if (q.mode === 'Lokal') change({ focus: [p.id] })
+    if (!tape && q.mode === 'Lokal') change({ focus: [p.id] })
     choose(p.id)
     requestAnimationFrame(() => map.current?.focus(p.id))
   }
@@ -218,6 +247,7 @@ export function Network({
     <div hidden={hidden} className={'network' + (large ? ' expanded' : '')}>
       <div className="tools">
         <select
+          disabled={!!tape}
           aria-label="Graphansicht"
           value={q.mode}
           onChange={(e) => mode(e.target.value as Mode)}
@@ -235,19 +265,27 @@ export function Network({
             placeholder="Knoten suchen …"
           />
         </label>
-        <button className={filters ? 'selected' : ''} onClick={() => setFilters(!filters)}>
-          <SlidersHorizontal />
-          Filter
+        <button className={tape ? 'selected' : ''} onClick={timeline}>
+          <History />
+          {tape ? 'Replay beenden' : 'Zeitleiste'}
         </button>
-        {(q.focus.length > 0 ||
-          q.kind ||
-          q.agent ||
-          q.tag ||
-          q.strength > 1 ||
-          q.start ||
-          q.end ||
-          q.project ||
-          q.messages) && <button onClick={() => mode('Global')}>Zurücksetzen</button>}
+        {!tape && (
+          <>
+            <button className={filters ? 'selected' : ''} onClick={() => setFilters(!filters)}>
+              <SlidersHorizontal />
+              Filter
+            </button>
+            {(q.focus.length > 0 ||
+              q.kind ||
+              q.agent ||
+              q.tag ||
+              q.strength > 1 ||
+              q.start ||
+              q.end ||
+              q.project ||
+              q.messages) && <button onClick={() => mode('Global')}>Zurücksetzen</button>}
+          </>
+        )}
         <div className="spacer" />
         <button
           title={paused ? 'Animation starten' : 'Animation pausieren'}
@@ -334,119 +372,128 @@ export function Network({
           {error} <X />
         </button>
       )}
-      <div className="mapArea">
-        <div className="mapHost" ref={host} onContextMenu={(e) => e.preventDefault()} />
-        <div className="legend">
-          {kinds.map((k) => (
-            <span key={k}>
-              <i style={{ color: palette[k] }} />
-              {k}
-            </span>
-          ))}
-        </div>
-        {!scene.points.length && (
-          <div className="blank">
-            {q.mode === 'Lokal'
-              ? 'Knoten über die Suche auswählen.'
-              : q.mode === 'Wissen'
-                ? 'Aufgabenkarten mit Artefakten oder #Tags ergänzen.'
-                : q.mode === 'Live'
-                  ? 'Keine Aktivität in den letzten fünf Minuten.'
-                  : 'Keine passenden Ereignisse.'}
+      <div className="graphSplit">
+        <div className="mapArea">
+          <div className="mapHost" ref={host} onContextMenu={(e) => e.preventDefault()} />
+          <div className="legend">
+            {kinds.map((k) => (
+              <span key={k}>
+                <i style={{ color: palette[k] }} />
+                {k}
+              </span>
+            ))}
           </div>
-        )}
-        <div className="scale">
-          {[1, 0, -1].map((v, i) => (
-            <button
-              key={v}
-              title={['Vergrößern', 'Einpassen', 'Verkleinern'][i]}
-              onClick={() => map.current?.zoom(v)}
-            >
-              {[<Plus />, <Scan />, <Minus />][i]}
-            </button>
-          ))}
-        </div>
-        <div className="counts">
-          {scene.points.length}
-          {limited ? ' von ' + full.points.length : ''} Knoten · {scene.edges.length}
-          {limited ? ' von ' + full.edges.length : ''} Verbindungen
-          {q.mode === 'Live' ? ' · letzte 5 Minuten' : ''}
-          {q.start || q.end ? ' · nur datierte Ereignisse' : ''}
-        </div>
-        {!!query && (
-          <div className="lookup">
-            {results.length
-              ? results.slice(0, 40).map((p) => (
-                  <button key={p.id} onClick={() => locate(p)}>
-                    <i style={{ color: tint(p, scene) }} />
-                    {p.name}
-                    <small>{p.kind}</small>
-                  </button>
-                ))
-              : 'Keine Treffer'}
+          {!scene.points.length && (
+            <div className="blank">
+              {q.mode === 'Lokal'
+                ? 'Knoten über die Suche auswählen.'
+                : q.mode === 'Wissen'
+                  ? 'Aufgabenkarten mit Artefakten oder #Tags ergänzen.'
+                  : q.mode === 'Live'
+                    ? 'Keine Aktivität in den letzten fünf Minuten.'
+                    : 'Keine passenden Ereignisse.'}
+            </div>
+          )}
+          <div className="scale">
+            {[1, 0, -1].map((v, i) => (
+              <button
+                key={v}
+                title={['Vergrößern', 'Einpassen', 'Verkleinern'][i]}
+                onClick={() => map.current?.zoom(v)}
+              >
+                {[<Plus />, <Scan />, <Minus />][i]}
+              </button>
+            ))}
           </div>
-        )}
-        {menu && point && (
-          <div
-            className="pop"
-            style={{
-              left: Math.max(0, Math.min(menu.x, host.current!.clientWidth - 210)),
-              top: Math.max(0, Math.min(menu.y, host.current!.clientHeight - 160)),
-            }}
-          >
-            <button onClick={() => locate(point)}>Zentrieren</button>
-            <button onClick={local}>Nachbarschaft</button>
-            <button
-              onClick={() => {
-                pin(point.id, !pins.has(point.id))
-                context(undefined)
+          <div className="counts">
+            {scene.points.length}
+            {limited ? ' von ' + full.points.length : ''} Knoten · {scene.edges.length}
+            {limited ? ' von ' + full.edges.length : ''} Verbindungen
+            {q.mode === 'Live' ? ' · letzte 5 Minuten' : ''}
+            {q.start || q.end ? ' · nur datierte Ereignisse' : ''}
+          </div>
+          {!!query && (
+            <div className="lookup">
+              {results.length
+                ? results.slice(0, 40).map((p) => (
+                    <button key={p.id} onClick={() => locate(p)}>
+                      <i style={{ color: tint(p, scene) }} />
+                      {p.name}
+                      <small>{p.kind}</small>
+                    </button>
+                  ))
+                : 'Keine Treffer'}
+            </div>
+          )}
+          {menu && point && (
+            <div
+              className="pop"
+              style={{
+                left: Math.max(0, Math.min(menu.x, host.current!.clientWidth - 210)),
+                top: Math.max(0, Math.min(menu.y, host.current!.clientHeight - 160)),
               }}
             >
-              {pins.has(point.id) ? 'Lösen' : 'Fixieren'}
-            </button>
-          </div>
-        )}
-        {(point || bundle) && (
-          <div className="inspector">
-            <div className="bar">
-              <small>
-                {point ? point.kind : 'Verbindung'}
-                {selection.length > 1 ? ' · ' + selection.length + ' ausgewählt' : ''}
-              </small>
-              <div className="spacer" />
-              <button title="Details schließen" onClick={() => choose('')}>
-                <X />
+              <button onClick={() => locate(point)}>Zentrieren</button>
+              {!tape && <button onClick={local}>Nachbarschaft</button>}
+              <button
+                onClick={() => {
+                  pin(point.id, !pins.has(point.id))
+                  context(undefined)
+                }}
+              >
+                {pins.has(point.id) ? 'Lösen' : 'Fixieren'}
               </button>
             </div>
-            <h3>{point?.name ?? 'Kommunikation & Beziehungen'}</h3>
-            {point && (
-              <>
-                <p>{[point.info, point.state].filter(Boolean).join(' · ')}</p>
-                <div className="bar">
-                  <button onClick={() => change({ focus: selection })}>
-                    <Focus />
-                    Fokus
-                  </button>
-                  <button onClick={local}>Nachbarschaft</button>
-                  <button onClick={() => pin(point.id, !pins.has(point.id))}>
-                    <Pin />
-                    {pins.has(point.id) ? 'Lösen' : 'Fixieren'}
-                  </button>
-                  {point.id.startsWith('Agent:') && !point.id.startsWith('Agent:default-') && (
-                    <button onClick={() => chat(point.id)}>
-                      <MessageSquare />
-                      Direktchat
+          )}
+          {(point || bundle) && (
+            <div className="inspector">
+              <div className="bar">
+                <small>
+                  {point ? point.kind : 'Verbindung'}
+                  {selection.length > 1 ? ' · ' + selection.length + ' ausgewählt' : ''}
+                </small>
+                <div className="spacer" />
+                <button title="Details schließen" onClick={() => choose('')}>
+                  <X />
+                </button>
+              </div>
+              <h3>{point?.name ?? 'Kommunikation & Beziehungen'}</h3>
+              {point && (
+                <>
+                  <p>{[point.info, point.state].filter(Boolean).join(' · ')}</p>
+                  <div className="bar">
+                    {!tape && (
+                      <>
+                        <button onClick={() => change({ focus: selection })}>
+                          <Focus />
+                          Fokus
+                        </button>
+                        <button onClick={local}>Nachbarschaft</button>
+                      </>
+                    )}
+                    <button onClick={() => pin(point.id, !pins.has(point.id))}>
+                      <Pin />
+                      {pins.has(point.id) ? 'Lösen' : 'Fixieren'}
                     </button>
-                  )}
-                </div>
-              </>
-            )}
-            {detail.slice(-details).reverse().map(row)}
-            {detail.length > details && (
-              <button onClick={() => more(details + 60)}>Ältere Einträge</button>
-            )}
-          </div>
-        )}
+                    {!tape &&
+                      point.id.startsWith('Agent:') &&
+                      !point.id.startsWith('Agent:default-') && (
+                        <button onClick={() => chat(point.id)}>
+                          <MessageSquare />
+                          Direktchat
+                        </button>
+                      )}
+                  </div>
+                </>
+              )}
+              {detail.slice(-details).reverse().map(row)}
+              {detail.length > details && (
+                <button onClick={() => more(details + 60)}>Ältere Einträge</button>
+              )}
+            </div>
+          )}
+        </div>
+        {tape && <Timeline tape={tape} count={count} hidden={hidden} seek={seek} />}
       </div>
     </div>
   )

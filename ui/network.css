@@ -201,3 +201,62 @@
   padding: 6px;
   font-size: 12px;
 }
+.graphSplit {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.timeline {
+  width: clamp(280px, 32%, 390px);
+  border-left: 1px solid var(--line);
+  background: #12192b;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+}
+.timeline input {
+  min-width: 50px;
+  flex: 1;
+  accent-color: #b498ff;
+}
+.timeline .controls {
+  gap: 2px;
+}
+.timeline .controls button {
+  padding: 7px;
+}
+.timeline .selected,
+.network .tools .selected {
+  color: #c6aeff;
+  background: #27243f;
+}
+.timeline .chronicle {
+  overflow: auto;
+  min-height: 80px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.chronicle .fact {
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.chronicle .fact b {
+  display: block;
+  color: #a6d9ff;
+  margin: 6px 0;
+}
+.chronicle .present {
+  background: #1b2846;
+  border: 1px solid #384970;
+}
+.network .mapArea {
+  min-width: 0;
+}
+.network .legend {
+  max-height: 52px;
+  overflow: hidden;
+}
