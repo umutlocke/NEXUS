@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
+
+Eine [künstliche Beispieldatei](tests/fixtures/beta/Beispiel-Profile.json) und ein Test für die Weitergabe ohne Rollenhinweise ergänzen die Anleitung. Windows-Profilwechsel bestanden. Der abschließende Paketvergleich folgt.
+
 ## Beta E3 · Paketkandidat 0.9.0-beta.3
 
 Beta 3 geht nach dem lokalen Profilaustausch-Test in die Paketprüfung. Der Workflow prüft zusätzlich die Zuordnung und Aktivierung eines importierten Profils. Der geprüfte Download bleibt bis zur Abnahme bei Beta 2.

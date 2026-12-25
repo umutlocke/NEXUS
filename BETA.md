@@ -20,6 +20,16 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 1](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) separat dokumentiert.
 
+## Den Austausch ohne eigene Profildaten ausprobieren
+
+Ladet die [Beispieldatei mit Atlas und Nova](tests/fixtures/beta/Beispiel-Profile.json) über **Download raw file** als JSON herunter. Beide Profile enthalten künstliche Rollenhinweise. Die Datei enthält keine Modellvorgabe.
+
+1. Unter **Agenten verwalten → Austausch → Importieren** die Datei wählen. Die Vorschau zeigt beide Profile. Bei bereits belegten Namen schlägt NEXUS Kopien vor.
+2. Nur bei Nova die Rollenhinweise übernehmen und beide Profile inaktiv importieren. Unter **Profile** prüfen, dass Atlas leere Rollenhinweise hat und Nova die Abnahmekriterien prüfen soll.
+3. Beide erneut ohne Rollenhinweise exportieren. In der Vorschau dürfen weder `instructions` noch Rechte erscheinen. Auf dem zweiten Rechner die gespeicherte Datei einlesen. Beide Profile müssen dort ohne Hinweise, ohne Position und inaktiv ankommen.
+
+Der Import legt lokale Profile an. Bei Bedarf nach der Prüfung im Teamdialog archivieren. Die Vorschau allein speichert nichts.
+
 ## Eine Position aus einer Vorlage anlegen
 
 Unter **Agenten verwalten → Positionen & Rechte → Neue Position** eine der 17 Vorlagen auswählen, etwa **Reviewer**. Die Auswahl ersetzt den Namen und die Aufgabenbeschreibung im Entwurf und setzt alle vier Rechte auf **Vorher fragen**. Die Organisationseinheit bleibt erhalten. Namen, Beschreibung und Rechte prüfen und **Position anlegen** wählen. Bestehende Positionen ändern sich dadurch nicht.

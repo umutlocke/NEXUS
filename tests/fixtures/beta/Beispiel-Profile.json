@@ -1,0 +1,17 @@
+{
+  "format": "nexus-profiles-1",
+  "profiles": [
+    {
+      "name": "Atlas",
+      "provider": "codex",
+      "model": "",
+      "instructions": "Skizziere einen Testfall mit dem erwarteten Ergebnis."
+    },
+    {
+      "name": "Nova",
+      "provider": "claude",
+      "model": "",
+      "instructions": "Prüfe, ob die Abnahmekriterien eindeutig sind."
+    }
+  ]
+}

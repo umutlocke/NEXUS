@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { History } from '../core/history'
 import { Roster } from '../core/roster'
@@ -17,6 +18,20 @@ const b: ProfileData = {
   instructions: 'Überprüfen',
   model: 'sonnet',
 }
+
+it('liest die gemeinsame Beispieldatei und kann beide Profile ohne Hinweise weitergeben', () => {
+  const data = readFileSync(
+    new URL('./fixtures/beta/Beispiel-Profile.json', import.meta.url),
+    'utf8',
+  )
+  const profiles = parseProfiles(data)
+  expect(profiles.every((p) => p.instructions.length > 0)).toBe(true)
+  expect(teamAction.safeParse({ type: 'import-profiles', profiles }).success).toBe(true)
+  expect(parseProfiles(profileExport(profiles, false))).toEqual([
+    { name: 'Atlas', provider: 'codex', model: '', instructions: '' },
+    { name: 'Nova', provider: 'claude', model: '', instructions: '' },
+  ])
+})
 
 it('exportiert nur freigegebene Felder und blendet Hinweise standardmäßig aus', () => {
   const full = {

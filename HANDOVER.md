@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
+
+Auf Paketstand f537b07 erfolgten der Windows-Pakettest, der Profilwechsel und der Profilaustausch mit den gepackten Programmen. Die temporäre Kopie des entpackten Vorgängers wurde nach dem Test entfernt. Für eine Wiederholung zwei entpackte Programmordner verwenden. Die Beispieldatei in [BETA.md](BETA.md) ermöglicht dieselbe Ausgangslage auf beiden Rechnern. Die Ergebnisse der drei GitHub-Jobs stehen noch zur abschließenden Prüfung an.
+
 ## Beta E3 · Paketkandidat 0.9.0-beta.3
 
 E2 ist mit ff6eaa9 auf GitHub. Die ausführbare Beta 2 für den Upgrade-Test liegt separat außerhalb des Repositorys. Vor dem Verlinken der Pakete alle drei Jobs und den lokalen Versionswechsel prüfen.

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
+
+Lokal unter Windows x64 bestanden Paketstart, Neustart und der Übergang von 0.9.0-beta.2 auf 0.9.0-beta.3 im selben temporären Profil. Team, Räume, Aufgaben, Notizversionen und Freigaben blieben erhalten. Ein alter Bericht blieb vergleichbar, die neue Testliste startete leer. Der Test prüft die Übernahme des Profils, keine Aktualisierung einer vorhandenen Installation durch den Assistenten. Der gepackte Profilaustausch mit zwei isolierten App-Profilen bestand ebenfalls. Sieben Tests für das Dateiformat und die Speicherung einschließlich der Beispieldatei bestanden.
+
 ## Beta E3 · Paketkandidat 0.9.0-beta.3
 
 Paketversion und Lockdatei angehoben. Der Upgrade-Test unterstützt jetzt auch Beta 2. Die Windows- und Mac-Jobs führen den Profilaustausch am installierten bzw. kopierten Programm vor dem Hochladen aus. YAML und JavaScript auf Syntax geprüft. Der lokale Test ist mit `npm run test:profiles` wiederholbar. Paketabnahme steht aus.
