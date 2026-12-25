@@ -1,6 +1,6 @@
 # NEXUS
 
-**0.1.0 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.2.0 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 
@@ -19,6 +19,12 @@ Lokaler Desktop-Arbeitsplatz für nachvollziehbare KI-Aufträge. Erster Meilenst
 3. Warte, bis die Verbindungen geprüft sind. Wähle **Direkt** für einen Anbieter oder **Review** für Entwurf und Prüfung. Die Eingabe unten ist für deine Aufträge.
 
 Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Git speichert die Entwicklung lokal. Ein GitHub-Konto ist optional.
+
+## Das Terminal in der App verwenden
+
+Oben **Terminal** wählen, zum Beispiel **Windows PowerShell** auswählen und auf **Neues Terminal** klicken. Die Shell startet im Projektordner. Gib zum Ausprobieren `git status -sb` ein und drücke die Eingabetaste. Mit **Zum Auftrag** kehrst du zurück. Der Tab bleibt aktiv. Das × am Tab beendet die Sitzung.
+
+Die Shell hat deine Benutzerrechte. Verwende für Neuinstallationen und Neustarts die externe PowerShell bei geschlossener App.
 
 ## Wo gebe ich npm-Befehle ein?
 

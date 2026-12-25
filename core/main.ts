@@ -7,6 +7,8 @@ import { History } from './history'
 import { Harness } from './harness'
 import { Providers } from './providers'
 import type { Snapshot } from '../shared/api'
+import { terminalAction } from '../shared/api'
+import { Terminals } from './terminals'
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else
@@ -78,6 +80,14 @@ else
         return fn(shape.parse(args[0]))
       })
     }
+    const terminals = new Terminals(app.getAppPath(), (event) => {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed())
+        win.webContents.send('terminal-output', event)
+    })
+    handle('shells', z.undefined(), () => terminals.options())
+    handle('terminal', terminalAction, (action) => terminals.dispatch(action))
+    win.webContents.on('did-start-loading', () => terminals.dispose())
+    win.webContents.on('render-process-gone', () => terminals.dispose())
     handle('snapshot', z.undefined(), (): Snapshot => ({
       runs: history.runs(),
       active: harness.active,
@@ -95,6 +105,7 @@ else
       }
     })
     win.on('closed', () => {
+      terminals.dispose()
       history.close()
       app.quit()
     })

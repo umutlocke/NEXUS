@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.0 · Phase 2b.1 · 25.12.2026
+
+Lokales Benutzerterminal mit mehreren Tabs und automatischer Größenanpassung. Zwei PowerShell-Sitzungen in Electron getestet. WSL, macOS und geteilte Bereiche bleiben offen. Anschließend folgt die Live-Anzeige der CLI-Antworten.
+
 ## Phase 2a · 25.12.2026
 
 Windows-Liveprüfung mit beiden angemeldeten CLIs und Neustart bestanden. Separaten Test mit ausdrücklicher Kontingentfreigabe ergänzt. Windows-Schnellstart und PowerShell-Anleitung getrennt. Noch offen bleiben der Live-Abbruch und macOS. Als Nächstes folgt das Benutzerterminal.

@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 004 · Getrennte Terminals
+
+Der Nutzer öffnet pro Tab ein Pseudoterminal über node-pty. Der Hauptprozess entscheidet, welche lokalen Shells zur Verfügung stehen und verwaltet deren Lebensdauer. Die isolierte Brücke erlaubt typisierte Start-, Eingabe-, Größen- und Schließereignisse. xterm.js und FitAddon werden bei Bedarf geladen. Der Renderer ordnet Ausgabe und Exitcode anhand der Sitzungs-ID dem passenden Tab zu. Der Wechsel zurück zum Auftrag blendet das Terminal nur aus. Die Agenten laufen weiterhin separat über strukturierte CLI-Prozesse.
+
 ## 001 · Lokale Prozessgrenzen
 
 React und Vite erzeugen statische Dateien. Das Electron-Hauptprogramm lädt sie lokal. Eine isolierte Preload-Brücke stellt nur fachliche Operationen bereit. Das Hauptprogramm prüft IPC-Absender und Eingaben, kontrolliert SQLite und verwaltet Kindprozesse. Es gibt keinen Netzwerkserver für die Oberfläche.

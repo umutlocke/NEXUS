@@ -39,6 +39,30 @@ try {
   await page.locator('.light').waitFor()
   await page.getByTitle('Seitenleiste').click()
   assert.equal(await page.locator('aside').count(), 0)
+  await page.getByRole('button', { name: 'Terminal', exact: true }).click()
+  const create = page.getByText('Neues Terminal', { exact: true })
+  if (process.platform === 'win32')
+    await page.getByLabel('Shell').selectOption('Windows PowerShell')
+  await create.click()
+  await page.locator('.pty:visible textarea').waitFor({ state: 'attached' })
+  await page.keyboard.type(
+    process.platform === 'win32' ? 'Write-Output (349 * 613)' : 'echo $((349 * 613))',
+  )
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() =>
+    document.querySelector('.pty .xterm-rows')?.textContent.includes(String(349 * 613)),
+  )
+  await create.click()
+  await page.locator('.sessions>div').nth(1).waitFor()
+  await page.getByText('Zum Auftrag').click()
+  await page.getByRole('button', { name: 'Terminal', exact: true }).click()
+  await page.keyboard.type('exit 37')
+  await page.keyboard.press('Enter')
+  await page.getByText(/Exit 37/).waitFor()
+  await page.getByTitle('Sitzung beenden').last().click()
+  await page.getByTitle('Sitzung beenden').first().click()
+  await page.getByText('Lokales Terminal', { exact: true }).waitFor()
+  console.log('PTY OK')
   console.log('Desktop OK')
 } finally {
   await app.close()

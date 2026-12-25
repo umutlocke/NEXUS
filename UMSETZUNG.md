@@ -1,5 +1,15 @@
 # Umsetzungsprotokoll
 
+## Phase 2b.1 · Lokale Terminal-Tabs
+
+**Umsetzung** node-pty für lokale Prozesse, xterm.js mit FitAddon für Anzeige und Größenanpassung. Maximal sechs Tabs mit je 5.000 Zeilen Scrollback, Start im Projektordner, Exitcode und gezieltes Beenden. Erkannt werden an den vorgesehenen Installationsorten PowerShell 7, Windows PowerShell, CMD und Git Bash bzw. Zsh und Bash. Die App startet ohne Benutzerterminal.
+
+**Abnahme** Im Electron-Test zwei Windows-PowerShell-Sitzungen geöffnet, die Ausgabe der Multiplikation 349 × 613 im Terminal geprüft, zum Auftrag und zurück gewechselt, im zweiten Tab Exitcode 37 geprüft und beide Tabs geschlossen. Die Terminaltests verwenden ein eigenes Profil und keine Modellkontingente. Zusätzliche Tests prüfen Eingabegrenzen, ungültige Sitzungen und die Shell-Auswahl.
+
+**Grenzen** Weitere Shells, WSL, geteilte Bereiche, frei wählbare Verzeichnisse, Suche, Wiederaufnahme und macOS sind noch nicht abgenommen oder fehlen. Nächster Schritt ist die Live-Anzeige der Anbieterantworten.
+
+**Referenzen** [node-pty](https://github.com/microsoft/node-pty) · [xterm.js](https://xtermjs.org/docs/api/terminal/classes/terminal/) · [Add-ons](https://xtermjs.org/docs/guides/using-addons/) · [Sicherheit](https://xtermjs.org/docs/guides/security/)
+
 ## Phase 2a · Windows-Liveprüfung am 25.12.2026
 
 **Ergebnis** Beide lokalen Anmeldungen erkannt. Im separaten Electron-Profil hat der Test die Aufgabe „13 mal 17“ über die Oberfläche gestartet. Codex lieferte 221. Claude Code lieferte eine nicht leere Review-Antwort. Die Anwendung meldete den Auftrag als abgeschlossen. Der Test hat nach einem vollständigen Neustart alle drei Nachrichten mit ihrem ursprünglichen Wortlaut verglichen. Der Text der Kritik wurde nicht inhaltlich bewertet.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Plus,
@@ -28,6 +28,7 @@ import {
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
 import './style.css'
+const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
 declare global {
   interface Window {
@@ -88,6 +89,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
+  const [terminal, showTerminal] = useState(false)
+  const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const fail = (e: unknown) => warn(String(e))
@@ -125,6 +128,7 @@ function App() {
   const ready = providers[first].ready && (!review || providers[second].ready)
   const enabled = ready && !!prompt.trim() && !busy && !active && !checking
   function open(key: string) {
+    showTerminal(false)
     setMessages([])
     select(key)
     warn('')
@@ -210,8 +214,18 @@ function App() {
             <PanelLeft />
           </button>
           Arbeitsbereich <ChevronRight />
-          <b>{run ? 'Auftrag' : 'Neuer Auftrag'}</b>
+          <b>{terminal ? 'Terminal' : run ? 'Auftrag' : 'Neuer Auftrag'}</b>
           <div className="spacer" />
+          <button
+            className={terminal ? 'selected' : ''}
+            onClick={() => {
+              loadTerminal(true)
+              showTerminal(!terminal)
+            }}
+          >
+            <Terminal />
+            {terminal ? 'Zum Auftrag' : 'Terminal'}
+          </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
             Verbindungen prüfen
@@ -226,7 +240,7 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
-        <section>
+        <section hidden={terminal}>
           <div className="bar">
             {run ? (
               <h3>
@@ -357,6 +371,11 @@ function App() {
             </>
           )}
         </section>
+        {loaded && (
+          <Suspense fallback={<p>Terminal wird geladen …</p>}>
+            <ConsolePanel visible={terminal} />
+          </Suspense>
+        )}
         <footer>
           <i className={active ? 'live' : ''} />
           {active ? names[active] + ' aktiv' : 'Kein aktiver Auftrag'}
@@ -364,10 +383,10 @@ function App() {
           {active && (
             <button className="stop" onClick={() => api.stop().catch(fail)}>
               <Square />
-              Alle stoppen
+              Auftrag stoppen
             </button>
           )}
-          NEXUS 0.1.0
+          NEXUS 0.2.0
         </footer>
       </main>
     </div>

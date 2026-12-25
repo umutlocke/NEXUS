@@ -1,0 +1,83 @@
+[hidden] {
+  display: none !important;
+}
+main {
+  min-height: 0;
+}
+.console {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.tools,
+.sessions,
+.sessions > div {
+  display: flex;
+  align-items: center;
+}
+.tools {
+  padding: 14px 18px;
+  gap: 12px;
+}
+.tools .new {
+  padding: 9px 12px;
+  flex-shrink: 0;
+}
+.tools select {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.tools small {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+.sessions {
+  overflow-x: auto;
+  background: var(--side);
+  border-block: 1px solid var(--line);
+}
+.sessions > div {
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+}
+.sessions button {
+  height: 38px;
+  border-radius: 0;
+}
+.console .hint,
+.shellNote {
+  padding: 10px 18px;
+  overflow-wrap: anywhere;
+}
+.pty {
+  background: #0d0e12;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  padding: 12px;
+}
+.pty .xterm {
+  height: 100%;
+}
+.emptyTerm {
+  text-align: center;
+  color: var(--muted);
+  margin: auto;
+  line-height: 1.75;
+}
+.emptyTerm svg {
+  color: var(--accent);
+}
+.emptyTerm h2 {
+  color: var(--ink);
+  margin: 8px;
+}

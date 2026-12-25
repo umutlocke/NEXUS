@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**Phase 2b.1** Lokale Terminal-Tabs und PowerShell-Abnahme unter Windows abgeschlossen. Streaming und Sitzungsfortsetzung sind getrennte Arbeitsschritte.
+
 **Stand 25.12.2026** Der erste Windows-Review mit echten Anbietern und anschließendem Neustart ist bestanden. Der Live-Abbruch und die Abnahme unter macOS sind noch offen.
 
 | Phase | Ergebnis und Abnahmekriterium |

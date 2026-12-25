@@ -1,6 +1,15 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Bridge } from '../shared/api'
+import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  shells: () => ipcRenderer.invoke('shells'),
+  terminal: (action) => ipcRenderer.invoke('terminal', action),
+  listen(fn) {
+    const handler = (_: unknown, event: TerminalEvent) => fn(event)
+    ipcRenderer.on('terminal-output', handler)
+    return () => {
+      ipcRenderer.off('terminal-output', handler)
+    }
+  },
   snapshot: () => ipcRenderer.invoke('snapshot'),
   refresh: () => ipcRenderer.invoke('refresh'),
   messages: (id) => ipcRenderer.invoke('messages', id),

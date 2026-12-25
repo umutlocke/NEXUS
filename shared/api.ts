@@ -19,7 +19,23 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
 export type Snapshot = { runs: Run[]; active: Provider | null; providers: Record<Provider, Status> }
+export const terminalAction = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('open'), id: z.uuid(), shell: z.string().min(1).max(40) }),
+  z.strictObject({ type: z.literal('write'), id: z.uuid(), data: z.string().min(1).max(65536) }),
+  z.strictObject({
+    type: z.literal('resize'),
+    id: z.uuid(),
+    cols: z.int().min(2).max(500),
+    rows: z.int().min(1).max(250),
+  }),
+  z.strictObject({ type: z.literal('close'), id: z.uuid() }),
+])
+export type TerminalAction = z.infer<typeof terminalAction>
+export type TerminalEvent = { id: string; data: string } | { id: string; exitCode: number }
 export interface Bridge {
+  shells(): Promise<{ names: string[]; cwd: string }>
+  terminal(action: TerminalAction): Promise<void>
+  listen(fn: (event: TerminalEvent) => void): () => void
   snapshot(): Promise<Snapshot>
   messages(id: string): Promise<Message[]>
   refresh(): Promise<void>

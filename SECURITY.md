@@ -1,6 +1,8 @@
 # Sicherheitsgrenzen
 
-- Der Renderer erhält weder Node-Zugriff noch eine freie IPC- oder Shell-Schnittstelle. Navigation und neue Fenster sperren. Eingaben an der Prozessgrenze validieren.
+- Der Renderer erhält keinen direkten Node-Zugriff. Navigation und neue Fenster sind gesperrt. Der Hauptprozess prüft Absender, Hauptframe und IPC-Daten. Für xterm.js sind Inline-Stile zugelassen. Skripte bleiben auf lokale Ressourcen beschränkt.
+- Das Benutzerterminal erlaubt über seine Eingabe beliebige lokale Befehle mit den Rechten und Umgebungsvariablen des Benutzers. Ein kompromittierter Renderer wäre damit kritisch. Die Shell-Auswahl und das feste Startverzeichnis begrenzen ausschließlich den Start, nicht die anschließenden Befehle. CLI-Ausgaben werden nur als Text dargestellt. Der Orchestrator erhält keine Terminalfunktionen.
+- Das Tab-Limit beträgt sechs. Beim Schließen der App werden die verwalteten PTYs beendet. Eigenständig abgekoppelte Prozesse können weiterlaufen. „Auftrag stoppen“ betrifft nur den laufenden KI-Auftrag. NEXUS zeichnet Terminaldaten nicht in der SQLite-Historie auf. Die Shell selbst kann Befehle speichern.
 - Nur vertrauenswürdige lokale CLI-Installationen verwenden. Authentifizierung bleibt in der CLI. Keine Cookies, Tokens oder Zugangsdaten in der NEXUS-Datenbank.
 - Jeder Auftrag erfordert eine bewusste Benutzeraktion. Im Review geht der Auftrag an beide Anbieter und der Entwurf an den zweiten. Kontingente und Vertragsbedingungen der Konten gelten. Kein automatischer Wechsel auf API-Abrechnung.
 - Die erste Stufe ist für Textaufträge vorgesehen. Ein separates Arbeitsverzeichnis und schreibgeschützte Ausführung ersetzen keine vollständige Betriebssystem-Isolation. Codex kann lokal lesbare Daten erreichen. Keine vertraulichen Daten oder fremden, ungeprüften Anweisungen verwenden.
