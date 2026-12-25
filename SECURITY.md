@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 6a
+
+Die Graph-IPC akzeptiert keine Parameter. Sie liest gespeicherte Inhalte, verändert keine Zustellungen und liefert keine Rollenanweisungen oder CLI-Rohdaten. Neue Teilergebnisse bleiben im lokalen Aufgabenverlauf auch nach erneutem Start erhalten.
+
 ## 5f
 
 Nur der Hauptprozess schreibt Checkpoints. Vor der Fortsetzung prüft er Version, Voraussetzungen, Besetzung, Rechte und Restbudget erneut. Die Wiederherstellung startet keinen Modellaufruf. Der globale Stopp beendet den Lauf ohne Fortsetzung.

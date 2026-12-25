@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 6a · Graphdaten aus lokalen Ereignissen ableiten
+
+Die lesende Graphabfrage trennt aktuelle Zuordnungen von datierten Ereignissen. Sie verbindet gespeicherte Adressaten, Direktaufträge, Reviewstarts, Aufgaben und Entscheidungen über IDs. Neue Aufgabeneinträge enthalten Status, Titel, Zähler und bei Agentenschritten das beteiligte Profil. Für frühere Reviews ohne Startzeit dient eine vorliegende Antwort als Beleg und der Entwurfszeitpunkt als Näherung.
+
 ## 5f · Aufgaben pausieren und vom Checkpoint fortsetzen
 
 Jeder Schritt speichert die bisherige Ausgabe, Besetzung und Zähler in SQLite. Pausieren und reguläres Schließen beenden den aktiven Aufruf. Ein verwaister Checkpoint wird beim Öffnen als pausiert markiert. Bei unklarem Prozessende zählt die Zeit bis zum nächsten Öffnen vorsorglich mit, Token und USD bleiben unbekannt. Die Fortsetzung überspringt gespeicherte Antworten.

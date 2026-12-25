@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 6a · Graphdaten aus lokalen Ereignissen ableiten
+
+Auf 59a4080 aufgesetzt. core/graph.ts trennt Ereignisse und Struktur. Die SQLite-Zeilen wurden auf gelesene Felder typisiert. Die Testkette verwendete zunächst 20 Sekunden, nach Korrektur auf das zulässige Minimum von 30 Sekunden war der Lauf grün. Zustellungen, Reviewbeginn und Entscheidungen mit IDs geprüft. Weiter mit 6b.
+
 ## 5f · Aufgaben pausieren und vom Checkpoint fortsetzen
 
 Ausgangspunkt war 685b237. Getestet wurden Pause während einer Anfrage, Wiederaufnahme nach Neuladen, Wiederherstellung nach simuliertem Prozessverlust, geänderte Rechte und Budgeterhöhung. Alle 75 Tests und die drei Windows-Prüfungen waren erfolgreich. Für den Boardtest kamen ausschließlich Testantworten zum Einsatz. Der nächste Schritt ist Phase 6. Für die Graphansicht zuerst Ereignisse strukturiert mit Profil- und Aufgaben-IDs verknüpfen. Ein Replay darf keine Anbieter aufrufen.

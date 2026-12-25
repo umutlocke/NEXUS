@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**6a** Graphdaten aus lokalen Ereignissen ableiten umgesetzt. 6b ergänzt die interaktive Graphansicht.
+
 **5f** Aufgaben pausieren und vom Checkpoint fortsetzen umgesetzt. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.
 
 **5e** Agentenergebnisse freigeben und Rückfragen klären umgesetzt. 5f ergänzt Checkpoints.

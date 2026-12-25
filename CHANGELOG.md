@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.0 · 6a
+
+Graphdaten aus lokalen Ereignissen ableiten. Build und 78 Tests bestanden. Alte Aufgabeneinträge ohne Profil-ID bleiben ohne Personenzuordnung. 6b ergänzt die interaktive Graphansicht.
+
 ## 0.5.5 · 5f
 
 Aufgaben pausieren und vom Checkpoint fortsetzen. Build, 75 Tests sowie Board-, Chat- und Desktop-Test mit zwei PowerShell-Tabs unter Windows bestanden. Der unterbrochene Schritt kann erneut Kontingent verbrauchen. Die Abnahme mit echten Anbietern für Phase 5 und macOS bleibt offen. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.
