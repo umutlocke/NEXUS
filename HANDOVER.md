@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta D1 · Berichte auf zwei Rechnern vergleichen
+
+Ausgehend von c5e70d2, Vergleichslogik in 8872817. Die Oberfläche erlaubt den Vergleich der lokalen Liste mit einer Datei oder zweier älterer Exporte. Die Probe unter Windows nutzte künstliche Berichte und kontrollierte auch die Rückkehr zur unveränderten Testliste. Als Nächstes sollen einzelne Abweichungen für die Gegenprobe aufbereitet werden.
+
 ## Beta C · Interne Beta 0.9.0-beta.1
 
 Beide Tester können mit der [Beta-Anleitung](BETA.md) beginnen. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) gehört zu 1816917. Die späteren Änderungen ergänzen nur Test und Dokumentation.

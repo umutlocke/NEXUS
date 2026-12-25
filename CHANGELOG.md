@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D1 · Berichte auf zwei Rechnern vergleichen
+
+Im Beta-Dialog lassen sich zwei Markdown-Berichte lokal vergleichen. Filter zeigen abweichende Bewertungen, Fehler und Blockaden. Der Vergleich verändert die eigene Liste nicht.
+
 ## Beta D1 · Zwischenstand zum Berichtsvergleich
 
 Der lokale Vergleich erkennt Fehler, Blockaden und offene Prüfungen. Beide Seiten müssen denselben Punkt bestanden haben, damit er gemeinsam als bestanden zählt. Nur künstliche Berichte wurden getestet.

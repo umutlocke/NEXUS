@@ -60,6 +60,43 @@ try {
   assert.match(download.blob, /^blob:/)
   assert.equal(download.text, preview)
   await click('Zur Testliste')
+  await click('Berichte vergleichen')
+  const upload = (side, text) =>
+    panel.locator('input[aria-label="Datei ' + side + '"]').setInputFiles({
+      name: 'Privater Name.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from(text),
+    })
+  const second = preview.replace(
+    '| Wissen und Suche | Fehler |',
+    '| Wissen und Suche | Bestanden |',
+  )
+  await upload('B', second)
+  const table = panel.getByRole('table')
+  await table.getByText('Wissen und Suche').waitFor()
+  assert.equal(await table.locator('tbody tr').count(), 11)
+  assert.equal(await table.locator('tbody th').first().textContent(), 'Wissen und Suche')
+  await panel.getByText('1 von 11 gemeinsam bestanden').waitFor()
+  if (process.env.BETA_COMPARE) await page.screenshot({ path: process.env.BETA_COMPARE })
+  await click('Abweichungen · 1')
+  assert.equal(await table.locator('tbody tr').count(), 1)
+  await click('Fehler und Blockaden · 2')
+  assert.equal(await table.locator('tbody tr').count(), 2)
+  await upload('B', second + 'VERTRAULICH')
+  await panel.getByRole('alert').waitFor()
+  assert.equal(await table.count(), 0)
+  assert.doesNotMatch(await panel.innerText(), /VERTRAULICH|Privater Name/)
+  const older = preview.replace(/^\d+\.\d+\.\d+[^ ]*/m, '0.8.0')
+  await upload('B', older)
+  await panel.getByText(/Unterschiedliche Versionen/).waitFor()
+  await upload('A', older)
+  await panel.getByText(/Beide Berichte sind identisch/).waitFor()
+  await click('Abweichungen · 0')
+  await panel.getByText(/Keine Treffer/).waitFor()
+  await click('Lokale Liste')
+  await panel.getByText(/Unterschiedliche Versionen/).waitFor()
+  await click('Zur Testliste')
+  await panel.getByText('3 von 11 bewertet').waitFor()
   await panel.getByLabel('Wissen und Suche').selectOption('Offen')
   await panel.getByText('2 von 11 bewertet').waitFor()
   await click('Beta-Test schließen')

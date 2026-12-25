@@ -24,6 +24,15 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 **Bewertet** umfasst auch Fehler und blockierte Prüfungen. Eine volle Leiste ist keine Produktfreigabe. Datenverlust, ungewollte Übermittlung oder nicht stoppbare Aufträge sofort als Blocker behandeln und die betroffene Funktion bis zur Klärung nicht weiter einsetzen.
 
+## Berichte in NEXUS vergleichen
+
+Ab Beta 2 im Dialog **Beta-Test → Berichte vergleichen** öffnen. A zeigt zunächst die lokale Liste. Über **Bericht B laden** den unveränderten Markdown-Export des zweiten Rechners auswählen. Um zwei ältere Berichte miteinander zu vergleichen, auch **Bericht A laden** verwenden. Das funktioniert bereits für zwei unveränderte Exporte aus Beta 1.
+
+- Beide Dateien müssen dieselbe Version und Startart haben. Betriebssystem und Prozessor dürfen unterschiedlich sein. Grenze pro Datei sind 16 KiB.
+- **Abweichungen** zeigt nur unterschiedliche Bewertungen. **Fehler und Blockaden** enthält auch übereinstimmende Probleme. Gemeinsam bestanden ist ein Punkt nur mit zwei positiven Bewertungen.
+- Bei identischen Dateien die Herkunft prüfen. Die Berichte enthalten keine Rechner- oder Benutzerkennung. NEXUS kann daher keine zwei unabhängigen Tests bestätigen.
+- **Lokale Liste** stellt A wieder auf die eigenen Bewertungen. Beim Verlassen des Vergleichs werden geladene Berichte verworfen. Die eigene Liste bleibt unverändert.
+
 ## Automatischer Durchlauf für Entwickler
 
 Im Projektordner in einer externen PowerShell bei geschlossener App ausführen. Unter macOS für die ersten Befehle `npm` verwenden.

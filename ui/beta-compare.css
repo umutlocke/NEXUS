@@ -1,0 +1,89 @@
+.betaSources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.betaSource {
+  background: var(--side);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.betaSource span {
+  color: var(--accent);
+  background: var(--wash);
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 3px 6px;
+  margin-left: 4px;
+}
+.betaSource small {
+  display: block;
+  margin: 9px 0 12px;
+  font-size: 12px;
+}
+.betaSource > div,
+.betaFilters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.betaSource button:first-child {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.betaPanel .betaEmpty {
+  text-align: center;
+  margin: 32px auto;
+  max-width: 440px;
+}
+.betaEmpty > svg {
+  color: var(--accent);
+  height: 30px;
+  width: 30px;
+}
+.betaEmpty h3 {
+  margin: 8px 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+.betaFilters {
+  margin: 15px 0 10px;
+}
+.betaFilters button {
+  font-size: 12px;
+  color: var(--muted);
+}
+.betaFilters [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--wash);
+}
+.betaResults table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.betaResults th,
+.betaResults td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.betaResults thead {
+  color: var(--muted);
+  background: var(--side);
+}
+.betaResults td {
+  color: var(--tone, var(--muted));
+}
+.betaPanel .compareBody p[role='alert'],
+.betaResults p[role='status'] {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.betaBottom > button + small {
+  margin-left: auto;
+}

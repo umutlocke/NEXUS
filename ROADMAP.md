@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta D1 · Berichte auf zwei Rechnern vergleichen
+
+D1 ist technisch geprüft. D2 ergänzt die nächsten Prüfschritte und lokale Entwürfe für einzelne Fehlermeldungen. Die manuelle Gegenprobe durch beide Tester bleibt ausstehend.
+
 ## Beta D1 · Zwischenstand zum Berichtsvergleich
 
 Ausgangspunkt c5e70d2. Bei der Bestandsaufnahme lagen keine Issues oder ausgefüllten Testberichte im Repository vor. Beta D1 ergänzt den Vergleich der beiden manuellen Testlisten. D2 bereitet die Gegenprobe und Fehlerberichte vor. D3 prüft den Versionswechsel und die Pakete der zweiten Beta. Die tatsächliche Erprobung auf beiden Rechnern bleibt offen.

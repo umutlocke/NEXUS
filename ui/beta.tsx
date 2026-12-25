@@ -13,11 +13,13 @@ import {
   type Results,
 } from '../shared/beta'
 import './beta.css'
+import { BetaCompare } from './beta-compare'
 
 export function Beta({ build, close }: { build: Build; close: () => void }) {
   const key = 'nexus.beta.v1.' + identify(build)
   const modal = useRef<HTMLDialogElement>(null)
   const [preview, show] = useState(false)
+  const [comparing, compare] = useState(false)
   const [state, set] = useState<{ saved: Results; warning: string }>(() => {
     try {
       return { saved: readChecks(localStorage.getItem(key)), warning: '' }
@@ -58,7 +60,9 @@ export function Beta({ build, close }: { build: Build; close: () => void }) {
       <div className="betaTop">
         <ClipboardCheck aria-hidden="true" />
         <div>
-          <h2 id="beta-title">{preview ? 'Bericht prüfen' : 'Beta-Test'}</h2>
+          <h2 id="beta-title">
+            {comparing ? 'Berichte vergleichen' : preview ? 'Bericht prüfen' : 'Beta-Test'}
+          </h2>
           <small>{identify(build)}</small>
         </div>
         <button aria-label="Beta-Test schließen" onClick={() => modal.current?.close()}>
@@ -66,89 +70,97 @@ export function Beta({ build, close }: { build: Build; close: () => void }) {
         </button>
       </div>
       {state.warning && <p role="alert">{state.warning}</p>}
-      {preview ? (
-        <div className="betaBody">
-          <p>
-            Diese Vorschau entspricht der Markdown-Datei. Du entscheidest, mit wem du sie teilst.
-          </p>
-          <pre>{text}</pre>
-        </div>
+      {comparing ? (
+        <BetaCompare text={text} back={() => compare(false)} />
       ) : (
         <>
-          <div className="betaMeter">
-            <div aria-live="polite">
-              <b>
-                {evaluated} von {checks.length} bewertet
-              </b>
-              <span>{counts.Bestanden} bestanden</span>
-              <span>{counts.Fehler} Fehler</span>
-              <span>{counts.Blockiert} blockiert</span>
+          {preview ? (
+            <div className="betaBody">
+              <p>
+                Diese Vorschau entspricht der Markdown-Datei. Du entscheidest, mit wem du sie
+                teilst.
+              </p>
+              <pre>{text}</pre>
             </div>
-            <div className="betaSegments" aria-hidden="true">
-              {checks.map(([id]) => (
-                <i key={id} data-result={state.saved[id]} />
-              ))}
-            </div>
-          </div>
-          <div className="betaBody">
-            <p>
-              Teste mit Beispieldaten. Wähle „Blockiert“, wenn eine Voraussetzung fehlt. Deine
-              Bewertungen bleiben auf diesem Rechner.
-            </p>
-            {[false, true].map((online) => (
-              <div key={String(online)}>
-                <h3>
-                  {online
-                    ? 'Mit Modellaufrufen · kann Kontingent verbrauchen'
-                    : 'Ohne Modellaufrufe'}
-                </h3>
-                {checks
-                  .filter((row) => !!row[3] === online)
-                  .map(([id, title, help]) => (
-                    <label key={id}>
-                      <div>
-                        <b>{title}</b>
-                        <small>{help}</small>
-                      </div>
-                      <select
-                        aria-label={title}
-                        value={state.saved[id] ?? 'Offen'}
-                        data-result={state.saved[id]}
-                        onChange={(e) => change(id, e.target.value as Result)}
-                      >
-                        {choices.map((option) => (
-                          <option key={option}>{option}</option>
-                        ))}
-                      </select>
-                    </label>
+          ) : (
+            <>
+              <div className="betaMeter">
+                <div aria-live="polite">
+                  <b>
+                    {evaluated} von {checks.length} bewertet
+                  </b>
+                  <span>{counts.Bestanden} bestanden</span>
+                  <span>{counts.Fehler} Fehler</span>
+                  <span>{counts.Blockiert} blockiert</span>
+                </div>
+                <div className="betaSegments" aria-hidden="true">
+                  {checks.map(([id]) => (
+                    <i key={id} data-result={state.saved[id]} />
                   ))}
+                </div>
               </div>
-            ))}
+              <div className="betaBody">
+                <p>
+                  Teste mit Beispieldaten. Wähle „Blockiert“, wenn eine Voraussetzung fehlt. Deine
+                  Bewertungen bleiben auf diesem Rechner.
+                </p>
+                {[false, true].map((online) => (
+                  <div key={String(online)}>
+                    <h3>
+                      {online
+                        ? 'Mit Modellaufrufen · kann Kontingent verbrauchen'
+                        : 'Ohne Modellaufrufe'}
+                    </h3>
+                    {checks
+                      .filter((row) => !!row[3] === online)
+                      .map(([id, title, help]) => (
+                        <label key={id}>
+                          <div>
+                            <b>{title}</b>
+                            <small>{help}</small>
+                          </div>
+                          <select
+                            aria-label={title}
+                            value={state.saved[id] ?? 'Offen'}
+                            data-result={state.saved[id]}
+                            onChange={(e) => change(id, e.target.value as Result)}
+                          >
+                            {choices.map((option) => (
+                              <option key={option}>{option}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="betaBottom">
+            {preview ? (
+              <button onClick={() => show(false)}>
+                <ArrowLeft />
+                Zur Testliste
+              </button>
+            ) : (
+              <small>
+                <LockKeyhole size={14} /> Nur lokal
+              </small>
+            )}
+            {!preview && <button onClick={() => compare(true)}>Berichte vergleichen</button>}
+            {preview ? (
+              <button className="primary" onClick={download}>
+                <Download />
+                Bericht speichern
+              </button>
+            ) : (
+              <button className="primary" onClick={() => show(true)}>
+                Bericht ansehen
+              </button>
+            )}
           </div>
         </>
       )}
-      <div className="betaBottom">
-        {preview ? (
-          <button onClick={() => show(false)}>
-            <ArrowLeft />
-            Zur Testliste
-          </button>
-        ) : (
-          <small>
-            <LockKeyhole size={14} /> Kein automatischer Versand
-          </small>
-        )}
-        {preview ? (
-          <button className="primary" onClick={download}>
-            <Download />
-            Bericht speichern
-          </button>
-        ) : (
-          <button className="primary" onClick={() => show(true)}>
-            Bericht ansehen
-          </button>
-        )}
-      </div>
     </dialog>
   )
 }

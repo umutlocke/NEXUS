@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D1 · Berichte auf zwei Rechnern vergleichen
+
+Build, 108 Tests und die Windows-Probe mit `node tests/beta-ui.mjs` bestanden. Im Test ersetzte eine ungültige Datei ein zuvor gültiges Ergebnis. Der Vergleich verschwand, ohne Dateiname oder Rohdaten anzuzeigen. Identische Eingaben, Filter und Versionskonflikte wurden ebenfalls geprüft. Keine echten Nutzerberichte verfügbar.
+
 ## Beta D1 · Zwischenstand zum Berichtsvergleich
 
 Markdown-Exporte aus der ersten Beta werden als Daten mit festem Aufbau gelesen. Sechs Vergleichstests prüfen unter anderem alle 16 Kombinationen von Einzelurteilen, gesperrte Mischvergleiche und die Warnung bei identischen Berichten. Build und vollständiger Testlauf vor dem Commit. Die Oberfläche folgt im nächsten Schritt.
