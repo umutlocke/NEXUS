@@ -1,0 +1,110 @@
+import type { History } from './history'
+import type { Invoke } from './harness'
+import type { Provider, Policy } from '../shared/api'
+import { rules } from '../shared/api'
+import { plan, type Action, type Steps } from '../shared/plan'
+import type { Task } from '../shared/tasks'
+
+export class TaskRunner {
+  active: Provider | null = null
+  id = ''
+  private controller?: AbortController
+  constructor(
+    private db: History,
+    private invoke: Invoke,
+    private notify: () => void,
+    private approve: (items: string[]) => boolean,
+    private ready: (p: Provider) => boolean,
+  ) {}
+  stop() {
+    this.controller?.abort()
+  }
+  async start(action: Action) {
+    if (this.active) throw Error('Auftrag läuft.')
+    const task = this.db.tasks.get(action.id)
+    if (task.version !== action.version || ['Abgeschlossen', 'Abgebrochen'].includes(task.state))
+      throw Error('Karte erneut öffnen oder neu planen.')
+    const steps = plan(task, this.db.team.list(), this.ready)
+    if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
+    const questions = new Set<string>()
+    for (const { agent, role } of steps) {
+      const requireRight = (key: keyof Policy) => {
+        if (role.policy[key] === 'deny') throw Error(agent.name + ' · gesperrt · ' + rules[key])
+        if (role.policy[key] === 'ask') questions.add(agent.name + ' · ' + rules[key])
+      }
+      requireRight('online')
+    }
+    if (questions.size && !this.approve([...questions])) throw Error('Freigabe abgelehnt.')
+    this.id = task.id
+    this.controller = new AbortController()
+    this.active = steps[0].agent.provider
+    try {
+      await this.execute(task, steps, this.controller.signal)
+    } finally {
+      this.controller = undefined
+      this.active = null
+      this.id = ''
+      this.notify()
+    }
+  }
+  private async execute(task: Task, steps: Steps, signal: AbortSignal) {
+    const save = (change: Partial<Task>, message: string) => {
+      task = this.db.tasks.record({ ...task, ...change }, message)
+      this.notify()
+    }
+    save(
+      { state: 'In Bearbeitung', accepted: false, result: '', progress: 0, outputs: [] },
+      'Vom Benutzer gestartet · ' + steps.map((s) => s.agent.name).join(' → '),
+    )
+    try {
+      for (const [i, { agent, role, line }] of steps.entries()) {
+        signal.throwIfAborted()
+        this.active = agent.provider
+        save(
+          { state: 'Wartet auf Agent' },
+          'Schritt ' +
+            (i + 1) +
+            ' · ' +
+            agent.name +
+            ' · ' +
+            role.name +
+            ' · ' +
+            agent.provider +
+            ' ' +
+            agent.model,
+        )
+        const prompt = JSON.stringify({
+          name: agent.name,
+          position: role.name,
+          hinweise: agent.instructions,
+          auftrag: task.title,
+          beschreibung: task.description,
+          kriterien: task.criteria,
+          schritt: line,
+        })
+        const text = await this.invoke(agent.provider, prompt, signal, () => {}, agent.model)
+        signal.throwIfAborted()
+        if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
+        const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
+        const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
+        save(
+          {
+            outputs,
+            result:
+              result.length > 48000
+                ? result.slice(0, 47960) + '\n… Volltext unter Teilergebnisse'
+                : result,
+            progress: Math.floor((95 * (i + 1)) / steps.length),
+          },
+          agent.name + ' hat geantwortet.',
+        )
+      }
+      save({ state: 'Wartet auf Benutzer' }, 'Ergebnis zur Abnahme bereit.')
+    } catch (e) {
+      save(
+        { state: signal.aborted ? 'Abgebrochen' : 'Blockiert' },
+        signal.aborted ? 'Gestoppt' : e instanceof Error ? e.message.slice(0, 300) : 'Fehler',
+      )
+    }
+  }
+}

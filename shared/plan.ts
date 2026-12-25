@@ -1,0 +1,43 @@
+import { z } from 'zod'
+import type { Team, Provider } from './api'
+import type { Form } from './tasks'
+export const taskAction = z.strictObject({
+  id: z.uuid(),
+  version: z.int().positive(),
+  type: z.enum(['start']),
+  plan: z.string().max(80000),
+})
+export type Action = z.infer<typeof taskAction>
+const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))
+export function plan(t: Form, team: Team, ready: (p: Provider) => boolean) {
+  const lines = t.subtasks
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (lines.length > 8) throw Error('Maximal acht Unteraufgaben pro Lauf.')
+  if (!lines.length) lines.push(t.title)
+  const pool = team.agents.flatMap((agent) => {
+    const role = team.positions.find((r) => r.id === agent.position)
+    return role &&
+      role.policy.online !== 'deny' &&
+      agent.state === 'active' &&
+      ready(agent.provider)
+      ? [{ agent, role }]
+      : []
+  })
+  const steps = lines.map((line) => {
+    const terms = words(line + ' ' + t.title + ' ' + t.description)
+    const ranked = pool
+      .filter((x) => !t.owner || x.agent.id === t.owner)
+      .map((x) => {
+        const tokens = words([x.agent.name, x.role.name, x.agent.instructions].join(' '))
+        return { ...x, score: [...tokens].filter((w) => terms.has(w)).length }
+      })
+      .sort((a, b) => b.score - a.score)
+    if (!ranked.length) throw Error('Kein einsatzbereites Profil mit Online-Recht.')
+    const { agent, role } = ranked[0]
+    return { agent, role, line }
+  })
+  return steps
+}
+export type Steps = ReturnType<typeof plan>

@@ -14,6 +14,8 @@ import { chatInput, roomInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask } from '../shared/tasks'
 
+import { TaskRunner } from './runner'
+import { taskAction } from '../shared/plan'
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.whenReady().then(async () => {
@@ -52,7 +54,7 @@ else
     let quitting = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')
-      if (quitting && !harness.active && !chat.active) win.close()
+      if (quitting && !harness.active && !chat.active && !runner.active) win.close()
     }
     const approve = (details: string[]) =>
       dialog.showMessageBoxSync(win, {
@@ -73,10 +75,18 @@ else
       approve,
       (p) => providers[p].ready,
     )
-    const active = () => harness.active ?? chat.active
+    const runner = new TaskRunner(
+      history,
+      provider.invoke.bind(provider),
+      notify,
+      approve,
+      (p) => providers[p].ready,
+    )
+    const active = () => harness.active ?? chat.active ?? runner.active
     const stop = () => {
       harness.stop()
       chat.stop()
+      runner.stop()
     }
     let checking = false
     async function refresh() {
@@ -117,9 +127,14 @@ else
     win.webContents.on('render-process-gone', () => terminals.dispose())
     handle('tasks', z.undefined(), () => history.tasks.list())
     handle('save-task', saveTask, (data) => {
+      if (runner.active) throw Error('Aufgabenlauf aktiv.')
       const saved = history.tasks.save(data)
       notify()
       return saved
+    })
+    handle('run-task', taskAction, (action) => {
+      if (active()) throw Error('Auftrag läuft.')
+      return runner.start(action)
     })
     handle('save-team', teamAction, (action) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -131,6 +146,7 @@ else
       team: history.team.list(),
       runs: history.runs(),
       active: active(),
+      activeTask: runner.id,
       preview: harness.preview,
       providers,
     }))

@@ -35,6 +35,7 @@ export type Save = z.infer<typeof saveTask>
 export type Task = Form & {
   id: string
   version: number
+  outputs?: { id: string; name: string; line: string; text: string }[]
   updated: number
   events: { time: number; text: string }[]
 }
