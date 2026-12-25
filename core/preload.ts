@@ -30,6 +30,13 @@ const api: Bridge = {
   messages: (id) => ipcRenderer.invoke('messages', id),
   start: (input) => ipcRenderer.invoke('start', input),
   stop: () => ipcRenderer.invoke('stop'),
+  onPreview(callback) {
+    const handler = (_: unknown, text: string) => callback(text)
+    ipcRenderer.on('preview', handler)
+    return () => {
+      ipcRenderer.off('preview', handler)
+    }
+  },
   subscribe(callback) {
     const handler = () => callback()
     ipcRenderer.on('changed', handler)

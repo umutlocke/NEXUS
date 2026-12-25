@@ -61,7 +61,7 @@ export class Memory {
     this.db
       .prepare('INSERT INTO revisions VALUES(?,?,?,?)')
       .run(id, version, updated, JSON.stringify(form))
-    this.db.prepare('DELETE FROM note_index WHERE id=?').run(id)
+    if (version > 1) this.db.prepare('DELETE FROM note_index WHERE id=?').run(id)
     this.db
       .prepare('INSERT INTO note_index VALUES(?,?,?,?,?,?)')
       .run(id, form.title, body, summary, source, form.tags.join(' '))

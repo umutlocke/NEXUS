@@ -22,8 +22,19 @@ else
   app.whenReady().then(async () => {
     const base = app.getPath('userData')
     const cwd = join(base, 'cli')
-    mkdirSync(cwd, { recursive: true })
-    const history = new History(join(base, 'nexus.sqlite'))
+    let history: History
+    try {
+      mkdirSync(cwd, { recursive: true })
+      history = new History(join(base, 'nexus.sqlite'))
+    } catch {
+      dialog.showErrorBox(
+        'NEXUS · Speicher nicht verfügbar',
+        'Das lokale Profil konnte nicht geöffnet werden. Prüfe freien Speicherplatz und Schreibrechte. Vor einer Reparatur den Profilordner sichern.\n' +
+          base,
+      )
+      app.quit()
+      return
+    }
     const provider = new Providers(cwd)
     const pending = { version: '', ready: false, label: 'Wird geprüft …' }
     let providers: Snapshot['providers'] = { codex: pending, claude: pending }
@@ -68,7 +79,16 @@ else
         cancelId: 0,
         noLink: true,
       }) === 1
-    const harness = new Harness(history, provider.invoke.bind(provider), notify, approve)
+    const harness = new Harness(
+      history,
+      provider.invoke.bind(provider),
+      notify,
+      approve,
+      (text) => {
+        if (!win.isDestroyed() && !win.webContents.isDestroyed())
+          win.webContents.send('preview', text)
+      },
+    )
     const chat = new Chat(
       history,
       provider.invoke.bind(provider),
@@ -115,7 +135,10 @@ else
           args.length > 1
         )
           throw Error('Ungültiger Aufruf')
-        return fn(shape.parse(args[0]))
+        const parsed = shape.safeParse(args[0])
+        if (!parsed.success)
+          throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
+        return fn(parsed.data)
       })
     }
     const terminals = new Terminals(app.getAppPath(), (event) => {

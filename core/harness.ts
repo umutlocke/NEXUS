@@ -19,6 +19,7 @@ export class Harness {
     private invoke: Invoke,
     private notify: () => void,
     private approve?: (details: string[]) => boolean,
+    private stream?: (text: string) => void,
   ) {}
   start(data: unknown, ready: (p: Provider) => boolean) {
     const input = request.parse(data)
@@ -73,7 +74,8 @@ export class Harness {
               if (!timer)
                 timer = setTimeout(() => {
                   timer = undefined
-                  this.notify()
+                  if (this.stream) this.stream(this.preview)
+                  else this.notify()
                 }, 80)
             },
             agent?.model,
