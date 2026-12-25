@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta C · Paketkandidat 0.9.0-beta.1
+
+Interner Paketkandidat mit dem lokalen Befehl `npm run test:beta`. GitHub Actions führt die beiden zusätzlichen Desktop-Tests ohne Modellaufrufe vor dem Paketbau aus. Die native Paketabnahme folgt.
+
 ## Beta B · Lokale Testliste für zwei Rechner
 
 In der Fußzeile öffnet **Beta-Test** elf manuelle Prüfungen. Eine Vorschau zeigt den lokalen Markdown-Bericht vor dem Speichern. Die GitHub-Vorlage unterstützt die Gegenprobe durch den zweiten Tester.

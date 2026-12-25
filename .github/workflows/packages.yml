@@ -44,6 +44,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:load
+      - run: npm run test:beta
       - run: npm run package:${{ matrix.platform }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

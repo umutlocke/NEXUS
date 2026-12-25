@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta C · Paketkandidat 0.9.0-beta.1
+
+Beide lokalen Windows-Betaproben und die YAML-Prüfung bestanden. Die neue Paketprobe vergleicht Version, System, Prozessorarchitektur und Startart mit dem erwarteten Build. Sie prüft nach dem Neustart den Teststatus, die Berichtsvorschau und die getrennte Notizsuche. Die drei gehosteten Läufe stehen noch aus.
+
 ## Beta B · Lokale Testliste für zwei Rechner
 
 Build, 102 Tests und Windows-UI-Test bestanden. Die neue Testliste speichert pro Version, System, Architektur und Startart getrennt im lokalen Webspeicher. Die Prüfung deckte Neuladen, Escape, das Mindestfenster, einzelne Rücksetzungen, fehlerhaften Speicher und die Übereinstimmung von Markdown-Vorschau und Downloadinhalt ab. Der Test fing den Download vor dem Speichern ab. Eine Testnotiz erschien nicht im Bericht. Die Bewertungen beider Nutzer stehen aus.

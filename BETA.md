@@ -18,12 +18,11 @@ Im Projektordner in einer externen PowerShell bei geschlossener App ausführen. 
 
 ```powershell
 npm.cmd ci
-npm.cmd run build
 npm.cmd test
-node tests/beta-run.mjs
+npm.cmd run test:beta
 ```
 
-Der letzte Befehl startet Electron in einem neuen temporären Profil mit Testadaptern. Er prüft Direktauftrag, Weitergabe des Entwurfs, Stopp eines echten lokalen Testprozesses, Fehleranzeige, neuen Auftrag und Neustart. Nach dem Stopp darf im betroffenen Auftrag nur die Benutzernachricht stehen. Der Neustart darf weder neue Aufträge erzeugen noch bestehende Nachrichten ändern.
+Der letzte Befehl baut NEXUS, prüft den Auftragsablauf mit Testadaptern und öffnet die Berichtsvorschau in einem weiteren temporären Profil. Er prüft Direktauftrag, Weitergabe des Entwurfs, Stopp eines echten lokalen Testprozesses, Fehleranzeige, neuen Auftrag und Neustart. Nach dem Stopp darf im betroffenen Auftrag nur die Benutzernachricht stehen. Der Neustart darf weder neue Aufträge erzeugen noch bestehende Nachrichten ändern.
 
 ## Separate Live-Prüfung mit Kontingent
 
