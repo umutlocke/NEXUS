@@ -1,6 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
+import { validateNames } from '../shared/profiles'
 import {
+  profileImport,
   initialPolicy,
   policy,
   rules,
@@ -60,7 +62,35 @@ export class Roster {
       agents: this.db.prepare('SELECT * FROM agents ORDER BY name COLLATE NOCASE').all(),
     } as Team
   }
-  save(action: TeamAction) {
+  save(action: Extract<TeamAction, { type: 'import-profiles' }>): string[]
+  save(action: Exclude<TeamAction, { type: 'import-profiles' }>): string
+  save(action: TeamAction): string | string[]
+  save(action: TeamAction): string | string[] {
+    if (action.type === 'import-profiles') {
+      const { profiles } = profileImport.parse(action)
+      this.db.exec('BEGIN IMMEDIATE')
+      try {
+        const errors = validateNames(
+          profiles.map((p) => p.name),
+          this.list().agents.map((p) => p.name),
+        )
+        const error = errors.find(Boolean)
+        if (error) throw Error(error)
+        const insert = this.db.prepare(
+          "INSERT INTO agents(id,name,provider,position,instructions,state,model) VALUES(?,?,?,NULL,?,'inactive',?)",
+        )
+        const ids = profiles.map((p) => {
+          const id = randomUUID()
+          insert.run(id, p.name, p.provider, p.instructions, p.model)
+          return id
+        })
+        this.db.exec('COMMIT')
+        return ids
+      } catch (e) {
+        this.db.exec('ROLLBACK')
+        throw e
+      }
+    }
     if (action.type === 'state') {
       const current = this.list().agents.find((a) => a.id === action.id)
       if (!current) throw Error('Profil nicht gefunden.')

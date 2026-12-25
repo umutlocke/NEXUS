@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E1 · Zwischenstand zum Profilaustausch
+
+Das neue Format nexus-profiles-1 transportiert maximal 50 Profile als JSON mit höchstens 768 KiB. Sechs Tests prüfen Datenumfang, Eingabegrenzen, Namen, zurückgewiesene Rechte, die Trennung von alten Wissensfreigaben und ein vollständiges Rollback nach einem simulierten Datenbankfehler. Der UI-Anschluss folgt.
+
 ## Beta D3 · Interne Beta 0.9.0-beta.2
 
 Der [Paketlauf für bfdc324](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) bestand auf Windows x64, macOS arm64 und macOS x64. Neben 112 Tests, Lasttest und beiden Beta-Proben prüfte jedes System die Paketversion nach dem Neustart. Einzelbericht, Einzelfall und Prüfplan wurden in ein temporäres Profil heruntergeladen und mit den jeweiligen Vorschauen verglichen. Alle drei Pakete wurden als Artefakte bereitgestellt.

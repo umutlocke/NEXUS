@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta E1 · Zwischenstand zum Profilaustausch
+
+Der bestehende IPC-Aufruf save-team erhält die Aktion import-profiles. Der Hauptprozess prüft Name, Anbieter, Modell und Hinweise, verwirft weitere Felder und blockiert Änderungen während eines Auftrags. Positionsrechte, Freigaben, Identitäten und Aktivstatus können über diese Aktion nicht vorgegeben werden. Die lokale Dateiauswahl bleibt im Renderer. Das Format ist unverschlüsselter Klartext.
+
 ## Beta D2 · Prüfplan und lokale Fehlerentwürfe
 
 Der Prüfplan und die Einzelentwürfe enthalten ausschließlich validierte Umgebungsangaben, feste Texte, Bewertungen und Platzhalter. Namen der geladenen Dateien werden weder übernommen noch versendet. Es gibt keine automatische Veröffentlichung oder Modellabfrage.

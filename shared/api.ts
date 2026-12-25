@@ -8,7 +8,8 @@ const label = z
   .trim()
   .min(1)
   .max(48)
-  .regex(/^[^\r\n\t]+$/)
+  .regex(/^[^\r\n\t\0]+$/)
+  .refine((value) => !/[\uD800-\uDFFF]/u.test(value))
 export const modelId = z
   .string()
   .trim()
@@ -37,7 +38,24 @@ export const rules = {
 export const lifecycle = z.enum(['active', 'inactive', 'archived'])
 export type Unit = { id: string; name: string; parent: string | null }
 export type Position = { id: string; name: string; unit: string | null; policy: Policy }
+export const profileData = z.strictObject({
+  name: label,
+  provider,
+  instructions: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine((value) => !value.includes('\0')),
+  model: modelId,
+})
+export type ProfileData = z.infer<typeof profileData>
+export const maxProfiles = 50
+export const profileImport = z.strictObject({
+  type: z.literal('import-profiles'),
+  profiles: z.array(profileData).min(1).max(maxProfiles),
+})
 export const teamAction = z.discriminatedUnion('type', [
+  profileImport,
   z.strictObject({
     type: z.literal('unit'),
     id: z.uuid().optional(),
@@ -53,14 +71,10 @@ export const teamAction = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('state'), id: z.uuid(), state: lifecycle }),
   z.strictObject({ type: z.literal('duplicate'), id: z.uuid(), name: label }),
-  z.strictObject({
+  profileData.extend({
     type: z.literal('agent'),
     id: z.uuid().optional(),
-    name: label,
-    provider,
     position: z.uuid().nullable(),
-    instructions: z.string().trim().max(2000),
-    model: modelId,
   }),
 ])
 export type TeamAction = z.infer<typeof teamAction>

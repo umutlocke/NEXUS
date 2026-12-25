@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E1 · Zwischenstand zum Profilaustausch
+
+Der Profilaustausch erhält ein versioniertes Format und eine gemeinsame SQLite-Transaktion. Importierte Profile starten mit neuen IDs, inaktiv und ohne Position.
+
 ## Beta D3 · Interne Beta 0.9.0-beta.2
 
 [Beta 2 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51857770025). Windows x64 und beide Mac-Architekturen bestanden die Paketprüfung. Die neue Version vergleicht zwei Einzelberichte, zeigt Abweichungen und erzeugt lokale Prüfpläne und Entwürfe für einzelne Probleme. Die manuelle Erprobung auf beiden Rechnern steht aus.

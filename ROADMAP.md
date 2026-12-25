@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta E1 · Zwischenstand zum Profilaustausch
+
+Ausgangspunkt 46e1b70. Die Issue-Liste war leer, im Repository lagen nur künstliche Testberichte. Für die gemeinsame Nutzung ergänzen wir zwei offene Punkte aus Abschnitt 4 der Spezifikation. E1 führt den Austausch von Agentenprofilen ein, E2 die bearbeitbaren Positionsvorlagen. E3 prüft die Programme und den Wechsel auf Beta 3. Die beiden persönlichen Testberichte bleiben offen.
+
 ## Beta D3 · Interne Beta 0.9.0-beta.2
 
 Die zweite interne Beta ist technisch geprüft. Für den nächsten Schritt werden die beiden unabhängigen Praxisberichte oder konkrete Fehlermeldungen benötigt. Die Tests dieser Phase verwenden künstliche Daten. Ausstehend sind auch die Live-Abnahme unter macOS sowie Signierung für die Verteilung und Apple-Notarisierung.
