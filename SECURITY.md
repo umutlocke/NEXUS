@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta D1 · Zwischenstand zum Berichtsvergleich
+
+Der lokale Leser akzeptiert höchstens 16 KiB je Datei. Er rekonstruiert den vollständigen Export aus bekannten Feldern und weist abweichenden Inhalt zurück. Es gibt weder Markdown-Ausführung noch einen neuen IPC-Kanal. Bearbeitete Berichte oder andere Formate müssen neu aus NEXUS exportiert werden.
+
 ## Beta B · Lokale Testliste für zwei Rechner
 
 Der lokale Webspeicher enthält nur die Prüfschlüssel und Bewertungen. Das Speichern des Markdown-Berichts verwendet einen lokalen Blob. Es gibt keine automatische Verbindung zu einem Issue-Tracker und keine Erfassung persönlicher Freitexte. Eine manuell eingereichte Fehlermeldung muss vor dem Absenden geprüft werden.

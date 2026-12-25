@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D1 · Zwischenstand zum Berichtsvergleich
+
+Der lokale Vergleich erkennt Fehler, Blockaden und offene Prüfungen. Beide Seiten müssen denselben Punkt bestanden haben, damit er gemeinsam als bestanden zählt. Nur künstliche Berichte wurden getestet.
+
 ## Beta C · Interne Beta 0.9.0-beta.1
 
 [Drei geprüfte Testpakete](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) für Windows x64 und beide Mac-Architekturen verfügbar. Die [Anleitung](BETA.md) enthält den Einstieg für beide Tester. Vor einer öffentlichen Ausgabe fehlen die gemeinsame Praxiserprobung, die Live-Prüfung unter macOS und die Signierung für die Verteilung.

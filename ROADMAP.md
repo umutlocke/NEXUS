@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta D1 · Zwischenstand zum Berichtsvergleich
+
+Ausgangspunkt c5e70d2. Bei der Bestandsaufnahme lagen keine Issues oder ausgefüllten Testberichte im Repository vor. Beta D1 ergänzt den Vergleich der beiden manuellen Testlisten. D2 bereitet die Gegenprobe und Fehlerberichte vor. D3 prüft den Versionswechsel und die Pakete der zweiten Beta. Die tatsächliche Erprobung auf beiden Rechnern bleibt offen.
+
 ## Beta C · Interne Beta 0.9.0-beta.1
 
 Die automatische Beta-Prüfung ist abgeschlossen. Die manuelle Erprobung auf den beiden Rechnern steht aus. Danach anhand beider Berichte Fehler priorisieren und nach einer Korrektur gezielt erneut testen. Zusätzlich ausstehend sind die Live-Abnahme auf macOS, vertrauenswürdige Signaturen und Apple-Notarisierung.

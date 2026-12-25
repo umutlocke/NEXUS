@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D1 · Zwischenstand zum Berichtsvergleich
+
+Markdown-Exporte aus der ersten Beta werden als Daten mit festem Aufbau gelesen. Sechs Vergleichstests prüfen unter anderem alle 16 Kombinationen von Einzelurteilen, gesperrte Mischvergleiche und die Warnung bei identischen Berichten. Build und vollständiger Testlauf vor dem Commit. Die Oberfläche folgt im nächsten Schritt.
+
 ## Beta C · Interne Beta 0.9.0-beta.1
 
 [GitHub Actions](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) hat für 1816917 auf Windows x64 sowie macOS arm64 und x64 alle drei Jobs abgeschlossen. Je Job liefen Installation der Abhängigkeiten, Tests, Lasttest, beide Beta-Proben, Paketbau und Prüfung des installierten bzw. kopierten Programms. Die neue Paketprobe bestätigte nach einem Neustart auch die Bewertung und die Vorschau ohne Notizinhalt. Alle drei Archive wurden hochgeladen.
