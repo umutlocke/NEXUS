@@ -129,6 +129,7 @@ export function modelArgs(model = '') {
   return value ? ['--model', value] : []
 }
 
+import { usage } from './meter'
 export class Providers {
   constructor(private cwd: string) {}
   async probe(p: Provider): Promise<Status> {
@@ -168,6 +169,7 @@ export class Providers {
     signal: AbortSignal,
     publish: (text: string) => void,
     model?: string,
+    report?: (u: import('../shared/tasks').Usage) => void,
   ) {
     const preview = new Preview(p, publish)
     const file = locate(p)
@@ -208,6 +210,7 @@ export class Providers {
     )
     if (code !== 0)
       throw Error(p + ' beendet (Exit ' + code + '). Netzwerk, CLI-Version und Kontingent prüfen.')
+    report?.(usage(p, out))
     return parse(p, out)
   }
 }

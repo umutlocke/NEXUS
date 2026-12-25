@@ -18,6 +18,10 @@ export const taskForm = z.strictObject({
   due: z.union([z.literal(''), z.iso.date()]).default(''),
   depends: z.array(z.uuid()).max(50).default([]),
   reviewer: z.union([z.literal(''), z.uuid()]).default(''),
+  calls: z.int().min(1).max(20).default(9),
+  seconds: z.int().min(1).max(3600).default(600),
+  tokens: z.int().min(0).max(10000000).default(0),
+  usd: z.number().min(0).max(10000).default(0),
   owner: z.union([z.literal(''), z.uuid()]).default(''),
   room: z.union([z.literal(''), z.uuid()]).default(''),
   subtasks: z.string().max(3000).default(''),
@@ -34,9 +38,12 @@ export const saveTask = z.strictObject({
 })
 export type Form = z.infer<typeof taskForm>
 export type Save = z.infer<typeof saveTask>
+export type Usage = { tokens?: number; usd?: number }
+export type Meter = Usage & { calls: number; ms: number }
 export type Task = Form & {
   id: string
   version: number
+  meter?: Meter
   reviewed?: boolean
   outputs?: { id: string; name: string; line: string; text: string }[]
   updated: number

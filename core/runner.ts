@@ -5,6 +5,8 @@ import { rules } from '../shared/api'
 import { plan, type Action, type Steps } from '../shared/plan'
 import type { Task } from '../shared/tasks'
 
+import { empty, charge, limit } from './meter'
+import type { Usage } from '../shared/tasks'
 export class TaskRunner {
   active: Provider | null = null
   id = ''
@@ -27,6 +29,8 @@ export class TaskRunner {
     this.db.tasks.check(task)
     const steps = plan(task, this.db.team.list(), this.ready)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
+    if (task.usd && steps.some((s) => s.agent.provider !== 'claude'))
+      throw Error('USD-Limit erfordert Kostenmeldungen von Claude für jeden Schritt.')
     const questions = new Set<string>()
     for (const { agent, role } of steps) {
       const requireRight = (key: keyof Policy) => {
@@ -58,8 +62,14 @@ export class TaskRunner {
       task = this.db.tasks.record({ ...task, ...change }, message)
       this.notify()
     }
+    const meter = empty()
+    const begin = performance.now()
+    const elapsed = () => (meter.ms = Math.ceil(performance.now() - begin))
+    const timeout = AbortSignal.timeout(task.seconds * 1000)
+    const bounded = AbortSignal.any([signal, timeout])
     save(
       {
+        meter,
         state: 'In Bearbeitung',
         accepted: false,
         reviewed: false,
@@ -72,6 +82,12 @@ export class TaskRunner {
     try {
       for (const [i, { agent, role, line, review }] of steps.entries()) {
         signal.throwIfAborted()
+        elapsed()
+        const exhausted = limit(task, meter)
+        if (exhausted) {
+          save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + exhausted)
+          return
+        }
         this.active = agent.provider
         save(
           { state: review ? 'Im Review' : 'Wartet auf Agent' },
@@ -100,8 +116,26 @@ export class TaskRunner {
           kriterien: task.criteria,
           schritt: line,
         })
-        const text = await this.invoke(agent.provider, prompt, signal, () => {}, agent.model)
-        signal.throwIfAborted()
+        let u: Usage = {},
+          text = ''
+        meter.calls++
+        save({ meter }, 'Aufruf ' + meter.calls + ' von ' + task.calls)
+        try {
+          text = await this.invoke(
+            agent.provider,
+            prompt,
+            bounded,
+            () => {},
+            agent.model,
+            (data) => {
+              u = data
+            },
+          )
+        } finally {
+          charge(meter, u)
+          elapsed()
+        }
+        bounded.throwIfAborted()
         if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
@@ -118,8 +152,17 @@ export class TaskRunner {
           agent.name + ' hat geantwortet.',
         )
       }
-      save({ state: 'Wartet auf Benutzer' }, 'Ergebnis zur Abnahme bereit.')
+      const warning = limit(task, meter)
+      save(
+        { state: 'Wartet auf Benutzer' },
+        'Ergebnis zur Abnahme bereit.' + (warning ? ' · ' + warning : ''),
+      )
     } catch (e) {
+      elapsed()
+      if (timeout.aborted && !signal.aborted) {
+        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · Zeitlimit erreicht')
+        return
+      }
       save(
         { state: signal.aborted ? 'Abgebrochen' : 'Blockiert' },
         signal.aborted ? 'Gestoppt' : e instanceof Error ? e.message.slice(0, 300) : 'Fehler',

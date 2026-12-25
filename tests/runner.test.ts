@@ -113,3 +113,62 @@ it('prüft Review-Rechte vor dem ersten Schritt', async () => {
   await expect(runner.start(action(create({ reviewer: ids[1] })))).rejects.toThrow(/gesperrt/)
   expect(invoke).not.toHaveBeenCalled()
 })
+import { usage, limit, empty } from '../core/meter'
+it('liest Verbrauch ohne doppelte Cache-Zählung und ohne erfundene Kosten', () => {
+  expect(
+    usage(
+      'codex',
+      JSON.stringify({
+        type: 'turn.completed',
+        usage: { input_tokens: 10, cached_input_tokens: 8, output_tokens: 3 },
+      }),
+    ),
+  ).toEqual({ tokens: 13 })
+  expect(
+    usage(
+      'claude',
+      JSON.stringify({
+        type: 'result',
+        usage: {
+          input_tokens: 1,
+          output_tokens: 2,
+          cache_creation_input_tokens: 5,
+          cache_read_input_tokens: 4,
+        },
+        total_cost_usd: 0.03,
+      }),
+    ),
+  ).toEqual({ tokens: 12, usd: 0.03 })
+  expect(usage('claude', 'kaputt')).toEqual({})
+  const { create } = setup()
+  expect(limit(create({ usd: 1 }), { ...empty(), usd: 1 })).toMatch(/Kostenlimit/)
+})
+it.each([{ tokens: 10 }, { calls: 1 }])(
+  'pausiert vor dem nächsten Schritt bei %o',
+  async (bounds) => {
+    const { runner, action, create } = setup(async (_p, _q, _s, _f, _m, report) => {
+      report?.({ tokens: 11 })
+      return 'Text'
+    })
+    const a = action(create(bounds))
+    await runner.start(a)
+    expect(db.tasks.get(a.id).meter).toMatchObject({ calls: 1, tokens: 11 })
+    expect(db.tasks.get(a.id).events.at(-1)?.text).toMatch(/Pausiert/)
+  },
+)
+it('blockiert nicht messbare Kosten und pausiert bei fehlenden Tokenwerten', async () => {
+  const { runner, action, create } = setup()
+  await expect(runner.start(action(create({ usd: 1 })))).rejects.toThrow(/Claude/)
+  const a = action(create({ tokens: 100 }))
+  await runner.start(a)
+  expect(db.tasks.get(a.id).events.at(-1)?.text).toMatch(/unbekannt/)
+})
+it('bricht einen laufenden Prozess am Zeitlimit ab', async () => {
+  const { runner, action, create } = setup(
+    async (_p, _q, s) =>
+      new Promise((_, reject) => s.addEventListener('abort', () => reject(Error('timeout')))),
+  )
+  const a = action(create({ seconds: 1 }))
+  await runner.start(a)
+  expect(db.tasks.get(a.id).events.at(-1)?.text).toMatch(/Zeitlimit/)
+})

@@ -7,6 +7,7 @@ export type Invoke = (
   signal: AbortSignal,
   publish: (text: string) => void,
   model?: string,
+  report?: (u: import('../shared/tasks').Usage) => void,
 ) => Promise<string>
 
 export class Harness {
