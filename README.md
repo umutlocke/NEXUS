@@ -12,7 +12,29 @@ Lokaler Desktop-Arbeitsplatz für nachvollziehbare KI-Aufträge. Erster Meilenst
 - [Sicherheitsgrenzen](SECURITY.md)
 - [Änderungen](CHANGELOG.md)
 
-## Entwicklungsstart
+## So öffnest du NEXUS unter Windows
+
+1. Öffne den Ordner **NEXUS** im Explorer. Dort liegen diese Anleitung und **NEXUS.cmd**.
+2. Doppelklicke auf **NEXUS.cmd**. Wenn Windows Dateiendungen ausblendet, erkennst du den Starter am Typ „Windows-Befehlsdatei“.
+3. Warte, bis die Verbindungen geprüft sind. Wähle **Direkt** für einen Anbieter oder **Review** für Entwurf und Prüfung. Die Eingabe unten ist für deine Aufträge.
+
+Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Git speichert die Entwicklung lokal. Ein GitHub-Konto ist optional.
+
+## Wo gebe ich npm-Befehle ein?
+
+Das ist für eine frische Kopie oder Änderungen am Programm relevant. Öffne den Projektordner im Explorer. Klicke oben in die Adresszeile, tippe `powershell` und drücke die Eingabetaste. Es öffnet sich ein Terminal im richtigen Ordner. Prüfe mit `Test-Path .\package.json`, ob dort **True** erscheint.
+
+Nach Änderungen reicht `npm.cmd start` zum Bauen und Starten. Für eine frische Kopie mit installierter Node.js-Version 26 und Git jede Zeile einzeln in PowerShell ausführen.
+
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd start
+```
+
+Der erste Befehl installiert die Pakete anhand der Sperrdatei. Der zweite startet die automatischen Tests ohne Modellanfragen. Der dritte öffnet NEXUS.
+
+## Entwicklungsstart auf macOS
 
 Node.js 26 mit npm und Git installieren. Im Repository nacheinander ausführen.
 
@@ -22,4 +44,4 @@ npm test
 npm start
 ```
 
-In Windows PowerShell bei gesperrten Skripten jeweils npm.cmd verwenden. Der Desktop soll auch ohne angemeldete Anbieter starten. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll.
+Der Desktop startet auch ohne angemeldete Anbieter. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll. Die macOS-Abnahme ist offen.

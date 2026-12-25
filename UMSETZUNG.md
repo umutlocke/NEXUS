@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## Phase 2a · Windows-Liveprüfung am 25.12.2026
+
+**Ergebnis** Beide lokalen Anmeldungen erkannt. Im separaten Electron-Profil hat der Test die Aufgabe „13 mal 17“ über die Oberfläche gestartet. Codex lieferte 221. Claude Code lieferte eine nicht leere Review-Antwort. Die Anwendung meldete den Auftrag als abgeschlossen. Der Test hat nach einem vollständigen Neustart alle drei Nachrichten mit ihrem ursprünglichen Wortlaut verglichen. Der Text der Kritik wurde nicht inhaltlich bewertet.
+
+**Wiederholen** Nach `npm run build` bei Bedarf ausdrücklich `node tests/live.mjs --use-quota` starten. Dies sendet die feste Testfrage an beide Anbieter und den Entwurf an Claude Code. Es verbraucht Kontingent. Der Test ist vom normalen Testlauf getrennt. Das temporäre Profil enthält ausschließlich den Testverlauf.
+
+**Abgrenzung** Der frühere Hinweis auf die ausstehende Claude-Anmeldung beschreibt den ersten Entwicklungsstand. Die Abnahme gilt für die Richtung Codex → Claude Code unter Windows. Stopp bei echten Anbietern, umgekehrte Richtung und macOS sind offen. Nächster Schritt ist ein getrenntes Benutzerterminal.
+
 ## Phase 0 · 25.12.2026
 
 **Entscheidung** Erst einen reproduzierbaren Weg vom Auftrag zum Review bauen. Oberfläche und Historie sollen auch bei fehlenden CLI-Anmeldungen benutzbar bleiben. Ein einzelner lokaler Arbeitsbereich genügt für diese Abnahme.
@@ -16,7 +24,7 @@ Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anm
 
 1. Im vorbereiteten Ordner unter Windows **NEXUS.cmd** starten. Bei frischem Checkout zuerst die [Installation](README.md) durchführen. Electron lädt beim ersten Start ggf. seine Binärdatei.
 2. Für einen einzelnen Anbieter **Direkt** wählen. Über **Anbieter wechseln** das gewünschte Konto auswählen. Einen kurzen, unkritischen Testauftrag eingeben, etwa „Nenne drei Kriterien für eine gute technische Dokumentation“. Mit **Senden** oder Strg+Enter absenden.
-3. Für **Review** beide Konten in den offiziellen CLIs anmelden. Derzeit fehlt die Anmeldung bei Claude Code. Auf diesem Rechner in PowerShell ausführen und dem Anmeldedialog folgen.
+3. Für **Review** beide Konten in den offiziellen CLIs anmelden. Falls Claude Code eine neue Anmeldung benötigt, auf diesem Rechner in PowerShell ausführen und dem Anmeldedialog folgen.
 
 ```powershell
 & "$HOME\.local\bin\claude.exe" auth login
