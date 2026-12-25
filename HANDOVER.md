@@ -1,5 +1,17 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta C · Interne Beta 0.9.0-beta.1
+
+Beide Tester können mit der [Beta-Anleitung](BETA.md) beginnen. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) gehört zu 1816917. Die späteren Änderungen ergänzen nur Test und Dokumentation.
+
+| Schritt | Zwischenstand | Ergebnis |
+|---|---|---|
+| A · Abbruch und Wiederanlauf | `8496eb0` | `112cd4b` lokaler Ablauf, `08a415c` Live-Protokoll |
+| B · Testliste | `84f8ed5` | `6ee141c` UI, Bericht und Issue-Vorlage |
+| C · Installationspakete | `1816917` | `bf26392` zusätzlicher Wechseltest, drei erfolgreiche Paketprüfungen |
+
+Beide Berichte mit derselben Version vergleichen. Für offene Fehler die Gegenprobe auf dem jeweils anderen Rechner dokumentieren. Eine weitere Live-Prüfung benötigt eigenes Kontingent.
+
 ## Beta C · Wechsel von 0.8.2 auf die Beta
 
 Grundlage 1816917. Die lokal gebaute 0.8.2 wurde nach Prüfsummenabgleich in einen eigenen Testordner entpackt. Der Versionswechsel verwendet zwei Programmdateien mit einem neuen temporären Profil. Keine Installation oder Änderung bestehender Benutzerprofile. Anleitung in [BETA.md](BETA.md).

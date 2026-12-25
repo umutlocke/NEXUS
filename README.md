@@ -12,7 +12,7 @@ Multi-Agent Operating Workspace
 
 ## Testpakete bauen und prüfen
 
-In [GitHub Actions](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) den erfolgreichen Lauf für die gewünschte Version öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für 0.9.0-beta.1 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|
@@ -132,4 +132,4 @@ npm test
 npm start
 ```
 
-Der Desktop startet auch ohne angemeldete Anbieter. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll. Beide macOS-Pakettests sind bestanden. Die Prüfung mit echten Anbietern steht dort noch aus.
+Der Desktop startet auch ohne angemeldete Anbieter. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll. Beide macOS-Pakettests sind bestanden. Die Prüfung mit echten Anbietern steht dort noch aus. Unter Windows bestanden Direktauftrag, Review, Stopp im Stream und Neustart mit echten Anbietern auf dem Entwicklungsstand von Beta A.

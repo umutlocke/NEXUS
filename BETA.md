@@ -2,6 +2,18 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
+## Download der internen Beta 0.9.0-beta.1
+
+Mit GitHub anmelden und im [geprüften Lauf für 1816917](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive bis zum 1. Januar 2027 vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+
+| Rechner | ZIP in GitHub Actions | Paketprüfung |
+|---|---|---|
+| Windows x64 | `NEXUS-win-x64` | [Setup und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594483) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594594) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594288) |
+
+ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
+
 ## So testet ihr zu zweit
 
 1. Beide öffnen dieselbe Version und wählen unten rechts **Beta-Test**. Die elf Bewertungen starten auf jedem Rechner offen. Entwicklungs- und Paketversion führen getrennte Listen.

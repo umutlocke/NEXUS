@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta C · Interne Beta 0.9.0-beta.1
+
+[Drei geprüfte Testpakete](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) für Windows x64 und beide Mac-Architekturen verfügbar. Die [Anleitung](BETA.md) enthält den Einstieg für beide Tester. Vor einer öffentlichen Ausgabe fehlen die gemeinsame Praxiserprobung, die Live-Prüfung unter macOS und die Signierung für die Verteilung.
+
 ## Beta C · Wechsel von 0.8.2 auf die Beta
 
 Der reproduzierbare Windows-Profiltest in `tests/beta-upgrade.mjs` vergleicht zwei echte Programmversionen mit künstlichen Daten. Der lokale Test bestand. Die vollständige Paketmatrix wird separat dokumentiert.

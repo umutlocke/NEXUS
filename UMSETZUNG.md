@@ -1,5 +1,11 @@
 # Umsetzungsprotokoll
 
+## Beta C · Interne Beta 0.9.0-beta.1
+
+[GitHub Actions](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) hat für 1816917 auf Windows x64 sowie macOS arm64 und x64 alle drei Jobs abgeschlossen. Je Job liefen Installation der Abhängigkeiten, Tests, Lasttest, beide Beta-Proben, Paketbau und Prüfung des installierten bzw. kopierten Programms. Die neue Paketprobe bestätigte nach einem Neustart auch die Bewertung und die Vorschau ohne Notizinhalt. Alle drei Archive wurden hochgeladen.
+
+Lokal bestanden zusätzlich alle 102 Tests in 15 Dateien, die fünf Windows-Desktop-Proben einschließlich PowerShell und der Pakettest. Die vier echten Modellaufrufe gehören zum Windows-Entwicklungsstand 112cd4b. Weder die Pakettests noch der Versionswechsel riefen Modelle auf. Die individuellen Bewertungen der Tester bleiben offen.
+
 ## Beta C · Wechsel von 0.8.2 auf die Beta
 
 Der lokale Pakettest unter Windows x64 bestand. Der zusätzliche Wechsel von der entpackten Version 0.8.2 auf 0.9.0-beta.1 erhielt eine Testposition samt Rechten, Profil, Chatraum, Aufgabenkarte und zwei Fassungen einer Notiz einschließlich Freigabe und Suchtreffer. Nach einem weiteren Neustart war auch die dritte Fassung vorhanden. Keine Aussage über die Aktualisierung einer bestehenden Installation oder macOS-Profile.

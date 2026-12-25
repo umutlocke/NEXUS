@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta C · Interne Beta 0.9.0-beta.1
+
+Die automatische Beta-Prüfung ist abgeschlossen. Die manuelle Erprobung auf den beiden Rechnern steht aus. Danach anhand beider Berichte Fehler priorisieren und nach einer Korrektur gezielt erneut testen. Zusätzlich ausstehend sind die Live-Abnahme auf macOS, vertrauenswürdige Signaturen und Apple-Notarisierung.
+
 ## Beta B · Lokale Testliste für zwei Rechner
 
 Die Testliste, Berichtsvorschau und GitHub-Vorlage sind verfügbar. Beta C prüft die Liste in den Installationspaketen nach einem Neustart.
