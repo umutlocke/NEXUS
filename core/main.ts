@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron'
+import { app, BrowserWindow, ipcMain, session, dialog } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -51,7 +51,22 @@ else
       if (!win.isDestroyed()) win.webContents.send('changed')
       if (quitting && !harness.active) win.close()
     }
-    const harness = new Harness(history, provider.invoke.bind(provider), notify)
+    const harness = new Harness(
+      history,
+      provider.invoke.bind(provider),
+      notify,
+      (details) =>
+        dialog.showMessageBoxSync(win, {
+          type: 'question',
+          title: 'NEXUS · Freigabe',
+          message: 'Diese Aktionen für einen Auftrag erlauben?',
+          detail: details.join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
+          buttons: ['Abbrechen', 'Einmal erlauben'],
+          defaultId: 0,
+          cancelId: 0,
+          noLink: true,
+        }) === 1,
+    )
     let checking = false
     async function refresh() {
       if (checking || harness.active) return
@@ -90,6 +105,8 @@ else
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
     handle('save-team', teamAction, (action) => {
+      if (harness.active)
+        throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       history.team.save(action)
       notify()
     })

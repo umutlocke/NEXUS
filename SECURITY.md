@@ -1,7 +1,17 @@
 # Sicherheitsgrenzen
 
+## Phase 3b · Regeln für Textaufträge
+
+Pro Position gelten Regeln für Online-Modellaufrufe, die Teilnahme am Review und die Übertragung früherer Nachrichten. Alle ausgewählten Profile müssen die jeweilige Aktion zulassen. Einmalige Freigaben erteilt der Benutzer im nativen Dialog mit „Abbrechen“ als Vorauswahl. Ein Abbruch hinterlässt keinen Auftrag. Fehlende Zustimmung und inaktive oder archivierte Profile blockieren die Ausführung. Ein Profil kann über seine Eingabefelder keine Positionsrechte setzen.
+
+Historische Kopien bewahren die frühere Modellkennung. Bei Folgefragen prüft NEXUS den aktuellen Aktivitätsstatus, die Positions- und Anbieterzuordnung sowie die aktuellen Positionsregeln erneut. Ein Wechsel zu einem anderen Anbieter oder einer anderen Position erfordert einen neuen Auftrag. NEXUS wechselt bei Deaktivierung eines ausgewählten Profils nicht automatisch auf den Standardzugang.
+
+Die Regeln sind auf die zugeordneten Profile beschränkt. Der Benutzer kann weiterhin direkt ohne Profil arbeiten. Organisationseinheiten sind keine Zugriffsgrenzen. Die Regeln ersetzen weder Systemrechte noch Kostenbudgets. Es gibt keine Freigabeschalter für Dateiänderungen, Git oder Shell-Aufträge von Agenten in dieser Phase.
+
+## Weitere Grenzen
+
 - Das Speichern eines Profils löst keine Modellanfrage aus. Name, Position und Rollenhinweise gehen beim Start an den zugehörigen Anbieter. Im Review kann die Entwurfsantwort Inhalte dieser Hinweise wiedergeben. Keine Geheimnisse eintragen. Das lokale Profil und seine früheren Fassungen in Aufträgen sind unverschlüsselt. Ein Profil kann durch Rollenhinweise keine NEXUS-Berechtigungen oder Terminalzugriffe erhalten.
-- Die IPC-Operation save-team akzeptiert ausschließlich die festgelegten Felder für Positionen und Agenten. Der Hauptprozess prüft beim Start die Zuordnung zum Anbieter. Die CLI-Kontoprüfung gilt auch für Aufträge mit Profil.
+- Die IPC-Operation save-team akzeptiert ausschließlich die festgelegten Felder für Einheiten, Positionen, Profile, Kopien und Statuswechsel. Modellkennungen werden beim Speichern und vor der Ausführung geprüft. Der Hauptprozess übergibt sie ohne Shell als einzelnes Argument. Die CLI-Kontoprüfung gilt auch für Aufträge mit Profil.
 
 - Für Folgefragen akzeptiert der Hauptprozess nur Verweise auf Nachrichten aus einem abgeschlossenen Auftrag. Er prüft Absender, Modus, Anbieter, Verfügbarkeit und Textumfang. Er liest die Originaltexte aus SQLite. Die Auswahl ist eine Freigabe zur Übermittlung an die aktuellen CLI-Konten. Die Identität früherer Konten wird nicht erfasst. Nach Kontowechsel die Zielkonten prüfen. Ausgewählte Texte können ihrerseits Zitate aus älteren Gesprächen enthalten.
 

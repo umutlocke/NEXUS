@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.1 · Phase 3b · 25.12.2026
+
+Modellkennungen pro Profil für Codex und Claude Code, Kopieren, Deaktivieren, Archivieren und Wiederherstellen. Organisationseinheiten können Untereinheiten und Positionen enthalten. Die Position regelt Online-Aufrufe, Reviews und Folgekontext mit einmaliger Freigabe, Erlaubnis oder Verbot. Ein gesperrtes Profil blockiert den Auftrag auch nach einer früheren Freigabe. Die Profilauswahl bleibt nach dem Schließen der Verwaltung erhalten.
+
+39 automatisierte Tests bestanden. Keine Online-Modellanfrage in dieser Phase. Die Verfügbarkeit konkreter Modellkennungen bleibt kontenabhängig. Als Nächstes folgt die persistente Nachrichtenvermittlung.
+
 ## 0.3.0 · Phase 3a · 25.12.2026
 
 Frei benennbare Positionen und Profile mit Anbieter und Rollenhinweisen angelegt. Profilwahl bei Direktaufträgen und pro Review-Schritt. Historische Besetzung bleibt nach Änderungen erhalten. Build, 30 Tests und Windows-Desktop-Test bestanden. Die Profilübergabe wurde mit einem Testadapter geprüft. Modellwahl und Archivierung sind offen.

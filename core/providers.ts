@@ -3,6 +3,7 @@ import { join, delimiter, isAbsolute } from 'node:path'
 import { homedir } from 'node:os'
 import { existsSync } from 'node:fs'
 import type { Provider, Status } from '../shared/api'
+import { modelId } from '../shared/api'
 import { Preview } from './preview'
 
 const win = process.platform === 'win32'
@@ -123,6 +124,11 @@ export function parse(p: Provider, out: string): string {
   throw Error('Keine vollständige Textantwort. CLI-Version und Anmeldung prüfen.')
 }
 
+export function modelArgs(model = '') {
+  const value = modelId.parse(model)
+  return value ? ['--model', value] : []
+}
+
 export class Providers {
   constructor(private cwd: string) {}
   async probe(p: Provider): Promise<Status> {
@@ -156,7 +162,13 @@ export class Providers {
       return { version, ready: false, label: 'Prüfung fehlgeschlagen' }
     }
   }
-  async invoke(p: Provider, prompt: string, signal: AbortSignal, publish: (text: string) => void) {
+  async invoke(
+    p: Provider,
+    prompt: string,
+    signal: AbortSignal,
+    publish: (text: string) => void,
+    model?: string,
+  ) {
     const preview = new Preview(p, publish)
     const file = locate(p)
     if (!file || !(await this.probe(p)).ready) throw Error('Anmeldung nicht mehr verfügbar.')
@@ -164,6 +176,7 @@ export class Providers {
       p === 'codex'
         ? [
             'exec',
+            ...modelArgs(model),
             '--json',
             '--ephemeral',
             '--ignore-user-config',
@@ -177,6 +190,7 @@ export class Providers {
           ]
         : [
             '-p',
+            ...modelArgs(model),
             '--output-format',
             'stream-json',
             '--verbose',

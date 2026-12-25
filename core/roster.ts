@@ -1,6 +1,16 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import type { Team, TeamAction, Request, Cast } from '../shared/api'
+import {
+  initialPolicy,
+  policy,
+  rules,
+  modelId,
+  type Team,
+  type TeamAction,
+  type Request,
+  type Cast,
+  type Policy,
+} from '../shared/api'
 
 export class Roster {
   constructor(private db: DatabaseSync) {
@@ -11,38 +21,113 @@ export class Roster {
      position TEXT REFERENCES positions(id),instructions TEXT NOT NULL
    );
    CREATE TABLE IF NOT EXISTS run_agents(run TEXT PRIMARY KEY REFERENCES runs(id),profiles TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS units(id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE COLLATE NOCASE,parent TEXT REFERENCES units(id));
   `)
+    const add = (table: string, name: string, definition: string) => {
+      if (
+        !db
+          .prepare('PRAGMA table_info(' + table + ')')
+          .all()
+          .some((col) => col.name === name)
+      )
+        db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + name + ' ' + definition)
+    }
+    db.exec('BEGIN')
+    try {
+      add('positions', 'unit', 'TEXT REFERENCES units(id)')
+      add('positions', 'policy', 'TEXT')
+      add('agents', 'state', "TEXT NOT NULL DEFAULT 'active'")
+      add('agents', 'model', "TEXT NOT NULL DEFAULT ''")
+      db.exec('COMMIT')
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
   }
   list(): Team {
     return {
-      positions: this.db.prepare('SELECT * FROM positions ORDER BY name COLLATE NOCASE').all(),
+      units: this.db.prepare('SELECT * FROM units ORDER BY name COLLATE NOCASE').all(),
+      positions: this.db
+        .prepare('SELECT * FROM positions ORDER BY name COLLATE NOCASE')
+        .all()
+        .map((row) => ({
+          ...row,
+          policy:
+            row.policy === null
+              ? { ...initialPolicy }
+              : policy.parse(JSON.parse(String(row.policy))),
+        })),
       agents: this.db.prepare('SELECT * FROM agents ORDER BY name COLLATE NOCASE').all(),
     } as Team
   }
   save(action: TeamAction) {
-    const table = action.type === 'position' ? 'positions' : 'agents'
+    if (action.type === 'state') {
+      const current = this.list().agents.find((a) => a.id === action.id)
+      if (!current) throw Error('Profil nicht gefunden.')
+      if (current.state === 'archived' && action.state !== 'inactive')
+        throw Error('Zuerst aus dem Archiv wiederherstellen.')
+      this.db.prepare('UPDATE agents SET state=? WHERE id=?').run(action.state, action.id)
+      return action.id
+    }
+    const table =
+      action.type === 'position' ? 'positions' : action.type === 'unit' ? 'units' : 'agents'
     const id = action.id ?? randomUUID()
     if (action.id && !this.db.prepare('SELECT id FROM ' + table + ' WHERE id=?').get(id))
       throw Error('Eintrag nicht gefunden.')
-    if (this.db.prepare('SELECT id FROM ' + table + ' WHERE name=? AND id<>?').get(action.name, id))
+    if (
+      this.db
+        .prepare('SELECT id FROM ' + table + ' WHERE name=? AND id<>?')
+        .get(action.name, action.type === 'duplicate' ? '' : id)
+    )
       throw Error('Name bereits vergeben.')
-    if (action.type === 'position') {
+    if (action.type === 'duplicate') {
+      const copy = randomUUID()
       this.db
         .prepare(
-          'INSERT INTO positions VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name',
+          `INSERT INTO agents(id,name,provider,position,instructions,state,model)
+        SELECT ?,?,provider,position,instructions,'inactive',model FROM agents WHERE id=?`,
         )
-        .run(id, action.name)
+        .run(copy, action.name, id)
+      return copy
+    }
+    if (action.type === 'unit') {
+      const parents = new Map(this.list().units.map((u) => [u.id, u.parent]))
+      const seen = new Set([id])
+      for (let cursor = action.parent; cursor; cursor = parents.get(cursor) ?? null) {
+        if (seen.has(cursor)) throw Error('Die Zuordnung würde einen Kreis erzeugen.')
+        seen.add(cursor)
+      }
+      this.db
+        .prepare(
+          'INSERT INTO units(id,name,parent) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,parent=excluded.parent',
+        )
+        .run(id, action.name, action.parent)
+    } else if (action.type === 'position') {
+      this.db
+        .prepare(
+          'INSERT INTO positions(id,name,unit,policy) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, unit=excluded.unit,policy=excluded.policy',
+        )
+        .run(id, action.name, action.unit ?? null, JSON.stringify(action.policy ?? initialPolicy))
     } else {
+      if (this.db.prepare("SELECT id FROM agents WHERE id=? AND state='archived'").get(id))
+        throw Error('Archiviertes Profil zuerst wiederherstellen.')
       this.db
         .prepare(
-          `INSERT INTO agents VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
-       name=excluded.name,provider=excluded.provider,position=excluded.position,instructions=excluded.instructions`,
+          `INSERT INTO agents(id,name,provider,position,instructions,model) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+       name=excluded.name,provider=excluded.provider,position=excluded.position,instructions=excluded.instructions,model=excluded.model`,
         )
-        .run(id, action.name, action.provider, action.position, action.instructions)
+        .run(
+          id,
+          action.name,
+          action.provider,
+          action.position,
+          action.instructions,
+          modelId.parse(action.model ?? ''),
+        )
     }
     return id
   }
-  capture(id: string, input: Request): Cast {
+  capture(id: string, input: Request, approve?: (details: string[]) => boolean): Cast {
     let cast: Cast = {}
     if (input.context) {
       if (input.agents) throw Error('Profilwechsel in einer Folgefrage ist ausgeschlossen.')
@@ -67,6 +152,34 @@ export class Roster {
         cast[provider] = { ...agent, role: position.name }
       }
     }
+    const team = this.list()
+    const asks: string[] = []
+    for (const agent of Object.values(cast)) {
+      const current = team.agents.find((a) => a.id === agent.id)
+      const role = team.positions.find((r) => r.id === agent.position)
+      if (!current || current.state !== 'active')
+        throw Error(agent.name + ' ist deaktiviert oder archiviert.')
+      if (!role || current.position !== agent.position || current.provider !== agent.provider)
+        throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
+      const checks: (keyof Policy)[] = ['online']
+      if (input.mode === 'review') checks.push('review')
+      if (input.context) checks.push('context')
+      for (const check of checks) {
+        if (role.policy[check] === 'deny')
+          throw Error(role.name + ' verbietet die Aktion „' + rules[check] + '“.')
+        if (role.policy[check] === 'ask')
+          asks.push(
+            agent.name +
+              ' · ' +
+              agent.provider +
+              ' · ' +
+              (agent.model || 'CLI-Standard') +
+              ' — ' +
+              rules[check],
+          )
+      }
+    }
+    if (asks.length && !approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
     if (Object.keys(cast).length)
       this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
     return cast

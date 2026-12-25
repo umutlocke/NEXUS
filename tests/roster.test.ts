@@ -16,13 +16,19 @@ afterEach(() => {
 })
 
 function seed(db: History) {
-  const position = db.team.save({ type: 'position', name: 'Technik' })
+  const position = db.team.save({
+    type: 'position',
+    name: 'Technik',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'allow' },
+  })
   const profile = {
     type: 'agent',
     name: 'Atlas',
     provider: 'codex',
     position,
     instructions: 'Hinweis-A',
+    model: '',
   } as const
   const codex = db.team.save(profile)
   const claude = db.team.save({
@@ -78,10 +84,16 @@ it('hält Namen und Hinweise trotz Neubesetzung und Neustart fest', () => {
     ...profile,
     id: codex,
     name: 'Neuer Name',
-    position: null,
+    position,
     instructions: 'Geändert',
   })
-  db.team.save({ id: position, type: 'position', name: 'Leitung' })
+  db.team.save({
+    id: position,
+    type: 'position',
+    name: 'Leitung',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'allow' },
+  })
   db.close()
   const next = storage(path)
   expect(next.team.list().positions[0].name).toBe('Leitung')
@@ -100,6 +112,7 @@ it('hält Namen und Hinweise trotz Neubesetzung und Neustart fest', () => {
   expect(() =>
     next.begin({ ...input, context: { source: context.source, senders: ['user'] } }),
   ).toThrow('Profilwechsel')
+  next.team.save({ ...profile, id: codex, position: null })
   expect(() => next.begin(input)).toThrow('Profil')
 })
 it('weist ungültige Zuordnungen ohne halben Auftrag ab', () => {

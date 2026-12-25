@@ -1,5 +1,13 @@
 # Architekturentscheidungen
 
+## 008 · Modell, Profilstatus und Organisationsstruktur
+
+Die Migration prüft vorhandene Spalten über PRAGMA table_info. Sie ergänzt agents um model und state sowie positions um unit und policy in einer Transaktion. Bestehende Profile bleiben aktiv und verwenden den CLI-Standard. Bei fehlender Richtlinie gilt für alle drei Aktionen „Vorher fragen“. Frühere Auftragskopien bleiben unverändert.
+
+Organisationseinheiten liegen in units mit einer optionalen Eltern-ID. Beim Speichern wird die Elternkette bis zur Wurzel überprüft. Eine Einheit kann mehrere Positionen enthalten. Die Position bestimmt die Rechte. Es gibt keine implizite Vererbung aus übergeordneten Einheiten.
+
+Der Hauptprozess prüft Profile und Richtlinien beim Erstellen des Auftrags. Er bündelt ausstehende Freigaben in einem nativen Dialog. Bei Ablehnung oder einem Verbot wird die SQLite-Transaktion zurückgerollt. Während des Auftrags sind Änderungen über save-team gesperrt. Die Modellkennung ist ein separates Argument der jeweiligen CLI. Ein leeres Feld lässt die Anbieterwahl unverändert. Gespeichert wird die angeforderte Kennung, nicht die tatsächliche Modellversion hinter einem Alias.
+
 ## 007 · Position, Profil und historische Besetzung
 
 Die Tabelle positions enthält frei definierte Funktionen. In agents hat ein Profil keine oder genau eine Position. Mehrere Profile dürfen dieselbe Position verwenden. Die Auswahl für einen neuen Auftrag erfolgt je Anbieter. Das Hauptprogramm übernimmt die zugehörigen Profile mit Positionsnamen und Rollenhinweisen als Kopie in run_agents innerhalb der Auftragstransaktion. Die Historie zeigt diese Kopie. Bei Folgefragen wird dieselbe Besetzung verwendet. Gültige ältere Aufträge ohne Profil bleiben unverändert.

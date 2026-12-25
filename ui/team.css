@@ -3,27 +3,35 @@
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 24px;
-  width: min(860px, 94vw);
-  max-height: 92vh;
+  padding: 22px;
+  width: min(890px, 95vw);
+  max-height: 94vh;
 }
 .team::backdrop {
   background: #050611ab;
 }
 .team h2 {
   color: var(--ink);
-  font-size: 20px;
+  font-size: 19px;
   margin: 0;
 }
 .team h3 {
-  margin: 12px 0;
+  margin: 0;
   color: var(--ink);
+  font-size: 15px;
+}
+.teamTabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0 12px;
 }
 .teamGrid {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 24px;
-  margin-top: 12px;
+  grid-template-columns: 31% 1fr;
+  gap: 23px;
+  margin-top: 18px;
+  min-height: min(432px, 65vh);
 }
 .teamGrid > * {
   min-width: 0;
@@ -31,12 +39,11 @@
 .team form {
   display: grid;
   gap: 12px;
-  margin: 10px 0 16px;
 }
-.team form .teamGrid {
+.team .pair {
+  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 0;
 }
 .team label {
   display: grid;
@@ -56,27 +63,56 @@
   border: 1px solid var(--line);
   width: 100%;
   font: inherit;
+  min-width: 0;
 }
 .team textarea {
-  height: 75px;
+  height: 68px;
+  outline: revert;
+}
+.team .directory {
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.directory .new {
+  width: 100%;
+  margin-bottom: 10px;
 }
 .team button.teamRow {
   width: 100%;
-  justify-content: space-between;
+  display: grid;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 4px;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
   text-align: left;
+  padding: 11px;
 }
-.teamNote {
+.team button.teamRow small {
+  font-weight: 400;
+}
+.team button.teamRow.selected {
+  background: var(--wash);
+  color: var(--accent);
+}
+.team p {
   font-size: 13px;
   line-height: 1.55;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  color: var(--muted);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
 }
-.agentList {
-  max-height: 110px;
-  overflow: auto;
+.team .rule {
+  grid-template-columns: 1fr 160px;
+  align-items: center;
+}
+.controls {
+  justify-content: space-between;
+  gap: 2px;
+}
+.team small {
+  line-height: 1.5;
 }
 .profileChoice {
   font-size: 12px;
@@ -84,13 +120,36 @@
   max-width: 185px;
   margin-top: 6px;
 }
+.chosenModel {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
 .flow article,
 .flow article > div {
   min-width: 0;
 }
-.flow article strong {
+.flow article strong,
+.flow article small {
   overflow-wrap: anywhere;
 }
 .badge {
   flex-shrink: 0;
+}
+@media (max-height: 760px) {
+  .team form {
+    gap: 8px;
+  }
+  .team textarea {
+    height: 48px;
+  }
+  .team {
+    padding: 16px;
+  }
+  .teamTabs {
+    padding: 10px 0;
+  }
+  .teamGrid {
+    margin-top: 12px;
+  }
 }

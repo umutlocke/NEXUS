@@ -2,7 +2,7 @@
 
 Multi-Agent Operating Workspace
 
-**0.3.0 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.3.1 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 
@@ -26,10 +26,18 @@ Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlau
 
 ## Den ersten Agenten einrichten
 
-1. Links **Agenten verwalten** öffnen. Unter **Positionen** eine Funktion wie „Entwicklung“ anlegen.
-2. Unter **Profile** einen Namen eingeben, etwa „Atlas“. Position und Anbieter wählen. Optional kurze Rollenhinweise ergänzen und **Profil anlegen** anklicken.
+1. Links **Agenten verwalten** öffnen. Optional unter **Organisation** eine Abteilung anlegen und weitere Einheiten unterordnen. Unter **Positionen & Rechte** eine Funktion wie „Entwicklung“ anlegen und bei Bedarf einer Einheit zuordnen.
+2. Unter **Profile** einen Namen eingeben, etwa „Atlas“. Position und Anbieter wählen. Die Modellkennung für den CLI-Standard leer lassen oder eine vom eigenen Konto unterstützte Kennung eintragen. Optional kurze Rollenhinweise ergänzen und **Profil anlegen** anklicken.
 3. Das Fenster schließen und im Anbieterfeld des neuen Auftrags das Profil auswählen. **Standard** verwendet den Anbieter ohne zusätzliches Profil. Beim Review sind die beiden Profile getrennt auswählbar.
-4. Zum Umbesetzen ein vorhandenes Profil öffnen und die Position wechseln oder **Ohne Position** wählen. Änderungen speichern. Einer Position können mehrere Profile zugeordnet sein. Nur zugeordnete Profile erscheinen bei neuen Aufträgen.
+4. Zum Umbesetzen ein vorhandenes Profil öffnen und die Position wechseln oder **Ohne Position** wählen. Änderungen speichern. Einer Position können mehrere Profile zugeordnet sein. Nur aktive, zugeordnete Profile sind für neue Aufträge auswählbar.
+
+### Rechte und Lebenszyklus
+
+Unter **Positionen & Rechte** legst du für Online-Aufrufe, Review-Teilnahme und das Weitergeben früherer Nachrichten jeweils **Vorher fragen**, **Erlauben** oder **Verbieten** fest. Standardmäßig fragt NEXUS. Bei einem Review prüft es beide gewählten Profile vor dem ersten Aufruf. Ein Verbot stoppt den ganzen Auftrag. Die Auswahl **Standard** führt einen Auftrag ohne Positionsprofil aus.
+
+**Duplizieren** kopiert die gespeicherten Profileinstellungen unter neuem Namen. Die Kopie ist inaktiv. **Deaktivieren** pausiert die Verwendung eines Profils. **Archivieren** verschiebt es ins Archiv. Nach **Wiederherstellen** findest du es unter **Profile** und kannst es dort aktivieren. Vor Änderungen einen laufenden Auftrag abschließen oder stoppen.
+
+Beim Anbieterwechsel wird das Modellfeld geleert. Vorschläge sind keine Bestätigung der Verfügbarkeit. Bei einem Fehler die Kennung und den Zugang über die jeweilige CLI prüfen.
 
 ## Ein Gespräch fortsetzen
 
@@ -38,7 +46,7 @@ Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlau
 3. Die neue Frage eingeben. Im Direktmodus gehen Frage und Auswahl an den bisherigen Anbieter, beim Review an beide Anbieter. Es gelten die aktuell angemeldeten CLI-Konten.
 4. **Folgefrage senden** wählen. Im Verlauf entsteht ein neuer Eintrag. Über **Ursprung öffnen** gelangst du zurück. So lassen sich mehrere Varianten ausprobieren, ohne eine frühere Antwort zu überschreiben.
 
-Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. Frühere Profilnamen und Rollenhinweise bleiben bei Folgefragen erhalten. Für aktualisierte Profile einen neuen Auftrag starten. Ältere Aufträge und andere Gesprächszweige bleiben lokal.
+Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. Frühere Profilnamen, Modellkennungen und Rollenhinweise bleiben bei Folgefragen erhalten. Die aktuellen Berechtigungen gelten weiterhin. Bei einem Wechsel von Position oder Anbieter einen neuen Auftrag starten. Ältere Aufträge und andere Gesprächszweige bleiben lokal.
 
 ## Das Terminal in der App verwenden
 

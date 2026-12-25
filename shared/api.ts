@@ -2,9 +2,49 @@ import { z } from 'zod'
 
 export const provider = z.enum(['codex', 'claude'])
 export type Provider = z.infer<typeof provider>
-const label = z.string().trim().min(1).max(48)
+const label = z
+  .string()
+  .trim()
+  .min(1)
+  .max(48)
+  .regex(/^[^\r\n\t]+$/)
+export const modelId = z
+  .string()
+  .trim()
+  .max(100)
+  .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\[1m\])?)?$/)
+const permission = z.enum(['allow', 'ask', 'deny'])
+export const policy = z.strictObject({
+  online: permission,
+  review: permission,
+  context: permission,
+})
+export type Policy = z.infer<typeof policy>
+export const initialPolicy: Policy = { online: 'ask', review: 'ask', context: 'ask' }
+export const rules = {
+  online: 'Online-Modell aufrufen',
+  review: 'Am Review teilnehmen',
+  context: 'Frühere Nachrichten übertragen',
+}
+export const lifecycle = z.enum(['active', 'inactive', 'archived'])
+export type Unit = { id: string; name: string; parent: string | null }
+export type Position = { id: string; name: string; unit: string | null; policy: Policy }
 export const teamAction = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('position'), id: z.uuid().optional(), name: label }),
+  z.strictObject({
+    type: z.literal('unit'),
+    id: z.uuid().optional(),
+    name: label,
+    parent: z.uuid().nullable(),
+  }),
+  z.strictObject({
+    type: z.literal('position'),
+    id: z.uuid().optional(),
+    name: label,
+    unit: z.uuid().nullable(),
+    policy,
+  }),
+  z.strictObject({ type: z.literal('state'), id: z.uuid(), state: lifecycle }),
+  z.strictObject({ type: z.literal('duplicate'), id: z.uuid(), name: label }),
   z.strictObject({
     type: z.literal('agent'),
     id: z.uuid().optional(),
@@ -12,6 +52,7 @@ export const teamAction = z.discriminatedUnion('type', [
     provider,
     position: z.uuid().nullable(),
     instructions: z.string().trim().max(2000),
+    model: modelId,
   }),
 ])
 export type TeamAction = z.infer<typeof teamAction>
@@ -21,8 +62,10 @@ export type Agent = {
   position: string | null
   provider: Provider
   instructions: string
+  model: string
+  state: z.infer<typeof lifecycle>
 }
-export type Team = { positions: { id: string; name: string }[]; agents: Agent[] }
+export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
 const sender = z.enum(['user', 'codex', 'claude'])
 export const contextLimit = 48000

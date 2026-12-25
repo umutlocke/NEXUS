@@ -1,5 +1,21 @@
 # Umsetzungsprotokoll
 
+## Phase 3b · Profile, Organisation und Rechte in 0.3.1
+
+**Umsetzung** Vier Bereiche in der Agentenverwaltung trennen Profile, Positionsrechte, Organisation und Archiv. Die Hierarchie erlaubt mehrere Wurzeln und verhindert Kreisbezüge. Beim Duplizieren übernimmt ein neues, inaktives Profil die gespeicherten Angaben. Wiederhergestellte Profile bleiben ebenfalls inaktiv. Eine bestehende Auswahl wird bei Deaktivierung gesperrt, bis der Benutzer eine gültige Auswahl trifft.
+
+**Modellwahl** Die Anwendung übergibt die Kennung bei beiden CLIs mit --model. Bei leerem Feld bleibt die CLI-Voreinstellung erhalten. Die Oberfläche zeigt eigene gespeicherte Kennungen und für Claude Code zusätzlich Aliasvorschläge. Die CLI-Hilfe wurde lokal geprüft. NEXUS fragt keine kontospezifische Modellliste ab und führt keinen automatischen Ersatzaufruf aus.
+
+**Berechtigungen** Der Hauptprozess prüft den aktuellen Status und die Positionsrechte für alle gewählten Profile vor der ersten Anfrage. Bei einem Verbot entfällt der gesamte Auftrag. Eine ausstehende Genehmigung gilt einmalig. Die Richtlinie eines früheren Auftrags kann eine aktuelle Sperre nicht aufheben. Das gilt auch bei Folgefragen. Die lokale Datenbank wird beim Öffnen erweitert. Profile aus 0.3.0 verwenden zunächst den CLI-Standard und die Stufe „Vorher fragen“.
+
+**Tests** TypeScript und Vite erfolgreich mit den bekannten Lucide-Hinweisen. 39 von 39 Tests bestanden. Neun neue Tests prüfen die wiederholte Migration einer Beispieldatenbank aus 0.3.0, Hierarchiefehler, Profilkopien, Archivstatus, Rechteänderungen, Review-Sperren, Einmalfreigabe, Modellübergabe und ungültige Eingaben. Freigabeentscheidungen und die Weitergabe von Modellkennungen an die Adapter wurden automatisiert mit Testfunktionen geprüft. Die CLI-Hilfe wurde für beide Anbieter mit Modellargument aufgerufen.
+
+**Windows-Desktop** Playwright hat in einem separaten Profil eine Einheit und eine Position angelegt, ein Profil kopiert, aktiviert, deaktiviert, archiviert und wiederhergestellt. Geprüft wurden außerdem die Sperre eines verbotenen Reviews, die erneute Auswahl nach Neuladen und die Sperre eines inzwischen deaktivierten Profils. Beim erweiterten Test war der Text „Agenten verwalten“ zunächst mehrdeutig. Nach Präzisierung auf den Button lief der gesamte Test inklusive beider PowerShell-Tabs erfolgreich durch.
+
+**Grenzen** Keine kosten- oder kontingentpflichtigen Modellanfragen in dieser Phase. Native Freigabedialoge wurden nicht manuell bestätigt. Die Modellverfügbarkeit und macOS sind offen. Die drei Rechte betreffen die vorhandenen Textabläufe. Datei-, Git- und Werkzeugrechte für autonome Agenten sind noch nicht umgesetzt. Als Nächstes ist Phase 4a vorgesehen.
+
+**Geprüfte Schnittstellen** [Codex CLI](https://developers.openai.com/codex/cli/reference/) · [Claude Code CLI](https://code.claude.com/docs/en/cli-reference) · [Electron-Dialog](https://www.electronjs.org/docs/latest/api/dialog) · [SQLite-Migration](https://www.sqlite.org/lang_altertable.html)
+
 ## Phase 3a · Positionen und Agentenprofile in 0.3.0
 
 **Umsetzung** Über die Seitenleiste lassen sich Positionen und Profile anlegen und bearbeiten. Agenten können eine Position wechseln oder ohne Position gespeichert werden. Bei einem neuen Auftrag lassen sich verfügbare Profile je Anbieter wählen. Die Rolleneingabe ist auf 2.000 Zeichen beschränkt. Sie gilt ausschließlich für den jeweiligen Aufruf. Neue Profile und Änderungen wirken sich erst bei neuen Aufträgen aus. Folgefragen behalten das gespeicherte Originalprofil.

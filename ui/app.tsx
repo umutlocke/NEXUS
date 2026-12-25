@@ -28,7 +28,7 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
-import { contextLimit } from '../shared/api'
+import { contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
@@ -136,7 +136,37 @@ function App() {
   const ready = providers[first].ready && (!review || providers[second].ready)
   const total = messages.reduce((n, m) => n + (chosen.includes(m.sender) ? m.body.length : 0), 0)
   const value = following ? question : prompt
+  const participants: Provider[] = review ? [first, second] : [first]
+  let blocked = ''
+  for (const p of participants) {
+    const saved = run?.cast?.[p]
+    const wanted = run ? saved?.id : agents[p]
+    if (!wanted) continue
+    const current = data.team.agents.find((a) => a.id === wanted)
+    if (
+      !current ||
+      current.state !== 'active' ||
+      !current.position ||
+      current.provider !== p ||
+      (saved && saved.position !== current.position)
+    ) {
+      blocked = run
+        ? 'Die frühere Besetzung ist nicht verfügbar. Starte einen neuen Auftrag.'
+        : 'Profil für ' + names[p] + ' nicht mehr verfügbar. Bitte neu auswählen.'
+      break
+    }
+    const role = data.team.positions.find((r) => r.id === current.position)
+    const checks: (keyof Policy)[] = ['online']
+    if (review) checks.push('review')
+    if (following) checks.push('context')
+    const denied = checks.find((key) => role?.policy[key] === 'deny')
+    if (denied) {
+      blocked = role?.name + ' verbietet die Aktion „' + rules[denied] + '“.'
+      break
+    }
+  }
   const enabled =
+    !blocked &&
     ready &&
     !!value.trim() &&
     !busy &&
@@ -184,7 +214,10 @@ function App() {
   }
   function card(p: Provider, role: string) {
     const status = providers[p]
-    const options = data!.team.agents.filter((a) => a.provider === p && a.position)
+    const options = data!.team.agents.filter(
+      (a) => a.provider === p && a.position && a.state === 'active',
+    )
+    const selected = options.find((a) => a.id === agents[p])
     const old = run?.cast?.[p]
     return (
       <article className={active === p && run?.state === 'running' ? 'working' : ''}>
@@ -194,10 +227,10 @@ function App() {
           <strong>{names[p]}</strong>
           {old && (
             <small title={old.instructions}>
-              {old.name} · {old.role}
+              {old.name} · {old.role} · {old.model || 'CLI-Standard'}
             </small>
           )}
-          {!run && options.length > 0 && (
+          {!run && (options.length > 0 || agents[p]) && (
             <select
               className="profileChoice"
               aria-label={'Profil für ' + names[p]}
@@ -205,12 +238,20 @@ function App() {
               onChange={(e) => pick({ ...agents, [p]: e.target.value || undefined })}
             >
               <option value="">Standard</option>
+              {agents[p] && !selected && (
+                <option disabled value={agents[p]}>
+                  Nicht verfügbar
+                </option>
+              )}
               {options.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} · {data!.team.positions.find((pos) => pos.id === a.position)?.name}
                 </option>
               ))}
             </select>
+          )}
+          {!run && selected && (
+            <small className="chosenModel">{selected.model || 'CLI-Standard'}</small>
           )}
         </div>
         <span
@@ -230,7 +271,6 @@ function App() {
           team={data.team}
           close={() => {
             manage(false)
-            pick({})
           }}
         />
       )}
@@ -474,7 +514,13 @@ function App() {
                   <button onClick={resetContext}>Abbrechen</button>
                 </div>
               )}
-              {!ready && !checking && (
+              {blocked && (
+                <p className="hint">
+                  <CircleAlert />
+                  {blocked}
+                </p>
+              )}
+              {!blocked && !ready && !checking && (
                 <p className="hint">
                   <CircleAlert />
                   {!providers[first].ready
@@ -530,7 +576,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.3.0
+          NEXUS 0.3.1
         </footer>
       </main>
     </div>

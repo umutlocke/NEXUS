@@ -47,7 +47,7 @@ export class History {
   begin(input: Request) {
     return this.beginWithContext(input).id
   }
-  beginWithContext(input: Request) {
+  beginWithContext(input: Request, approve?: (details: string[]) => boolean) {
     const id = randomUUID()
     this.db.exec('BEGIN')
     try {
@@ -56,7 +56,7 @@ export class History {
         .prepare("INSERT INTO runs(id,created,title,author,mode,state) VALUES(?,?,?,?,?,'running')")
         .run(id, Date.now(), input.prompt.slice(0, 100), input.author, input.mode)
       this.add(id, 'user', input.prompt)
-      const cast = this.team.capture(id, input)
+      const cast = this.team.capture(id, input, approve)
       if (input.context)
         this.db
           .prepare('INSERT INTO continuations VALUES(?,?,?)')
