@@ -3,8 +3,13 @@ import { BookOpen, Plus, X, Archive, Trash2, Search } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import { blank, fields, scopes, inScope, type Entry, type Note, type Index } from '../shared/memory'
 import './library.css'
+import { maxBytes } from '../shared/memory'
+import { Download, Upload } from 'lucide-react'
 const api = window.nexus
 export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
+  const upload = useRef<HTMLInputElement>(null)
+  const [catalog, all] = useState<Index[]>([])
+  const [status, report] = useState('')
   const [rows, list] = useState<Index[]>([])
   const [query, filter] = useState('')
   const [archived, archive] = useState(false)
@@ -48,6 +53,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
     lock(true)
     try {
       const n = id ? await api.readNote({ id }) : undefined
+      all([...(await api.notes({})), ...(await api.notes({ archived: true }))])
       select(n)
       set(n ? fields(n) : blank())
       revision(0)
@@ -84,6 +90,44 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
     }
   }
   const shown = rows.filter((n) => !scope || n.scope === scope)
+  async function importNotes(file: File) {
+    if (file.size > maxBytes) {
+      warn('Datei größer als 5 MiB.')
+      return
+    }
+    if (!window.confirm('Als private Kopien ohne Profilrechte importieren?')) return
+    try {
+      const count = await api.importNotes(await file.text())
+      warn('')
+      report(count + ' private Kopien importiert.')
+      group('')
+      filter('')
+      archive(false)
+      reload((n) => n + 1)
+    } catch {
+      warn('Import fehlgeschlagen. NEXUS-Format, Verweise und laufende Aufträge prüfen.')
+    }
+  }
+  async function exportNotes() {
+    if (
+      !window.confirm(
+        shown.length +
+          ' angezeigte Einträge mit aktuellen Texten und Quellen als unverschlüsseltes JSON exportieren?',
+      )
+    )
+      return
+    try {
+      const text = await api.exportNotes(shown.map(({ id, version }) => ({ id, version })))
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'NEXUS-Wissen.json'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+    } catch (e) {
+      fail(e)
+    }
+  }
   const alert = error && (
     <p role="alert" className="hint">
       {error}
@@ -124,6 +168,28 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
         <small>
           {shown.length} Einträge · {archived ? 'Archiv' : 'Lokal gespeichert'}
         </small>
+      </div>
+      <div className="bar">
+        <input
+          hidden
+          ref={upload}
+          type="file"
+          accept=".json"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void importNotes(f)
+          }}
+        />
+        <button onClick={() => upload.current?.click()}>
+          <Upload />
+          Importieren
+        </button>
+        <button disabled={!shown.length || shown.length > 500} onClick={() => void exportNotes()}>
+          <Download />
+          Auswahl exportieren
+        </button>
+        <small>{status || 'JSON · bis zu 500 Einträge und 5 MiB'}</small>
       </div>
       {!dialog.current?.open && alert}
       <div className="shelf">
@@ -278,6 +344,58 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
               }
             />
           </label>
+          <details>
+            <summary>Querverweise · {form.links.length}</summary>
+            {catalog
+              .filter((n) => n.id !== current?.id)
+              .map((n) => (
+                <label key={n.id} className="check">
+                  <input
+                    type="checkbox"
+                    checked={form.links.includes(n.id)}
+                    onChange={(e) =>
+                      set({
+                        ...form,
+                        links: e.target.checked
+                          ? [...form.links, n.id]
+                          : form.links.filter((k) => k !== n.id),
+                      })
+                    }
+                  />
+                  {n.title}
+                  {n.archived ? ' · Archiv' : ''}
+                </label>
+              ))}
+            <p>Rückverweise</p>
+            {catalog
+              .filter((n) => current && n.links.includes(current.id))
+              .map((n) => (
+                <button
+                  type="button"
+                  key={n.id}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Zum Eintrag wechseln und ungespeicherte Änderungen verwerfen?',
+                      )
+                    )
+                      void open(n.id)
+                  }}
+                >
+                  {n.title}
+                </button>
+              ))}
+          </details>
+          {!form.archived && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.visible}
+                onChange={(e) => set({ ...form, visible: e.target.checked })}
+              />
+              Titel, Tags und sichtbare Verweise im Graphen zeigen
+            </label>
+          )}
           {!form.archived && (
             <details>
               <summary>Profilfreigaben · {form.grants.length}</summary>

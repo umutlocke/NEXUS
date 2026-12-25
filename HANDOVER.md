@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 7b · Querverweise, Wissensgraph und JSON-Austausch verbinden
+
+Auf 53b02ba aufgesetzt. Graph ohne private Texte, Bereinigung eingehender Verweise und vollständiges Rollback nach ungültigem zweiten Datensatz getestet. JSON ist ein Austauschformat für aktuelle Inhalte. Weiter mit 7c.
+
 ## 7a · Lokales Wissen versionieren und durchsuchen
 
 Ab 7d4a5cf. FTS5 unter Node und Electron separat geprüft. Versionskonflikte, Neustart, Suche, Löschung und unzulässige Zuordnungen getestet. Der Windows-Test tests/memory-ui.mjs arbeitet in einer isolierten Datenbank. Weiter mit 7b.

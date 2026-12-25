@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.1 · 7b
+
+Querverweise, Wissensgraph und JSON-Austausch verbinden. Build und 89 Tests bestanden. Der Austausch umfasst höchstens 500 Einträge und 5 MiB. Alte Versionen bleiben lokal. 7c ergänzt explizite Kontextauswahl.
+
 ## 0.7.0 · 7a
 
 Lokales Wissen versionieren und durchsuchen. Build, 87 Tests und Windows-Probe mit Neuladen, früherer Version und Archiv bestanden. Lokale Daten sind unverschlüsselt im Benutzerprofil. 7b verbindet Wissen, Verweise und Dateiaustausch.

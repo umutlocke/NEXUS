@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 7b · 0.7.1 · Querverweise, Wissensgraph und JSON-Austausch verbinden
+
+Rückverweise werden aus den aktuellen Links ermittelt. Löschen bereinigt eingehende Links als neue Revision. Im Graphen erscheinen nur manuell markierte Titel und Tags sowie Verweise zwischen sichtbaren Einträgen. Der Export enthält aktuelle Fassungen und interne Links der Auswahl. Beim Import erhalten alle Kopien neue IDs. Profilgebundene Bereiche wechseln in Projektwissen.
+
+**Prüfung** Build und 89 Tests bestanden.
+
+**Offen** Der Austausch umfasst höchstens 500 Einträge und 5 MiB. Alte Versionen bleiben lokal. 7c ergänzt explizite Kontextauswahl.
+
 ## 7a · 0.7.0 · Lokales Wissen versionieren und durchsuchen
 
 Neue Tabellen speichern Metadaten, Revisionen und einen FTS5-Index der aktuellen Fassungen. Die Bibliothek trennt Projekt, Agent, Position, Organisation, Präferenzen und Entscheidungen. Freigaben werden explizit nach Profil-ID vergeben. Bei Modellwechsel bleibt der Eintrag erhalten.

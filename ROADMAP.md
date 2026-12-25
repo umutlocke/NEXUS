@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**7b** Querverweise, Wissensgraph und JSON-Austausch verbinden umgesetzt. 7c ergänzt explizite Kontextauswahl.
+
 **7a** Lokales Wissen versionieren und durchsuchen umgesetzt. 7b verbindet Wissen, Verweise und Dateiaustausch.
 
 **6d** Zeitleiste und schreibgeschütztes Replay mit Export umgesetzt. Phase 7 ergänzt abgeschirmte Wissensbereiche mit Quellen und Versionierung.

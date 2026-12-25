@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 7b
+
+Import und Export sind an den Dateidialog beziehungsweise Download des Renderers gebunden. Die IPC akzeptiert keine Dateipfade. Fehlerhafte Referenzen führen zum Rollback. Importierte Einträge sind privat und im Graphen verborgen.
+
 ## 7a
 
 Leere Freigaben sind der Standard. Bereich und aktive Profile werden im Hauptprozess geprüft. Versionskonflikte verhindern Überschreiben. Löschen entfernt die Revisionen logisch aus der Datenbank.

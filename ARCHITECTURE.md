@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 7b · Querverweise, Wissensgraph und JSON-Austausch verbinden
+
+Rückverweise werden aus den aktuellen Links ermittelt. Löschen bereinigt eingehende Links als neue Revision. Im Graphen erscheinen nur manuell markierte Titel und Tags sowie Verweise zwischen sichtbaren Einträgen. Der Export enthält aktuelle Fassungen und interne Links der Auswahl. Beim Import erhalten alle Kopien neue IDs. Profilgebundene Bereiche wechseln in Projektwissen.
+
 ## 7a · Lokales Wissen versionieren und durchsuchen
 
 Neue Tabellen speichern Metadaten, Revisionen und einen FTS5-Index der aktuellen Fassungen. Die Bibliothek trennt Projekt, Agent, Position, Organisation, Präferenzen und Entscheidungen. Freigaben werden explizit nach Profil-ID vergeben. Bei Modellwechsel bleibt der Eintrag erhalten.
