@@ -90,6 +90,7 @@ function Avatar({ id }: { id: Message['sender'] }) {
 }
 
 function App() {
+  const [preview, stream] = useState('')
   const [data, setData] = useState<Snapshot>()
   const [id, select] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -117,12 +118,19 @@ function App() {
   const bottom = useRef<HTMLDivElement>(null)
   const fail = (e: unknown) => warn(String(e))
   useEffect(() => {
-    let seq = 0
+    let seq = 0,
+      packets = 0
+    const offPreview = api.onPreview((text) => {
+      packets++
+      stream(text)
+    })
     const load = async () => {
-      const token = ++seq
+      const token = ++seq,
+        packet = packets
       const next = await api.snapshot()
       const items = id ? await api.messages(id) : []
       if (token === seq) {
+        if (packet === packets) stream(next.preview)
         setData(next)
         setMessages(items)
       }
@@ -134,6 +142,7 @@ function App() {
     update()
     return () => {
       seq++
+      offPreview()
       off()
     }
   }, [id])
@@ -579,13 +588,13 @@ function App() {
                 ))}
                 {run.state === 'running' &&
                   active &&
-                  data.preview &&
+                  preview &&
                   !messages.some((m) => m.sender === active) && (
                     <div className="msg partial">
                       <Avatar id={active} />
                       <div>
                         <b>{names[active]}</b> <small>Live-Vorschau · unvollständig</small>
-                        <p>{data.preview}</p>
+                        <p>{preview}</p>
                       </div>
                     </div>
                   )}
@@ -706,7 +715,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.7.2
+          NEXUS 0.8.0
         </footer>
       </main>
     </div>

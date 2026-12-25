@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 8a · Vorschau entkoppeln und Stabilität prüfen
+
+Ab 808e85c. 2.000 Einträge in 371 ms importiert, Suche in 2 ms, 1.000 Karten in 14 ms angelegt, Projektion in 14 ms gelesen, Auswahl in 7 ms berechnet. Kein garantierter Grenzwert. Der Vorschautest bündelt 500 Meldungen. Weiter mit 8b.
+
 ## 7c · Freigegebene Quellen für Aufträge auswählen
 
 Ab d0e097b. In tests/memory-ui.mjs traf die Suche nach Titel auch die neue Graphoption. Das Textfeld wird jetzt exakt angesprochen. Der anschließende Windows-Lauf bestätigte die Übergabe der Kurzfassung ohne Langtext. Standardprofile, fehlende Reviewrechte, Modellwechsel und Widerruf geprüft. Weiter mit 8a.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.8.0 · 8a
+
+Vorschau entkoppeln und Stabilität prüfen. Build und 96 Tests bestanden. npm audit für Produktionsabhängigkeiten meldete keine bekannten Schwachstellen. Alle fünf Windows-Proben inklusive realer Terminal-Tabs bestanden. Die Lastmessung ist ein Einzelwert in einer In-Memory-Datenbank. 8b ergänzt das Windows-Paket.
+
 ## 0.7.2 · 7c
 
 Freigegebene Quellen für Aufträge auswählen. Build, 93 Tests und Windows-Probe mit isoliertem Anbieter und Kurzfassung bestanden. Kein automatischer Wissensversand in Gruppenchats oder Boardläufen. Antworten können Inhalte der Quellen zitieren und bleiben im lokalen Verlauf. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.

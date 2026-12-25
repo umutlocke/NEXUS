@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 8a · Vorschau entkoppeln und Stabilität prüfen
+
+Ein separater IPC-Kanal transportiert vorläufigen Antworttext. Dadurch lösen Teilantworten keine erneute Datenbankabfrage für Graph und Board aus. Neue Wissenseinträge überspringen die unnötige Suche nach einer alten Indexzeile. Speicherfehler beim Start liefern einen Hinweis zum Sichern des Profilordners.
+
 ## 7c · Freigegebene Quellen für Aufträge auswählen
 
 Für neue Direktaufträge und Reviews wählt der Benutzer bis zu acht Einträge mit maximal 24.000 Zeichen inklusive Metadaten. Die Auswahl ist auf einen Auftrag begrenzt. Der Hauptprozess prüft Profil, Position, Kontextrecht, Bereich und exakte Revision für jeden Teilnehmer. Folgefragen prüfen die vererbten Verweise erneut, ohne das Wissen erneut anzuhängen.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 8a
+
+Ungültige IPC-Eingaben melden den betroffenen Feldnamen ohne Nutzwerte. Tests decken unerlaubte Felder, doppelte Wissensreferenzen, Archivregeln und den Ausschluss mitgebrachter Importrechte ab.
+
 ## 7c
 
 Standardanbieter ohne benanntes Profil erhalten keinen Wissenskontext. Die Auftragsdatenbank speichert die Auswahl als ID, Versionsnummer und Textmodus. Bei Archivierung, Löschung oder geänderter Version muss ein neuer Auftrag gestartet werden.

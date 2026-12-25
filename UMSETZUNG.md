@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 8a · 0.8.0 · Vorschau entkoppeln und Stabilität prüfen
+
+Ein separater IPC-Kanal transportiert vorläufigen Antworttext. Dadurch lösen Teilantworten keine erneute Datenbankabfrage für Graph und Board aus. Neue Wissenseinträge überspringen die unnötige Suche nach einer alten Indexzeile. Speicherfehler beim Start liefern einen Hinweis zum Sichern des Profilordners.
+
+**Prüfung** Build und 96 Tests bestanden. npm audit für Produktionsabhängigkeiten meldete keine bekannten Schwachstellen. Alle fünf Windows-Proben inklusive realer Terminal-Tabs bestanden.
+
+**Offen** Die Lastmessung ist ein Einzelwert in einer In-Memory-Datenbank. 8b ergänzt das Windows-Paket.
+
 ## 7c · 0.7.2 · Freigegebene Quellen für Aufträge auswählen
 
 Für neue Direktaufträge und Reviews wählt der Benutzer bis zu acht Einträge mit maximal 24.000 Zeichen inklusive Metadaten. Die Auswahl ist auf einen Auftrag begrenzt. Der Hauptprozess prüft Profil, Position, Kontextrecht, Bereich und exakte Revision für jeden Teilnehmer. Folgefragen prüfen die vererbten Verweise erneut, ohne das Wissen erneut anzuhängen.

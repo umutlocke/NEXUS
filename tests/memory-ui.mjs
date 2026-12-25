@@ -22,7 +22,7 @@ try {
   const form = page.locator('.library dialog')
   await click('Wissen')
   await click('Neuer Eintrag')
-  await form.getByLabel('Titel',{exact:true}).fill('Dokumentation')
+  await form.getByLabel('Titel', { exact: true }).fill('Dokumentation')
   await form.getByLabel('Inhalt').fill('Einführung')
   await form.getByLabel('Quelle').fill('Konzept')
   await click('Eintrag speichern')
