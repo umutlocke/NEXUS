@@ -16,6 +16,7 @@ import { saveTask, decision } from '../shared/tasks'
 
 import { TaskRunner } from './runner'
 import { taskAction } from '../shared/plan'
+import { lookup, editNote } from '../shared/memory'
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.whenReady().then(async () => {
@@ -125,6 +126,18 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
+    handle('notes', lookup, (input) => history.memory.list(input))
+    handle(
+      'read-note',
+      z.strictObject({ id: z.uuid(), version: z.int().positive().optional() }),
+      (input) => history.memory.read(input.id, input.version),
+    )
+    handle('edit-note', editNote, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const result = history.memory.edit(input)
+      notify()
+      return result
+    })
     handle('graph', z.undefined(), () => history.graph())
     handle('tasks', z.undefined(), () => history.tasks.list())
     handle('save-task', saveTask, (data) => {

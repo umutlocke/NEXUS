@@ -129,7 +129,11 @@ export type TerminalAction = z.infer<typeof terminalAction>
 export type TerminalEvent = { id: string; data: string } | { id: string; exitCode: number }
 import type { Task, Save } from './tasks'
 import type { Action } from './plan'
+import type { Edit, Note, Index } from './memory'
 export interface Bridge {
+  notes(input: { query?: string; archived?: boolean }): Promise<Index[]>
+  readNote(input: { id: string; version?: number }): Promise<Note>
+  editNote(input: Edit): Promise<Note | null>
   graph(): Promise<import('./graph').Atlas>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>

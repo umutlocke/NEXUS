@@ -7,11 +7,13 @@ import { MessageBus } from './bus'
 import { Tasks } from './tasks'
 
 import { collect } from './graph'
+import { Memory } from './memory'
 export class History {
   private db: DatabaseSync
   readonly team: Roster
   readonly bus: MessageBus
   readonly tasks: Tasks
+  readonly memory: Memory
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec(`
@@ -35,6 +37,7 @@ export class History {
         WHERE state='running';
     `)
     this.team = new Roster(this.db)
+    this.memory = new Memory(this.db, this.team)
     this.bus = new MessageBus(this.db)
     this.tasks = new Tasks(this.db)
   }
