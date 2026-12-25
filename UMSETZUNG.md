@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 6b · 0.6.1 · Interaktives Netzwerk mit WebGL darstellen
+
+Sigma 3 zeichnet die Graphology-Daten. ForceAtlas2 ordnet die Knoten an. Je Paar bündelt eine Kante beide Richtungen mit allen Einzelereignissen. Stärke und Größe spiegeln Verbindungszahl und Aktivität wider. Neue Nachrichten lösen gerichtete Impulse aus.
+
+**Prüfung** Build, 79 Tests und node tests/graph-ui.mjs unter Windows bestanden.
+
+**Offen** Fixierungen gelten für die geöffnete Ansicht. Die Grafik benötigt WebGL. 6c ergänzt Filter und Fachansichten.
+
 ## 6a · 0.6.0 · Graphdaten aus lokalen Ereignissen ableiten
 
 Die lesende Graphabfrage trennt aktuelle Zuordnungen von datierten Ereignissen. Sie verbindet gespeicherte Adressaten, Direktaufträge, Reviewstarts, Aufgaben und Entscheidungen über IDs. Neue Aufgabeneinträge enthalten Status, Titel, Zähler und bei Agentenschritten das beteiligte Profil. Für frühere Reviews ohne Startzeit dient eine vorliegende Antwort als Beleg und der Entwurfszeitpunkt als Näherung.

@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 6b · Interaktives Netzwerk mit WebGL darstellen
+
+Auf 575fb8a aufgebaut. Sigma 3.0.3, Graphology 0.26.0 und ForceAtlas2 0.10.1 festgeschrieben. Die Electron-Probe mit Testprofilen prüft Suche, Fixieren, Ziehen, Vollbild, Animation, PNG-Daten und Direktchat per Doppelklick. Keine Onlineanfragen. Weiter mit 6c.
+
 ## 6a · Graphdaten aus lokalen Ereignissen ableiten
 
 Auf 59a4080 aufgesetzt. core/graph.ts trennt Ereignisse und Struktur. Die SQLite-Zeilen wurden auf gelesene Felder typisiert. Die Testkette verwendete zunächst 20 Sekunden, nach Korrektur auf das zulässige Minimum von 30 Sekunden war der Lauf grün. Zustellungen, Reviewbeginn und Entscheidungen mit IDs geprüft. Weiter mit 6b.

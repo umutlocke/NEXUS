@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**6b** Interaktives Netzwerk mit WebGL darstellen umgesetzt. 6c ergänzt Filter und Fachansichten.
+
 **6a** Graphdaten aus lokalen Ereignissen ableiten umgesetzt. 6b ergänzt die interaktive Graphansicht.
 
 **5f** Aufgaben pausieren und vom Checkpoint fortsetzen umgesetzt. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.

@@ -14,16 +14,18 @@ const labels = {
 }
 
 export function Chats({
+  initial,
   data,
   hidden,
   manage,
 }: {
+  initial?: string
   data: Snapshot
   hidden: boolean
   manage: () => void
 }) {
   const { rooms, team } = data
-  const [id, choose] = useState(rooms[0]?.id ?? '')
+  const [id, choose] = useState(initial || rooms[0]?.id || '')
   const [selected, select] = useState<string[]>([])
   const [title, setTitle] = useState('')
   const [text, edit] = useState('')

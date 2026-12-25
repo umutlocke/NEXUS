@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 6b · Interaktives Netzwerk mit WebGL darstellen
+
+Sigma 3 zeichnet die Graphology-Daten. ForceAtlas2 ordnet die Knoten an. Je Paar bündelt eine Kante beide Richtungen mit allen Einzelereignissen. Stärke und Größe spiegeln Verbindungszahl und Aktivität wider. Neue Nachrichten lösen gerichtete Impulse aus.
+
 ## 6a · Graphdaten aus lokalen Ereignissen ableiten
 
 Die lesende Graphabfrage trennt aktuelle Zuordnungen von datierten Ereignissen. Sie verbindet gespeicherte Adressaten, Direktaufträge, Reviewstarts, Aufgaben und Entscheidungen über IDs. Neue Aufgabeneinträge enthalten Status, Titel, Zähler und bei Agentenschritten das beteiligte Profil. Für frühere Reviews ohne Startzeit dient eine vorliegende Antwort als Beleg und der Entwurfszeitpunkt als Näherung.

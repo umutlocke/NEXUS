@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 6b
+
+Die Karte lädt ausschließlich lokale Bibliotheken. Der PNG-Export enthält sichtbare Beschriftungen. Ein Doppelklick öffnet oder erstellt einen Direktchat ohne Versand.
+
 ## 6a
 
 Die Graph-IPC akzeptiert keine Parameter. Sie liest gespeicherte Inhalte, verändert keine Zustellungen und liefert keine Rollenanweisungen oder CLI-Rohdaten. Neue Teilergebnisse bleiben im lokalen Aufgabenverlauf auch nach erneutem Start erhalten.

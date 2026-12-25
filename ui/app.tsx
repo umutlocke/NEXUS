@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Terminal,
   Kanban,
+  Network,
   Asterisk,
   Workflow,
   UserRound,
@@ -34,6 +35,7 @@ import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
 import { Board } from './board'
+const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
 declare global {
@@ -101,6 +103,8 @@ function App() {
   const [managing, manage] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
+  const [graph, showGraph] = useState(false)
+  const [direct, goTo] = useState('')
   const [board, showBoard] = useState(false)
   const [chats, showChats] = useState(false)
   const [loaded, loadTerminal] = useState(false)
@@ -183,7 +187,23 @@ function App() {
     setChosen([])
     setQuestion('')
   }
+  async function directChat(id: string) {
+    const a = data?.team.agents.find((p) => p.id === id && p.state === 'active' && p.position)
+    if (!a) throw Error('Profil ist nicht aktiv oder ohne Position.')
+    const room = data?.rooms.find(
+      (r) =>
+        r.members.length === 1 &&
+        r.members[0].id === id &&
+        r.members[0].position === a.position &&
+        r.members[0].provider === a.provider,
+    )
+    const key = room?.id ?? (await api.createRoom({ title: a.name, members: [id] }))
+    goTo(key)
+    showGraph(false)
+    showChats(true)
+  }
   function open(key: string) {
+    showGraph(false)
     showBoard(false)
     showChats(false)
     if (key !== id) resetContext()
@@ -296,6 +316,8 @@ function App() {
             onClick={() => {
               showTerminal(false)
               showBoard(false)
+              goTo('')
+              showGraph(false)
               showChats(true)
             }}
           >
@@ -307,11 +329,24 @@ function App() {
             onClick={() => {
               showChats(false)
               showTerminal(false)
+              showGraph(false)
               showBoard(true)
             }}
           >
             <Kanban />
             Aufgaben
+          </button>
+          <button
+            className={graph ? 'selected' : ''}
+            onClick={() => {
+              showTerminal(false)
+              showBoard(false)
+              showChats(false)
+              showGraph(true)
+            }}
+          >
+            <Network />
+            Graph
           </button>
           <button onClick={() => manage(true)}>
             <Users />
@@ -358,13 +393,15 @@ function App() {
           <b>
             {terminal
               ? 'Terminal'
-              : board
-                ? 'Aufgaben'
-                : chats
-                  ? 'Nachrichten'
-                  : run
-                    ? 'Auftrag'
-                    : 'Neuer Auftrag'}
+              : graph
+                ? 'Graph'
+                : board
+                  ? 'Aufgaben'
+                  : chats
+                    ? 'Nachrichten'
+                    : run
+                      ? 'Auftrag'
+                      : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button
@@ -375,7 +412,15 @@ function App() {
             }}
           >
             <Terminal />
-            {terminal ? (board ? 'Zum Board' : chats ? 'Zum Chat' : 'Zum Auftrag') : 'Terminal'}
+            {terminal
+              ? graph
+                ? 'Zum Graph'
+                : board
+                  ? 'Zum Board'
+                  : chats
+                    ? 'Zum Chat'
+                    : 'Zum Auftrag'
+              : 'Terminal'}
           </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
@@ -391,9 +436,16 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
-        {chats && <Chats data={data} hidden={terminal} manage={() => manage(true)} />}
+        {graph && (
+          <Suspense fallback={<p>Graph wird geladen …</p>}>
+            <GraphView hidden={terminal} open={directChat} />
+          </Suspense>
+        )}
+        {chats && (
+          <Chats initial={direct} data={data} hidden={terminal} manage={() => manage(true)} />
+        )}
         {board && <Board data={data} hidden={terminal} />}
-        <section hidden={terminal || chats || board}>
+        <section hidden={terminal || chats || board || graph}>
           <div className="bar">
             {run ? (
               <h3>
@@ -617,7 +669,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.6.0
+          NEXUS 0.6.1
         </footer>
       </main>
     </div>

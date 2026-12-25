@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.1 · 6b
+
+Interaktives Netzwerk mit WebGL darstellen. Build, 79 Tests und node tests/graph-ui.mjs unter Windows bestanden. Fixierungen gelten für die geöffnete Ansicht. Die Grafik benötigt WebGL. 6c ergänzt Filter und Fachansichten.
+
 ## 0.6.0 · 6a
 
 Graphdaten aus lokalen Ereignissen ableiten. Build und 78 Tests bestanden. Alte Aufgabeneinträge ohne Profil-ID bleiben ohne Personenzuordnung. 6b ergänzt die interaktive Graphansicht.

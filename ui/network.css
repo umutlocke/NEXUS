@@ -1,0 +1,153 @@
+.network {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0c1120;
+  color: #e3e9ff;
+  color-scheme: dark;
+  --muted: #a3afca;
+  --ink: #f3f6ff;
+  --line: #29344e;
+  --accent: #b8a0ff;
+}
+.network[hidden] {
+  display: none;
+}
+.network.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.network .tools,
+.network .tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.network .tools {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #12192b;
+  flex-wrap: wrap;
+}
+.tools strong {
+  margin-right: 12px;
+}
+.network .tools label,
+.network select,
+.network .tools > input {
+  background: #0b1120;
+  border: 1px solid var(--line);
+  color: #bac6df;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 13px;
+}
+.network label input {
+  background: none;
+  color: inherit;
+  width: 155px;
+  border: none;
+  outline: none;
+}
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 48% 45%, #16213c, #090e1a 80%);
+}
+.mapHost {
+  position: absolute;
+  inset: 0;
+}
+.mapHost .pulses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.network .scale,
+.network .counts,
+.network .inspector,
+.network .lookup,
+.network .pop {
+  position: absolute;
+  background: #11192cf7;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: 0 10px 28px #0003;
+}
+.scale {
+  bottom: 18px;
+  left: 18px;
+  padding: 3px;
+}
+.counts {
+  left: 72px;
+  bottom: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px 12px;
+}
+.network .inspector {
+  right: 12px;
+  top: 12px;
+  max-height: calc(100% - 24px);
+  width: min(310px, 45%);
+  overflow: auto;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.inspector .bar {
+  flex-wrap: wrap;
+}
+.network p {
+  white-space: pre-wrap;
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.network small {
+  color: var(--muted);
+}
+.network .fact {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.network .fact button {
+  display: inline;
+  padding: 5px 0;
+  color: #a6d9ff;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.network .lookup,
+.network .pop {
+  z-index: 4;
+  padding: 7px;
+  max-height: 80%;
+  overflow: auto;
+  max-width: 90%;
+}
+.network .lookup {
+  top: 8px;
+  left: 16px;
+  min-width: 260px;
+}
+.lookup button,
+.pop button {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lookup small {
+  margin-left: auto;
+}
+.network .hint {
+  margin: 0;
+  padding: 10px;
+}
