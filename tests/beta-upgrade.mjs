@@ -4,7 +4,9 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
-const [old, current] = process.argv.slice(2)
+const [old, current, previous = '0.8.2'] = process.argv.slice(2)
+if (!['0.8.2', '0.9.0-beta.1'].includes(previous)) throw Error('Ausgangsversion nicht unterstützt.')
+let previousReport
 if (!old || !current) throw Error('Pfade zur alten und neuen Programmdatei angeben.')
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 const profile = await mkdtemp(join(tmpdir(), 'nexus-upgrade-'))
@@ -44,7 +46,16 @@ const snapshot = (page) =>
       latest: await api.readNote({ id }),
     }
   })
-const baseline = await run(old, '0.8.2', async (page) => {
+const baseline = await run(old, previous, async (page) => {
+  if (previous === '0.9.0-beta.1') {
+    await page.getByRole('button', { name: 'Beta-Test', exact: true }).click()
+    const beta = page.getByRole('dialog')
+    await beta.getByLabel('Start und Anmeldung').selectOption('Bestanden')
+    await beta.getByRole('button', { name: 'Bericht ansehen' }).click()
+    previousReport = await beta.locator('pre').textContent()
+    assert.match(previousReport, /Start und Anmeldung \| Bestanden/)
+    await beta.getByRole('button', { name: 'Beta-Test schließen' }).click()
+  }
   await page.evaluate(async () => {
     const api = window.nexus
     await api.saveTeam({
@@ -80,6 +91,28 @@ assert.equal(baseline.first.body, 'Vorher')
 assert.equal(baseline.latest.grants.length, 1)
 await run(current, version, async (page) => {
   assert.deepEqual(await snapshot(page), baseline)
+  if (previousReport) {
+    await page.getByRole('button', { name: 'Beta-Test', exact: true }).click()
+    const beta = page.getByRole('dialog')
+    await beta.getByText('0 von 11 bewertet').waitFor()
+    await beta.getByRole('button', { name: 'Berichte vergleichen' }).click()
+    const load = (side) =>
+      beta
+        .locator('input[aria-label="Datei ' + side + '"]')
+        .setInputFiles({
+          name: 'Beta1.md',
+          mimeType: 'text/markdown',
+          buffer: Buffer.from(previousReport),
+        })
+    await load('B')
+    await beta.getByText(/Unterschiedliche Versionen/).waitFor()
+    await load('A')
+    await beta.getByText(/Beide Berichte sind identisch/).waitFor()
+    await beta.getByText('1 von 11 gemeinsam bestanden').waitFor()
+    await beta.getByRole('button', { name: 'Zur Testliste' }).click()
+    await beta.getByText('0 von 11 bewertet').waitFor()
+    await beta.getByRole('button', { name: 'Beta-Test schließen' }).click()
+  }
   await page.evaluate(async ({ id, version }) => {
     await window.nexus.editNote({
       type: 'save',
@@ -97,4 +130,4 @@ await run(current, version, async (page) => {
   assert.deepEqual(after.tasks, baseline.tasks)
   assert.deepEqual(after.rooms, baseline.rooms)
 })
-console.log('Profilwechsel 0.8.2 → ' + version + ' und erneuter Start OK')
+console.log('Profilwechsel ' + previous + ' → ' + version + ' und erneuter Start OK')

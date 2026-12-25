@@ -64,6 +64,36 @@ try {
   assert.ok(report.includes(version) && report.includes('· Paket'))
   assert.match(report, /Start und Anmeldung \| Bestanden/)
   assert.doesNotMatch(report, /Paketprüfung/)
+  const clickBeta = (name) => beta.getByRole('button', { name, exact: true }).click()
+  async function saveAndRead(label, name) {
+    const dest = join(profile, name)
+    const preview = await beta.locator('pre').textContent()
+    // Direct the real Electron download into the isolated test profile.
+    await app.evaluate(({ session }, path) => {
+      session.defaultSession.once('will-download', (_event, item) => item.setSavePath(path))
+    }, dest)
+    await clickBeta(label)
+    const deadline = Date.now() + 15000
+    while (Date.now() < deadline) {
+      const disk = await readFile(dest, 'utf8').catch(() => undefined)
+      if (disk === preview) return dest
+      await new Promise((resolve) => setTimeout(resolve, 150))
+    }
+    throw Error('Gespeicherte Datei entspricht nicht der Vorschau: ' + name)
+  }
+  const file = await saveAndRead('Bericht speichern', 'Testbericht.md')
+  await clickBeta('Zur Testliste')
+  await beta.getByLabel('Aufgaben', { exact: true }).selectOption('Blockiert')
+  await clickBeta('Berichte vergleichen')
+  await beta.locator('input[aria-label="Datei B"]').setInputFiles(file)
+  await clickBeta('Abweichungen · 1')
+  await clickBeta('Entwurf für Aufgaben')
+  const draft = await saveAndRead('Entwurf speichern', 'Entwurf.md')
+  assert.match(await readFile(draft, 'utf8'), /fehlende Voraussetzung/)
+  await clickBeta('Zum Vergleich')
+  await clickBeta('Prüfplan ansehen')
+  const plan = await saveAndRead('Prüfplan speichern', 'Vergleich.md')
+  assert.match(await readFile(plan, 'utf8'), /1 von 11 gemeinsam bestanden/)
   await beta.getByRole('button', { name: 'Beta-Test schließen' }).click()
   await again.getByRole('button', { name: 'Wissen', exact: true }).click()
   await again.locator('.book').filter({ hasText: 'Paketprüfung' }).waitFor()

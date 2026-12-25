@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D3 · Paketkandidat 0.9.0-beta.2
+
+Lokal unter Windows bestanden Paketbau, Downloadprüfung und Profilwechsel zwischen den entpackten Programmen aus Beta 1 und Beta 2. Der Test erzeugte einen künstlichen Bericht mit dem Programm aus Beta 1, bestätigte in Beta 2 die leere neue Liste, die Versionssperre und den Vergleich zweier älterer Berichte. Notizrevisionen, Profil, Berechtigungen, Raum und Karte blieben erhalten. Für die drei Markdown-Downloads prüft der Pakettest den tatsächlichen Dateiinhalt im temporären Testprofil. Die gehostete Prüfung folgt.
+
 ## Beta D2 · Prüfplan und lokale Fehlerentwürfe
 
 Build, 112 Tests und Windows-Probe mit Testdaten bestanden. Bei aktivem Filter mit zwei Treffern enthielt der Plan auch die ausgeblendeten Punkte. Im Einzelentwurf fehlten andere Fehler, private Notizen und Dateinamen. Beide Inhalte entsprachen der Vorschau. Die Rückkehr behielt den Filter bei.

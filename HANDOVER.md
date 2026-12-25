@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta D3 · Paketkandidat 0.9.0-beta.2
+
+Auf 7a64a36 aufgebaut. Für den lokalen Windows-Test wurde eine separate Kopie des entpackten Beta-1-Programms verwendet. `tests/beta-upgrade.mjs` erhält die Ausgangsversion optional als drittes Argument. Der Test prüft die Weiterverwendung eines Profils, keine Aktualisierung einer vorhandenen Installation durch den Setup-Assistenten. Als Nächstes den GitHub-Lauf auswerten.
+
 ## Beta D2 · Prüfplan und lokale Fehlerentwürfe
 
 Auf 659a5e4 aufgebaut, Zwischenstand ab553c3. Der Windows-Test prüft den gesamten Exportinhalt vor dem eigentlichen Dateidialog. Prüfplan und Entwurf teilen dieselbe Downloadfunktion wie die lokalen Berichte. Für D3 die Installation und die Weiterverwendung älterer Berichte prüfen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D3 · Paketkandidat 0.9.0-beta.2
+
+Beta 2 verbindet den Berichtsvergleich mit dem Prüfplan und der Vorbereitung einzelner Fehlermeldungen. Der erweiterte Pakettest speichert und liest die drei Markdown-Dateien. Der Versionswechseltest unterstützt zusätzlich Beta 1 als Ausgangspunkt.
+
 ## Beta D2 · Prüfplan und lokale Fehlerentwürfe
 
 Prüfplan und einzelne Fehlerentwürfe lassen sich als Markdown speichern. Der Benutzer entscheidet nach eigener Prüfung über eine Weitergabe an GitHub.
