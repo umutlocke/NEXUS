@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta B · Zwischenstand zum Testbericht
+
+Elf feste Prüfpunkte mit vier möglichen Bewertungen. Das Markdown-Format nutzt nur System, Prozessorarchitektur, Version, Startart und definierte Bewertungen. Build und 102 Tests bestanden, einschließlich ungültiger Speicherinhalte und fremder Felder. Die Bedienoberfläche folgt im nächsten Schritt.
+
 ## Beta A · Live-Abnahme unter Windows
 
 Auf Stand 112cd4b lief der Live-Test mit einem separaten Profil und vier freigegebenen Modellaufrufen. Codex beantwortete die Rechenaufgabe richtig. Beim Review bestätigte der Test die Reihenfolge und eine nicht leere Claude-Prüfung. Bei einer weiteren Claude-Anfrage erschien die Vorschau. Nach „Auftrag stoppen“ waren Auftrag und Vorschau inaktiv und nur die Benutzerfrage gespeichert. Nach dem Neustart blieben Zustände und Nachrichten unverändert. Die inhaltliche Qualität der Kritik und die Live-Abnahme auf macOS sind offen.

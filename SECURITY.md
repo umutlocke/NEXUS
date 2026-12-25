@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta B · Zwischenstand zum Testbericht
+
+Der bestehende Snapshot liefert zusätzlich App-Version, Betriebssystemfamilie, Architektur und Paketstatus. Es gibt keinen neuen Befehl für Dateizugriff oder Versand. Die Berichtsfunktion erzeugt alle Zeilen aus festen Titeln, bekannten Ergebnissen und eingeschränkten Versions- und Plattformwerten. Gesprächsdaten, Anmeldestatus, Profilnamen und Pfade gehören nicht zum Bericht.
+
 ## 8c
 
 Keine Veröffentlichungsrechte und keine Signaturschlüssel im Workflow. Windows bleibt unsigniert. Die Mac-Testfassung nutzt eine Ad-hoc-Signatur ohne Hardened Runtime oder Notarisierung und ist nicht für öffentliche Verteilung freigegeben.

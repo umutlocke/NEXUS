@@ -108,6 +108,7 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
 export type Snapshot = {
+  build: import('./beta').Build
   rooms: Room[]
   team: Team
   runs: Run[]

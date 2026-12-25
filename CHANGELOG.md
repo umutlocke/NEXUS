@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta B · Zwischenstand zum Testbericht
+
+Der Testbericht hat ein überprüfbares Format. Die Fußzeile zeigt die tatsächliche App-Version. Die Testliste folgt.
+
 ## Beta A · Live-Abnahme unter Windows
 
 Direktauftrag, Review, Stopp im laufenden Claude-Stream und Neustart unter Windows mit beiden echten Anbietern geprüft. Keine weiteren Modellaufrufe in den Standardtests.

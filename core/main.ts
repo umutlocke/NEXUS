@@ -197,6 +197,12 @@ else
       notify()
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
+      build: {
+        version: app.getVersion(),
+        platform: process.platform,
+        arch: process.arch,
+        packaged: app.isPackaged,
+      },
       rooms: history.bus.rooms(),
       team: history.team.list(),
       runs: history.runs(),
