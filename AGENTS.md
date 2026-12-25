@@ -5,4 +5,4 @@ Vor jeder Änderung betroffene CLI- und Bibliotheksverträge prüfen. TypeScript
 
 Vor einem Commit Build und Tests ausführen. Änderungen, Testergebnisse, Grenzen und nächsten Schritt in UMSETZUNG.md und CHANGELOG.md festhalten. Beim Ausbau der IPC-Brücke SECURITY.md aktualisieren.
 
-Jede abgeschlossene Phase oder Teilphase mit aktualisierter Dokumentation und einem eigenen lokalen Commit abschließen. Vorher den Umfang mit ROADMAP.md abgleichen und offene Abnahmen benennen. Veröffentlichung auf GitHub nur nach ausdrücklichem Auftrag.
+Der Nutzer hat den Push nach jeder abgeschlossenen Phase und Teilphase beauftragt. Umfang mit ROADMAP.md abgleichen, offene Abnahmen benennen, Dokumentation aktualisieren, Änderungen prüfen und gemeinsam committen. Danach auf origin/main (https://github.com/umutlocke/NEXUS.git) pushen und die Commit-ID mit git ls-remote origin refs/heads/main gegen HEAD prüfen. Fremde Änderungen erhalten, keinen Force-Push verwenden. Blockierte Pushes als offen melden.

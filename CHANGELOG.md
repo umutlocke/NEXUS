@@ -1,5 +1,9 @@
 # Änderungen
 
+## GitHub-Anbindung · 25.12.2026
+
+Projektverläufe zusammengeführt und das Vorgehen für künftige Phasen in AGENTS.md festgehalten. Nächster Schritt ist die kontrollierte Fortsetzung früherer Gespräche.
+
 ## 0.2.1 · Phase 2b.2 · 25.12.2026
 
 Live-Vorschau für strukturierte CLI-Antworten, getrennt von dauerhaft gespeicherten Nachrichten. Erneutes Öffnen des ausgewählten Verlaufs leert die Ansicht nicht mehr. 21 Tests und erneuter Live-Review mit Neustart bestanden. Codex liefert je nach Ereignisfolge nur eine fertige Nachricht. Sitzungsfortsetzung folgt separat.

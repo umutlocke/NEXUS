@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## GitHub-Anbindung · 25.12.2026
+
+Das Projekt verwendet [umutlocke/NEXUS](https://github.com/umutlocke/NEXUS) als origin. Der eigenständige Start-Commit auf GitHub und die sechs lokalen Commits wurden zusammengeführt. Beide README-Inhalte sind berücksichtigt. Build und alle 21 Tests bestanden vor dem Merge-Commit. Nach jeder abgeschlossenen Phase gehören Dokumentation, Build, Tests, Commit, Push und der Abgleich der Commit-ID zum Ablauf. Lokale Datenbanken, Abhängigkeiten und Build-Ausgaben bleiben außerhalb von Git.
+
 ## Phase 2b.2 · Live-Vorschau · 25.12.2026
 
 **Stand 0.2.1** Die Windows-App unterstützt einen direkten Textauftrag oder einen zweistufigen Review und davon unabhängige Benutzerterminals. Beide Anbieter sind auf dem Testrechner angemeldet. Für den vorbereiteten Projektordner genügt der Windows-Starter. Weiter unten stehen die früheren Entwicklungsschritte in zeitlich absteigender Reihenfolge.
