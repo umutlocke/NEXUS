@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E2 · Vorlagen und Aufgabenbeschreibung
+
+Optionale Aufgabenbeschreibungen werden zusammen mit der Position gespeichert. Beim Öffnen bestehender Datenbanken bleiben bisherige Positionen und Rechte unverändert.
+
 ## Beta E1 · Agentenprofile austauschen
 
 Der Reiter Austausch zeigt eine JSON-Vorschau, schlägt lokale Namen vor und übernimmt Hinweise nur nach Auswahl. Der Standarddateiname ist in .gitignore erfasst. Näheres in [BETA.md](BETA.md).

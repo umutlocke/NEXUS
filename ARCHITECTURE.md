@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta E2 · Vorlagen und Aufgabenbeschreibung
+
+Die Tabelle position_briefs ergänzt vorhandene Positionen über deren ID. Ein SQLite-Savepoint hält Änderungen an beiden Tabellen zusammen. Weglassen der Beschreibung lässt vorhandenen Text bestehen, eine leere Eingabe entfernt ihn. Die Beschreibung dient der Orientierung bei der Besetzung.
+
 ## 8c · DMG-Bau und plattformübergreifende Paketprüfung einrichten
 
 Der Workflow NEXUS packages nutzt festgelegte Action-Commits mit lesendem Repository-Zugriff. Windows installiert das NSIS-Paket in einen temporären Pfad. macOS baut je Prozessorarchitektur eine DMG und prüft das kopierte Programm. Artefakte stehen nach erfolgreichem Job sieben Tage im Workflow bereit. Änderungen an Paketdateien auf main und manuelle Starts lösen die Jobs aus.

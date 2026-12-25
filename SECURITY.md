@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta E2 · Vorlagen und Aufgabenbeschreibung
+
+Der bestehende Positionsaufruf akzeptiert zusätzlich bis zu 600 Zeichen Beschreibung. Das Feld ist lokal und wird weder automatisch Teil eines Auftrags noch einer Profildatei. Alle Vorlagen beginnen bei viermal „Vorher fragen“.
+
 ## Beta E1 · Zwischenstand zum Profilaustausch
 
 Der bestehende IPC-Aufruf save-team erhält die Aktion import-profiles. Der Hauptprozess prüft Name, Anbieter, Modell und Hinweise, verwirft weitere Felder und blockiert Änderungen während eines Auftrags. Positionsrechte, Freigaben, Identitäten und Aktivstatus können über diese Aktion nicht vorgegeben werden. Die lokale Dateiauswahl bleibt im Renderer. Das Format ist unverschlüsselter Klartext.

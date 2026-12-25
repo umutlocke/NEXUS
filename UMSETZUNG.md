@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E2 · Vorlagen und Aufgabenbeschreibung
+
+Alle 17 Vorlagen aus Abschnitt 4 sind als unabhängige Entwürfe verfügbar. Drei neue Tests prüfen gültige Vorlagen, die Trennung von lokalen Beschreibungen und Modellkontext sowie die Rücknahme einer Position bei Speicherfehlern. Die UI folgt als nächster Schritt.
+
 ## Beta E1 · Agentenprofile austauschen
 
 Build, 119 Tests und der Windows-Test mit einer tatsächlich gespeicherten Profildatei bestanden. Geprüft wurden Vorschau, Namenskonflikt, ungültige Datei, unterschiedliche Übernahme der Rollenhinweise, Mindestbreite und Neustart. Die beiden Testprofile liefen auf demselben Rechner. Eine echte gemeinsame Erprobung ist offen.

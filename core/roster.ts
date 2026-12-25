@@ -18,6 +18,7 @@ export class Roster {
   constructor(private db: DatabaseSync) {
     db.exec(`
    CREATE TABLE IF NOT EXISTS positions(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE);
+   CREATE TABLE IF NOT EXISTS position_briefs(position TEXT PRIMARY KEY REFERENCES positions(id) ON DELETE CASCADE,brief TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS agents(
      id TEXT PRIMARY KEY,name TEXT NOT NULL UNIQUE COLLATE NOCASE,provider TEXT NOT NULL,
      position TEXT REFERENCES positions(id),instructions TEXT NOT NULL
@@ -50,10 +51,13 @@ export class Roster {
     return {
       units: this.db.prepare('SELECT * FROM units ORDER BY name COLLATE NOCASE').all(),
       positions: this.db
-        .prepare('SELECT * FROM positions ORDER BY name COLLATE NOCASE')
+        .prepare(
+          'SELECT p.*,b.brief FROM positions p LEFT JOIN position_briefs b ON b.position=p.id ORDER BY p.name COLLATE NOCASE',
+        )
         .all()
-        .map((row) => ({
+        .map(({ brief, ...row }) => ({
           ...row,
+          ...(brief ? { brief } : {}),
           policy:
             row.policy === null
               ? { ...initialPolicy }
@@ -133,11 +137,27 @@ export class Roster {
         )
         .run(id, action.name, action.parent)
     } else if (action.type === 'position') {
-      this.db
-        .prepare(
-          'INSERT INTO positions(id,name,unit,policy) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, unit=excluded.unit,policy=excluded.policy',
-        )
-        .run(id, action.name, action.unit ?? null, JSON.stringify(action.policy ?? initialPolicy))
+      this.db.exec('SAVEPOINT save_position')
+      try {
+        this.db
+          .prepare(
+            'INSERT INTO positions(id,name,unit,policy) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, unit=excluded.unit,policy=excluded.policy',
+          )
+          .run(id, action.name, action.unit ?? null, JSON.stringify(action.policy ?? initialPolicy))
+        if (action.brief !== undefined) {
+          if (action.brief)
+            this.db
+              .prepare(
+                'INSERT INTO position_briefs(position,brief) VALUES(?,?) ON CONFLICT(position) DO UPDATE SET brief=excluded.brief',
+              )
+              .run(id, action.brief)
+          else this.db.prepare('DELETE FROM position_briefs WHERE position=?').run(id)
+        }
+        this.db.exec('RELEASE save_position')
+      } catch (e) {
+        this.db.exec('ROLLBACK TO save_position; RELEASE save_position')
+        throw e
+      }
     } else {
       if (this.db.prepare("SELECT id FROM agents WHERE id=? AND state='archived'").get(id))
         throw Error('Archiviertes Profil zuerst wiederherstellen.')

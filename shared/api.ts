@@ -37,7 +37,13 @@ export const rules = {
 }
 export const lifecycle = z.enum(['active', 'inactive', 'archived'])
 export type Unit = { id: string; name: string; parent: string | null }
-export type Position = { id: string; name: string; unit: string | null; policy: Policy }
+export type Position = {
+  id: string
+  name: string
+  unit: string | null
+  policy: Policy
+  brief?: string
+}
 export const profileData = z.strictObject({
   name: label,
   provider,
@@ -67,6 +73,12 @@ export const teamAction = z.discriminatedUnion('type', [
     id: z.uuid().optional(),
     name: label,
     unit: z.uuid().nullable(),
+    brief: z
+      .string()
+      .trim()
+      .max(600)
+      .refine((v) => !v.includes('\0'))
+      .optional(),
     policy,
   }),
   z.strictObject({ type: z.literal('state'), id: z.uuid(), state: lifecycle }),
