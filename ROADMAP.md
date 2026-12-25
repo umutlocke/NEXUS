@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**4a** Persistente Nachrichten und Zustellungen umgesetzt. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.
+
 **Phase 3b · 0.3.1** Modellkennung, Profilkopien, Deaktivierung und Archiv, verschachtelte Organisationseinheiten und drei positionsbezogene Rechte für Textaufträge umgesetzt. Die Windows-Abnahme betrifft den lokalen Ablauf. Die Berechtigungen für künftige Datei-, Git- und Werkzeugaktionen bleiben offen. Der nächste Entwicklungsschritt ist Phase 4a mit persistenten, adressierten Nachrichten und Schutz vor doppelter Zustellung.
 
 **Phase 3a** Positionen, Profile, getrennte Anbieterzuordnung und historische Besetzung umgesetzt. Phase 3b soll Modellwahl, Deaktivierung und Archivierung ergänzen. Die Rechteverwaltung bleibt ein eigener Abnahmepunkt.

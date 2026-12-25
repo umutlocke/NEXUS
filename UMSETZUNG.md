@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 4a · 0.4.0 · Persistente Nachrichten und Zustellungen
+
+MessageBus speichert Räume, Mitglieder, Nachrichten und Zustellstatus in SQLite. Pro Nachricht und Empfänger ist eine Zustellung zulässig. Eine lokale Transaktion verbindet Antwort und Abschluss. Nachricht und Aufgabe haben IDs, Priorität und Verweise. Das Projekt ist vorerst der lokale Arbeitsbereich.
+
+**Prüfung** Build und 43 Tests bestanden, einschließlich Neustart, Doppelversand, ungültiger Bezüge und Abbruch.
+
+**Offen** Anhänge sind nur als Metadaten vorgesehen. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.
+
 ## Phase 3b · Profile, Organisation und Rechte in 0.3.1
 
 **Umsetzung** Vier Bereiche in der Agentenverwaltung trennen Profile, Positionsrechte, Organisation und Archiv. Die Hierarchie erlaubt mehrere Wurzeln und verhindert Kreisbezüge. Beim Duplizieren übernimmt ein neues, inaktives Profil die gespeicherten Angaben. Wiederhergestellte Profile bleiben ebenfalls inaktiv. Eine bestehende Auswahl wird bei Deaktivierung gesperrt, bis der Benutzer eine gültige Auswahl trifft.

@@ -2,7 +2,9 @@
 
 Multi-Agent Operating Workspace
 
-**0.3.1 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+[Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
+
+**0.4.0 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 

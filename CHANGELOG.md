@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.0 · 4a
+
+Persistente Nachrichten und Zustellungen. Build und 43 Tests bestanden, einschließlich Neustart, Doppelversand, ungültiger Bezüge und Abbruch. Anhänge sind nur als Metadaten vorgesehen. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.
+
 ## 0.3.1 · Phase 3b · 25.12.2026
 
 Modellkennungen pro Profil für Codex und Claude Code, Kopieren, Deaktivieren, Archivieren und Wiederherstellen. Organisationseinheiten können Untereinheiten und Positionen enthalten. Die Position regelt Online-Aufrufe, Reviews und Folgekontext mit einmaliger Freigabe, Erlaubnis oder Verbot. Ein gesperrtes Profil blockiert den Auftrag auch nach einer früheren Freigabe. Die Profilauswahl bleibt nach dem Schließen der Verwaltung erhalten.

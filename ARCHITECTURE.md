@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 4a · Persistente Nachrichten und Zustellungen
+
+MessageBus speichert Räume, Mitglieder, Nachrichten und Zustellstatus in SQLite. Pro Nachricht und Empfänger ist eine Zustellung zulässig. Eine lokale Transaktion verbindet Antwort und Abschluss. Nachricht und Aufgabe haben IDs, Priorität und Verweise. Das Projekt ist vorerst der lokale Arbeitsbereich.
+
 ## 008 · Modell, Profilstatus und Organisationsstruktur
 
 Die Migration prüft vorhandene Spalten über PRAGMA table_info. Sie ergänzt agents um model und state sowie positions um unit und policy in einer Transaktion. Bestehende Profile bleiben aktiv und verwenden den CLI-Standard. Bei fehlender Richtlinie gilt für alle drei Aktionen „Vorher fragen“. Frühere Auftragskopien bleiben unverändert.

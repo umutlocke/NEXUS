@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 4a
+
+Offene Zustellungen werden nach Neustart pausiert. Das Lesen führt keine Aufrufe aus. Keine Garantie einer genau einmaligen externen Verarbeitung nach Prozessabbruch.
+
 ## Phase 3b · Regeln für Textaufträge
 
 Pro Position gelten Regeln für Online-Modellaufrufe, die Teilnahme am Review und die Übertragung früherer Nachrichten. Alle ausgewählten Profile müssen die jeweilige Aktion zulassen. Einmalige Freigaben erteilt der Benutzer im nativen Dialog mit „Abbrechen“ als Vorauswahl. Ein Abbruch hinterlässt keinen Auftrag. Fehlende Zustimmung und inaktive oder archivierte Profile blockieren die Ausführung. Ein Profil kann über seine Eingabefelder keine Positionsrechte setzen.
