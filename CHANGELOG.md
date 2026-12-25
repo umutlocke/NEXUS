@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.1 · Phase 2b.2 · 25.12.2026
+
+Live-Vorschau für strukturierte CLI-Antworten, getrennt von dauerhaft gespeicherten Nachrichten. Erneutes Öffnen des ausgewählten Verlaufs leert die Ansicht nicht mehr. 21 Tests und erneuter Live-Review mit Neustart bestanden. Codex liefert je nach Ereignisfolge nur eine fertige Nachricht. Sitzungsfortsetzung folgt separat.
+
 ## 0.2.0 · Phase 2b.1 · 25.12.2026
 
 Lokales Benutzerterminal mit mehreren Tabs und automatischer Größenanpassung. Zwei PowerShell-Sitzungen in Electron getestet. WSL, macOS und geteilte Bereiche bleiben offen. Anschließend folgt die Live-Anzeige der CLI-Antworten.

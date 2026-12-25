@@ -18,7 +18,12 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
   error: string
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
-export type Snapshot = { runs: Run[]; active: Provider | null; providers: Record<Provider, Status> }
+export type Snapshot = {
+  runs: Run[]
+  active: Provider | null
+  preview: string
+  providers: Record<Provider, Status>
+}
 export const terminalAction = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('open'), id: z.uuid(), shell: z.string().min(1).max(40) }),
   z.strictObject({ type: z.literal('write'), id: z.uuid(), data: z.string().min(1).max(65536) }),

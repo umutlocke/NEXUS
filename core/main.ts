@@ -91,6 +91,7 @@ else
     handle('snapshot', z.undefined(), (): Snapshot => ({
       runs: history.runs(),
       active: harness.active,
+      preview: harness.preview,
       providers,
     }))
     handle('messages', z.uuid(), (id) => history.messages(id))

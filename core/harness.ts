@@ -1,10 +1,16 @@
 import { request, other, type Provider, type Request } from '../shared/api'
 import type { History } from './history'
 
-export type Invoke = (p: Provider, prompt: string, signal: AbortSignal) => Promise<string>
+export type Invoke = (
+  p: Provider,
+  prompt: string,
+  signal: AbortSignal,
+  publish: (text: string) => void,
+) => Promise<string>
 
 export class Harness {
   active: Provider | null = null
+  preview = ''
   private controller?: AbortController
   constructor(
     private history: History,
@@ -29,7 +35,26 @@ export class Harness {
       signal.throwIfAborted()
       this.active = p
       this.notify()
-      const answer = (await this.invoke(p, prompt, signal)).trim()
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let closed = false
+      let answer: string
+      try {
+        answer = (
+          await this.invoke(p, prompt, signal, (text) => {
+            if (closed || signal.aborted) return
+            this.preview = text
+            if (!timer)
+              timer = setTimeout(() => {
+                timer = undefined
+                this.notify()
+              }, 80)
+          })
+        ).trim()
+      } finally {
+        closed = true
+        clearTimeout(timer)
+        this.preview = ''
+      }
       signal.throwIfAborted()
       if (!answer || answer.length > 48000)
         throw Error('Antwort leer oder länger als 48.000 Zeichen.')

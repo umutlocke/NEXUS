@@ -1,5 +1,17 @@
 # Umsetzungsprotokoll
 
+## Phase 2b.2 · Live-Vorschau · 25.12.2026
+
+**Stand 0.2.1** Die Windows-App unterstützt einen direkten Textauftrag oder einen zweistufigen Review und davon unabhängige Benutzerterminals. Beide Anbieter sind auf dem Testrechner angemeldet. Für den vorbereiteten Projektordner genügt der Windows-Starter. Weiter unten stehen die früheren Entwicklungsschritte in zeitlich absteigender Reihenfolge.
+
+**Übertragung** Claude Code liefert mit stream-json und aktivierten Teilnachrichten fortlaufende Textfragmente. Codex liefert mit exec --json Nachrichtenereignisse. Falls die CLI ausschließlich das fertige Nachrichtenereignis liefert, erscheint bei Codex keine längere Vorschau. Die Vorschau ist auf 48.000 Zeichen begrenzt. Sie verschwindet nach Abbruch, Fehler oder Abschluss. Der Verlauf enthält die endgültigen Antworten.
+
+**Prüfung** Build erfolgreich mit den bekannten Lucide-Hinweisen. 21 von 21 automatisierten Tests bestanden. Darunter sind fragmentierte Daten, Filterung, Größenlimit und Abbruch ohne Speichern des Teiltexts. Der zweite Windows-Livetest mit der Rechenaufgabe hat eine sichtbare Vorschau im Review beobachtet. Nach dem Abschluss war keine Vorschau mehr vorhanden. Nach Neustart stimmten alle drei fertigen Nachrichten überein. Beide Liveprüfungen nutzten die angemeldeten Konten, keine ersatzweise API. Die verbrauchten Kontingente wurden nicht gemessen.
+
+**Nächster Schritt** Sitzungsfortsetzung mit expliziter Kontextauswahl und Tests gegen unbeabsichtigte Übergabe an andere Konten. Noch offen sind die macOS-Abnahme, der Abbruch realer Modellprozesse und die weiteren Funktionen der Roadmap.
+
+**Referenzen** [Claude Code im Programmbetrieb](https://code.claude.com/docs/en/headless) · [Codex im nichtinteraktiven Modus](https://developers.openai.com/codex/noninteractive/)
+
 ## Phase 2b.1 · Lokale Terminal-Tabs
 
 **Umsetzung** node-pty für lokale Prozesse, xterm.js mit FitAddon für Anzeige und Größenanpassung. Maximal sechs Tabs mit je 5.000 Zeilen Scrollback, Start im Projektordner, Exitcode und gezieltes Beenden. Erkannt werden an den vorgesehenen Installationsorten PowerShell 7, Windows PowerShell, CMD und Git Bash bzw. Zsh und Bash. Die App startet ohne Benutzerterminal.

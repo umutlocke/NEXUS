@@ -3,6 +3,7 @@ import { join, delimiter, isAbsolute } from 'node:path'
 import { homedir } from 'node:os'
 import { existsSync } from 'node:fs'
 import type { Provider, Status } from '../shared/api'
+import { Preview } from './preview'
 
 const win = process.platform === 'win32'
 function locate(p: Provider) {
@@ -46,6 +47,7 @@ export function command(
   input = '',
   signal?: AbortSignal,
   ms = 10000,
+  onChunk?: (chunk: string) => void,
 ) {
   return new Promise<{ out: string; err: string; code: number | null }>((resolve, reject) => {
     signal?.throwIfAborted()
@@ -69,6 +71,7 @@ export function command(
     child.stdout.setEncoding('utf8').on('data', (data) => {
       if (!failure) out += data
       if (out.length > 2000000) cancel('Ausgabelimit erreicht.')
+      if (!failure) onChunk?.(data)
     })
     child.stderr.setEncoding('utf8').on('data', (data) => {
       if (err.length < 16000) err += data
@@ -92,7 +95,11 @@ export function command(
 export function parse(p: Provider, out: string): string {
   try {
     if (p === 'claude') {
-      const json = JSON.parse(out)
+      const json = out
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line))
+        .findLast((row) => row?.type === 'result')
       if (
         json.type === 'result' &&
         json.subtype === 'success' &&
@@ -149,7 +156,8 @@ export class Providers {
       return { version, ready: false, label: 'Prüfung fehlgeschlagen' }
     }
   }
-  async invoke(p: Provider, prompt: string, signal: AbortSignal) {
+  async invoke(p: Provider, prompt: string, signal: AbortSignal, publish: (text: string) => void) {
+    const preview = new Preview(p, publish)
     const file = locate(p)
     if (!file || !(await this.probe(p)).ready) throw Error('Anmeldung nicht mehr verfügbar.')
     const args =
@@ -170,7 +178,9 @@ export class Providers {
         : [
             '-p',
             '--output-format',
-            'json',
+            'stream-json',
+            '--verbose',
+            '--include-partial-messages',
             '--safe-mode',
             '--strict-mcp-config',
             '--tools',
@@ -179,7 +189,9 @@ export class Providers {
             'dontAsk',
             '--no-session-persistence',
           ]
-    const { code, out } = await command(file, args, this.cwd, prompt, signal, 180000)
+    const { code, out } = await command(file, args, this.cwd, prompt, signal, 180000, (chunk) =>
+      preview.push(chunk),
+    )
     if (code !== 0)
       throw Error(p + ' beendet (Exit ' + code + '). Netzwerk, CLI-Version und Kontingent prüfen.')
     return parse(p, out)

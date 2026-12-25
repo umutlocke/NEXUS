@@ -129,7 +129,7 @@ function App() {
   const enabled = ready && !!prompt.trim() && !busy && !active && !checking
   function open(key: string) {
     showTerminal(false)
-    setMessages([])
+    if (key !== id) setMessages([])
     select(key)
     warn('')
   }
@@ -314,6 +314,18 @@ function App() {
                     </div>
                   </div>
                 ))}
+                {run.state === 'running' &&
+                  active &&
+                  data.preview &&
+                  !messages.some((m) => m.sender === active) && (
+                    <div className="msg partial">
+                      <Avatar id={active} />
+                      <div>
+                        <b>{names[active]}</b> <small>Live-Vorschau · unvollständig</small>
+                        <p>{data.preview}</p>
+                      </div>
+                    </div>
+                  )}
                 {run.state === 'running' && active && (
                   <p className="line">
                     <LoaderCircle className="spin" />
@@ -386,7 +398,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.2.0
+          NEXUS 0.2.1
         </footer>
       </main>
     </div>

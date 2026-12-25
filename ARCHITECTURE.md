@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 005 · Vorläufige Ausgabe und bestätigte Nachrichten
+
+Der Prozessadapter liefert UTF-8-Datenblöcke an einen zeilenorientierten Parser. Dieser puffert unvollständige JSON-Zeilen. Claude-Textfragmente werden angehängt, Codex-Nachrichtenstände ersetzen den bisherigen Text. Die Vorschau wird im laufenden Auftrag gehalten. Das Harness benachrichtigt die Oberfläche höchstens etwa alle 80 ms über Teiltexte. Nach Abschluss oder Abbruch wird der Puffer verworfen. Nur die validierte Endantwort gelangt in SQLite und gegebenenfalls an den zweiten Anbieter.
+
 ## 004 · Getrennte Terminals
 
 Der Nutzer öffnet pro Tab ein Pseudoterminal über node-pty. Der Hauptprozess entscheidet, welche lokalen Shells zur Verfügung stehen und verwaltet deren Lebensdauer. Die isolierte Brücke erlaubt typisierte Start-, Eingabe-, Größen- und Schließereignisse. xterm.js und FitAddon werden bei Bedarf geladen. Der Renderer ordnet Ausgabe und Exitcode anhand der Sitzungs-ID dem passenden Tab zu. Der Wechsel zurück zum Auftrag blendet das Terminal nur aus. Die Agenten laufen weiterhin separat über strukturierte CLI-Prozesse.

@@ -1,5 +1,7 @@
 # Sicherheitsgrenzen
 
+- Für die Live-Vorschau gelangen ausschließlich ausdrücklich als Antworttext erkannte Anbieterereignisse in die Oberfläche. Werkzeugdaten, interne Ereignisse und rohe CLI-Protokolle werden nicht als Vorschau angezeigt. Vorläufige Texte lösen weder Terminaleingaben noch weitere Aufträge aus.
+
 - Der Renderer erhält keinen direkten Node-Zugriff. Navigation und neue Fenster sind gesperrt. Der Hauptprozess prüft Absender, Hauptframe und IPC-Daten. Für xterm.js sind Inline-Stile zugelassen. Skripte bleiben auf lokale Ressourcen beschränkt.
 - Das Benutzerterminal erlaubt über seine Eingabe beliebige lokale Befehle mit den Rechten und Umgebungsvariablen des Benutzers. Ein kompromittierter Renderer wäre damit kritisch. Die Shell-Auswahl und das feste Startverzeichnis begrenzen ausschließlich den Start, nicht die anschließenden Befehle. CLI-Ausgaben werden nur als Text dargestellt. Der Orchestrator erhält keine Terminalfunktionen.
 - Das Tab-Limit beträgt sechs. Beim Schließen der App werden die verwalteten PTYs beendet. Eigenständig abgekoppelte Prozesse können weiterlaufen. „Auftrag stoppen“ betrifft nur den laufenden KI-Auftrag. NEXUS zeichnet Terminaldaten nicht in der SQLite-Historie auf. Die Shell selbst kann Befehle speichern.

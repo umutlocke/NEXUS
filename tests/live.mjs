@@ -21,6 +21,12 @@ try {
     .locator('textarea')
     .fill('Was ist 13 mal 17? Antworte nur mit der Zahl. Keine Werkzeuge.')
   assert.ok(await start.isEnabled(), 'Beide Anmeldungen erforderlich.')
+  await page.evaluate(() => {
+    window.observedPreview = false
+    new MutationObserver(() => {
+      if (document.querySelector('.partial p')?.textContent) window.observedPreview = true
+    }).observe(document.body, { subtree: true, childList: true })
+  })
   await start.click()
   await page.locator('h3').waitFor()
   await page.waitForFunction(
@@ -29,7 +35,9 @@ try {
     { timeout: 420000 },
   )
   console.log(await page.locator('h3').innerText(), await page.locator('.hint').allTextContents())
-  original = await page.locator('.msg p').allTextContents()
+  console.log('Live-Vorschau sichtbar:', await page.evaluate(() => window.observedPreview))
+  assert.equal(await page.locator('.partial').count(), 0)
+  original = await page.locator('.msg:not(.partial) p').allTextContents()
   assert.equal(original.length, 3)
   assert.match(original[1], /221/)
   assert.ok(original[2].trim())

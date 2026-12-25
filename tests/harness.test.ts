@@ -42,6 +42,21 @@ it('leitet den gespeicherten Entwurf einmal zur Prüfung weiter', async () => {
   ])
   expect(store.runs()[0].state).toBe('done')
 })
+it('verwirft eine Vorschau bei Abbruch ohne Eintrag in der Historie', async () => {
+  const { harness, completed } = setup(async (_p, _prompt, signal, publish) => {
+    publish('halb')
+    return new Promise<string>((resolve) =>
+      signal.addEventListener('abort', () => resolve('abgebrochen')),
+    )
+  })
+  const id = harness.start(review, ready)
+  expect(harness.preview).toBe('halb')
+  expect(store.messages(id)).toHaveLength(1)
+  harness.stop()
+  await completed
+  expect(harness.preview).toBe('')
+  expect(store.messages(id)).toHaveLength(1)
+})
 it('tauscht Rollen', async () => {
   const { harness, completed } = setup(async (p) => p)
   const id = harness.start({ ...review, author: 'claude' }, ready)
