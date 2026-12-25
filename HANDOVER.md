@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 7c · Freigegebene Quellen für Aufträge auswählen
+
+Ab d0e097b. In tests/memory-ui.mjs traf die Suche nach Titel auch die neue Graphoption. Das Textfeld wird jetzt exakt angesprochen. Der anschließende Windows-Lauf bestätigte die Übergabe der Kurzfassung ohne Langtext. Standardprofile, fehlende Reviewrechte, Modellwechsel und Widerruf geprüft. Weiter mit 8a.
+
 ## 7b · Querverweise, Wissensgraph und JSON-Austausch verbinden
 
 Auf 53b02ba aufgesetzt. Graph ohne private Texte, Bereinigung eingehender Verweise und vollständiges Rollback nach ungültigem zweiten Datensatz getestet. JSON ist ein Austauschformat für aktuelle Inhalte. Weiter mit 7c.

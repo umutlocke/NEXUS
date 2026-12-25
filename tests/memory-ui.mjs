@@ -22,7 +22,7 @@ try {
   const form = page.locator('.library dialog')
   await click('Wissen')
   await click('Neuer Eintrag')
-  await form.getByLabel('Titel').fill('Dokumentation')
+  await form.getByLabel('Titel',{exact:true}).fill('Dokumentation')
   await form.getByLabel('Inhalt').fill('Einführung')
   await form.getByLabel('Quelle').fill('Konzept')
   await click('Eintrag speichern')
@@ -48,6 +48,39 @@ try {
   await click('Zurückholen')
   await click('Zur Bibliothek')
   await card.waitFor()
+  await page.evaluate(async () => {
+    const api = window.nexus
+    await api.saveTeam({
+      type: 'position',
+      name: 'Test',
+      unit: null,
+      policy: { online: 'allow', review: 'allow', contact: 'allow', context: 'allow' },
+    })
+    const position = (await api.snapshot()).team.positions[0].id
+    await api.saveTeam({
+      type: 'agent',
+      position,
+      name: 'Atlas',
+      provider: 'codex',
+      instructions: '',
+      model: '',
+    })
+    const id = (await api.snapshot()).team.agents[0].id
+    await api.editNote({
+      type: 'save',
+      form: { title: 'Handreichung', body: 'Langtext', summary: 'Kurztest', grants: [id] },
+    })
+  })
+  await click('Neuer Auftrag')
+  await click('Direkt')
+  await page.getByLabel('Profil für Codex').selectOption({ label: 'Atlas · Test' })
+  await click('Wissen wählen')
+  await page.getByLabel(/Handreichung/).check()
+  await page.getByLabel('Nur Kurzfassung').check()
+  await click('Fertig')
+  await page.locator('.composer textarea').fill('Wissensprobe')
+  await click('Senden')
+  await page.getByText('Kurzfassung erfolgreich', { exact: true }).waitFor()
   assert.deepEqual(errors, [])
   console.log('Memory UI OK')
 } finally {

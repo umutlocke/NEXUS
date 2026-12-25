@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 7c
+
+Standardanbieter ohne benanntes Profil erhalten keinen Wissenskontext. Die Auftragsdatenbank speichert die Auswahl als ID, Versionsnummer und Textmodus. Bei Archivierung, Löschung oder geänderter Version muss ein neuer Auftrag gestartet werden.
+
 ## 7b
 
 Import und Export sind an den Dateidialog beziehungsweise Download des Renderers gebunden. Die IPC akzeptiert keine Dateipfade. Fehlerhafte Referenzen führen zum Rollback. Importierte Einträge sind privat und im Graphen verborgen.

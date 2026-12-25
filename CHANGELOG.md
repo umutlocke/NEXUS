@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.2 · 7c
+
+Freigegebene Quellen für Aufträge auswählen. Build, 93 Tests und Windows-Probe mit isoliertem Anbieter und Kurzfassung bestanden. Kein automatischer Wissensversand in Gruppenchats oder Boardläufen. Antworten können Inhalte der Quellen zitieren und bleiben im lokalen Verlauf. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.
+
 ## 0.7.1 · 7b
 
 Querverweise, Wissensgraph und JSON-Austausch verbinden. Build und 89 Tests bestanden. Der Austausch umfasst höchstens 500 Einträge und 5 MiB. Alte Versionen bleiben lokal. 7c ergänzt explizite Kontextauswahl.

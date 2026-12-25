@@ -36,6 +36,7 @@ import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
 import { Board } from './board'
+import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
@@ -105,6 +106,7 @@ function App() {
   const [managing, manage] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
+  const [knowledge, attach] = useState<Request['knowledge']>()
   const [library, showLibrary] = useState(false)
   const [graph, showGraph] = useState(false)
   const [direct, goTo] = useState('')
@@ -206,6 +208,7 @@ function App() {
     showChats(true)
   }
   function open(key: string) {
+    attach(undefined)
     showLibrary(false)
     showGraph(false)
     showBoard(false)
@@ -232,6 +235,7 @@ function App() {
               prompt,
               mode,
               author,
+              knowledge,
               agents: mode === 'review' ? agents : { [author]: agents[author] },
             },
       )
@@ -649,6 +653,14 @@ function App() {
                       ' starten.'}
                 </p>
               )}
+              {!following && (
+                <MemoryPicker
+                  team={data.team}
+                  ids={participants.map((p) => agents[p])}
+                  value={knowledge}
+                  change={attach}
+                />
+              )}
               <div className="composer">
                 <textarea
                   maxLength={12000}
@@ -694,7 +706,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.7.1
+          NEXUS 0.7.2
         </footer>
       </main>
     </div>

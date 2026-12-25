@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 7c · 0.7.2 · Freigegebene Quellen für Aufträge auswählen
+
+Für neue Direktaufträge und Reviews wählt der Benutzer bis zu acht Einträge mit maximal 24.000 Zeichen inklusive Metadaten. Die Auswahl ist auf einen Auftrag begrenzt. Der Hauptprozess prüft Profil, Position, Kontextrecht, Bereich und exakte Revision für jeden Teilnehmer. Folgefragen prüfen die vererbten Verweise erneut, ohne das Wissen erneut anzuhängen.
+
+**Prüfung** Build, 93 Tests und Windows-Probe mit isoliertem Anbieter und Kurzfassung bestanden.
+
+**Offen** Kein automatischer Wissensversand in Gruppenchats oder Boardläufen. Antworten können Inhalte der Quellen zitieren und bleiben im lokalen Verlauf. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.
+
 ## 7b · 0.7.1 · Querverweise, Wissensgraph und JSON-Austausch verbinden
 
 Rückverweise werden aus den aktuellen Links ermittelt. Löschen bereinigt eingehende Links als neue Revision. Im Graphen erscheinen nur manuell markierte Titel und Tags sowie Verweise zwischen sichtbaren Einträgen. Der Export enthält aktuelle Fassungen und interne Links der Auswahl. Beim Import erhalten alle Kopien neue IDs. Profilgebundene Bereiche wechseln in Projektwissen.

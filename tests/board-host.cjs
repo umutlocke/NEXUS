@@ -3,6 +3,10 @@ const { Providers } = require('../dist/core/providers.js')
 Providers.prototype.probe = async () => ({ ready: true, label: 'Offline-Test', version: 'Test' })
 let calls = 0
 Providers.prototype.invoke = async function (provider, prompt, signal, publish, model, report) {
+  if (prompt.includes('Wissensprobe'))
+    return prompt.includes('Kurztest') && !prompt.includes('Langtext')
+      ? 'Kurzfassung erfolgreich'
+      : 'Falsche Auswahl'
   const { schritt, beitraege } = JSON.parse(prompt)
   ++calls
   if (calls === 2)

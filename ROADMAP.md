@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**7c** Freigegebene Quellen für Aufträge auswählen umgesetzt. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.
+
 **7b** Querverweise, Wissensgraph und JSON-Austausch verbinden umgesetzt. 7c ergänzt explizite Kontextauswahl.
 
 **7a** Lokales Wissen versionieren und durchsuchen umgesetzt. 7b verbindet Wissen, Verweise und Dateiaustausch.
