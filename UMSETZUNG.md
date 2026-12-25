@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## Phase 3a · Positionen und Agentenprofile in 0.3.0
+
+**Umsetzung** Über die Seitenleiste lassen sich Positionen und Profile anlegen und bearbeiten. Agenten können eine Position wechseln oder ohne Position gespeichert werden. Bei einem neuen Auftrag lassen sich verfügbare Profile je Anbieter wählen. Die Rolleneingabe ist auf 2.000 Zeichen beschränkt. Sie gilt ausschließlich für den jeweiligen Aufruf. Neue Profile und Änderungen wirken sich erst bei neuen Aufträgen aus. Folgefragen behalten das gespeicherte Originalprofil.
+
+**Prüfprotokoll** TypeScript und Vite erfolgreich mit den bekannten Lucide-Hinweisen. 30 von 30 Tests bestanden. Vier zusätzliche Tests prüfen getrennte Hinweise, historische Namen nach Umbesetzung und Datenbank-Neustart, ungültige Zuordnungen mit Rollback und die Eingabeprüfung. Im separaten Windows-Profil über die Oberfläche eine Position sowie ein Profil erstellt, ausgewählt und nach Neuladen erneut ausgewählt. Anschließend wurden die beiden PowerShell-Tabs und die Navigation erfolgreich geprüft. Die Rollenübergabe an Modellprozesse wurde mit Testadapter geprüft. Es gab in dieser Teilphase keinen zusätzlichen Online-Auftrag.
+
+**Grenzen und nächster Schritt** Der Review nutzt weiterhin zwei verschiedene Provider. Die Auswahl eines konkreten Modells, Deaktivierung, Archivierung, feinere Berechtigungen und Organisationseinheiten sind offen. Die letzte echte Online-Abnahme war die Folgefrage in 0.2.2. Die macOS-Abnahme steht aus.
+
 ## Phase 2b.3 · Gesprächsfortsetzung in 0.2.2
 
 **Umsetzung** Abgeschlossene Direktaufträge und Reviews können über eine leere Vorauswahl fortgesetzt werden. Der Benutzer bestimmt die Nachrichten, die der nächste Aufruf erhält. Jede Folgefrage bekommt einen eigenen Verlaufseintrag mit Rücksprung zum Ursprung. Es gibt keine automatische Übernahme von Vorfahren. Das Limit für ausgewählte Nachrichten beträgt 48.000 Zeichen zusätzlich zur Frage mit maximal 12.000 Zeichen.

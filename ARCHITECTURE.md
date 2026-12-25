@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## 007 · Position, Profil und historische Besetzung
+
+Die Tabelle positions enthält frei definierte Funktionen. In agents hat ein Profil keine oder genau eine Position. Mehrere Profile dürfen dieselbe Position verwenden. Die Auswahl für einen neuen Auftrag erfolgt je Anbieter. Das Hauptprogramm übernimmt die zugehörigen Profile mit Positionsnamen und Rollenhinweisen als Kopie in run_agents innerhalb der Auftragstransaktion. Die Historie zeigt diese Kopie. Bei Folgefragen wird dieselbe Besetzung verwendet. Gültige ältere Aufträge ohne Profil bleiben unverändert.
+
+Das Harness setzt die Hinweise nur vor die Anfrage des jeweiligen Profils. Der Review erhält als zu prüfende Daten die Aufgabe und den tatsächlichen Entwurf. Die Position vergibt keine zusätzlichen Werkzeuge. Die derzeitige Zuordnung über die Anbieterkennung setzt maximal einen Aufruf pro Anbieter und Auftrag voraus.
+
 ## 006 · Fortsetzung mit expliziter Auswahl
 
 NEXUS startet pro Folgefrage eine frische CLI-Anfrage. Damit ist der mitgesendete Gesprächskontext unabhängig vom Sitzungsformat eines Anbieters. Die Tabelle continuations verknüpft einen Folgeauftrag mit genau einem Ursprung und einer Liste gewählter Absender. Die Kombination aus Lauf und Absender ist im aktuellen Zweischrittmodell eindeutig. Für längere Gruppenchats müssen einzelne Nachrichten eigene IDs erhalten.

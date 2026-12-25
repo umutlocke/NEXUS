@@ -2,7 +2,7 @@
 
 Multi-Agent Operating Workspace
 
-**0.2.2 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.3.0 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 
@@ -24,6 +24,13 @@ Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Bei einer 
 
 Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlauf enthält nur abgeschlossene Nachrichten. Mit **Auftrag stoppen** kannst du den laufenden KI-Auftrag abbrechen. Eigene Terminal-Tabs laufen dabei weiter.
 
+## Den ersten Agenten einrichten
+
+1. Links **Agenten verwalten** öffnen. Unter **Positionen** eine Funktion wie „Entwicklung“ anlegen.
+2. Unter **Profile** einen Namen eingeben, etwa „Atlas“. Position und Anbieter wählen. Optional kurze Rollenhinweise ergänzen und **Profil anlegen** anklicken.
+3. Das Fenster schließen und im Anbieterfeld des neuen Auftrags das Profil auswählen. **Standard** verwendet den Anbieter ohne zusätzliches Profil. Beim Review sind die beiden Profile getrennt auswählbar.
+4. Zum Umbesetzen ein vorhandenes Profil öffnen und die Position wechseln oder **Ohne Position** wählen. Änderungen speichern. Einer Position können mehrere Profile zugeordnet sein. Nur zugeordnete Profile erscheinen bei neuen Aufträgen.
+
 ## Ein Gespräch fortsetzen
 
 1. Im Verlauf einen abgeschlossenen Auftrag öffnen und **Gespräch fortsetzen** wählen.
@@ -31,7 +38,7 @@ Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlau
 3. Die neue Frage eingeben. Im Direktmodus gehen Frage und Auswahl an den bisherigen Anbieter, beim Review an beide Anbieter. Es gelten die aktuell angemeldeten CLI-Konten.
 4. **Folgefrage senden** wählen. Im Verlauf entsteht ein neuer Eintrag. Über **Ursprung öffnen** gelangst du zurück. So lassen sich mehrere Varianten ausprobieren, ohne eine frühere Antwort zu überschreiben.
 
-Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. Ältere Aufträge und andere Gesprächszweige bleiben lokal. Bei einem neuen Auftrag ist der Kontext leer.
+Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. Frühere Profilnamen und Rollenhinweise bleiben bei Folgefragen erhalten. Für aktualisierte Profile einen neuen Auftrag starten. Ältere Aufträge und andere Gesprächszweige bleiben lokal.
 
 ## Das Terminal in der App verwenden
 

@@ -1,5 +1,8 @@
 # Sicherheitsgrenzen
 
+- Das Speichern eines Profils löst keine Modellanfrage aus. Name, Position und Rollenhinweise gehen beim Start an den zugehörigen Anbieter. Im Review kann die Entwurfsantwort Inhalte dieser Hinweise wiedergeben. Keine Geheimnisse eintragen. Das lokale Profil und seine früheren Fassungen in Aufträgen sind unverschlüsselt. Ein Profil kann durch Rollenhinweise keine NEXUS-Berechtigungen oder Terminalzugriffe erhalten.
+- Die IPC-Operation save-team akzeptiert ausschließlich die festgelegten Felder für Positionen und Agenten. Der Hauptprozess prüft beim Start die Zuordnung zum Anbieter. Die CLI-Kontoprüfung gilt auch für Aufträge mit Profil.
+
 - Für Folgefragen akzeptiert der Hauptprozess nur Verweise auf Nachrichten aus einem abgeschlossenen Auftrag. Er prüft Absender, Modus, Anbieter, Verfügbarkeit und Textumfang. Er liest die Originaltexte aus SQLite. Die Auswahl ist eine Freigabe zur Übermittlung an die aktuellen CLI-Konten. Die Identität früherer Konten wird nicht erfasst. Nach Kontowechsel die Zielkonten prüfen. Ausgewählte Texte können ihrerseits Zitate aus älteren Gesprächen enthalten.
 
 - Für die Live-Vorschau gelangen ausschließlich ausdrücklich als Antworttext erkannte Anbieterereignisse in die Oberfläche. Werkzeugdaten, interne Ereignisse und rohe CLI-Protokolle werden nicht als Vorschau angezeigt. Vorläufige Texte lösen weder Terminaleingaben noch weitere Aufträge aus.

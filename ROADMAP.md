@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**Phase 3a** Positionen, Profile, getrennte Anbieterzuordnung und historische Besetzung umgesetzt. Phase 3b soll Modellwahl, Deaktivierung und Archivierung ergänzen. Die Rechteverwaltung bleibt ein eigener Abnahmepunkt.
+
 **Phase 2b.3** Fortsetzung ausgewählter Nachrichten und Rücksprung zum Ursprung unter Windows abgenommen. Nächster Schritt ist Phase 3a mit frei benennbaren Positionen und Agentenprofilen.
 
 **Phase 2b.2** Live-Vorschau mit erneutem Windows-Review abgenommen. Die Fortsetzung früherer Gespräche und weitere Terminalfunktionen bleiben offen.

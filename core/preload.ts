@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  saveTeam: (action) => ipcRenderer.invoke('save-team', action),
   shells: () => ipcRenderer.invoke('shells'),
   terminal: (action) => ipcRenderer.invoke('terminal', action),
   listen(fn) {

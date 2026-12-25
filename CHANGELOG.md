@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.0 · Phase 3a · 25.12.2026
+
+Frei benennbare Positionen und Profile mit Anbieter und Rollenhinweisen angelegt. Profilwahl bei Direktaufträgen und pro Review-Schritt. Historische Besetzung bleibt nach Änderungen erhalten. Build, 30 Tests und Windows-Desktop-Test bestanden. Die Profilübergabe wurde mit einem Testadapter geprüft. Modellwahl und Archivierung sind offen.
+
 ## 0.2.2 · Phase 2b.3 · 25.12.2026
 
 Einzelne Nachrichten für Folgefragen auswählen, Gesprächszweige speichern und zum Ursprung zurückkehren. 26 Tests und Live-Test im Direktmodus mit Neustart bestanden. Native CLI-Sitzungen werden nicht fortgesetzt. Als Nächstes folgen Positionen und Agentenprofile.

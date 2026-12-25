@@ -9,6 +9,7 @@ import { Providers } from './providers'
 import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
+import { teamAction } from '../shared/api'
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else
@@ -88,7 +89,12 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
+    handle('save-team', teamAction, (action) => {
+      history.team.save(action)
+      notify()
+    })
     handle('snapshot', z.undefined(), (): Snapshot => ({
+      team: history.team.list(),
       runs: history.runs(),
       active: harness.active,
       preview: harness.preview,

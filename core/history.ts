@@ -2,9 +2,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
+import { Roster } from './roster'
 
 export class History {
   private db: DatabaseSync
+  readonly team: Roster
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec(`
@@ -26,6 +28,7 @@ export class History {
       UPDATE runs SET state='stopped', error='Beim letzten Beenden unterbrochen.'
         WHERE state='running';
     `)
+    this.team = new Roster(this.db)
   }
   private resolve(input: Request) {
     if (!input.context) return []
@@ -53,12 +56,13 @@ export class History {
         .prepare("INSERT INTO runs(id,created,title,author,mode,state) VALUES(?,?,?,?,?,'running')")
         .run(id, Date.now(), input.prompt.slice(0, 100), input.author, input.mode)
       this.add(id, 'user', input.prompt)
+      const cast = this.team.capture(id, input)
       if (input.context)
         this.db
           .prepare('INSERT INTO continuations VALUES(?,?,?)')
           .run(id, input.context.source, JSON.stringify(selected.map((m) => m.sender)))
       this.db.exec('COMMIT')
-      return { id, selected }
+      return { id, selected, cast }
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e
@@ -73,13 +77,16 @@ export class History {
   runs() {
     const rows = this.db
       .prepare(
-        `SELECT r.*, c.source, c.senders FROM runs r
+        `SELECT r.*, c.source, c.senders, a.profiles FROM runs r
+      LEFT JOIN run_agents a ON a.run=r.id
       LEFT JOIN continuations c ON c.child=r.id ORDER BY r.rowid DESC`,
       )
       .all()
-    return rows.map(({ source, senders, ...row }) =>
-      source ? { ...row, context: { source, senders: JSON.parse(String(senders)) } } : row,
-    ) as Run[]
+    return rows.map(({ source, senders, profiles, ...row }) => ({
+      ...row,
+      ...(profiles ? { cast: JSON.parse(String(profiles)) } : {}),
+      ...(source ? { context: { source, senders: JSON.parse(String(senders)) } } : {}),
+    })) as Run[]
   }
   messages(id: string) {
     return this.db

@@ -2,6 +2,28 @@ import { z } from 'zod'
 
 export const provider = z.enum(['codex', 'claude'])
 export type Provider = z.infer<typeof provider>
+const label = z.string().trim().min(1).max(48)
+export const teamAction = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('position'), id: z.uuid().optional(), name: label }),
+  z.strictObject({
+    type: z.literal('agent'),
+    id: z.uuid().optional(),
+    name: label,
+    provider,
+    position: z.uuid().nullable(),
+    instructions: z.string().trim().max(2000),
+  }),
+])
+export type TeamAction = z.infer<typeof teamAction>
+export type Agent = {
+  id: string
+  name: string
+  position: string | null
+  provider: Provider
+  instructions: string
+}
+export type Team = { positions: { id: string; name: string }[]; agents: Agent[] }
+export type Cast = Partial<Record<Provider, Agent & { role: string }>>
 const sender = z.enum(['user', 'codex', 'claude'])
 export const contextLimit = 48000
 const selection = z.strictObject({
@@ -17,11 +39,13 @@ export const request = z.strictObject({
   author: provider,
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
+  agents: z.strictObject({ codex: z.uuid().optional(), claude: z.uuid().optional() }).optional(),
 })
 export type Request = z.infer<typeof request>
 export const other = (p: Provider): Provider => (p === 'codex' ? 'claude' : 'codex')
 export type Status = { ready: boolean; label: string; version: string }
 export type Run = Pick<Request, 'author' | 'mode'> & {
+  cast?: Cast
   context?: Request['context']
   id: string
   created: number
@@ -31,6 +55,7 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
 export type Snapshot = {
+  team: Team
   runs: Run[]
   active: Provider | null
   preview: string
@@ -50,6 +75,7 @@ export const terminalAction = z.discriminatedUnion('type', [
 export type TerminalAction = z.infer<typeof terminalAction>
 export type TerminalEvent = { id: string; data: string } | { id: string; exitCode: number }
 export interface Bridge {
+  saveTeam(action: TeamAction): Promise<void>
   shells(): Promise<{ names: string[]; cwd: string }>
   terminal(action: TerminalAction): Promise<void>
   listen(fn: (event: TerminalEvent) => void): () => void

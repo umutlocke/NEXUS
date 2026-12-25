@@ -14,6 +14,7 @@ import {
   Asterisk,
   Workflow,
   UserRound,
+  Users,
   FileText,
   CodeXml,
   ListChecks,
@@ -29,6 +30,7 @@ import {
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import './style.css'
+import { TeamEditor } from './team'
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
 declare global {
@@ -93,6 +95,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
+  const [managing, manage] = useState(false)
+  const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
@@ -163,7 +167,12 @@ function App() {
               author: run.author,
               context: { source: run.id, senders: chosen },
             }
-          : { prompt, mode, author },
+          : {
+              prompt,
+              mode,
+              author,
+              agents: mode === 'review' ? agents : { [author]: agents[author] },
+            },
       )
       if (!following) edit('')
       open(key)
@@ -175,12 +184,34 @@ function App() {
   }
   function card(p: Provider, role: string) {
     const status = providers[p]
+    const options = data!.team.agents.filter((a) => a.provider === p && a.position)
+    const old = run?.cast?.[p]
     return (
       <article className={active === p && run?.state === 'running' ? 'working' : ''}>
         <Avatar id={p} />
         <div>
           <small>{role}</small>
           <strong>{names[p]}</strong>
+          {old && (
+            <small title={old.instructions}>
+              {old.name} · {old.role}
+            </small>
+          )}
+          {!run && options.length > 0 && (
+            <select
+              className="profileChoice"
+              aria-label={'Profil für ' + names[p]}
+              value={agents[p] ?? ''}
+              onChange={(e) => pick({ ...agents, [p]: e.target.value || undefined })}
+            >
+              <option value="">Standard</option>
+              {options.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} · {data!.team.positions.find((pos) => pos.id === a.position)?.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <span
           className={'badge ' + (status.ready ? 'ok' : '')}
@@ -194,6 +225,15 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
+      {managing && (
+        <TeamEditor
+          team={data.team}
+          close={() => {
+            manage(false)
+            pick({})
+          }}
+        />
+      )}
       {sidebar && (
         <aside>
           <div className="brand">
@@ -203,6 +243,10 @@ function App() {
           <button className="new" onClick={() => open('')}>
             <Plus />
             Neuer Auftrag
+          </button>
+          <button onClick={() => manage(true)}>
+            <Users />
+            Agenten verwalten
           </button>
           <h4>
             <History />
@@ -361,7 +405,12 @@ function App() {
                     )}
                     <Avatar id={m.sender} />
                     <div>
-                      <b>{names[m.sender]}</b> <small>{time(m.created)}</small>
+                      <b>
+                        {m.sender !== 'user' && run.cast?.[m.sender]
+                          ? run.cast[m.sender]!.name + ' · ' + names[m.sender]
+                          : names[m.sender]}
+                      </b>{' '}
+                      <small>{time(m.created)}</small>
                       <p>{m.body}</p>
                     </div>
                   </div>
@@ -481,7 +530,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.2.2
+          NEXUS 0.3.0
         </footer>
       </main>
     </div>
