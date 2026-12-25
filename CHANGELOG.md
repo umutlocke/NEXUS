@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.3 · 4d
+
+Automatische Aufgabenübergabe mit Abbruchgrenzen. Build und 55 Tests bestanden. Windows-Chat-Test mit verweigertem Versand und Live-Test Codex → Claude Code mit zufälliger Prüfkennung und Thread bestanden. Eine unterbrochene Kette erfordert einen neuen Benutzerauftrag. Für Prioritäten gibt es noch keinen übergreifenden Scheduler. Nächster Schritt ist Phase 5 mit Aufgabensteuerung und Checkpoints.
+
 ## 0.4.2 · 4c
 
 Erwähnungen, Weitergabe und Threads. Build und 50 Tests bestanden, einschließlich Mehrfachnennung, Leerzeichen, Zielprüfung und Kontaktverbot. Die Weitergabe wird hier noch durch den Benutzer ausgelöst. 4d ergänzt automatische Übergaben mit festen Grenzen.

@@ -1,5 +1,26 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Welche Version auschecken?
+
+| Stand | Geprüfter Einstieg | Wesentliche Dateien |
+|---|---|---|
+| 4a | 151a326 | core/bus.ts, shared/chat.ts |
+| 4b | 092a21d | core/chat.ts, ui/chats.tsx |
+| 4c | 78b26a0 | shared/routing.ts, tests/chat.test.ts |
+| 4d | Version 0.4.3 auf main | core/chat.ts, tests/chat-live.mjs |
+
+Verwendet zum Weiterarbeiten den neuesten Stand von main. Die Tabelle hilft beim Vergleichen früherer Stände. Bei 4a und 4b wurden neue Dateien in separaten Folgecommits ergänzt. Die angegebenen Endstände enthalten alle Dateien der jeweiligen Teilphase.
+
+## Phase 4 reproduzieren
+
+Nach `npm run build` zuerst `npm test` und dann `node tests/chat-ui.mjs` ausführen. Der Desktop-Test verwendet gesperrte Online-Rechte und ein eigenes temporäres Profil. Der optionale Aufruf `node tests/chat-live.mjs --use-quota` benötigt beide CLI-Anmeldungen und verbraucht Kontingent. Er startet einen separaten Testchat mit zwei Anfragen. Diese Tests verändern eure normalen Chatdaten nicht.
+
+Die aktuelle Chatfunktion verbindet lokale KI-Profile. Für eine gemeinsame Codebasis nutzt ihr GitHub. Nachrichten zwischen zwei Rechnern oder zwei menschlichen Konten werden nicht über GitHub vermittelt.
+
+## 4d · Automatische Aufgabenübergabe mit Abbruchgrenzen
+
+Ausgangspunkt war 78b26a0. Eine offene Rekursion anhand von Modellantworten wurde ausgeschlossen. Der vom Nutzer freigegebene Plan ist die einzige Quelle für die Reihenfolge. In tests/chat-live.mjs stand die Zufallskennung nur im ersten Testprofil. Der erste Lauf schloss das Fenster zu früh und der Zustand wurde korrekt als gestoppt gespeichert. Der Test wartet jetzt auf den Nachrichteneintrag, das Ende der Anzeige und den tatsächlichen Leerlauf des Hauptprozesses. Der Wiederholungstest belegte zwei erfolgreiche Zustellungen und dieselbe Kennung in beiden Antworten. Nächster Einstiegspunkt für Phase 5 ist core/chat.ts mit dem in core/bus.ts gespeicherten Plan.
+
 ## 4c · Erwähnungen, Weitergabe und Threads
 
 Die Empfängeranzeige ist eine Vorschau. Die verbindliche Auflösung liegt in core/chat.ts und shared/routing.ts. Verteiler werden niemals aus frei gelieferten Profil-IDs allein gebildet. Bei unklaren Namen bleibt der Versand gesperrt. Die Zustellung zwischen Profilen ist durch ein Absenderzitat nachvollziehbar. Beim Testen von 4b musste der vorher noch nicht versionierte UI-Code separat ergänzt werden. Für Checkouts von 4b daher mindestens 092a21d verwenden.

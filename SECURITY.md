@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 4d
+
+Automatische Übergabe ist zunächst aus. Die Empfängerfolge wird vor der Ausführung anhand der Nachricht geprüft. Online-, Kontakt-, Kontext- und Review-Rechte gelten für alle Schritte. Pro Profil ist nur ein Aufruf erlaubt. Die Obergrenze liegt bei acht und das Gesamtzeitlimit bei maximal 900 Sekunden. Das Limit je CLI-Prozess bleibt zusätzlich bestehen. Duplizierte Antworten pausieren weitere Schritte. Limits betreffen CLI-Aufrufe, keine garantierten Token- oder Geldbeträge.
+
 ## 4c
 
 Das neue Kontaktrecht gilt auf beiden Seiten einer Weitergabe. Die Kontextfreigabe gilt auch für das zitierte Profil. Vorhandene Positionen fragen vor dem ersten Kontakt standardmäßig nach. Unbekannte oder mehrdeutige Erwähnungen nach einem Leerzeichen oder am Textanfang sperren den Versand.

@@ -2,17 +2,19 @@
 
 Multi-Agent Operating Workspace
 
+**Automatische Übergabe** · Im Gruppenchat zwei bis acht Profile in der gewünschten Reihenfolge erwähnen, etwa `@Atlas @Beta Entwerft und prüft einen Testplan.` Die Option aktivieren, Reihenfolge und Grenzen prüfen und **Übergabe starten** wählen. Ohne Erwähnungen gilt die Reihenfolge der Raumliste. Nur die jeweils letzte Antwort wird automatisch weitergereicht.
+
 **Gezielte Chats** · Oben auf einen Profilnamen klicken oder `@Atlas` schreiben. Für Leerzeichen `@{Team A}` verwenden. Mehrere Erwähnungen sind möglich. Ohne Erwähnung geht die Nachricht an alle Profile. **Thread** zeigt zusammengehörige Antworten. **An … weitergeben** bereitet ein Zitat vor, das du vor dem Senden prüfen kannst.
 
 Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder mehrere für eine Gruppe auswählen. **Antworten** sendet die gewählte Nachricht vollständig als Zitat mit. Pro Empfänger kann Kontingent anfallen.
 
 [Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
 
-**0.4.2 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.4.3 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
-![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
+![Automatische Übergabe im isolierten Windows-Test mit einer zufälligen Prüfkennung](Vorschau.png)
 
-Lokaler Desktop-Arbeitsplatz für nachvollziehbare KI-Aufträge. Erster Meilenstein ist ein Entwurf mit unabhängiger Prüfung. Die vollständige Zielbeschreibung steht in [PROJECT_SPEC.md](PROJECT_SPEC.md).
+Lokaler Desktop-Arbeitsplatz für KI-Aufträge, Reviews und Gruppenchats. Die vollständige Zielbeschreibung steht in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 - [Umsetzung und Abnahme](UMSETZUNG.md)
 - [Architektur und Datenmodell](ARCHITECTURE.md)

@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 4d · Automatische Aufgabenübergabe mit Abbruchgrenzen
+
+Die Auswahl vor dem Start bestimmt die Reihenfolge. Die erste Zustellung und der feste Plan werden zusammen gespeichert. Jede weitere Zustellung entsteht in derselben Transaktion wie das vorherige Ergebnis. Der nächste Empfänger erhält Nutzerauftrag, optionales Zitat und genau das letzte Ergebnis. Keine Rekursion über Antworten.
+
 ## 4c · Erwähnungen, Weitergabe und Threads
 
 Die Oberfläche und der Hauptprozess lösen dieselben Erwähnungen gegen die Raumliste auf. Der Hauptprozess vergleicht die Zielmenge mit den übergebenen IDs. Antworten bilden einen Baum über die ID der zitierten Nachricht. Ausgewählte Agentenantworten werden aus der Datenbank geladen und im Folgeauftrag mit Herkunft gekennzeichnet.

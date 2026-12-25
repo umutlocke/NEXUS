@@ -34,13 +34,19 @@ export function Chats({
   const [busy, lock] = useState(false)
   const [items, setItems] = useState<Letter[]>([])
   const [high, prioritize] = useState(false)
+  const [chain, auto] = useState(false)
+  const [maxCalls, limit] = useState(4)
+  const [seconds, duration] = useState(180)
   const end = useRef<HTMLDivElement>(null)
   const room = rooms.find((r) => r.id === id)
   const routing = route(text, room?.members ?? [])
+  const conflict = chain && (routing.targets.length < 2 || routing.targets.length > maxCalls)
+  const describe = (ids: string[]) =>
+    ids.map((id) => room?.members.find((m) => m.id === id)?.name).join(' → ')
   const roots = threadRoots(items)
   const visible = thread ? items.filter((m) => roots.get(m.id) === thread) : items
   function address(name: string) {
-    edit((previous) => mention(name) + ' ' + previous)
+    edit((previous) => previous.trimEnd() + (previous.trim() ? ' ' : '') + mention(name) + ' ')
     input.current?.focus()
   }
   const agents = team.agents.filter((a) => a.position && a.state === 'active')
@@ -65,6 +71,7 @@ export function Chats({
     if (next !== id) setItems([])
     choose(next)
     focus('')
+    auto(false)
     select([])
     setTitle('')
     edit('')
@@ -88,7 +95,7 @@ export function Chats({
     }
   }
   async function send() {
-    if (!room || busy || data.active || !text.trim() || routing.error) return
+    if (!room || busy || data.active || !text.trim() || routing.error || conflict) return
     lock(true)
     warn('')
     try {
@@ -96,11 +103,13 @@ export function Chats({
         room: id,
         id: crypto.randomUUID(),
         targets: routing.targets,
+        chain: chain ? { maxCalls, seconds } : undefined,
         body: text,
         reply: reply?.id,
         priority: high ? 'high' : 'normal',
       })
       edit('')
+      auto(false)
       if (thread && !reply) focus('')
       respond(undefined)
       prioritize(false)
@@ -229,6 +238,13 @@ export function Chats({
                   {m.reply && (
                     <small>↳ {items.find((i) => i.id === m.reply)?.body.slice(0, 90)}</small>
                   )}
+                  {m.plan && (
+                    <small className="route">
+                      Aufgabe · {describe(m.plan.targets)} · maximal {m.plan.maxCalls} Aufrufe ·{' '}
+                      {m.plan.seconds} s
+                    </small>
+                  )}
+                  {m.kind === 'handoff' && <small className="route">Automatische Übergabe</small>}
                   <p>{m.body}</p>
                   {m.sender !== 'user' && room.members.length > 1 && (
                     <div className="mentions">
@@ -239,6 +255,7 @@ export function Chats({
                             key={a.id}
                             onClick={() => {
                               respond(m)
+                              auto(false)
                               edit(
                                 mention(a.name) +
                                   ' Bitte prüfe die weitergeleitete Antwort von ' +
@@ -274,6 +291,40 @@ export function Chats({
               </div>
             )}
             <div className="composer">
+              {room.members.length > 1 && (
+                <div className="chain">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chain}
+                      onChange={(e) => auto(e.target.checked)}
+                    />{' '}
+                    Automatische Übergabe
+                  </label>
+                  {chain && (
+                    <>
+                      <label>
+                        Max. Aufrufe{' '}
+                        <select value={maxCalls} onChange={(e) => limit(Number(e.target.value))}>
+                          {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Zeitlimit{' '}
+                        <select value={seconds} onChange={(e) => duration(Number(e.target.value))}>
+                          {[30, 60, 180, 300, 600, 900].map((n) => (
+                            <option key={n} value={n}>
+                              {n} s
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                </div>
+              )}
               <textarea
                 placeholder="Nachricht schreiben …"
                 ref={input}
@@ -296,22 +347,28 @@ export function Chats({
                 <div className="spacer" />
                 <button
                   className="primary"
-                  disabled={busy || !!data.active || !text.trim() || !!routing.error}
+                  disabled={busy || !!data.active || !text.trim() || !!routing.error || conflict}
                   onClick={send}
                 >
-                  Senden
+                  {chain ? 'Übergabe starten' : 'Senden'}
                   <ArrowUp />
                 </button>
               </div>
             </div>
             <small className="notice">
               {routing.error ||
-                'Online an ' +
-                  room.members
-                    .filter((m) => routing.targets.includes(m.id))
-                    .map((m) => m.name)
-                    .join(', ') +
-                  ' · Kontingentverbrauch möglich'}
+                (chain
+                  ? conflict
+                    ? 'Wähle 2 bis ' + maxCalls + ' Profile per @ aus.'
+                    : 'Aufgabe und jeweils letzte Antwort · ' +
+                      describe(routing.targets) +
+                      ' · Kontingentverbrauch möglich'
+                  : 'Online an ' +
+                    room.members
+                      .filter((m) => routing.targets.includes(m.id))
+                      .map((m) => m.name)
+                      .join(', ') +
+                    ' · Kontingentverbrauch möglich')}
             </small>
           </>
         )}

@@ -117,3 +117,22 @@
 .chats .letter .bar {
   flex-wrap: wrap;
 }
+.chain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+.chain select {
+  background: var(--side);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px;
+}
+.letter .route {
+  color: var(--accent);
+}

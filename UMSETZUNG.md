@@ -1,5 +1,19 @@
 # Umsetzungsprotokoll
 
+## Phase 4 · Abnahme unter Windows
+
+Abschließend bestanden der Build, alle 55 automatisierten Tests, der isolierte Chat-Test sowie der allgemeine Desktop-Test mit Profilverwaltung und zwei PowerShell-Sitzungen. Die bekannten Build-Hinweise zu Lucide blieben bestehen.
+
+Die vier Teilphasen haben getrennte Prüfpunkte in [HANDOVER.md](HANDOVER.md). Die erste Live-Prüfung wurde vom Testfenster zu früh beendet. Die Wiederholung bestätigte beide CLI-Antworten und den Thread. Der Test verbrauchte Kontingent der angemeldeten Konten. Das Vorschaubild stammt aus dem separaten Testprofil. Es enthält keine echten Nutzerverläufe. macOS, automatische Wiederaufnahme, Dateiübertragung, Abstimmungen und eine rechnerübergreifende Synchronisation wurden in diesen vier Schritten nicht umgesetzt oder abgenommen.
+
+## 4d · 0.4.3 · Automatische Aufgabenübergabe mit Abbruchgrenzen
+
+Die Auswahl vor dem Start bestimmt die Reihenfolge. Die erste Zustellung und der feste Plan werden zusammen gespeichert. Jede weitere Zustellung entsteht in derselben Transaktion wie das vorherige Ergebnis. Der nächste Empfänger erhält Nutzerauftrag, optionales Zitat und genau das letzte Ergebnis. Keine Rekursion über Antworten.
+
+**Prüfung** Build und 55 Tests bestanden. Windows-Chat-Test mit verweigertem Versand und Live-Test Codex → Claude Code mit zufälliger Prüfkennung und Thread bestanden.
+
+**Offen** Eine unterbrochene Kette erfordert einen neuen Benutzerauftrag. Für Prioritäten gibt es noch keinen übergreifenden Scheduler. Nächster Schritt ist Phase 5 mit Aufgabensteuerung und Checkpoints.
+
 ## 4c · 0.4.2 · Erwähnungen, Weitergabe und Threads
 
 Die Oberfläche und der Hauptprozess lösen dieselben Erwähnungen gegen die Raumliste auf. Der Hauptprozess vergleicht die Zielmenge mit den übergebenen IDs. Antworten bilden einen Baum über die ID der zitierten Nachricht. Ausgewählte Agentenantworten werden aus der Datenbank geladen und im Folgeauftrag mit Herkunft gekennzeichnet.
