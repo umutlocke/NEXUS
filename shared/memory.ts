@@ -82,3 +82,9 @@ export const fileSchema = z.strictObject({
     .min(1)
     .max(500),
 })
+export const contextNotes = z
+  .array(ref.extend({ summary: z.boolean() }))
+  .min(1)
+  .max(8)
+  .refine((rows) => new Set(rows.map((n) => n.id)).size === rows.length)
+export type Notes = z.infer<typeof contextNotes>

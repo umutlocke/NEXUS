@@ -163,7 +163,7 @@ export class Roster {
         throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
       const checks: (keyof Policy)[] = ['online']
       if (input.mode === 'review') checks.push('review')
-      if (input.context) checks.push('context')
+      if (input.context || input.knowledge?.length) checks.push('context')
       for (const check of checks) {
         if (role.policy[check] === 'deny')
           throw Error(role.name + ' verbietet die Aktion „' + rules[check] + '“.')

@@ -23,6 +23,7 @@ export class History {
         mode TEXT, state TEXT, error TEXT DEFAULT ''
       );
       CREATE TABLE IF NOT EXISTS review_starts(run TEXT PRIMARY KEY REFERENCES runs(id),at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS run_notes(run TEXT PRIMARY KEY REFERENCES runs(id),refs TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS messages(
         run_id TEXT REFERENCES runs(id), sender TEXT, body TEXT, created INTEGER,
         UNIQUE(run_id,sender)
@@ -67,13 +68,23 @@ export class History {
         .prepare("INSERT INTO runs(id,created,title,author,mode,state) VALUES(?,?,?,?,?,'running')")
         .run(id, Date.now(), input.prompt.slice(0, 100), input.author, input.mode)
       this.add(id, 'user', input.prompt)
+      if (input.knowledge && input.context)
+        throw Error('Wissen nur für einen neuen Auftrag auswählen.')
       const cast = this.team.capture(id, input, approve)
+      const inherited = input.context
+        ? this.db.prepare('SELECT refs FROM run_notes WHERE run=?').get(input.context.source)
+        : undefined
+      const refs: Request['knowledge'] = inherited
+        ? JSON.parse(String(inherited.refs))
+        : input.knowledge
+      const knowledge = refs ? this.memory.context(refs, cast, input.mode) : []
+      if (refs) this.db.prepare('INSERT INTO run_notes VALUES(?,?)').run(id, JSON.stringify(refs))
       if (input.context)
         this.db
           .prepare('INSERT INTO continuations VALUES(?,?,?)')
           .run(id, input.context.source, JSON.stringify(selected.map((m) => m.sender)))
       this.db.exec('COMMIT')
-      return { id, selected, cast }
+      return { id, selected, cast, knowledge: inherited ? [] : knowledge }
     } catch (e) {
       this.db.exec('ROLLBACK')
       throw e

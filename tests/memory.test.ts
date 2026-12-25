@@ -80,3 +80,90 @@ it('importiert mit neuen IDs und ohne Freigaben, verwirft defekte Pakete vollst�
   })
   expect(() => db.memory.importFile('x'.repeat(5242881))).toThrow(/5 MiB/)
 })
+import { Harness } from '../core/harness'
+import type { Request } from '../shared/api'
+function setup(deny = false) {
+  db = new History(':memory:')
+  const position = db.team.save({
+    type: 'position',
+    name: 'Planung',
+    unit: null,
+    policy: {
+      context: deny ? 'deny' : 'allow',
+      online: 'allow',
+      review: 'allow',
+      contact: 'allow',
+    },
+  })
+  const [a, b] = (['codex', 'claude'] as const).map(
+    (provider) =>
+      db.team.save({
+        type: 'agent',
+        provider,
+        name: provider,
+        position,
+        model: '',
+        instructions: '',
+      }) as string,
+  )
+  const n = create({ grants: [a], scope: 'Position', owner: position, summary: 'Kompakt' })
+  const req: Request = {
+    mode: 'direct',
+    prompt: 'Frage',
+    author: 'codex',
+    agents: { codex: a },
+    knowledge: [{ id: n.id, version: 1, summary: true }],
+  }
+  return { a, b, n, req }
+}
+it('schickt nur die gewählte Kurzfassung und schreibt sie nicht in die Frage', async () => {
+  const { req } = setup()
+  let prompt = ''
+  const h = new Harness(
+    db,
+    async (_p, input) => {
+      prompt = input
+      return 'Antwort'
+    },
+    () => {},
+  )
+  const id = h.start(req, () => true)
+  await Promise.resolve()
+  expect(prompt).toContain('Kompakt')
+  expect(prompt).not.toContain('Überblick')
+  expect(db.messages(id)[0].body).toBe('Frage')
+})
+it('verhindert Weitergabe an Standardprofile und nicht freigegebene Reviewer', () => {
+  const { req, a, b } = setup()
+  expect(() => db.begin({ ...req, agents: undefined })).toThrow(/Profil/)
+  expect(() => db.begin({ ...req, mode: 'review', agents: { codex: a, claude: b } })).toThrow(
+    /freigegeben/,
+  )
+  expect(db.runs()).toEqual([])
+})
+it('prüft Kontextverbote auch für neue Aufträge', () => {
+  const { req } = setup(true)
+  expect(() => db.begin(req)).toThrow(/verbietet/)
+})
+it('behält Wissen beim Modellwechsel und sperrt veraltete Folgefragen nach Widerruf', () => {
+  const { req, a, n } = setup()
+  const agent = db.team.list().agents.find((v) => v.id === a)!
+  db.team.save({ ...agent, type: 'agent', model: 'new' })
+  const source = db.begin(req)
+  db.add(source, 'codex', 'Antwort')
+  db.finish(source, 'done')
+  db.memory.edit({
+    type: 'save',
+    base: { id: n.id, version: 1 },
+    form: { ...fields(n), grants: [] },
+  })
+  expect(() =>
+    db.begin({
+      ...req,
+      knowledge: undefined,
+      agents: undefined,
+      context: { source, senders: ['codex'] },
+    }),
+  ).toThrow(/freigegeben/)
+  expect(db.runs()).toHaveLength(1)
+})

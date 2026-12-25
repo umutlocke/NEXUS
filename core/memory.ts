@@ -67,6 +67,35 @@ export class Memory {
       .run(id, form.title, body, summary, source, form.tags.join(' '))
     return { ...form, id, version, updated }
   }
+  context(
+    refs: import('../shared/memory').Notes,
+    cast: import('../shared/api').Cast,
+    mode: 'direct' | 'review',
+  ) {
+    const recipients = Object.values(cast)
+    if (recipients.length !== (mode === 'review' ? 2 : 1))
+      throw Error('Für alle Empfänger ein Profil auswählen.')
+    const team = this.roster.list()
+    const rows = refs.map((ref) => {
+      const n = this.read(ref.id)
+      if (
+        n.archived ||
+        n.version !== ref.version ||
+        recipients.some((a) => !n.grants.includes(a.id) || !inScope(n, a, team))
+      )
+        throw Error('Wissen geändert oder nicht für alle Profile freigegeben.')
+      if (ref.summary && !n.summary) throw Error('Keine Kurzfassung hinterlegt.')
+      return {
+        titel: n.title,
+        quelle: n.source,
+        version: n.version,
+        inhalt: ref.summary ? n.summary : n.body,
+      }
+    })
+    if (JSON.stringify(rows).length > 24000)
+      throw Error('Wissenskontext über 24.000 Zeichen. Kurzfassung auswählen.')
+    return rows
+  }
   exportFile(input: unknown) {
     const refs = exportRefs.parse(input)
     const keep = new Set(refs.map((r) => r.id))

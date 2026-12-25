@@ -85,11 +85,13 @@ const selection = z.strictObject({
     .max(3)
     .refine((items) => new Set(items).size === items.length),
 })
+import { contextNotes } from './memory'
 export const request = z.strictObject({
   prompt: z.string().trim().min(1).max(12000),
   author: provider,
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
+  knowledge: contextNotes.optional(),
   agents: z.strictObject({ codex: z.uuid().optional(), claude: z.uuid().optional() }).optional(),
 })
 export type Request = z.infer<typeof request>
