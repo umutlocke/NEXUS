@@ -3,6 +3,7 @@ import type { Invoke } from './harness'
 import type { Agent, Provider, Policy } from '../shared/api'
 import { rules } from '../shared/api'
 import { chatInput, type Post } from '../shared/chat'
+import { route } from '../shared/routing'
 
 export class Chat {
   active: Provider | null = null
@@ -32,12 +33,23 @@ export class Chat {
     if (bus.has(input.id)) return
     if (this.active) throw Error('Ein Chat ist bereits aktiv.')
     const room = bus.room(input.room)
+    const routing = route(input.body, room.members)
+    if (
+      routing.error ||
+      routing.targets.length !== input.targets.length ||
+      input.targets.some((id) => !routing.targets.includes(id))
+    )
+      throw Error(routing.error || 'Empfänger stimmen nicht mit den Erwähnungen überein.')
     const team = this.history.team.list()
     const quote = input.reply ? bus.read(room.id).find((m) => m.id === input.reply) : undefined
     if (input.reply && !quote) throw Error('Antwortbezug ungültig.')
     const asks: string[] = []
     const allowed = new Map<string, Agent>()
-    for (const id of input.targets) {
+    const relay =
+      quote && quote.sender !== 'user' && input.targets.some((id) => id !== quote.sender)
+    const participants = new Set(input.targets)
+    if (relay) participants.add(quote.sender)
+    for (const id of participants) {
       const member = room.members.find((m) => m.id === id)
       const agent = team.agents.find((a) => a.id === id)
       const role = team.positions.find((p) => p.id === agent?.position)
@@ -51,8 +63,11 @@ export class Chat {
         member.name !== agent.name
       )
         throw Error('Besetzung geändert oder inaktiv. Bitte neuen Chat anlegen.')
-      if (!this.ready(agent.provider)) throw Error(agent.name + ' benötigt eine CLI-Anmeldung.')
-      const checks: (keyof Policy)[] = ['online']
+      const receives = input.targets.includes(id)
+      if (receives && !this.ready(agent.provider))
+        throw Error(agent.name + ' benötigt eine CLI-Anmeldung.')
+      const checks: (keyof Policy)[] = receives ? ['online'] : []
+      if (relay) checks.push('contact')
       if (quote) checks.push('context')
       for (const key of checks) {
         if (role.policy[key] === 'deny')
@@ -73,7 +88,12 @@ export class Chat {
     if (asks.length && !this.approve(asks)) throw Error('Versand nicht freigegeben.')
     if (!bus.post(input)) return
     this.controller = new AbortController()
-    void this.dispatch(input, allowed, quote?.body, this.controller.signal)
+    void this.dispatch(
+      input,
+      allowed,
+      quote ? JSON.stringify({ von: quote.name, text: quote.body }) : undefined,
+      this.controller.signal,
+    )
   }
   stop() {
     this.controller?.abort()

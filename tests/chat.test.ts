@@ -2,6 +2,47 @@ import { it, expect, afterEach } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { History } from '../core/history'
 import { Chat } from '../core/chat'
+import { route, mention, threadRoots } from '../shared/routing'
+
+it('adressiert Namen mit Leerzeichen, filtert Duplikate und blockiert Tippfehler', () => {
+  const { room, ids } = setup(async () => 'Test')
+  const members = db.bus.room(room).members
+  members[0].name = 'Team A'
+  expect(route(mention('Team A') + ' @Beta @Beta', members).targets).toEqual(ids.slice(0, 2))
+  expect(route('@Falsch', members).targets).toEqual([])
+  expect(route('Frage', members).targets).toEqual(ids)
+})
+it('leitet eine Antwort nur an das gewählte Profil weiter und erhält den Thread', async () => {
+  let request = ''
+  const { post, chat, done, room, ids } = setup(async (_, prompt) => {
+    request = prompt
+    return 'Kritik'
+  })
+  db.bus.post({ ...post, targets: [ids[0]] })
+  const reply = db.bus.complete(db.bus.claim(post.id)!, db.team.list().agents[0], 'Entwurf')
+  chat.start({ ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta bitte prüfen' })
+  await done
+  const rows = db.bus.read(room)
+  expect(rows.at(-1)?.name).toBe('Beta')
+  expect(request).toContain('Entwurf')
+  expect(threadRoots(rows).get(rows.at(-1)!.id)).toBe(post.id)
+})
+it('prüft Zielmenge und Kontaktrecht vor Weitergabe', () => {
+  const { post, chat, position, ids } = setup(async () => 'Antwort')
+  expect(() => chat.start({ ...post, body: '@Beta' })).toThrow('Empfänger')
+  db.bus.post({ ...post, targets: [ids[0]] })
+  const reply = db.bus.complete(db.bus.claim(post.id)!, db.team.list().agents[0], 'Entwurf')
+  db.team.save({
+    type: 'position',
+    id: position,
+    name: 'Technik',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'allow', contact: 'deny' },
+  })
+  expect(() =>
+    chat.start({ ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta' }),
+  ).toThrow('kommunizieren')
+})
 import type { Invoke } from '../core/harness'
 import type { Post } from '../shared/chat'
 let db: History

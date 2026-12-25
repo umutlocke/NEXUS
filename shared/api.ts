@@ -19,13 +19,20 @@ export const policy = z.strictObject({
   online: permission,
   review: permission,
   context: permission,
+  contact: permission.default('ask'),
 })
 export type Policy = z.infer<typeof policy>
-export const initialPolicy: Policy = { online: 'ask', review: 'ask', context: 'ask' }
+export const initialPolicy: Policy = {
+  online: 'ask',
+  review: 'ask',
+  context: 'ask',
+  contact: 'ask',
+}
 export const rules = {
   online: 'Online-Modell aufrufen',
   review: 'Am Review teilnehmen',
   context: 'Frühere Nachrichten übertragen',
+  contact: 'Mit anderen Profilen kommunizieren',
 }
 export const lifecycle = z.enum(['active', 'inactive', 'archived'])
 export type Unit = { id: string; name: string; parent: string | null }
