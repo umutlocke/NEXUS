@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta A · Zwischenstand zur Abbruchprüfung
+
+Wir prüfen zuerst den Auftragsablauf einschließlich Abbruch und Neustart (A). Als Nächstes folgen die lokale Testliste und ein teilbarer Bericht für beide Tester (B), dann die Installationspakete und Abnahme der Beta (C).
+
 **8c** Die [Paketprüfungen](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) für Windows x64, macOS auf Apple Silicon und macOS auf Intel sind bestanden. Signierung für die Verteilung, Notarisierung und die Live-Abnahme stehen aus.
 
 **8b** Windows-Installer und Paketprüfung erstellen umgesetzt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.

@@ -132,18 +132,21 @@ export function modelArgs(model = '') {
 import { usage } from './meter'
 export class Providers {
   constructor(private cwd: string) {}
-  async probe(p: Provider): Promise<Status> {
+  async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
+    signal?.throwIfAborted()
     const file = locate(p)
     let version = ''
     if (!file) return { version, ready: false, label: 'CLI fehlt' }
     try {
-      const v = await command(file, ['--version'], this.cwd)
+      const v = await command(file, ['--version'], this.cwd, '', signal)
       if (v.code !== 0) throw Error()
       version = v.out.match(/\d+\.\d+\.\d+/)?.[0] ?? ''
       const { code, out, err } = await command(
         file,
         p === 'codex' ? ['login', 'status'] : ['auth', 'status'],
         this.cwd,
+        '',
+        signal,
       )
       if (p === 'codex') {
         if (!code && /Logged in using ChatGPT/i.test(out + err))
@@ -160,6 +163,7 @@ export class Providers {
       }
       return { version, ready: false, label: code ? 'Anmeldung nötig' : 'Kontotyp prüfen' }
     } catch {
+      signal?.throwIfAborted()
       return { version, ready: false, label: 'Prüfung fehlgeschlagen' }
     }
   }
@@ -173,7 +177,8 @@ export class Providers {
   ) {
     const preview = new Preview(p, publish)
     const file = locate(p)
-    if (!file || !(await this.probe(p)).ready) throw Error('Anmeldung nicht mehr verfügbar.')
+    if (!file || !(await this.probe(p, signal)).ready)
+      throw Error('Anmeldung nicht mehr verfügbar.')
     const args =
       p === 'codex'
         ? [

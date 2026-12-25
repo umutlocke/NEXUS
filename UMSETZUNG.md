@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta A · Zwischenstand zur Abbruchprüfung
+
+Der Stopp erreicht nun auch die Versions- und Anmeldeprüfung vor einem Modellaufruf. Ein bereits abgebrochener Auftrag beendet die Prüfung vor dem nächsten Prozessstart. Build und 98 Tests bestanden. Der isolierte Windows-Durchlauf in Electron bestätigt Direktauftrag, Review, Stopp im Stream und Neustart. Die Modellantworten stammen aus einem Testadapter.
+
 ## 8c · 0.8.2 · DMG-Bau und plattformübergreifende Paketprüfung einrichten
 
 Der Workflow NEXUS packages nutzt festgelegte Action-Commits mit lesendem Repository-Zugriff. Windows installiert das NSIS-Paket in einen temporären Pfad. macOS baut je Prozessorarchitektur eine DMG und prüft das kopierte Programm. Artefakte stehen nach erfolgreichem Job sieben Tage im Workflow bereit. Änderungen an Paketdateien auf main und manuelle Starts lösen die Jobs aus.

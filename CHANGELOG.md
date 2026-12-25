@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta A · Zwischenstand zur Abbruchprüfung
+
+Stopp wirkt bereits während der CLI-Prüfung. Zwei zusätzliche Regressionstests und ein lokaler Desktop-Durchlauf prüfen Abbruch und Wiederanlauf. Die Prüfung mit echten Konten ist separat.
+
 ## 0.8.2 · 8c
 
 NEXUS baut jetzt DMGs für beide Mac-Architekturen. Build, 96 Tests, YAML-Prüfung und lokaler Windows-Pakettest bestanden. [GitHub Actions](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) bestätigte Installation, Terminal und Neustart unter Windows x64, macOS arm64 und macOS x64. Die Übergabe enthält alle Zwischenstände für 7a bis 8c. Signierung für die Verteilung, Notarisierung und die Live-Abnahme stehen aus.
