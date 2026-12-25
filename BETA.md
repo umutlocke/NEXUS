@@ -2,23 +2,21 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
-## Download des Vorgängers 0.9.0-beta.2
+## Download der internen Beta 0.9.0-beta.3
 
-Beta 3 befindet sich in der Paketprüfung.
+Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus der Vorversion über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
-Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus Beta 1 über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
-
-Mit GitHub anmelden und im [geprüften Lauf für bfdc324](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive bis zum 1. Januar 2027 vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+Mit GitHub anmelden und im [geprüften Lauf für f537b07](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
 
 | Rechner | ZIP in GitHub Actions | Paketprüfung |
 |---|---|---|
-| Windows x64 | `NEXUS-win-x64` | [Setup und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382379) |
-| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382317) |
-| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382117) |
+| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart und Profilaustausch bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51866820981/job/160354394410) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart und Profilaustausch bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51866820981/job/160354394048) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart und Profilaustausch bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51866820981/job/160354394414) |
 
 ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
 
-Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 1](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) separat dokumentiert.
+Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 2](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) separat dokumentiert.
 
 ## Den Austausch ohne eigene Profildaten ausprobieren
 

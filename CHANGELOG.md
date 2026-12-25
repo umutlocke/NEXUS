@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E3 · Interne Beta 0.9.0-beta.3
+
+[Interne Beta 3 für Windows x64 und beide Mac-Architekturen](https://github.com/umutlocke/NEXUS/actions/runs/51866820981). Neu sind der lokale Profilaustausch und 17 bearbeitbare Positionsvorlagen. Die Anmeldung und Rechtevergabe bleiben auf dem jeweiligen Rechner. [Anleitung mit Testprofilen](BETA.md). Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung.
+
 ## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
 
 Eine [künstliche Beispieldatei](tests/fixtures/beta/Beispiel-Profile.json) und ein Test für die Weitergabe ohne Rollenhinweise ergänzen die Anleitung. Windows-Profilwechsel bestanden. Der abschließende Paketvergleich folgt.

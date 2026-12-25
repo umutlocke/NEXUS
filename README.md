@@ -4,7 +4,7 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](BETA.md)
 
-**0.9.0-beta.3 · Paketprüfung läuft** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
+**0.9.0-beta.3 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
@@ -16,7 +16,7 @@ Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 
 
 ## Agentenprofile teilen
 
-Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](BETA.md)
+Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](BETA.md) · [Beispieldatei mit zwei Testprofilen](tests/fixtures/beta/Beispiel-Profile.json)
 
 ## Berichte aus zwei Betatests vergleichen
 
@@ -24,7 +24,7 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 ## Testpakete bauen und prüfen
 
-Für den Vorgänger 0.9.0-beta.2 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für 0.9.0-beta.3 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|

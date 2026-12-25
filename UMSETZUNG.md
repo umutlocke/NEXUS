@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E3 · Interne Beta 0.9.0-beta.3
+
+Lokal bestanden der Build, 123 Tests in 19 Dateien und alle fünf Desktop-Abläufe unter Windows einschließlich Profilverwaltung und Terminal. Zum Paketstand f537b07 gehörten 122 Tests. Der zusätzliche lokale Test prüft die Beispieldatei. Im [GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) bestanden Windows x64, macOS arm64 und macOS x64 die Tests einschließlich Lastprüfung, lokaler Beta-Abläufe, Paketstart, Neustart und Profilaustausch. Alle drei Archive wurden bereitgestellt. Kein Live-Aufruf. Die Windows-Installationsprüfung lief auf dem GitHub-Runner. Lokal wurde das entpackte Programm geprüft.
+
 ## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
 
 Lokal unter Windows x64 bestanden Paketstart, Neustart und der Übergang von 0.9.0-beta.2 auf 0.9.0-beta.3 im selben temporären Profil. Team, Räume, Aufgaben, Notizversionen und Freigaben blieben erhalten. Ein alter Bericht blieb vergleichbar, die neue Testliste startete leer. Der Test prüft die Übernahme des Profils, keine Aktualisierung einer vorhandenen Installation durch den Assistenten. Der gepackte Profilaustausch mit zwei isolierten App-Profilen bestand ebenfalls. Sieben Tests für das Dateiformat und die Speicherung einschließlich der Beispieldatei bestanden.

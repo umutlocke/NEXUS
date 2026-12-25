@@ -1,5 +1,17 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta E3 · Interne Beta 0.9.0-beta.3
+
+Ausgangspunkt 46e1b70. Für beide Entwickler stehen die [Beta-Anleitung](BETA.md) und die [Beispieldatei](tests/fixtures/beta/Beispiel-Profile.json) bereit. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) verwendet f537b07. Danach änderten sich nur Beispiele, Tests und Dokumentation.
+
+| Schritt | Zwischenstand | Ergebnis |
+|---|---|---|
+| E1 · Profilaustausch | `0525564` | `e99ed2d` Auswahl, Vorschau und Import |
+| E2 · Positionen | `f86ce9e` | `ff6eaa9` Vorlagen und Rechteprüfung |
+| E3 · Pakete | `f537b07` | `6f938eb` Beispieldatei und Windows-Umstieg |
+
+Beide Tester sollten zuerst den alten Bericht exportieren und bei geschlossener App den Profilordner sichern. Danach mit derselben Paketversion den Austausch in beide Richtungen prüfen. Den Sonderfall einer Namenskollision und die Rechte nach Neustart gesondert festhalten. Die elf bisherigen Bewertungen decken den Austausch nicht als eigenen Punkt ab. Bei Abweichungen die Schritte mit den künstlichen Beispielen im Issue angeben.
+
 ## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
 
 Auf Paketstand f537b07 erfolgten der Windows-Pakettest, der Profilwechsel und der Profilaustausch mit den gepackten Programmen. Die temporäre Kopie des entpackten Vorgängers wurde nach dem Test entfernt. Für eine Wiederholung zwei entpackte Programmordner verwenden. Die Beispieldatei in [BETA.md](BETA.md) ermöglicht dieselbe Ausgangslage auf beiden Rechnern. Die Ergebnisse der drei GitHub-Jobs stehen noch zur abschließenden Prüfung an.

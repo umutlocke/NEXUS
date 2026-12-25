@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta E3 · Interne Beta 0.9.0-beta.3
+
+Die technische Paketprüfung für Beta 3 ist abgeschlossen. Offen bleiben die beiden unabhängigen Praxisberichte, die Live-Abnahme unter macOS und die Signierung für die Verteilung einschließlich Apple-Notarisierung. Die nächste Auswertung sollte zuerst reproduzierbare Fehler aus den beiden Tests behandeln.
+
 ## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
 
 E2 ist unter Windows geprüft. E3 baut Beta 3 und prüft den Profilaustausch in den Paketen sowie das Upgrade von Beta 2.
