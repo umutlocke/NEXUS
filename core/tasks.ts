@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { saveTask, scope, fields, type Task } from '../shared/tasks'
+import { saveTask, decision, scope, fields, type Task } from '../shared/tasks'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
@@ -37,6 +37,37 @@ export class Tasks {
       queue.push(...other.depends)
     }
   }
+  decide(data: unknown) {
+    const { id, version, choice, note, confirmed } = decision.parse(data)
+    const t = this.get(id)
+    if (
+      t.version !== version ||
+      t.state !== 'Wartet auf Benutzer' ||
+      (!t.readyForApproval && !t.question)
+    )
+      throw Error('Keine aktuelle Entscheidung.')
+    if (choice === 'Freigeben') {
+      this.check(t)
+      if (
+        !confirmed ||
+        !t.readyForApproval ||
+        t.question ||
+        !t.result.trim() ||
+        !t.criteria.trim() ||
+        (t.reviewer && !t.reviewed)
+      )
+        throw Error('Kriterien und vollständige Ergebnisse prüfen.')
+      t.accepted = true
+      t.progress = 100
+      t.state = 'Abgeschlossen'
+    } else {
+      t.state = choice === 'Ablehnen' ? 'Abgebrochen' : 'Geplant'
+      t.accepted = false
+    }
+    t.readyForApproval = false
+    t.question = undefined
+    return this.record(t, 'Benutzer · ' + choice + ' · ' + note)
+  }
   save(data: unknown) {
     const { id, version, form } = saveTask.parse(data)
     const old = id ? this.get(id) : undefined
@@ -66,6 +97,17 @@ export class Tasks {
     const reviewed = !!old?.reviewed && scope(old) === scope(form) && old.result === form.result
     if (form.state === 'Abgeschlossen' && form.reviewer && !reviewed)
       throw Error('Zuerst Review durchführen.')
+    if (
+      form.state === 'Abgeschlossen' &&
+      old?.meter &&
+      (old.state !== 'Abgeschlossen' || old.result !== form.result || scope(old) !== scope(form))
+    )
+      throw Error('Agentenergebnisse separat freigeben.')
+    const pending =
+      old?.state === 'Wartet auf Benutzer' &&
+      form.state === old.state &&
+      scope(old) === scope(form) &&
+      form.result === old.result
     if (form.room && !this.db.prepare('SELECT 1 FROM rooms WHERE id=?').get(form.room))
       throw Error('Chat nicht gefunden.')
     if (form.state === 'Abgeschlossen') {
@@ -80,6 +122,8 @@ export class Tasks {
       ...old,
       ...form,
       reviewed,
+      readyForApproval: pending && old?.readyForApproval,
+      question: pending ? old?.question : undefined,
       id: id ?? randomUUID(),
       version: version ?? 0,
       updated: Date.now(),

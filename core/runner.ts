@@ -26,6 +26,7 @@ export class TaskRunner {
     const task = this.db.tasks.get(action.id)
     if (task.version !== action.version || ['Abgeschlossen', 'Abgebrochen'].includes(task.state))
       throw Error('Karte erneut öffnen oder neu planen.')
+    if (!task.criteria.trim()) throw Error('Vor dem Start Akzeptanzkriterien festlegen.')
     this.db.tasks.check(task)
     const steps = plan(task, this.db.team.list(), this.ready)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
@@ -73,6 +74,8 @@ export class TaskRunner {
         state: 'In Bearbeitung',
         accepted: false,
         reviewed: false,
+        readyForApproval: false,
+        question: undefined,
         result: '',
         progress: 0,
         outputs: [],
@@ -115,6 +118,8 @@ export class TaskRunner {
           beschreibung: task.description,
           kriterien: task.criteria,
           schritt: line,
+          eskalation:
+            'Bei fehlenden Entscheidungen oder Widersprüchen beginne deine Antwort mit KLÄRUNG: und stelle eine konkrete Rückfrage.',
         })
         let u: Usage = {},
           text = ''
@@ -137,6 +142,13 @@ export class TaskRunner {
         }
         bounded.throwIfAborted()
         if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
+        if (/^KLÄRUNG\s*:/iu.test(text.trim())) {
+          save(
+            { state: 'Wartet auf Benutzer', question: text.trim() },
+            agent.name + ' bittet um Klärung.',
+          )
+          return
+        }
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
         save(
@@ -154,7 +166,7 @@ export class TaskRunner {
       }
       const warning = limit(task, meter)
       save(
-        { state: 'Wartet auf Benutzer' },
+        { state: 'Wartet auf Benutzer', readyForApproval: true },
         'Ergebnis zur Abnahme bereit.' + (warning ? ' · ' + warning : ''),
       )
     } catch (e) {

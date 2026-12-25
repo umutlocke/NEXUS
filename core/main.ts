@@ -12,7 +12,7 @@ import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
 import { chatInput, roomInput } from '../shared/chat'
 import { Chat } from './chat'
-import { saveTask } from '../shared/tasks'
+import { saveTask, decision } from '../shared/tasks'
 
 import { TaskRunner } from './runner'
 import { taskAction } from '../shared/plan'
@@ -131,6 +131,12 @@ else
       const saved = history.tasks.save(data)
       notify()
       return saved
+    })
+    handle('decision', decision, (data) => {
+      if (active()) throw Error('Auftrag läuft.')
+      const task = history.tasks.decide(data)
+      notify()
+      return task
     })
     handle('run-task', taskAction, (action) => {
       if (active()) throw Error('Auftrag läuft.')

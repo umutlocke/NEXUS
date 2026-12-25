@@ -32,7 +32,12 @@ function setup(invoke: Invoke = async () => 'OK', approve = () => true) {
   )
   const create = (extra = {}) =>
     db.tasks.save({
-      form: { title: 'Projekt', subtasks: 'Design entwickeln\nTests planen', ...extra },
+      form: {
+        title: 'Projekt',
+        criteria: 'Prüfbar',
+        subtasks: 'Design entwickeln\nTests planen',
+        ...extra,
+      },
     })
   const action = (task: ReturnType<typeof create>) => ({
     type: 'start' as const,
@@ -172,3 +177,41 @@ it('bricht einen laufenden Prozess am Zeitlimit ab', async () => {
   await runner.start(a)
   expect(db.tasks.get(a.id).events.at(-1)?.text).toMatch(/Zeitlimit/)
 })
+import { fields } from '../shared/tasks'
+it('sperrt direkte Freigaben und protokolliert geprüfte Abnahmen nur einmal', async () => {
+  const { runner, action, create } = setup()
+  const a = action(create())
+  await runner.start(a)
+  const task = db.tasks.get(a.id)
+  const base = { id: a.id, version: task.version }
+  expect(() =>
+    db.tasks.save({ ...base, form: { ...fields(task), accepted: true, state: 'Abgeschlossen' } }),
+  ).toThrow(/separat/)
+  const decision = { ...base, choice: 'Freigeben', confirmed: true, note: 'Geprüft' }
+  expect(() => db.tasks.decide({ ...decision, confirmed: false })).toThrow(/Kriterien/)
+  expect(db.tasks.decide(decision)).toMatchObject({
+    progress: 100,
+    accepted: true,
+    state: 'Abgeschlossen',
+  })
+  expect(() => db.tasks.decide(decision)).toThrow(/aktuelle/)
+})
+it.each(['Ablehnen', 'Überarbeiten'])(
+  'hält bei Klärungsbedarf an und erlaubt %s',
+  async (choice) => {
+    const invoke = vi.fn(async () => 'KLÄRUNG: Welche Farbe?')
+    const { runner, action, create } = setup(invoke)
+    const a = action(create())
+    await runner.start(a)
+    expect(invoke).toHaveBeenCalledTimes(1)
+    const d = {
+      id: a.id,
+      version: db.tasks.get(a.id).version,
+      choice,
+      confirmed: true,
+      note: 'Blau',
+    }
+    expect(() => db.tasks.decide({ ...d, choice: 'Freigeben' })).toThrow(/Kriterien/)
+    expect(db.tasks.decide(d).state).toBe(choice === 'Ablehnen' ? 'Abgebrochen' : 'Geplant')
+  },
+)

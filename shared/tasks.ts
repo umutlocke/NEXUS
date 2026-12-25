@@ -36,6 +36,14 @@ export const saveTask = z.strictObject({
   version: z.int().positive().optional(),
   form: taskForm,
 })
+export const decision = z.strictObject({
+  id: z.uuid(),
+  version: z.int().positive(),
+  choice: z.enum(['Freigeben', 'Überarbeiten', 'Ablehnen']),
+  note: z.string().trim().min(1).max(1000),
+  confirmed: z.boolean(),
+})
+export type Decision = z.infer<typeof decision>
 export type Form = z.infer<typeof taskForm>
 export type Save = z.infer<typeof saveTask>
 export type Usage = { tokens?: number; usd?: number }
@@ -44,6 +52,8 @@ export type Task = Form & {
   id: string
   version: number
   meter?: Meter
+  readyForApproval?: boolean
+  question?: string
   reviewed?: boolean
   outputs?: { id: string; name: string; line: string; text: string }[]
   updated: number
