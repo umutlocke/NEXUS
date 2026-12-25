@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D2 · Prüfplan und lokale Fehlerentwürfe
+
+Prüfplan und einzelne Fehlerentwürfe lassen sich als Markdown speichern. Der Benutzer entscheidet nach eigener Prüfung über eine Weitergabe an GitHub.
+
 ## Beta D2 · Prüfschritte und Entwurfsformat
 
 Der Vergleich kann einen gemeinsamen Prüfplan und pro Problem einen Markdown-Entwurf erzeugen. Eigene Beobachtungen bleiben als auszufüllende Stellen gekennzeichnet.

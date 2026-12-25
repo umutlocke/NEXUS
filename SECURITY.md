@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta D2 · Prüfplan und lokale Fehlerentwürfe
+
+Der Prüfplan und die Einzelentwürfe enthalten ausschließlich validierte Umgebungsangaben, feste Texte, Bewertungen und Platzhalter. Namen der geladenen Dateien werden weder übernommen noch versendet. Es gibt keine automatische Veröffentlichung oder Modellabfrage.
+
 ## Beta D1 · Zwischenstand zum Berichtsvergleich
 
 Der lokale Leser akzeptiert höchstens 16 KiB je Datei. Er rekonstruiert den vollständigen Export aus bekannten Feldern und weist abweichenden Inhalt zurück. Es gibt weder Markdown-Ausführung noch einen neuen IPC-Kanal. Bearbeitete Berichte oder andere Formate müssen neu aus NEXUS exportiert werden.

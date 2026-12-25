@@ -82,6 +82,28 @@ try {
   assert.equal(await table.locator('tbody tr').count(), 1)
   await click('Fehler und Blockaden · 2')
   assert.equal(await table.locator('tbody tr').count(), 2)
+  const checkFile = async (name, filename) => {
+    const text = await panel.locator('pre').innerText()
+    await click(name)
+    const result = await page.evaluate(async () => [
+      window.betaDownload.file,
+      await window.betaBlob.text(),
+    ])
+    assert.equal(result[0], filename)
+    assert.equal(result[1].trimEnd(), text.trimEnd())
+    assert.doesNotMatch(text, /VERTRAULICH|Privater Name|Privater Test/)
+    await click('Zum Vergleich')
+    assert.equal(await table.locator('tbody tr').count(), 2)
+    return text
+  }
+  await click('Entwurf für Wissen und Suche')
+  const issue = await checkFile('Entwurf speichern', 'NEXUS-Entwurf-notes.md')
+  assert.match(issue, /Auf Rechner B/)
+  assert.doesNotMatch(issue, /Aufgaben|Blockiert/)
+  await click('Prüfplan ansehen')
+  const plan = await checkFile('Prüfplan speichern', 'NEXUS-Vergleich.md')
+  assert.match(plan, /Gruppenchat/)
+  assert.match(plan, /1 von 11 gemeinsam bestanden/)
   await upload('B', second + 'VERTRAULICH')
   await panel.getByRole('alert').waitFor()
   assert.equal(await table.count(), 0)

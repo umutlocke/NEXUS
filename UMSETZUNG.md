@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D2 · Prüfplan und lokale Fehlerentwürfe
+
+Build, 112 Tests und Windows-Probe mit Testdaten bestanden. Bei aktivem Filter mit zwei Treffern enthielt der Plan auch die ausgeblendeten Punkte. Im Einzelentwurf fehlten andere Fehler, private Notizen und Dateinamen. Beide Inhalte entsprachen der Vorschau. Die Rückkehr behielt den Filter bei.
+
 ## Beta D2 · Prüfschritte und Entwurfsformat
 
 Vier neue Tests prüfen die Zuordnung der Gegenprobe zu A und B, gemischte Fehler und Blockaden, identische Berichte und den vollständig bestandenen Fall. Der Einzelexport ist auf Fehler und Blockaden beschränkt. UI und Download folgen separat.

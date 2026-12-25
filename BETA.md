@@ -33,6 +33,14 @@ Ab Beta 2 im Dialog **Beta-Test → Berichte vergleichen** öffnen. A zeigt zun�
 - Bei identischen Dateien die Herkunft prüfen. Die Berichte enthalten keine Rechner- oder Benutzerkennung. NEXUS kann daher keine zwei unabhängigen Tests bestätigen.
 - **Lokale Liste** stellt A wieder auf die eigenen Bewertungen. Beim Verlassen des Vergleichs werden geladene Berichte verworfen. Die eigene Liste bleibt unverändert.
 
+## Gegenprobe und Fehlerentwurf
+
+**Prüfplan ansehen** zeigt beide Umgebungen und die Bewertungen für alle elf Punkte, auch wenn gerade ein Filter aktiv ist. Unter den Ergebnissen steht, auf welchem Rechner ihr welche Prüfung wiederholen solltet. Mit **Prüfplan speichern** entsteht `NEXUS-Vergleich.md`.
+
+Für einen Fehler oder eine Blockade öffnet **Entwurf** die Vorschau zu genau einem Punkt. **Entwurf speichern** erzeugt eine Markdown-Datei. Ergänzt die Platzhalter mit den tatsächlichen Schritten und einem anonymen Beispiel. Prüft den Inhalt, bevor ihr ihn in die [GitHub-Vorlage](https://github.com/umutlocke/NEXUS/issues/new?template=beta.md) übernehmt. NEXUS sendet keine Daten an GitHub. Eine Blockade kann auch an einer fehlenden Voraussetzung liegen.
+
+Der Vergleich liest die unveränderten Einzelberichte `NEXUS-Betatest.md`. Prüfpläne und Entwürfe sind für euch zum Lesen und Weitergeben gedacht.
+
 ## Automatischer Durchlauf für Entwickler
 
 Im Projektordner in einer externen PowerShell bei geschlossener App ausführen. Unter macOS für die ersten Befehle `npm` verwenden.

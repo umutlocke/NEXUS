@@ -13,6 +13,7 @@ import {
   type Results,
 } from '../shared/beta'
 import './beta.css'
+import { saveMarkdown } from './beta-download'
 import { BetaCompare } from './beta-compare'
 
 export function Beta({ build, close }: { build: Build; close: () => void }) {
@@ -47,13 +48,6 @@ export function Beta({ build, close }: { build: Build; close: () => void }) {
         warning: 'Lokal nicht gespeichert. Bitte den Bericht vor dem Schließen herunterladen.',
       })
     }
-  }
-  function download() {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
-    a.download = 'NEXUS-Betatest.md'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000)
   }
   return (
     <dialog className="betaPanel" ref={modal} aria-labelledby="beta-title" onClose={close}>
@@ -149,7 +143,7 @@ export function Beta({ build, close }: { build: Build; close: () => void }) {
             )}
             {!preview && <button onClick={() => compare(true)}>Berichte vergleichen</button>}
             {preview ? (
-              <button className="primary" onClick={download}>
+              <button className="primary" onClick={() => saveMarkdown(text, 'NEXUS-Betatest.md')}>
                 <Download />
                 Bericht speichern
               </button>

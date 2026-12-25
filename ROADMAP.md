@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta D2 · Prüfplan und lokale Fehlerentwürfe
+
+D2 ist lokal geprüft. D3 prüft den Wechsel von Beta 1 auf Beta 2 und den Vergleich innerhalb der Pakete.
+
 ## Beta D1 · Berichte auf zwei Rechnern vergleichen
 
 D1 ist technisch geprüft. D2 ergänzt die nächsten Prüfschritte und lokale Entwürfe für einzelne Fehlermeldungen. Die manuelle Gegenprobe durch beide Tester bleibt ausstehend.

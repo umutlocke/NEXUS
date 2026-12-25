@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta D2 · Prüfplan und lokale Fehlerentwürfe
+
+Auf 659a5e4 aufgebaut, Zwischenstand ab553c3. Der Windows-Test prüft den gesamten Exportinhalt vor dem eigentlichen Dateidialog. Prüfplan und Entwurf teilen dieselbe Downloadfunktion wie die lokalen Berichte. Für D3 die Installation und die Weiterverwendung älterer Berichte prüfen.
+
 ## Beta D1 · Berichte auf zwei Rechnern vergleichen
 
 Ausgehend von c5e70d2, Vergleichslogik in 8872817. Die Oberfläche erlaubt den Vergleich der lokalen Liste mit einer Datei oder zweier älterer Exporte. Die Probe unter Windows nutzte künstliche Berichte und kontrollierte auch die Rückkehr zur unveränderten Testliste. Als Nächstes sollen einzelne Abweichungen für die Gegenprobe aufbereitet werden.

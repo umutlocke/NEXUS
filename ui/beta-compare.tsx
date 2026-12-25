@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, FileUp, Columns2 } from 'lucide-react'
-import { identify } from '../shared/beta'
+import { ArrowLeft, FileUp, Columns2, Download, FilePenLine } from 'lucide-react'
+import { identify, type Check } from '../shared/beta'
+import { issueDraft, summary } from '../shared/beta-followup'
+import { saveMarkdown } from './beta-download'
 import {
   compareReports,
   parseReport,
@@ -83,6 +85,7 @@ function Source({
   )
 }
 export function BetaCompare({ text, back }: { text: string; back: () => void }) {
+  const [preview, show] = useState<Check | 'summary'>()
   const [a, setA] = useState(() => fromLocal(text))
   const [b, setB] = useState<Slot>({ source: 'Datei' })
   const [filter, select] = useState<'all' | 'different' | 'issues'>('all')
@@ -94,6 +97,33 @@ export function BetaCompare({ text, back }: { text: string; back: () => void }) 
     } catch (e) {
       error = e instanceof Error ? e.message : 'Vergleich nicht möglich.'
     }
+  }
+  if (preview && comparison) {
+    const all = preview === 'summary'
+    const markdown = all ? summary(comparison) : issueDraft(comparison, preview)
+    const file = all ? 'NEXUS-Vergleich.md' : 'NEXUS-Entwurf-' + preview + '.md'
+    return (
+      <>
+        <div key="preview" className="betaBody">
+          <p>
+            {all
+              ? 'Der Prüfplan umfasst alle elf Punkte, unabhängig vom ausgewählten Filter.'
+              : 'Entwurf für ein GitHub-Issue. Ergänze vor dem Teilen die Platzhalter mit einem anonymen Beispiel. Es wird nichts veröffentlicht.'}
+          </p>
+          <pre>{markdown}</pre>
+        </div>
+        <div className="betaBottom">
+          <button onClick={() => show(undefined)}>
+            <ArrowLeft />
+            Zum Vergleich
+          </button>
+          <button className="primary" onClick={() => saveMarkdown(markdown, file)}>
+            <Download />
+            {all ? 'Prüfplan speichern' : 'Entwurf speichern'}
+          </button>
+        </div>
+      </>
+    )
   }
   const rows = comparison?.rows.filter(
     (row) =>
@@ -155,6 +185,7 @@ export function BetaCompare({ text, back }: { text: string; back: () => void }) 
                     <th>Prüfpunkt</th>
                     <th>Bericht A</th>
                     <th>Bericht B</th>
+                    <th>Gegenprobe</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,6 +194,22 @@ export function BetaCompare({ text, back }: { text: string; back: () => void }) 
                       <th scope="row">{row.title}</th>
                       <td data-result={row.left}>{row.left}</td>
                       <td data-result={row.right}>{row.right}</td>
+                      <td>
+                        {row.group === 'Fehler' || row.group === 'Blockiert' ? (
+                          <button
+                            className="makeDraft"
+                            aria-label={'Entwurf für ' + row.title}
+                            onClick={() => show(row.id)}
+                          >
+                            <FilePenLine />
+                            Entwurf
+                          </button>
+                        ) : row.group === 'Offen' ? (
+                          'Ausstehend'
+                        ) : (
+                          'Erledigt'
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -195,6 +242,11 @@ export function BetaCompare({ text, back }: { text: string; back: () => void }) 
               ' gemeinsam bestanden'
             : 'Die lokale Liste bleibt unverändert.'}
         </small>
+        {comparison && (
+          <button className="primary" onClick={() => show('summary')}>
+            Prüfplan ansehen
+          </button>
+        )}
       </div>
     </>
   )
