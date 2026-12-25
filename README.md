@@ -1,5 +1,9 @@
 # NEXUS
 
+**0.1.0 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+
+![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
+
 Lokaler Desktop-Arbeitsplatz für nachvollziehbare KI-Aufträge. Erster Meilenstein ist ein Entwurf mit unabhängiger Prüfung. Die vollständige Zielbeschreibung steht in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 - [Umsetzung und Abnahme](UMSETZUNG.md)

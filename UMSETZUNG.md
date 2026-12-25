@@ -8,6 +8,57 @@
 
 **Offene Risiken** Versionsabhängige CLI-Optionen, Authentifizierung außerhalb der Entwicklungsumgebung, Prozessabbruch unter Windows, Verhalten bei fehlender Internetverbindung und macOS-Kompatibilität. Noch kein Live-Nachweis für die Übergabe.
 
+## Phasen 1 und 2a · Erster lauffähiger Stand
+
+Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anmeldungen und lässt nur Aufträge mit passender Anmeldung zu. Eine positive Anzeige bestätigt den lokalen Kontotyp. Netzwerk und verfügbare Kontingente werden erst bei einer Anfrage relevant.
+
+### Erster Auftrag
+
+1. Im vorbereiteten Ordner unter Windows **NEXUS.cmd** starten. Bei frischem Checkout zuerst die [Installation](README.md) durchführen. Electron lädt beim ersten Start ggf. seine Binärdatei.
+2. Für einen einzelnen Anbieter **Direkt** wählen. Über **Anbieter wechseln** das gewünschte Konto auswählen. Einen kurzen, unkritischen Testauftrag eingeben, etwa „Nenne drei Kriterien für eine gute technische Dokumentation“. Mit **Senden** oder Strg+Enter absenden.
+3. Für **Review** beide Konten in den offiziellen CLIs anmelden. Derzeit fehlt die Anmeldung bei Claude Code. Auf diesem Rechner in PowerShell ausführen und dem Anmeldedialog folgen.
+
+```powershell
+& "$HOME\.local\bin\claude.exe" auth login
+& "$HOME\.local\bin\claude.exe" auth status
+```
+
+4. In NEXUS **Verbindungen prüfen** wählen. Erwartet werden ChatGPT und Claude.ai. **Rollen tauschen** ändert die Richtung der Übergabe. Beim Start geht der Text über das Internet an beide Anbieter. Die Prüfung erhält zusätzlich die erste Antwort. Es können Kontingente verbraucht werden.
+5. Zur Abnahme überprüfen, ob der Verlauf Auftrag, Entwurf und konkrete Kritik in dieser Reihenfolge enthält. Danach die App schließen, erneut öffnen und den Auftrag aus dem Verlauf laden. Beim Öffnen darf keine neue Modellanfrage entstehen.
+6. Einen separaten Auftrag während des Entwurfs mit **Alle stoppen** abbrechen. Der zweite Aufruf darf nicht starten.
+
+### Betrieb und Fehlerdiagnose
+
+- Die Anwendung sucht native Programme in ~/.local/bin und PATH, auf macOS zusätzlich in /opt/homebrew/bin und /usr/local/bin. Der Windows-Starter prüft auch das installierte Codex-App-Paket. Bei Bedarf vor dem Start NEXUS_CODEX oder NEXUS_CLAUDE auf einen absoluten, vertrauenswürdigen Programmpfad setzen. Windows-Shellskripte sind keine unterstützten CLI-Programme.
+- Bei „Kontotyp prüfen“ die CLI-Anmeldung kontrollieren. API-Schlüssel und unbekannte Authentifizierungsarten werden für diesen Ablauf abgelehnt. Keine automatische Ersatzanfrage. Bei einem Fehler bleiben bereits abgeschlossene Antworten erhalten.
+- Maximal ein laufender Auftrag, zwei aufeinanderfolgende CLI-Modellprozesse, 180 Sekunden pro Modellprozess, 12.000 Zeichen Eingabe und 48.000 Zeichen je Antwort. Die Anzahl interner Modellschritte der jeweiligen CLI ist damit nicht gemessen. Keine feste Kostenobergrenze.
+- Die Datei nexus.sqlite liegt im Electron-Benutzerverzeichnis, normalerweise unter %APPDATA%/nexus oder ~/Library/Application Support/nexus. Die Sicherung bei geschlossener App erstellen. Ein neuer Auftrag übernimmt keinen früheren Gesprächskontext.
+
+### Wo liegt was?
+
+| Datei | Aufgabe |
+|---|---|
+| core/main.ts und core/preload.ts | Fenster, isolierte Brücke, IPC-Prüfung und Lebenszyklus |
+| shared/api.ts | Typen und Eingabeschema |
+| core/providers.ts | Programmsuche, Kontoprüfung, Prozessstart, Zeitlimit und Antwortauswertung |
+| core/harness.ts | Reihenfolge, Übergabe und Stopp |
+| core/history.ts | SQLite, Transaktion beim Start und Wiederherstellung |
+| ui/app.tsx und ui/style.css | Auftragsansicht, Verlauf und Darstellung |
+
+### Prüfprotokoll · Windows
+
+| Prüfung | Ergebnis |
+|---|---|
+| npm run build | TypeScript und Vite erfolgreich. Zwei Hinweise zu „use client“ aus Lucide beim lokalen Client-Build |
+| npm test | 13 von 13 bestanden. Im ersten Durchlauf verursachte mehrfaches Schließen einer Testdatenbank fünf Fehler. Schließen ist jetzt wiederholbar |
+| npm run smoke | Build und anschließendes node tests/smoke.mjs erfolgreich. Isoliertes Electron-Fenster, ungültige IPC-Eingabe, CLI-Status, Modi, Anbieterauswahl, Vorlage, Seitenleiste und Theme geprüft |
+| npm audit | Keine bekannten Schwachstellen gemeldet zum Prüfzeitpunkt |
+| Reale KI-Antworten | Keine Modellanfrage ausgelöst. Übergabe mit Testadapter, Antwortparser mit Testdaten geprüft. Stopp und Zeitlimit mit echten lokalen Node-Testprozessen geprüft |
+
+### Nächste Abnahme
+
+Mit angemeldeten Konten die Schritte 2 bis 6 durchführen. Anschließend den Prozessbaumabbruch mit realen CLI-Unterprozessen und den macOS-Start prüfen. Der Windows-Starter selbst wurde nicht separat per Doppelklick getestet. Streaming, Terminal, frei konfigurierbare Organisation, Graph, Pause und Fortsetzen, vollständige Rechteverwaltung und Installer bleiben offen.
+
 ## Geprüfte Referenzen
 
 - [Codex im nichtinteraktiven Modus](https://developers.openai.com/codex/noninteractive/)
