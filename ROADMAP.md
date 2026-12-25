@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta D3 · Interne Beta 0.9.0-beta.2
+
+Die zweite interne Beta ist technisch geprüft. Für den nächsten Schritt werden die beiden unabhängigen Praxisberichte oder konkrete Fehlermeldungen benötigt. Die Tests dieser Phase verwenden künstliche Daten. Ausstehend sind auch die Live-Abnahme unter macOS sowie Signierung für die Verteilung und Apple-Notarisierung.
+
 ## Beta D2 · Prüfplan und lokale Fehlerentwürfe
 
 D2 ist lokal geprüft. D3 prüft den Wechsel von Beta 1 auf Beta 2 und den Vergleich innerhalb der Pakete.

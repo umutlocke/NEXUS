@@ -1,5 +1,11 @@
 # Umsetzungsprotokoll
 
+## Beta D3 · Interne Beta 0.9.0-beta.2
+
+Der [Paketlauf für bfdc324](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) bestand auf Windows x64, macOS arm64 und macOS x64. Neben 112 Tests, Lasttest und beiden Beta-Proben prüfte jedes System die Paketversion nach dem Neustart. Einzelbericht, Einzelfall und Prüfplan wurden in ein temporäres Profil heruntergeladen und mit den jeweiligen Vorschauen verglichen. Alle drei Pakete wurden als Artefakte bereitgestellt.
+
+Lokal bestanden zusätzlich die fünf Windows-Desktop-Proben einschließlich PowerShell und der Profilwechsel. Der nach dem Paketbau ergänzte Test mit festen Beispielen erhöht den lokalen Stand auf 113 Tests in 17 Dateien. Keine neuen Modellanfragen, keine Nutzerberichte und keine veröffentlichten Issues in dieser Phase.
+
 ## Beta D3 · Beispiele für den gemeinsamen Test
 
 Zwei unveränderliche Testdateien bilden das Format der ersten Beta unabhängig vom aktuellen Exportcode ab. Der zusätzliche Test bestätigte fünf gemeinsam bestandene Punkte, eine abweichende Bewertung, eine gemeinsame Blockade und vier offene Punkte. Nur künstliche Beispieldaten, keine Nutzerbefunde. Die Beispiele verändern den Paketstand bfdc324 nicht.

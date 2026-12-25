@@ -1,5 +1,17 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta D3 · Interne Beta 0.9.0-beta.2
+
+Ausgangspunkt c5e70d2. Für den Einstieg die [Beta-Anleitung](BETA.md) und die [künstlichen Beispiele](tests/fixtures/beta/README.md) verwenden. Der [geprüfte Paketstand](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) ist bfdc324. Danach kamen ausschließlich Tests, Beispiele und Dokumentation hinzu.
+
+| Schritt | Zwischenstand | Ergebnis |
+|---|---|---|
+| D1 · Vergleich | `8872817` | `659a5e4` Oberfläche und Filter |
+| D2 · Gegenprobe | `ab553c3` | `7a64a36` Prüfplan und Entwürfe |
+| D3 · Pakete | `bfdc324` | `ba1ca6b` feste Beispiele und zusätzlicher Test |
+
+Vor dem Wechsel beide alten Einzelberichte separat sichern. Für die gemeinsame Praxiserprobung zwei neu erstellte Berichte derselben Version und Startart vergleichen. Bei Abweichungen den Ablauf mit Beispieldaten reproduzieren.
+
 ## Beta D3 · Paketkandidat 0.9.0-beta.2
 
 Auf 7a64a36 aufgebaut. Für den lokalen Windows-Test wurde eine separate Kopie des entpackten Beta-1-Programms verwendet. `tests/beta-upgrade.mjs` erhält die Ausgangsversion optional als drittes Argument. Der Test prüft die Weiterverwendung eines Profils, keine Aktualisierung einer vorhandenen Installation durch den Setup-Assistenten. Als Nächstes den GitHub-Lauf auswerten.

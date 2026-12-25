@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D3 · Interne Beta 0.9.0-beta.2
+
+[Beta 2 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51857770025). Windows x64 und beide Mac-Architekturen bestanden die Paketprüfung. Die neue Version vergleicht zwei Einzelberichte, zeigt Abweichungen und erzeugt lokale Prüfpläne und Entwürfe für einzelne Probleme. Die manuelle Erprobung auf beiden Rechnern steht aus.
+
 ## Beta D3 · Beispiele für den gemeinsamen Test
 
 Für den ersten Vergleich stehen im Repository [zwei Beispielberichte](tests/fixtures/beta/README.md) mit einem dokumentierten Soll-Ergebnis bereit. Der zusätzliche Kompatibilitätstest hält das bisherige Format fest.

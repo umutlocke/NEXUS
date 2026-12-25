@@ -16,7 +16,7 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 ## Testpakete bauen und prüfen
 
-Für 0.9.0-beta.2 den zugehörigen [GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für 0.9.0-beta.2 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|

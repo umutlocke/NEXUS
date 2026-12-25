@@ -4,26 +4,26 @@ Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eige
 
 ## Download der internen Beta 0.9.0-beta.2
 
-Aktueller [Paketlauf](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml). Die aktuelle Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus Beta 1 über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
+Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus Beta 1 über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
-## Vorherige Version 0.9.0-beta.1
-
-Mit GitHub anmelden und im [geprüften Lauf für 1816917](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive bis zum 1. Januar 2027 vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+Mit GitHub anmelden und im [geprüften Lauf für bfdc324](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive bis zum 1. Januar 2027 vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
 
 | Rechner | ZIP in GitHub Actions | Paketprüfung |
 |---|---|---|
-| Windows x64 | `NEXUS-win-x64` | [Setup und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594483) |
-| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594594) |
-| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51855668660/job/160318594288) |
+| Windows x64 | `NEXUS-win-x64` | [Setup und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382379) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382317) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG und Neustart bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51857770025/job/160325382117) |
 
 ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
+
+Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 1](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) separat dokumentiert.
 
 ## So testet ihr zu zweit
 
 1. Beide öffnen dieselbe Version und wählen unten rechts **Beta-Test**. Die elf Bewertungen starten auf jedem Rechner offen. Entwicklungs- und Paketversion führen getrennte Listen.
 2. Beginnt mit den sieben Punkten ohne Modellaufrufe. Schließt die Liste mit Escape, führt den beschriebenen Schritt aus und öffnet die Liste erneut. Die vier Online-Punkte sind freiwillig und können Kontingent verbrauchen. Eine Bewertung löst selbst keinen Auftrag aus.
 3. Wählt **Bestanden** nach erfolgreicher Prüfung, **Fehler** bei einer Abweichung und **Blockiert**, falls eine Voraussetzung fehlt. Zum Zurücksetzen des einzelnen Punkts **Offen** wählen. Jede Auswahl wird lokal gespeichert. Bei einer Speicherwarnung vor dem Schließen exportieren.
-4. Über **Bericht ansehen → Bericht speichern** die Markdown-Datei herunterladen. Die Vorschau enthält nur Version, Plattform, Startart und die elf Bewertungen. Die App verschickt nichts. Beide Berichte nebeneinander vergleichen und insbesondere unterschiedliche Ergebnisse auf dem anderen Rechner nachstellen.
+4. Über **Bericht ansehen → Bericht speichern** die Markdown-Datei herunterladen. Die Vorschau enthält nur Version, Plattform, Startart und die elf Bewertungen. Die App verschickt nichts. Über **Berichte vergleichen** die Ergebnisse nebeneinander prüfen und abweichende Ergebnisse auf dem jeweils anderen Rechner nachstellen.
 5. Pro nachvollziehbarem Problem die [GitHub-Vorlage für Beta-Fehler](https://github.com/umutlocke/NEXUS/issues/new?template=beta.md) verwenden. Nur die betroffene Zeile und ein künstliches Beispiel eintragen. Der zweite Tester ergänzt seine Gegenprobe. Nach der Korrektur den betroffenen Punkt auf beiden Rechnern erneut bewerten.
 
 **Bewertet** umfasst auch Fehler und blockierte Prüfungen. Eine volle Leiste ist keine Produktfreigabe. Datenverlust, ungewollte Übermittlung oder nicht stoppbare Aufträge sofort als Blocker behandeln und die betroffene Funktion bis zur Klärung nicht weiter einsetzen.
