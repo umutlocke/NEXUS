@@ -31,6 +31,7 @@ import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api
 import { contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
+import { Chats } from './chats'
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
 declare global {
@@ -98,6 +99,7 @@ function App() {
   const [managing, manage] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
+  const [chats, showChats] = useState(false)
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
@@ -179,6 +181,7 @@ function App() {
     setQuestion('')
   }
   function open(key: string) {
+    showChats(false)
     if (key !== id) resetContext()
     showTerminal(false)
     if (key !== id) setMessages([])
@@ -284,6 +287,16 @@ function App() {
             <Plus />
             Neuer Auftrag
           </button>
+          <button
+            className={chats ? 'selected' : ''}
+            onClick={() => {
+              showTerminal(false)
+              showChats(true)
+            }}
+          >
+            <MessageSquare />
+            Chats
+          </button>
           <button onClick={() => manage(true)}>
             <Users />
             Agenten verwalten
@@ -326,7 +339,7 @@ function App() {
             <PanelLeft />
           </button>
           Arbeitsbereich <ChevronRight />
-          <b>{terminal ? 'Terminal' : run ? 'Auftrag' : 'Neuer Auftrag'}</b>
+          <b>{terminal ? 'Terminal' : chats ? 'Nachrichten' : run ? 'Auftrag' : 'Neuer Auftrag'}</b>
           <div className="spacer" />
           <button
             className={terminal ? 'selected' : ''}
@@ -336,7 +349,7 @@ function App() {
             }}
           >
             <Terminal />
-            {terminal ? 'Zum Auftrag' : 'Terminal'}
+            {terminal ? (chats ? 'Zum Chat' : 'Zum Auftrag') : 'Terminal'}
           </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
@@ -352,7 +365,8 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
-        <section hidden={terminal}>
+        {chats && <Chats data={data} hidden={terminal} manage={() => manage(true)} />}
+        <section hidden={terminal || chats}>
           <div className="bar">
             {run ? (
               <h3>
@@ -576,7 +590,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.4.0
+          NEXUS 0.4.1
         </footer>
       </main>
     </div>

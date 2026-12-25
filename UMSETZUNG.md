@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 4b · 0.4.1 · Direkt- und Gruppenchats
+
+Ein Raum bindet bis zu acht Profil-IDs mit Namen, Position und Anbieter. Die Zustellung erfolgt nacheinander. Nur ein explizites Antwortzitat wird mitgesendet. Chat und bisherige Aufträge teilen die laufende Ausführungssperre und den Stopp.
+
+**Prüfung** Build und 47 Tests mit Testadaptern bestanden. Der isolierte Windows-Test erstellte Gruppen- und Direktchat, prüfte die Versandsperre und lud die Räume neu.
+
+**Offen** Mitglieder sind nach Erstellung fest. 4c ergänzt Erwähnungen und Gesprächsfäden.
+
 ## 4a · 0.4.0 · Persistente Nachrichten und Zustellungen
 
 MessageBus speichert Räume, Mitglieder, Nachrichten und Zustellstatus in SQLite. Pro Nachricht und Empfänger ist eine Zustellung zulässig. Eine lokale Transaktion verbindet Antwort und Abschluss. Nachricht und Aufgabe haben IDs, Priorität und Verweise. Das Projekt ist vorerst der lokale Arbeitsbereich.

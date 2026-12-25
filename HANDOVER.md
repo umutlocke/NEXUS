@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 4b · Direkt- und Gruppenchats
+
+Einstieg über ui/chats.tsx und core/chat.ts. Neue Räume hängen an Profil-IDs statt am Anbieter, damit zwei Profile derselben CLI unabhängig antworten können. Der Test node tests/chat-ui.mjs verwendet eine isolierte Datenbank mit gesperrtem Onlinezugriff. Räume bleiben beim Neuladen erhalten. Für geänderte Mitglieder einen neuen Raum anlegen.
+
 ## Arbeitsablauf auf beiden Rechnern
 
 1. Im Repository mit `git status -sb` auf eigene Änderungen prüfen. Eigene Arbeit auf einem eigenen Branch sichern. Auf einem sauberen main mit `git pull --ff-only origin main` aktualisieren.

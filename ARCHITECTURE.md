@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 4b · Direkt- und Gruppenchats
+
+Ein Raum bindet bis zu acht Profil-IDs mit Namen, Position und Anbieter. Die Zustellung erfolgt nacheinander. Nur ein explizites Antwortzitat wird mitgesendet. Chat und bisherige Aufträge teilen die laufende Ausführungssperre und den Stopp.
+
 ## 4a · Persistente Nachrichten und Zustellungen
 
 MessageBus speichert Räume, Mitglieder, Nachrichten und Zustellstatus in SQLite. Pro Nachricht und Empfänger ist eine Zustellung zulässig. Eine lokale Transaktion verbindet Antwort und Abschluss. Nachricht und Aufgabe haben IDs, Priorität und Verweise. Das Projekt ist vorerst der lokale Arbeitsbereich.

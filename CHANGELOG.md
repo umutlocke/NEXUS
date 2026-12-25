@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.1 · 4b
+
+Direkt- und Gruppenchats. Build und 47 Tests mit Testadaptern bestanden. Der isolierte Windows-Test erstellte Gruppen- und Direktchat, prüfte die Versandsperre und lud die Räume neu. Mitglieder sind nach Erstellung fest. 4c ergänzt Erwähnungen und Gesprächsfäden.
+
 ## 0.4.0 · 4a
 
 Persistente Nachrichten und Zustellungen. Build und 43 Tests bestanden, einschließlich Neustart, Doppelversand, ungültiger Bezüge und Abbruch. Anhänge sind nur als Metadaten vorgesehen. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 4b
+
+create-room, read-room und post verwenden die geprüfte IPC-Brücke. Vor einer Anfrage gelten Profilstatus, CLI-Anmeldung, Online- und gegebenenfalls Kontextrecht. Die Raumhistorie bleibt lokal.
+
 ## 4a
 
 Offene Zustellungen werden nach Neustart pausiert. Das Lesen führt keine Aufrufe aus. Keine Garantie einer genau einmaligen externen Verarbeitung nach Prozessabbruch.
