@@ -69,3 +69,47 @@ it('ignoriert verspätete Ergebnisse nach Stopp', async () => {
   expect(db.tasks.get(a.id)).toMatchObject({ state: 'Abgebrochen', outputs: [] })
   expect(runner.active).toBeNull()
 })
+it('blockiert Zyklen, offene Voraussetzungen und vorzeitigen Abschluss', async () => {
+  const { runner, action, create } = setup()
+  const a = create(),
+    b = create({ depends: [a.id] })
+  const form = { title: 'Plan', depends: [b.id] }
+  expect(() => db.tasks.save({ id: a.id, version: 1, form })).toThrow(/Zyklisch/)
+  await expect(runner.start(action(b))).rejects.toThrow(/Zuerst/)
+  expect(() =>
+    create({ ...form, state: 'Abgeschlossen', criteria: 'gut', accepted: true, result: 'OK' }),
+  ).toThrow(/Zuerst/)
+})
+it('lässt ein anderes Profil die Beiträge prüfen und entwertet veränderte Ergebnisse', async () => {
+  const invoke = vi.fn(async (_p: string, prompt: string) =>
+    prompt.includes('Beiträge') ? 'Geprüft' : 'Entwurf',
+  )
+  const { runner, action, create, ids } = setup(invoke)
+  const a = create({ reviewer: ids[1] })
+  await runner.start(action(a))
+  const saved = db.tasks.get(a.id)
+  expect(saved.reviewed).toBe(true)
+  expect(JSON.parse(invoke.mock.calls[2][1]).beitraege).toHaveLength(2)
+  expect(() =>
+    db.tasks.save({
+      id: a.id,
+      version: saved.version,
+      form: {
+        title: a.title,
+        reviewer: ids[1],
+        state: 'Abgeschlossen',
+        result: 'ersetzt',
+        accepted: true,
+        criteria: 'Test',
+      },
+    }),
+  ).toThrow(/Review/)
+})
+it('prüft Review-Rechte vor dem ersten Schritt', async () => {
+  const invoke = vi.fn(async () => 'OK')
+  const { runner, action, create, ids } = setup(invoke)
+  const role = db.team.list().positions[0]
+  db.team.save({ type: 'position', ...role, policy: { ...role.policy, context: 'deny' } })
+  await expect(runner.start(action(create({ reviewer: ids[1] })))).rejects.toThrow(/gesperrt/)
+  expect(invoke).not.toHaveBeenCalled()
+})

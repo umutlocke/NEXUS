@@ -28,7 +28,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean) {
   const steps = lines.map((line) => {
     const terms = words(line + ' ' + t.title + ' ' + t.description)
     const ranked = pool
-      .filter((x) => !t.owner || x.agent.id === t.owner)
+      .filter((x) => x.agent.id !== t.reviewer && (!t.owner || x.agent.id === t.owner))
       .map((x) => {
         const tokens = words([x.agent.name, x.role.name, x.agent.instructions].join(' '))
         return { ...x, score: [...tokens].filter((w) => terms.has(w)).length }
@@ -36,8 +36,17 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean) {
       .sort((a, b) => b.score - a.score)
     if (!ranked.length) throw Error('Kein einsatzbereites Profil mit Online-Recht.')
     const { agent, role } = ranked[0]
-    return { agent, role, line }
+    return { agent, role, line, review: false }
   })
+  if (t.reviewer) {
+    const reviewer = pool.find((x) => x.agent.id === t.reviewer)
+    if (!reviewer) throw Error('Prüfprofil nicht verfügbar.')
+    steps.push({
+      ...reviewer,
+      line: 'Prüfe alle Beiträge anhand der Kriterien. Benenne Widersprüche und fasse das Ergebnis zusammen.',
+      review: true,
+    })
+  }
   return steps
 }
 export type Steps = ReturnType<typeof plan>

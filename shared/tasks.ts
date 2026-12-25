@@ -16,6 +16,8 @@ export const taskForm = z.strictObject({
   state: z.enum(stages).default('Backlog'),
   priority: z.enum(['Hoch', 'Normal', 'Niedrig']).default('Normal'),
   due: z.union([z.literal(''), z.iso.date()]).default(''),
+  depends: z.array(z.uuid()).max(50).default([]),
+  reviewer: z.union([z.literal(''), z.uuid()]).default(''),
   owner: z.union([z.literal(''), z.uuid()]).default(''),
   room: z.union([z.literal(''), z.uuid()]).default(''),
   subtasks: z.string().max(3000).default(''),
@@ -35,9 +37,21 @@ export type Save = z.infer<typeof saveTask>
 export type Task = Form & {
   id: string
   version: number
+  reviewed?: boolean
   outputs?: { id: string; name: string; line: string; text: string }[]
   updated: number
   events: { time: number; text: string }[]
+}
+export function scope(t: Form) {
+  return JSON.stringify([
+    t.title,
+    t.description,
+    t.owner,
+    t.subtasks,
+    t.criteria,
+    t.reviewer,
+    t.depends,
+  ])
 }
 export function fields(t: Task): Form {
   return taskForm.parse(

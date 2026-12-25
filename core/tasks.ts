@@ -1,7 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { saveTask, fields, type Task } from '../shared/tasks'
+import { saveTask, scope, fields, type Task } from '../shared/tasks'
 
+function read(data: unknown): Task {
+  const task = JSON.parse(String(data))
+  return { ...task, ...fields(task) }
+}
 export class Tasks {
   constructor(private db: DatabaseSync) {
     db.exec(
@@ -12,12 +16,26 @@ export class Tasks {
     return this.db
       .prepare('SELECT data FROM tasks ORDER BY rowid DESC')
       .all()
-      .map((row) => JSON.parse(String(row.data)))
+      .map((row) => read(row.data))
   }
   get(id: string): Task {
     const row = this.db.prepare('SELECT data FROM tasks WHERE id=?').get(id)
     if (!row) throw Error('Aufgabe nicht gefunden.')
-    return JSON.parse(String(row.data))
+    return read(row.data)
+  }
+  check(t: Pick<Task, 'id' | 'depends'>, ready = true) {
+    const queue = [...t.depends],
+      seen = new Set<string>()
+    while (queue.length) {
+      const id = queue.pop()!
+      if (id === t.id) throw Error('Zyklische Abhängigkeit.')
+      if (seen.has(id)) continue
+      seen.add(id)
+      const other = this.get(id)
+      if (ready && other.state !== 'Abgeschlossen')
+        throw Error('Zuerst abschließen · ' + other.title)
+      queue.push(...other.depends)
+    }
   }
   save(data: unknown) {
     const { id, version, form } = saveTask.parse(data)
@@ -30,6 +48,24 @@ export class Tasks {
         .get(form.owner)
     )
       throw Error('Profil nicht verfügbar.')
+    this.check({ ...form, id: id ?? '' }, form.state === 'Abgeschlossen')
+    if (
+      old?.state === 'Abgeschlossen' &&
+      form.state !== 'Abgeschlossen' &&
+      this.list().some((t) => t.state === 'Abgeschlossen' && t.depends.includes(old.id))
+    )
+      throw Error('Zuerst die abhängige Karte wieder öffnen.')
+    if (
+      form.reviewer &&
+      (form.owner === form.reviewer ||
+        !this.db
+          .prepare("SELECT 1 FROM agents WHERE id=? AND position IS NOT NULL AND state='active'")
+          .get(form.reviewer))
+    )
+      throw Error('Anderes aktives Prüfprofil wählen.')
+    const reviewed = !!old?.reviewed && scope(old) === scope(form) && old.result === form.result
+    if (form.state === 'Abgeschlossen' && form.reviewer && !reviewed)
+      throw Error('Zuerst Review durchführen.')
     if (form.room && !this.db.prepare('SELECT 1 FROM rooms WHERE id=?').get(form.room))
       throw Error('Chat nicht gefunden.')
     if (form.state === 'Abgeschlossen') {
@@ -43,6 +79,7 @@ export class Tasks {
     const task: Task = {
       ...old,
       ...form,
+      reviewed,
       id: id ?? randomUUID(),
       version: version ?? 0,
       updated: Date.now(),
