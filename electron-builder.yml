@@ -1,0 +1,25 @@
+appId: de.umutlocke.nexus
+productName: NEXUS
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.pdb"
+  - "!**/*.map"
+asar: true
+asarUnpack:
+  - node_modules/node-pty/**/*
+npmRebuild: false
+publish: null
+win:
+  target: nsis
+  signExecutable: false
+  artifactName: NEXUS-${version}-Windows-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false

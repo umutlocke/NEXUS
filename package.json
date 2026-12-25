@@ -1,9 +1,13 @@
 {
   "name": "nexus",
-  "version": "0.8.0",
+  "description": "NEXUS Multi-Agent Operating Workspace",
+  "author": "NEXUS",
+  "version": "0.8.1",
   "private": true,
   "main": "dist/core/main.js",
   "scripts": {
+    "package:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "test:package": "node tests/package.mjs",
     "build": "tsc -p tsconfig.json && vite build --base ./ --outDir dist/ui",
     "test": "vitest run",
     "test:desktop": "npm run build && node tests/memory-ui.mjs && node tests/board-ui.mjs && node tests/chat-ui.mjs && node tests/graph-ui.mjs && node tests/smoke.mjs",
@@ -23,11 +27,18 @@
     "sigma": "3.0.3",
     "zod": "^4"
   },
+  "overrides": {
+    "semver@~7.7.3": "7.8.6",
+    "minimatch@^9": "11.0.25",
+    "minimatch@^10": "11.0.25",
+    "tar@^7": "8.2.1"
+  },
   "devDependencies": {
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "electron": "45.8.2",
+    "electron-builder": "26.18.0",
     "playwright": "latest",
     "prettier": "^3.10.3",
     "typescript": "^6",

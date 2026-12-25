@@ -141,7 +141,9 @@ else
         return fn(parsed.data)
       })
     }
-    const terminals = new Terminals(app.getAppPath(), (event) => {
+    const shellDirectory = app.isPackaged ? join(base, 'terminal') : app.getAppPath()
+    if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
+    const terminals = new Terminals(shellDirectory, (event) => {
       if (!win.isDestroyed() && !win.webContents.isDestroyed())
         win.webContents.send('terminal-output', event)
     })
