@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5d
+
+USD-Limits blockieren Pläne mit Codex. Bei eingeschalteter Messgrenze hält fehlende Telemetrie weitere Schritte an. Rohdaten der CLI werden nicht gespeichert.
+
 ## 5c
 
 Für ein Review brauchen alle Beteiligten Rechte für Online-Aufrufe, Kontakt, Kontext und Review. Ein gesperrtes Recht verhindert den gesamten Start.

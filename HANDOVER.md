@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5d · Laufzeit und gemeldeten Verbrauch begrenzen
+
+Ab b325a50. core/meter.ts wertet die Abschlussereignisse aus. Eine fehlende JSX-Klammer in der Anzeige wurde beim ersten Build erkannt und behoben. Der Wiederholungslauf mit 68 Tests war grün. Reale Messwerte je CLI-Version noch prüfen. Weiter mit 5e.
+
 ## 5c · Voraussetzungen und unabhängiges Review prüfen
 
 Ab a438dc8. Zyklen, nicht abgeschlossene Vorgänger, Kontextverbot und Entwertung eines Reviews in tests/runner.test.ts geprüft. Bei zu großem Kontext bricht das Review mit Hinweis ab. Weiter mit 5d.

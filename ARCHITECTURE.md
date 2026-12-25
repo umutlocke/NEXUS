@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 5d · Laufzeit und gemeldeten Verbrauch begrenzen
+
+Je Lauf gelten standardmäßig neun Aufrufe, 600 Sekunden und ein Prozess gleichzeitig. Zeitablauf bricht das Signal ab. Token und USD werden zwischen Schritten verglichen. Codex meldet Eingabe inklusive Cache, bei Claude zählen zusätzlich Cache-Lese- und Schreibwerte.
+
 ## 5c · Voraussetzungen und unabhängiges Review prüfen
 
 Vor Start und Abschluss durchsucht der Hauptprozess alle Voraussetzungen. Zyklen werden schon beim Speichern abgewiesen. Ein optionales separates Prüfprofil erhält die Beiträge zusammen bis 48.000 JSON-Zeichen. Geänderte Inhalte entwerten die Prüfung.

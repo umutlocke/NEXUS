@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.3 · 5d
+
+Laufzeit und gemeldeten Verbrauch begrenzen. Build und 68 Tests einschließlich Zeitabbruch, fehlender Messung und Grenzwerten bestanden. Eine Antwort kann die Messgrenze überschreiten. Claude-USD sind CLI-Werte ohne Abrechnungsgarantie. 5e ergänzt Freigabe und Klärung.
+
 ## 0.5.2 · 5c
 
 Voraussetzungen und unabhängiges Review prüfen. Build und 63 Tests bestanden. Das Review liefert Text, die Abnahme bleibt beim Menschen. 5d ergänzt Laufzeit und Verbrauch.

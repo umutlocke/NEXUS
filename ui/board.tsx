@@ -164,6 +164,13 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
         {current && (
           <div className="execution">
             <b>{current.events.at(-1)?.text}</b>
+            {current.meter && (
+              <small>
+                Letzter Lauf · {current.meter.calls} Aufrufe ·{' '}
+                {(current.meter.ms / 1000).toFixed(1)} s · {current.meter.tokens ?? 'unbekannt'}{' '}
+                Token · {current.meter.usd?.toFixed(4) ?? 'unbekannt'} USD
+              </small>
+            )}
             {current.outputs?.map((o, i) => (
               <details key={i}>
                 <summary>
@@ -348,6 +355,38 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                   ))}
               </details>
             )}
+            <details>
+              <summary>
+                Grenzen pro Lauf · {form.calls} Aufrufe · {form.seconds} s
+              </summary>
+              <p>
+                Token und USD werden nach jeder Antwort geprüft. Ein einzelner Aufruf kann die
+                Grenze überschreiten. 0 deaktiviert die jeweilige Messgrenze. USD nur mit Claude,
+                keine Abrechnung.
+              </p>
+              <div className="pair">
+                {(
+                  [
+                    ['calls', 'Aufrufe', 1, 20],
+                    ['seconds', 'Sekunden', 1, 3600],
+                    ['tokens', 'Token', 0, 10000000],
+                    ['usd', 'USD', 0, 10000],
+                  ] as const
+                ).map(([k, label, min, max]) => (
+                  <label key={k}>
+                    {label}
+                    <input
+                      type="number"
+                      min={min}
+                      max={max}
+                      step={k === 'usd' ? 'any' : 1}
+                      value={form[k]}
+                      onChange={(e) => change({ ...form, [k]: Number(e.target.value) })}
+                    />
+                  </label>
+                ))}
+              </div>
+            </details>
             {input('description', 'Beschreibung', 8000, 3)}
             <div className="pair">
               {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}

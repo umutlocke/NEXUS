@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5d · 0.5.3 · Laufzeit und gemeldeten Verbrauch begrenzen
+
+Je Lauf gelten standardmäßig neun Aufrufe, 600 Sekunden und ein Prozess gleichzeitig. Zeitablauf bricht das Signal ab. Token und USD werden zwischen Schritten verglichen. Codex meldet Eingabe inklusive Cache, bei Claude zählen zusätzlich Cache-Lese- und Schreibwerte.
+
+**Prüfung** Build und 68 Tests einschließlich Zeitabbruch, fehlender Messung und Grenzwerten bestanden.
+
+**Offen** Eine Antwort kann die Messgrenze überschreiten. Claude-USD sind CLI-Werte ohne Abrechnungsgarantie. 5e ergänzt Freigabe und Klärung.
+
 ## 5c · 0.5.2 · Voraussetzungen und unabhängiges Review prüfen
 
 Vor Start und Abschluss durchsucht der Hauptprozess alle Voraussetzungen. Zyklen werden schon beim Speichern abgewiesen. Ein optionales separates Prüfprofil erhält die Beiträge zusammen bis 48.000 JSON-Zeichen. Geänderte Inhalte entwerten die Prüfung.

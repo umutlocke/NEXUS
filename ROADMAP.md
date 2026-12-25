@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**5d** Laufzeit und gemeldeten Verbrauch begrenzen umgesetzt. 5e ergänzt Freigabe und Klärung.
+
 **5c** Voraussetzungen und unabhängiges Review prüfen umgesetzt. 5d ergänzt Laufzeit und Verbrauch.
 
 **5b** Unteraufgaben passenden Profilen zuweisen umgesetzt. 5c ergänzt Abhängigkeiten und Review.
