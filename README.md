@@ -2,11 +2,13 @@
 
 Multi-Agent Operating Workspace
 
+**Gezielte Chats** · Oben auf einen Profilnamen klicken oder `@Atlas` schreiben. Für Leerzeichen `@{Team A}` verwenden. Mehrere Erwähnungen sind möglich. Ohne Erwähnung geht die Nachricht an alle Profile. **Thread** zeigt zusammengehörige Antworten. **An … weitergeben** bereitet ein Zitat vor, das du vor dem Senden prüfen kannst.
+
 Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder mehrere für eine Gruppe auswählen. **Antworten** sendet die gewählte Nachricht vollständig als Zitat mit. Pro Empfänger kann Kontingent anfallen.
 
 [Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
 
-**0.4.1 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.4.2 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 

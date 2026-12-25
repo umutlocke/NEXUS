@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 4c · Erwähnungen, Weitergabe und Threads
+
+Die Empfängeranzeige ist eine Vorschau. Die verbindliche Auflösung liegt in core/chat.ts und shared/routing.ts. Verteiler werden niemals aus frei gelieferten Profil-IDs allein gebildet. Bei unklaren Namen bleibt der Versand gesperrt. Die Zustellung zwischen Profilen ist durch ein Absenderzitat nachvollziehbar. Beim Testen von 4b musste der vorher noch nicht versionierte UI-Code separat ergänzt werden. Für Checkouts von 4b daher mindestens 092a21d verwenden.
+
 ## 4b · Direkt- und Gruppenchats
 
 Einstieg über ui/chats.tsx und core/chat.ts. Neue Räume hängen an Profil-IDs statt am Anbieter, damit zwei Profile derselben CLI unabhängig antworten können. Der Test node tests/chat-ui.mjs verwendet eine isolierte Datenbank mit gesperrtem Onlinezugriff. Räume bleiben beim Neuladen erhalten. Für geänderte Mitglieder einen neuen Raum anlegen.

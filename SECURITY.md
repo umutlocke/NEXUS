@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 4c
+
+Das neue Kontaktrecht gilt auf beiden Seiten einer Weitergabe. Die Kontextfreigabe gilt auch für das zitierte Profil. Vorhandene Positionen fragen vor dem ersten Kontakt standardmäßig nach. Unbekannte oder mehrdeutige Erwähnungen nach einem Leerzeichen oder am Textanfang sperren den Versand.
+
 ## 4b
 
 create-room, read-room und post verwenden die geprüfte IPC-Brücke. Vor einer Anfrage gelten Profilstatus, CLI-Anmeldung, Online- und gegebenenfalls Kontextrecht. Die Raumhistorie bleibt lokal.

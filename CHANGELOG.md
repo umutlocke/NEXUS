@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.2 · 4c
+
+Erwähnungen, Weitergabe und Threads. Build und 50 Tests bestanden, einschließlich Mehrfachnennung, Leerzeichen, Zielprüfung und Kontaktverbot. Die Weitergabe wird hier noch durch den Benutzer ausgelöst. 4d ergänzt automatische Übergaben mit festen Grenzen.
+
 ## 0.4.1 · 4b
 
 Direkt- und Gruppenchats. Build und 47 Tests mit Testadaptern bestanden. Der isolierte Windows-Test erstellte Gruppen- und Direktchat, prüfte die Versandsperre und lud die Räume neu. Mitglieder sind nach Erstellung fest. 4c ergänzt Erwähnungen und Gesprächsfäden.

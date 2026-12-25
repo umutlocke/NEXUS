@@ -99,3 +99,21 @@
 .createChat .primary {
   margin-top: 16px;
 }
+.mentions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 88px;
+  overflow: auto;
+}
+.mentions button {
+  color: var(--accent);
+  background: var(--wash);
+  padding: 5px 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.chats .letter .bar {
+  flex-wrap: wrap;
+}

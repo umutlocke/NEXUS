@@ -3,6 +3,7 @@ import { ArrowUp, Plus, Reply, Users, MessageSquare, X } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { Letter } from '../shared/chat'
 import './chats.css'
+import { mention, route, threadRoots } from '../shared/routing'
 const labels = {
   queued: 'Wartet',
   running: 'Arbeitet …',
@@ -27,12 +28,21 @@ export function Chats({
   const [title, setTitle] = useState('')
   const [text, edit] = useState('')
   const [reply, respond] = useState<Letter>()
+  const [thread, focus] = useState('')
+  const input = useRef<HTMLTextAreaElement>(null)
   const [error, warn] = useState('')
   const [busy, lock] = useState(false)
   const [items, setItems] = useState<Letter[]>([])
   const [high, prioritize] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const room = rooms.find((r) => r.id === id)
+  const routing = route(text, room?.members ?? [])
+  const roots = threadRoots(items)
+  const visible = thread ? items.filter((m) => roots.get(m.id) === thread) : items
+  function address(name: string) {
+    edit((previous) => mention(name) + ' ' + previous)
+    input.current?.focus()
+  }
   const agents = team.agents.filter((a) => a.position && a.state === 'active')
   const fail = (e: unknown) => warn(String(e).split('Error: ').pop() || 'Fehler')
   useEffect(() => {
@@ -54,6 +64,7 @@ export function Chats({
   function open(next: string) {
     if (next !== id) setItems([])
     choose(next)
+    focus('')
     select([])
     setTitle('')
     edit('')
@@ -77,19 +88,20 @@ export function Chats({
     }
   }
   async function send() {
-    if (!room || busy || data.active || !text.trim()) return
+    if (!room || busy || data.active || !text.trim() || routing.error) return
     lock(true)
     warn('')
     try {
       await window.nexus.post({
         room: id,
         id: crypto.randomUUID(),
-        targets: room.members.map((m) => m.id),
+        targets: routing.targets,
         body: text,
         reply: reply?.id,
         priority: high ? 'high' : 'normal',
       })
       edit('')
+      if (thread && !reply) focus('')
       respond(undefined)
       prioritize(false)
     } catch (e) {
@@ -174,7 +186,18 @@ export function Chats({
           <>
             <div className="roomTitle">
               <h3>{room.title}</h3>
-              <small>{room.members.map((m) => m.name + ' · ' + m.provider).join('   /   ')}</small>
+              <div className="mentions">
+                {room.members.map((m) => (
+                  <button key={m.id} title={m.provider} onClick={() => address(m.name)}>
+                    {mention(m.name)}
+                  </button>
+                ))}
+              </div>
+              {thread && (
+                <button className="new" onClick={() => focus('')}>
+                  Alle Nachrichten anzeigen
+                </button>
+              )}
             </div>
             <div className="letters">
               {!items.length && (
@@ -183,7 +206,7 @@ export function Chats({
                   als Kontext mitsenden.
                 </p>
               )}
-              {items.map((m) => (
+              {visible.map((m) => (
                 <div key={m.id} className="letter">
                   <div className="bar">
                     <b>{m.name}</b>
@@ -192,7 +215,13 @@ export function Chats({
                       {m.priority === 'high' ? ' · Hoch' : ''} {m.model}
                     </small>
                     <div className="spacer" />
-                    <button onClick={() => respond(m)}>
+                    {!thread && <button onClick={() => focus(roots.get(m.id)!)}>Thread</button>}
+                    <button
+                      onClick={() => {
+                        respond(m)
+                        input.current?.focus()
+                      }}
+                    >
                       <Reply />
                       Antworten
                     </button>
@@ -201,6 +230,29 @@ export function Chats({
                     <small>↳ {items.find((i) => i.id === m.reply)?.body.slice(0, 90)}</small>
                   )}
                   <p>{m.body}</p>
+                  {m.sender !== 'user' && room.members.length > 1 && (
+                    <div className="mentions">
+                      {room.members
+                        .filter((a) => a.id !== m.sender)
+                        .map((a) => (
+                          <button
+                            key={a.id}
+                            onClick={() => {
+                              respond(m)
+                              edit(
+                                mention(a.name) +
+                                  ' Bitte prüfe die weitergeleitete Antwort von ' +
+                                  m.name +
+                                  '.',
+                              )
+                              input.current?.focus()
+                            }}
+                          >
+                            An {a.name} weitergeben
+                          </button>
+                        ))}
+                    </div>
+                  )}
                   {m.receipts.map((r) => (
                     <small key={r.target} className={r.state === 'failed' ? 'failed' : ''}>
                       {room.members.find((p) => p.id === r.target)?.name} · {labels[r.state]}{' '}
@@ -224,6 +276,7 @@ export function Chats({
             <div className="composer">
               <textarea
                 placeholder="Nachricht schreiben …"
+                ref={input}
                 maxLength={12000}
                 value={text}
                 onChange={(e) => edit(e.target.value)}
@@ -243,7 +296,7 @@ export function Chats({
                 <div className="spacer" />
                 <button
                   className="primary"
-                  disabled={busy || !!data.active || !text.trim()}
+                  disabled={busy || !!data.active || !text.trim() || !!routing.error}
                   onClick={send}
                 >
                   Senden
@@ -252,7 +305,13 @@ export function Chats({
               </div>
             </div>
             <small className="notice">
-              Online an alle {room.members.length} Profile · Kontingentverbrauch möglich
+              {routing.error ||
+                'Online an ' +
+                  room.members
+                    .filter((m) => routing.targets.includes(m.id))
+                    .map((m) => m.name)
+                    .join(', ') +
+                  ' · Kontingentverbrauch möglich'}
             </small>
           </>
         )}

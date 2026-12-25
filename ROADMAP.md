@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**4c** Erwähnungen, Weitergabe und Threads umgesetzt. 4d ergänzt automatische Übergaben mit festen Grenzen.
+
 **4b** Direkt- und Gruppenchats umgesetzt. 4c ergänzt Erwähnungen und Gesprächsfäden.
 
 **4a** Persistente Nachrichten und Zustellungen umgesetzt. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.

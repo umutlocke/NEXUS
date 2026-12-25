@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 4c · 0.4.2 · Erwähnungen, Weitergabe und Threads
+
+Die Oberfläche und der Hauptprozess lösen dieselben Erwähnungen gegen die Raumliste auf. Der Hauptprozess vergleicht die Zielmenge mit den übergebenen IDs. Antworten bilden einen Baum über die ID der zitierten Nachricht. Ausgewählte Agentenantworten werden aus der Datenbank geladen und im Folgeauftrag mit Herkunft gekennzeichnet.
+
+**Prüfung** Build und 50 Tests bestanden, einschließlich Mehrfachnennung, Leerzeichen, Zielprüfung und Kontaktverbot.
+
+**Offen** Die Weitergabe wird hier noch durch den Benutzer ausgelöst. 4d ergänzt automatische Übergaben mit festen Grenzen.
+
 ## 4b · 0.4.1 · Direkt- und Gruppenchats
 
 Ein Raum bindet bis zu acht Profil-IDs mit Namen, Position und Anbieter. Die Zustellung erfolgt nacheinander. Nur ein explizites Antwortzitat wird mitgesendet. Chat und bisherige Aufträge teilen die laufende Ausführungssperre und den Stopp.
