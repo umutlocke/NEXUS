@@ -2,6 +2,8 @@
 
 Multi-Agent Operating Workspace
 
+**Windows-Paket** · Im Projekt nach `npm.cmd ci` mit `npm.cmd run package:win` erzeugen und mit `npm.cmd run test:package` prüfen. Die EXE unter `release` ist eine unsignierte Testversion.
+
 **Prüfungen** · `npm.cmd run test:desktop` startet die fünf isolierten Windows-Oberflächentests. `npm.cmd run test:load` erzeugt synthetische Daten nur im Arbeitsspeicher.
 
 **Wissen wählen** · Im Eintrag passende Profile freigeben. Im neuen Auftrag diese Profile einstellen und den Kontext auswählen. Bei Reviews brauchen beide Profile Zugriff. Die Option **Nur Kurzfassung** verwendet die hinterlegte Zusammenfassung.
@@ -10,7 +12,7 @@ Multi-Agent Operating Workspace
 
 **Wissen** · Über **Neuer Eintrag** eine Notiz mit Quelle, Tags und Kurzfassung anlegen. Die Suche findet auch Wortanfänge. Eine ältere Version auswählen und speichern legt eine neue Revision an.
 
-**0.8.0 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
+**0.8.1 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 

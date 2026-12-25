@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 8b · Windows-Installer und Paketprüfung erstellen
+
+electron-builder erzeugt einen benutzerbezogenen NSIS-Installer für Windows x64. Der Terminaldienst verwendet im Paket einen beschreibbaren Ordner im lokalen Profil. Die nativen PTY-Dateien liegen außerhalb des ASAR-Archivs. release ist vom Git-Index ausgeschlossen.
+
 ## 8a · Vorschau entkoppeln und Stabilität prüfen
 
 Ein separater IPC-Kanal transportiert vorläufigen Antworttext. Dadurch lösen Teilantworten keine erneute Datenbankabfrage für Graph und Board aus. Neue Wissenseinträge überspringen die unnötige Suche nach einer alten Indexzeile. Speicherfehler beim Start liefern einen Hinweis zum Sichern des Profilordners.

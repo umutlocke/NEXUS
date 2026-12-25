@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.8.1 · 8b
+
+Windows-Installer und Paketprüfung erstellen. Saubere Installation mit npm ci, npm ls, Build, 96 Tests, NSIS-Bau und npm run test:package bestanden. npm audit meldete anschließend null Treffer. Nicht signierter Testbuild mit Electron-Standardsymbol. Der lokale Test startete den gepackten Programmordner, der Installationsassistent wurde lokal nicht ausgeführt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.
+
 ## 0.8.0 · 8a
 
 Vorschau entkoppeln und Stabilität prüfen. Build und 96 Tests bestanden. npm audit für Produktionsabhängigkeiten meldete keine bekannten Schwachstellen. Alle fünf Windows-Proben inklusive realer Terminal-Tabs bestanden. Die Lastmessung ist ein Einzelwert in einer In-Memory-Datenbank. 8b ergänzt das Windows-Paket.

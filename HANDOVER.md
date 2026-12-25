@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 8b · Windows-Installer und Paketprüfung erstellen
+
+Ausgangspunkt c1ba2df. Die neue Build-Kette brachte acht npm-Meldungen mit. Eng begrenzte Overrides für tar, minimatch und semver sowie eine bereinigte Sperrdatei lösten sie. npm ci, npm ls und npm audit waren erfolgreich. Der Test prüfte das gepackte Programm mit echter PowerShell, SQLite und Neustart. Im ASAR fanden sich keine lokalen Datenbanken, .env- oder Logdateien. Weiter mit 8c.
+
 ## 8a · Vorschau entkoppeln und Stabilität prüfen
 
 Ab 808e85c. 2.000 Einträge in 371 ms importiert, Suche in 2 ms, 1.000 Karten in 14 ms angelegt, Projektion in 14 ms gelesen, Auswahl in 7 ms berechnet. Kein garantierter Grenzwert. Der Vorschautest bündelt 500 Meldungen. Weiter mit 8b.

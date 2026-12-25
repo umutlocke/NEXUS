@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**8b** Windows-Installer und Paketprüfung erstellen umgesetzt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.
+
 **8a** Vorschau entkoppeln und Stabilität prüfen umgesetzt. 8b ergänzt das Windows-Paket.
 
 **7c** Freigegebene Quellen für Aufträge auswählen umgesetzt. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.

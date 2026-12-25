@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 8b · 0.8.1 · Windows-Installer und Paketprüfung erstellen
+
+electron-builder erzeugt einen benutzerbezogenen NSIS-Installer für Windows x64. Der Terminaldienst verwendet im Paket einen beschreibbaren Ordner im lokalen Profil. Die nativen PTY-Dateien liegen außerhalb des ASAR-Archivs. release ist vom Git-Index ausgeschlossen.
+
+**Prüfung** Saubere Installation mit npm ci, npm ls, Build, 96 Tests, NSIS-Bau und npm run test:package bestanden. npm audit meldete anschließend null Treffer.
+
+**Offen** Nicht signierter Testbuild mit Electron-Standardsymbol. Der lokale Test startete den gepackten Programmordner, der Installationsassistent wurde lokal nicht ausgeführt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.
+
 ## 8a · 0.8.0 · Vorschau entkoppeln und Stabilität prüfen
 
 Ein separater IPC-Kanal transportiert vorläufigen Antworttext. Dadurch lösen Teilantworten keine erneute Datenbankabfrage für Graph und Board aus. Neue Wissenseinträge überspringen die unnötige Suche nach einer alten Indexzeile. Speicherfehler beim Start liefern einen Hinweis zum Sichern des Profilordners.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 8b
+
+Die Paketliste begrenzt die Anwendung auf gebaute Dateien und produktive Abhängigkeiten. Der Pakettest nutzt einen separaten Profilordner. Die Deinstallation löscht keine Nutzerdaten. Vor einer öffentlichen Ausgabe signieren.
+
 ## 8a
 
 Ungültige IPC-Eingaben melden den betroffenen Feldnamen ohne Nutzwerte. Tests decken unerlaubte Felder, doppelte Wissensreferenzen, Archivregeln und den Ausschluss mitgebrachter Importrechte ab.
