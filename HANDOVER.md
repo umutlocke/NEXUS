@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta C · Wechsel von 0.8.2 auf die Beta
+
+Grundlage 1816917. Die lokal gebaute 0.8.2 wurde nach Prüfsummenabgleich in einen eigenen Testordner entpackt. Der Versionswechsel verwendet zwei Programmdateien mit einem neuen temporären Profil. Keine Installation oder Änderung bestehender Benutzerprofile. Anleitung in [BETA.md](BETA.md).
+
 ## Beta B · Lokale Testliste für zwei Rechner
 
 Auf 08a415c aufgebaut, Berichtsformat und Versionsanzeige in 84f8ed5. Über die Fußzeile den Beta-Test öffnen. Der Test `node tests/beta-ui.mjs` arbeitet im temporären Profil mit absichtlich unterschiedlichen Bewertungen. Bei einem beschädigten Eintrag warnt die Liste und lässt einen neuen Durchlauf zu. Für die gemeinsame Gegenprobe die [Anleitung](BETA.md) verwenden.

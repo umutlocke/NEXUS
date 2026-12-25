@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta C · Wechsel von 0.8.2 auf die Beta
+
+Der lokale Pakettest unter Windows x64 bestand. Der zusätzliche Wechsel von der entpackten Version 0.8.2 auf 0.9.0-beta.1 erhielt eine Testposition samt Rechten, Profil, Chatraum, Aufgabenkarte und zwei Fassungen einer Notiz einschließlich Freigabe und Suchtreffer. Nach einem weiteren Neustart war auch die dritte Fassung vorhanden. Keine Aussage über die Aktualisierung einer bestehenden Installation oder macOS-Profile.
+
 ## Beta C · Paketkandidat 0.9.0-beta.1
 
 Beide lokalen Windows-Betaproben und die YAML-Prüfung bestanden. Die neue Paketprobe vergleicht Version, System, Prozessorarchitektur und Startart mit dem erwarteten Build. Sie prüft nach dem Neustart den Teststatus, die Berichtsvorschau und die getrennte Notizsuche. Die drei gehosteten Läufe stehen noch aus.

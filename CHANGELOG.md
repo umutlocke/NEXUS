@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta C · Wechsel von 0.8.2 auf die Beta
+
+Der reproduzierbare Windows-Profiltest in `tests/beta-upgrade.mjs` vergleicht zwei echte Programmversionen mit künstlichen Daten. Der lokale Test bestand. Die vollständige Paketmatrix wird separat dokumentiert.
+
 ## Beta C · Paketkandidat 0.9.0-beta.1
 
 Interner Paketkandidat mit dem lokalen Befehl `npm run test:beta`. GitHub Actions führt die beiden zusätzlichen Desktop-Tests ohne Modellaufrufe vor dem Paketbau aus. Die native Paketabnahme folgt.

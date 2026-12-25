@@ -24,6 +24,16 @@ npm.cmd run test:beta
 
 Der letzte Befehl baut NEXUS, prüft den Auftragsablauf mit Testadaptern und öffnet die Berichtsvorschau in einem weiteren temporären Profil. Er prüft Direktauftrag, Weitergabe des Entwurfs, Stopp eines echten lokalen Testprozesses, Fehleranzeige, neuen Auftrag und Neustart. Nach dem Stopp darf im betroffenen Auftrag nur die Benutzernachricht stehen. Der Neustart darf weder neue Aufträge erzeugen noch bestehende Nachrichten ändern.
 
+## Versionswechsel mit einem Testprofil prüfen
+
+Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad muss auf Version 0.8.2 zeigen, der zweite auf die Version dieses Repository-Stands. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
+
+```powershell
+node tests/beta-upgrade.mjs "C:\Test\0.8.2\NEXUS.exe" "C:\Test\Beta\NEXUS.exe"
+```
+
+Der Test erstellt ein eigenes temporäres Profil, legt in der älteren App Beispieldaten an und startet die neue App zweimal. Er prüft die gespeicherten Inhalte und das Weiterschreiben einer Notiz. Der Test installiert keine Software. Die EXE-Dateien müssen die entpackten Programme sein. Ein Aufruf mit Installationsassistenten wäre ungeeignet.
+
 ## Separate Live-Prüfung mit Kontingent
 
 Nur bei ausdrücklicher Freigabe des Kontoinhabers einmal `node tests/beta-run.mjs --use-quota` ausführen. Vorher beide CLIs separat anmelden. Bis zu vier Modellaufrufe je Durchlauf sind möglich. Codex rechnet eine Testaufgabe, anschließend erstellt Codex einen Entwurf, Claude prüft ihn und ein weiterer Claude-Aufruf wird während der Textausgabe gestoppt. Auch ein gestoppter Aufruf kann Kontingent verbrauchen. Keine automatischen Wiederholungen. Der simulierte Ausfall gehört ausschließlich zum lokalen Lauf.
