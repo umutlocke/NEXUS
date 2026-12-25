@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta A · Windows-Durchlauf und Fehlerbehandlung
+
+A lokal abgeschlossen. Die separate Prüfung mit Modellkontingent bleibt offen. B ergänzt eine lokale Testliste und einen Bericht ohne Gesprächsinhalte.
+
 ## Beta A · Zwischenstand zur Abbruchprüfung
 
 Wir prüfen zuerst den Auftragsablauf einschließlich Abbruch und Neustart (A). Als Nächstes folgen die lokale Testliste und ein teilbarer Bericht für beide Tester (B), dann die Installationspakete und Abnahme der Beta (C).

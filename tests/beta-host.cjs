@@ -16,6 +16,7 @@ Providers.prototype.invoke = async function (provider, prompt, signal, publish) 
     )
     throw Error('Prozess unerwartet beendet')
   }
+  if (prompt.includes('Ausfallprobe')) throw Error('Testanbieter nicht erreichbar')
   if (provider === 'codex') return '221'
   if (prompt.includes('"entwurf":"221"')) return 'Korrekt'
   throw Error('Entwurf fehlt')

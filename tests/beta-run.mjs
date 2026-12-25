@@ -89,6 +89,22 @@ try {
     ['user'],
   )
   console.log('Stopp im laufenden Stream OK')
+  if (!live) {
+    await page.locator('aside .new').click()
+    await click('Anbieter wechseln')
+    await input.fill('Ausfallprobe')
+    await click('Senden')
+    await page.getByText('Direkt · Fehler', { exact: true }).waitFor()
+    await page.getByText('Testanbieter nicht erreichbar', { exact: true }).waitFor()
+    await page.locator('aside .new').click()
+    await ask(false)
+    before = await read(page)
+    assert.deepEqual(
+      before.runs.map((r) => r.state),
+      ['done', 'failed', 'stopped', 'done', 'done'],
+    )
+    console.log('Wiederanlauf nach Fehler OK')
+  }
 } finally {
   await app.close()
 }

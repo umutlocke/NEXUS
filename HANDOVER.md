@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta A · Windows-Durchlauf und Fehlerbehandlung
+
+Ausgehend von 8887a36, Zwischenstand 8496eb0. Die Suche nach „Neuer Auftrag“ erfasste nach Abschluss zwei Schaltflächen. Der Test verwendet jetzt die Seitenleiste. Die Wiederholung prüfte auch den Wiederanlauf nach einem simulierten Anbieterfehler. [Beta-Anleitung](BETA.md) beachten. Als Nächstes sollen beide Tester ihre Ergebnisse unabhängig erfassen können.
+
 ## Phasen 7 und 8 gemeinsam nachvollziehen
 
 Die Tabelle zeigt den Zwischenstand und den Abschluss jeder Teilphase auf `main`. Mit `git diff 7d4a5cf 53b02ba` seht ihr zum Beispiel die gesamte Änderung für 7a. Für die nächste Teilphase ist der vorherige Abschluss der Ausgangspunkt.

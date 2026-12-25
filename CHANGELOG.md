@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta A · Windows-Durchlauf und Fehlerbehandlung
+
+Der lokale Beta-Test prüft zusätzlich die Fehleranzeige und den nächsten Auftrag nach einem Ausfall. Die Anleitung trennt den lokalen Durchlauf von der optionalen Live-Prüfung.
+
 ## Beta A · Zwischenstand zur Abbruchprüfung
 
 Stopp wirkt bereits während der CLI-Prüfung. Zwei zusätzliche Regressionstests und ein lokaler Desktop-Durchlauf prüfen Abbruch und Wiederanlauf. Die Prüfung mit echten Konten ist separat.

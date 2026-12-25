@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta A · Windows-Durchlauf und Fehlerbehandlung
+
+Build und 98 Tests bestanden. Unter Windows bestand auch der erweiterte Ablauf mit simuliertem Fehler und erneutem Auftrag. Beim Neustart waren alle fünf Zustände und Nachrichten unverändert. Die Kontoprüfung erkannte Codex 0.180.0 und Claude Code 2.1.332. Sie prüft keine Modellantworten. Live-Abnahme offen.
+
 ## Beta A · Zwischenstand zur Abbruchprüfung
 
 Der Stopp erreicht nun auch die Versions- und Anmeldeprüfung vor einem Modellaufruf. Ein bereits abgebrochener Auftrag beendet die Prüfung vor dem nächsten Prozessstart. Build und 98 Tests bestanden. Der isolierte Windows-Durchlauf in Electron bestätigt Direktauftrag, Review, Stopp im Stream und Neustart. Die Modellantworten stammen aus einem Testadapter.
