@@ -94,3 +94,12 @@ it('erhält getrennte Standardanbieter im Review', () => {
   db.add(id, 'claude', 'Prüfung')
   expect(db.graph().facts.find((f) => f.relation === 'Zur Prüfung')?.to.name).toBe('Claude Code')
 })
+import { network } from '../shared/network'
+it('bündelt Gegenrichtungen ohne die Reihenfolge zu verlieren', () => {
+  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' })
+  db.add(id, 'codex', 'Antwort')
+  const scene = network(db.graph())
+  expect(scene.edges).toHaveLength(1)
+  expect(scene.edges[0].weight).toBe(2)
+  expect(scene.edges[0].items.map((f) => f.text)).toEqual(['Frage', 'Antwort'])
+})
