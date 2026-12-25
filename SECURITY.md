@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5a
+
+Die Main-IPC prüft Eingaben, Version, aktive Profile, Räume und Abnahme. Artefakttexte öffnen keine Dateien.
+
 ## 4d
 
 Automatische Übergabe ist zunächst aus. Die Empfängerfolge wird vor der Ausführung anhand der Nachricht geprüft. Online-, Kontakt-, Kontext- und Review-Rechte gelten für alle Schritte. Pro Profil ist nur ein Aufruf erlaubt. Die Obergrenze liegt bei acht und das Gesamtzeitlimit bei maximal 900 Sekunden. Das Limit je CLI-Prozess bleibt zusätzlich bestehen. Duplizierte Antworten pausieren weitere Schritte. Limits betreffen CLI-Aufrufe, keine garantierten Token- oder Geldbeträge.

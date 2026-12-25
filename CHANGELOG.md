@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.0 · 5a
+
+Lokales Kanban-Board. Build, 57 Tests und node tests/board-ui.mjs unter Windows bestanden. Das Board ist lokal pro Installation. 5b ergänzt die Delegation.
+
 ## 0.4.3 · 4d
 
 Automatische Aufgabenübergabe mit Abbruchgrenzen. Build und 55 Tests bestanden. Windows-Chat-Test mit verweigertem Versand und Live-Test Codex → Claude Code mit zufälliger Prüfkennung und Thread bestanden. Eine unterbrochene Kette erfordert einen neuen Benutzerauftrag. Für Prioritäten gibt es noch keinen übergreifenden Scheduler. Nächster Schritt ist Phase 5 mit Aufgabensteuerung und Checkpoints.

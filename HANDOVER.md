@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5a · Lokales Kanban-Board
+
+Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war das exakte Textlabel der Statusliste im ersten Versuch ungeeignet. Das Auswahlfeld im Dialog lässt sich zuverlässig steuern. Speichern, Neuladen, unvollständige und bestätigte Abnahme sowie Suche unter Windows bestanden. Weiter mit 5b.
+
 ## Welche Version auschecken?
 
 | Stand | Geprüfter Einstieg | Wesentliche Dateien |

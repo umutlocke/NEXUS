@@ -2,6 +2,8 @@
 
 Multi-Agent Operating Workspace
 
+**Aufgaben → Neue Aufgabe** öffnet das Board. Titel eintragen, optional Priorität, Fälligkeit, Chat und Kriterien wählen und speichern. Für den Abschluss Status auf **Abgeschlossen** setzen, Ergebnis eintragen und die Kriterien bestätigen.
+
 **Automatische Übergabe** · Im Gruppenchat zwei bis acht Profile in der gewünschten Reihenfolge erwähnen, etwa `@Atlas @Beta Entwerft und prüft einen Testplan.` Die Option aktivieren, Reihenfolge und Grenzen prüfen und **Übergabe starten** wählen. Ohne Erwähnungen gilt die Reihenfolge der Raumliste. Nur die jeweils letzte Antwort wird automatisch weitergereicht.
 
 **Gezielte Chats** · Oben auf einen Profilnamen klicken oder `@Atlas` schreiben. Für Leerzeichen `@{Team A}` verwenden. Mehrere Erwähnungen sind möglich. Ohne Erwähnung geht die Nachricht an alle Profile. **Thread** zeigt zusammengehörige Antworten. **An … weitergeben** bereitet ein Zitat vor, das du vor dem Senden prüfen kannst.
@@ -10,9 +12,9 @@ Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder meh
 
 [Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
 
-**0.4.3 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.5.0 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
-![Automatische Übergabe im isolierten Windows-Test mit einer zufälligen Prüfkennung](Vorschau.png)
+![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
 
 Lokaler Desktop-Arbeitsplatz für KI-Aufträge, Reviews und Gruppenchats. Die vollständige Zielbeschreibung steht in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 

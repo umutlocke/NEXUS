@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**5a** Lokales Kanban-Board umgesetzt. 5b ergänzt die Delegation.
+
 **4d** Automatische Aufgabenübergabe mit Abbruchgrenzen umgesetzt. Nächster Schritt ist Phase 5 mit Aufgabensteuerung und Checkpoints.
 
 **4c** Erwähnungen, Weitergabe und Threads umgesetzt. 4d ergänzt automatische Übergaben mit festen Grenzen.

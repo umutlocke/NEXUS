@@ -11,6 +11,7 @@ import {
   PanelLeft,
   ChevronRight,
   Terminal,
+  Kanban,
   Asterisk,
   Workflow,
   UserRound,
@@ -32,6 +33,7 @@ import { contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
+import { Board } from './board'
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
 declare global {
@@ -99,6 +101,7 @@ function App() {
   const [managing, manage] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
+  const [board, showBoard] = useState(false)
   const [chats, showChats] = useState(false)
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
@@ -181,6 +184,7 @@ function App() {
     setQuestion('')
   }
   function open(key: string) {
+    showBoard(false)
     showChats(false)
     if (key !== id) resetContext()
     showTerminal(false)
@@ -291,11 +295,23 @@ function App() {
             className={chats ? 'selected' : ''}
             onClick={() => {
               showTerminal(false)
+              showBoard(false)
               showChats(true)
             }}
           >
             <MessageSquare />
             Chats
+          </button>
+          <button
+            className={board ? 'selected' : ''}
+            onClick={() => {
+              showChats(false)
+              showTerminal(false)
+              showBoard(true)
+            }}
+          >
+            <Kanban />
+            Aufgaben
           </button>
           <button onClick={() => manage(true)}>
             <Users />
@@ -339,7 +355,17 @@ function App() {
             <PanelLeft />
           </button>
           Arbeitsbereich <ChevronRight />
-          <b>{terminal ? 'Terminal' : chats ? 'Nachrichten' : run ? 'Auftrag' : 'Neuer Auftrag'}</b>
+          <b>
+            {terminal
+              ? 'Terminal'
+              : board
+                ? 'Aufgaben'
+                : chats
+                  ? 'Nachrichten'
+                  : run
+                    ? 'Auftrag'
+                    : 'Neuer Auftrag'}
+          </b>
           <div className="spacer" />
           <button
             className={terminal ? 'selected' : ''}
@@ -349,7 +375,7 @@ function App() {
             }}
           >
             <Terminal />
-            {terminal ? (chats ? 'Zum Chat' : 'Zum Auftrag') : 'Terminal'}
+            {terminal ? (board ? 'Zum Board' : chats ? 'Zum Chat' : 'Zum Auftrag') : 'Terminal'}
           </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
@@ -366,7 +392,8 @@ function App() {
           </button>
         </header>
         {chats && <Chats data={data} hidden={terminal} manage={() => manage(true)} />}
-        <section hidden={terminal || chats}>
+        {board && <Board data={data} hidden={terminal} />}
+        <section hidden={terminal || chats || board}>
           <div className="bar">
             {run ? (
               <h3>
@@ -590,7 +617,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.4.3
+          NEXUS 0.5.0
         </footer>
       </main>
     </div>

@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 5a · Lokales Kanban-Board
+
+Neun Zustände erscheinen in fünf Spalten. SQLite speichert Felder und Ereignisse je Karte mit Versionsprüfung. Der Abschluss verlangt Ergebnis, Kriterien und Bestätigung. Chat und Artefakte sind Verweise.
+
 ## 4d · Automatische Aufgabenübergabe mit Abbruchgrenzen
 
 Die Auswahl vor dem Start bestimmt die Reihenfolge. Die erste Zustellung und der feste Plan werden zusammen gespeichert. Jede weitere Zustellung entsteht in derselben Transaktion wie das vorherige Ergebnis. Der nächste Empfänger erhält Nutzerauftrag, optionales Zitat und genau das letzte Ergebnis. Keine Rekursion über Antworten.

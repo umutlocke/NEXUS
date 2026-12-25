@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5a · 0.5.0 · Lokales Kanban-Board
+
+Neun Zustände erscheinen in fünf Spalten. SQLite speichert Felder und Ereignisse je Karte mit Versionsprüfung. Der Abschluss verlangt Ergebnis, Kriterien und Bestätigung. Chat und Artefakte sind Verweise.
+
+**Prüfung** Build, 57 Tests und node tests/board-ui.mjs unter Windows bestanden.
+
+**Offen** Das Board ist lokal pro Installation. 5b ergänzt die Delegation.
+
 ## Phase 4 · Abnahme unter Windows
 
 Abschließend bestanden der Build, alle 55 automatisierten Tests, der isolierte Chat-Test sowie der allgemeine Desktop-Test mit Profilverwaltung und zwei PowerShell-Sitzungen. Die bekannten Build-Hinweise zu Lucide blieben bestehen.

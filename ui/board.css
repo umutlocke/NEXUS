@@ -1,0 +1,141 @@
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  gap: 20px;
+  overflow: hidden;
+}
+.board h2 {
+  color: var(--ink);
+  font-size: 20px;
+  margin: 0;
+}
+.board .lanes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(182px, 1fr));
+  gap: 12px;
+  overflow: auto;
+  flex: 1;
+}
+.lane {
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  overflow: auto;
+}
+.lane > .bar {
+  padding: 7px 3px 14px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+.lane i {
+  color: var(--accent);
+}
+.lane:nth-child(2) i {
+  color: #38bdf8;
+}
+.lane:nth-child(3) i {
+  color: var(--warn);
+}
+.lane:nth-child(4) i {
+  color: var(--green);
+}
+.lane:nth-child(5) i {
+  color: var(--muted);
+}
+.lane p {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 24px 0;
+}
+.board .taskCard {
+  width: 100%;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 13px;
+  overflow-wrap: anywhere;
+  gap: 9px;
+}
+.taskCard progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.taskCard small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.taskDialog {
+  background: var(--side);
+  color: var(--ink);
+  width: min(750px, 92vw);
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  max-height: 91vh;
+}
+.taskDialog::backdrop {
+  background: #050611ab;
+}
+.taskDialog form,
+.taskDialog label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.taskDialog form {
+  gap: 12px;
+  margin: 15px 0;
+}
+.taskDialog .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.board input,
+.board textarea,
+.board select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 9px;
+  border-radius: 7px;
+  color: var(--ink);
+  min-width: 0;
+  font: inherit;
+  accent-color: #8b5cf6;
+}
+.board textarea {
+  height: auto;
+  resize: vertical;
+  outline: revert;
+}
+.taskDialog details {
+  margin-top: 14px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+.taskDialog p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.taskDialog label.accept {
+  display: flex;
+  align-items: center;
+}
