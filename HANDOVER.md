@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta E3 · Paketkandidat 0.9.0-beta.3
+
+E2 ist mit ff6eaa9 auf GitHub. Die ausführbare Beta 2 für den Upgrade-Test liegt separat außerhalb des Repositorys. Vor dem Verlinken der Pakete alle drei Jobs und den lokalen Versionswechsel prüfen.
+
 ## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
 
 Auf e99ed2d folgte f86ce9e mit Vorlagen und Speicherung. Der erste Windows-Durchlauf fand die Positionsauswahl nicht eindeutig. Das Feld hat nun den zugänglichen Namen „Position“. Die Wiederholung mit zwei getrennten Profilordnern bestand bis zum Neustart. Nächster Schritt ist der Pakettest einschließlich des Wechsels von Beta 2.

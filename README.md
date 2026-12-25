@@ -4,7 +4,7 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](BETA.md)
 
-**0.9.0-beta.2 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
+**0.9.0-beta.3 · Paketprüfung läuft** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
@@ -24,7 +24,7 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 ## Testpakete bauen und prüfen
 
-Für 0.9.0-beta.2 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für den Vorgänger 0.9.0-beta.2 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|
@@ -38,7 +38,7 @@ Unter Windows die EXE aus vertrauenswürdiger Quelle starten und den Zielordner 
 
 Die App benötigt die gewünschten Anbieter-CLIs separat. Installierte Programme verwenden die CLI-Suchpfade oder die absoluten Pfade in `NEXUS_CODEX` und `NEXUS_CLAUDE`. Terminals starten in der Paketversion im Unterordner `terminal` des App-Profils. Vor Versionswechseln das lokale Profil bei geschlossener App sichern.
 
-`npm run test:desktop` startet die fünf bisherigen Oberflächentests. `npm run test:beta` prüft zusätzlich den lokalen Auftragsablauf und die Berichtsvorschau ohne Modellaufrufe. `npm run test:load` verwendet temporäre Beispieldaten. Unter Windows prüft `npm run test:package` den gebauten Programmordner und einen Neustart. Auf macOS nach dem Kopieren der App `node tests/package.mjs "/Applications/NEXUS.app/Contents/MacOS/NEXUS"` ausführen.
+`npm run test:profiles` prüft den Profilaustausch mit zwei isolierten App-Profilen, die Rechtezuweisung und den Neustart. `npm run test:desktop` startet die fünf bisherigen Oberflächentests. `npm run test:beta` prüft zusätzlich den lokalen Auftragsablauf und die Berichtsvorschau ohne Modellaufrufe. `npm run test:load` verwendet temporäre Beispieldaten. Unter Windows prüft `npm run test:package` den gebauten Programmordner und einen Neustart. Auf macOS nach dem Kopieren der App `node tests/package.mjs "/Applications/NEXUS.app/Contents/MacOS/NEXUS"` ausführen.
 
 ## Wissen dauerhaft speichern
 

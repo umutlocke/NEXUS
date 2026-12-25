@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const [old, current, previous = '0.8.2'] = process.argv.slice(2)
-if (!['0.8.2', '0.9.0-beta.1'].includes(previous)) throw Error('Ausgangsversion nicht unterstützt.')
+if (!['0.8.2', '0.9.0-beta.1', '0.9.0-beta.2'].includes(previous))
+  throw Error('Ausgangsversion nicht unterstützt.')
 let previousReport
 if (!old || !current) throw Error('Pfade zur alten und neuen Programmdatei angeben.')
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
@@ -47,7 +48,7 @@ const snapshot = (page) =>
     }
   })
 const baseline = await run(old, previous, async (page) => {
-  if (previous === '0.9.0-beta.1') {
+  if (previous !== '0.8.2') {
     await page.getByRole('button', { name: 'Beta-Test', exact: true }).click()
     const beta = page.getByRole('dialog')
     await beta.getByLabel('Start und Anmeldung').selectOption('Bestanden')
@@ -100,7 +101,7 @@ await run(current, version, async (page) => {
       beta
         .locator('input[aria-label="Datei ' + side + '"]')
         .setInputFiles({
-          name: 'Beta1.md',
+          name: 'Vorversion.md',
           mimeType: 'text/markdown',
           buffer: Buffer.from(previousReport),
         })

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E3 · Paketkandidat 0.9.0-beta.3
+
+Beta 3 geht nach dem lokalen Profilaustausch-Test in die Paketprüfung. Der Workflow prüft zusätzlich die Zuordnung und Aktivierung eines importierten Profils. Der geprüfte Download bleibt bis zur Abnahme bei Beta 2.
+
 ## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
 
 17 Positionsvorlagen sind im Teamdialog bearbeitbar. Die Rechte der gewählten Position lassen sich direkt am Profil kontrollieren. Die Aufgabenbeschreibung bleibt lokal. Die Windows-Prüfung bestand, die Paketprüfung folgt in E3.

@@ -2,7 +2,9 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
-## Download der internen Beta 0.9.0-beta.2
+## Download des Vorgängers 0.9.0-beta.2
+
+Beta 3 befindet sich in der Paketprüfung.
 
 Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus Beta 1 über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
@@ -78,10 +80,10 @@ Der letzte Befehl baut NEXUS, prüft den Auftragsablauf mit Testadaptern und öf
 
 ## Versionswechsel mit einem Testprofil prüfen
 
-Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2 oder Beta 1, der zweite auf die Version dieses Repository-Stands. Für Beta 1 zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
+Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2, Beta 1 oder Beta 2, der zweite auf die Version dieses Repository-Stands. Für Beta 1 und Beta 2 zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
 
 ```powershell
-node tests/beta-upgrade.mjs "C:\Test\Beta1\NEXUS.exe" "C:\Test\Beta2\NEXUS.exe" 0.9.0-beta.1
+node tests/beta-upgrade.mjs "C:\Test\Beta2\NEXUS.exe" "C:\Test\Beta3\NEXUS.exe" 0.9.0-beta.2
 ```
 
 Der Test erstellt ein eigenes temporäres Profil, legt in der älteren App Beispieldaten an und startet die neue App zweimal. Er prüft die gespeicherten Inhalte und das Weiterschreiben einer Notiz. Der Test installiert keine Software. Die EXE-Dateien müssen die entpackten Programme sein. Ein Aufruf mit Installationsassistenten wäre ungeeignet.

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E3 · Paketkandidat 0.9.0-beta.3
+
+Paketversion und Lockdatei angehoben. Der Upgrade-Test unterstützt jetzt auch Beta 2. Die Windows- und Mac-Jobs führen den Profilaustausch am installierten bzw. kopierten Programm vor dem Hochladen aus. YAML und JavaScript auf Syntax geprüft. Der lokale Test ist mit `npm run test:profiles` wiederholbar. Paketabnahme steht aus.
+
 ## Beta E2 · Positionen und Rechte vor der Aktivierung prüfen
 
 Die 17 Vorlagen stehen beim Anlegen zur Verfügung. Am Profil zeigt NEXUS Beschreibung und Rechte der gewählten Position an. Änderungen an einem inaktiven Profil müssen vor der Aktivierung gespeichert werden. Build und 122 Tests bestanden. Unter Windows prüfte `node tests/profiles-ui.mjs` den Import, die bearbeitete Reviewer-Vorlage, die Sperre für Online-Aufrufe, die separate Aktivierung und den Neustart. Kein Modellaufruf.
