@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.5 · 5f
+
+Aufgaben pausieren und vom Checkpoint fortsetzen. Build, 75 Tests sowie Board-, Chat- und Desktop-Test mit zwei PowerShell-Tabs unter Windows bestanden. Der unterbrochene Schritt kann erneut Kontingent verbrauchen. Die Abnahme mit echten Anbietern für Phase 5 und macOS bleibt offen. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.
+
 ## 0.5.4 · 5e
 
 Agentenergebnisse freigeben und Rückfragen klären. Build, 71 Tests und Windows-Boardtest mit Freigabe bestanden. Nur ausdrücklich markierte Rückfragen halten den Plan automatisch an. 5f ergänzt Checkpoints.

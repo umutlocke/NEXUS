@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5f
+
+Nur der Hauptprozess schreibt Checkpoints. Vor der Fortsetzung prüft er Version, Voraussetzungen, Besetzung, Rechte und Restbudget erneut. Die Wiederherstellung startet keinen Modellaufruf. Der globale Stopp beendet den Lauf ohne Fortsetzung.
+
 ## 5e
 
 Der Formularstatus kann die Abnahme von Agentenergebnissen nicht umgehen. Die Freigabe prüft die Voraussetzungen erneut. Entscheidungsgründe bleiben lokal.

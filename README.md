@@ -2,15 +2,25 @@
 
 Multi-Agent Operating Workspace
 
-**Abnahme** · Vor dem Start Kriterien eintragen. Im Anschluss Ergebnisse prüfen, Begründung eintragen und **Freigeben**, **Überarbeiten** oder **Ablehnen** wählen. Überarbeitungshinweise bei Bedarf selbst in die Beschreibung übertragen.
+**0.5.5 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update im Projektordner mit `npm.cmd start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
-**Grenzen pro Lauf** steuert Aufrufe und Sekunden. Token und USD sind optional. Ein Aufruf kann die Grenze überschreiten, da die Messung erst mit der Antwort kommt. USD erfordert durchgehend Claude.
+[Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
-**Voraussetzungen** in der Karte aufklappen und Vorgängerkarten wählen. Ein optionales **Prüfprofil** fasst die Beiträge zusammen. Voraussetzungen müssen vor dem Start abgeschlossen sein.
+![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
 
-**Delegieren** · Pro Unteraufgabe eine Zeile eintragen, speichern und die Karte erneut öffnen. Besetzung prüfen und **Plan starten** wählen. Ohne Unteraufgaben gilt der Titel.
+## Eine Aufgabe bearbeiten
 
-**Aufgaben → Neue Aufgabe** öffnet das Board. Titel eintragen, optional Priorität, Fälligkeit, Chat und Kriterien wählen und speichern. Für den Abschluss Status auf **Abgeschlossen** setzen, Ergebnis eintragen und die Kriterien bestätigen.
+1. **Aufgaben → Neue Aufgabe** öffnen. Titel und Akzeptanzkriterien eintragen. Du kannst einen Chat verknüpfen und unter **Voraussetzungen** andere Karten wählen. Diese müssen vor dem Start abgeschlossen sein.
+2. Für die manuelle Bearbeitung kannst du die Karte direkt bearbeiten. Zum Abschluss das Ergebnis eintragen, **Abgeschlossen** wählen und die Kriterien bestätigen.
+3. Für einen Agentenlauf bis zu acht Unteraufgaben eintragen, eine pro Zeile. Ohne Einträge gilt der Titel. Ein festes Profil oder die automatische Zuweisung wählen. Ein zusätzliches Prüfprofil erhält alle Beiträge und fasst sie zusammen.
+4. **Grenzen pro Lauf** prüfen. Aufrufe und Sekunden sind begrenzt. Token und USD werden erst nach einer Antwort gemessen. Ein einzelner Aufruf kann die Grenze überschreiten. USD setzt durchgehend Claude voraus.
+5. Speichern und die Karte erneut öffnen. Die Besetzung prüfen und **Plan starten** wählen. Nur Titel, Beschreibung, Kriterien, Rollenhinweise und der jeweilige Schritt gehen an die bearbeitenden Profile. Chatverläufe und Artefakte bleiben lokal.
+6. **Pausieren** unterbricht den laufenden Aufruf. **Fortsetzen** überspringt gespeicherte Antworten. Die offene Anfrage kann erneut Kontingent verbrauchen. Bei ausgeschöpften Grenzen zunächst das Budget prüfen und gegebenenfalls anpassen. Änderungen am Auftrag können den Checkpoint verwerfen.
+7. Ergebnis prüfen, Entscheidung begründen und **Freigeben**, **Überarbeiten** oder **Ablehnen** wählen. Bei Rückfragen die Antwort für den nächsten Lauf in die Beschreibung übernehmen.
+
+GitHub enthält den Quellcode, Tests und die Dokumentation. Jede Installation hat eigene Aufgaben, Profile und Chats. Die lokale Datenbank gehört nicht ins Repository.
+
+## Chats und Übergaben
 
 **Automatische Übergabe** · Im Gruppenchat zwei bis acht Profile in der gewünschten Reihenfolge erwähnen, etwa `@Atlas @Beta Entwerft und prüft einen Testplan.` Die Option aktivieren, Reihenfolge und Grenzen prüfen und **Übergabe starten** wählen. Ohne Erwähnungen gilt die Reihenfolge der Raumliste. Nur die jeweils letzte Antwort wird automatisch weitergereicht.
 
@@ -18,19 +28,7 @@ Multi-Agent Operating Workspace
 
 Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder mehrere für eine Gruppe auswählen. **Antworten** sendet die gewählte Nachricht vollständig als Zitat mit. Pro Empfänger kann Kontingent anfallen.
 
-[Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
-
-**0.5.4 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
-
-![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
-
-Lokaler Desktop-Arbeitsplatz für KI-Aufträge, Reviews und Gruppenchats. Die vollständige Zielbeschreibung steht in [PROJECT_SPEC.md](PROJECT_SPEC.md).
-
-- [Umsetzung und Abnahme](UMSETZUNG.md)
-- [Architektur und Datenmodell](ARCHITECTURE.md)
-- [Entwicklungsplan](ROADMAP.md)
-- [Sicherheitsgrenzen](SECURITY.md)
-- [Änderungen](CHANGELOG.md)
+Weitere Informationen stehen im [Zielbild](PROJECT_SPEC.md), in der [Architektur](ARCHITECTURE.md) und unter [Sicherheitsgrenzen](SECURITY.md).
 
 ## So öffnest du NEXUS unter Windows
 

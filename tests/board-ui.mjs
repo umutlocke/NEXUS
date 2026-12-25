@@ -37,10 +37,28 @@ db.tasks.record(
   },
   'Prüfen',
 )
+const position = db.team.save({
+  type: 'position',
+  name: 'Planung',
+  unit: null,
+  policy: { online: 'allow', review: 'allow', contact: 'allow', context: 'allow' },
+})
+const [owner, reviewer] = ['Atlas', 'Beta'].map((name) =>
+  db.team.save({ type: 'agent', name, position, model: '', instructions: '', provider: 'codex' }),
+)
+db.tasks.save({
+  form: {
+    title: 'Testlauf prüfen',
+    owner,
+    reviewer,
+    criteria: 'Zwei Beiträge',
+    subtasks: 'Entwurf\nPrüfplan',
+  },
+})
 db.close()
 const app = await _electron.launch({
   args: [
-    '.',
+    'tests/board-host.cjs',
     '--smoke',
     '--user-data-dir=' + profile,
     '--disable-renderer-backgrounding',
@@ -81,6 +99,23 @@ try {
   await page.getByLabel('Ergebnis und Kriterien geprüft').check()
   await click('Freigeben')
   await pending.filter({ hasText: 'Abgeschlossen' }).waitFor()
+  const trial = page.locator('.taskCard').filter({ hasText: 'Testlauf prüfen' })
+  await trial.click()
+  await click('Plan starten')
+  await page.getByText('Aufruf 2 von 9', { exact: true }).first().waitFor()
+  await click('Pausieren')
+  await page.getByRole('button', { name: 'Fortsetzen', exact: true }).waitFor()
+  await page.reload()
+  await click('Aufgaben')
+  await trial.click()
+  await click('Fortsetzen')
+  await page
+    .locator('.execution > p')
+    .filter({ hasText: 'Review über 2 Beiträge nach 4 Aufrufen' })
+    .waitFor()
+  await page.getByLabel('Entscheidungsgrund').fill('Ergänzen')
+  await click('Überarbeiten')
+  await trial.filter({ hasText: 'Geplant' }).waitFor()
   console.log('Board UI OK')
 } finally {
   await app.close()

@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5f · Aufgaben pausieren und vom Checkpoint fortsetzen
+
+Ausgangspunkt war 685b237. Getestet wurden Pause während einer Anfrage, Wiederaufnahme nach Neuladen, Wiederherstellung nach simuliertem Prozessverlust, geänderte Rechte und Budgeterhöhung. Alle 75 Tests und die drei Windows-Prüfungen waren erfolgreich. Für den Boardtest kamen ausschließlich Testantworten zum Einsatz. Der nächste Schritt ist Phase 6. Für die Graphansicht zuerst Ereignisse strukturiert mit Profil- und Aufgaben-IDs verknüpfen. Ein Replay darf keine Anbieter aufrufen.
+
 ## 5e · Agentenergebnisse freigeben und Rückfragen klären
 
 Ab fa3368a. Doppelte und ungeprüfte Abnahmen sind gesperrt. Rückfrage und beide Rückgabewege mit Testadapter geprüft. In Electron wurde eine synthetische Karte nach Bestätigung freigegeben. Weiter mit 5f.
@@ -27,7 +31,27 @@ Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war
 | 4a | 151a326 | core/bus.ts, shared/chat.ts |
 | 4b | 092a21d | core/chat.ts, ui/chats.tsx |
 | 4c | 78b26a0 | shared/routing.ts, tests/chat.test.ts |
-| 4d | Version 0.4.3 auf main | core/chat.ts, tests/chat-live.mjs |
+| 4d | 771f4e5 | core/chat.ts, tests/chat-live.mjs |
+| 5a | 57681e5 | core/tasks.ts, ui/board.tsx |
+| 5b | a438dc8 | shared/plan.ts, core/runner.ts |
+| 5c | b325a50 | core/tasks.ts, tests/runner.test.ts |
+| 5d | fa3368a | core/meter.ts, core/providers.ts |
+| 5e | 685b237 | core/tasks.ts, ui/board.tsx |
+| 5f | Version 0.5.5 auf main | core/runner.ts, tests/board-ui.mjs |
+
+### Phase 5 lokal prüfen
+
+Nach `git pull --ff-only` im sauberen Arbeitsverzeichnis und `npm.cmd ci` im NEXUS-Ordner diese Befehle in PowerShell ausführen.
+
+```powershell
+npm.cmd run build
+npm.cmd test
+node tests/board-ui.mjs
+node tests/chat-ui.mjs
+node tests/smoke.mjs
+```
+
+Der Boardtest startet unter Electron einen eigenen Testadapter aus tests/board-host.cjs. Der zweite Aufruf wartet auf den Abbruch. Nach dem Neuladen erwartet der Test insgesamt vier Aufrufe für zwei Beiträge, eine Unterbrechung und das Review. Alle Daten liegen in temporären Testprofilen. Der Desktop-Test öffnet zusätzlich zwei lokale Shells.
 
 Verwendet zum Weiterarbeiten den neuesten Stand von main. Die Tabelle hilft beim Vergleichen früherer Stände. Bei 4a und 4b wurden neue Dateien in separaten Folgecommits ergänzt. Die angegebenen Endstände enthalten alle Dateien der jeweiligen Teilphase.
 

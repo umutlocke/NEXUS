@@ -237,7 +237,10 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                 </>
               )}
             {running ? (
-              <button onClick={() => void api.stop().catch(fail)}>Aufgabe stoppen</button>
+              <div className="bar">
+                <button onClick={() => void api.pauseTask(id).catch(fail)}>Pausieren</button>
+                <button onClick={() => void api.stop().catch(fail)}>Aufgabe stoppen</button>
+              </div>
             ) : (
               !['Abgeschlossen', 'Abgebrochen'].includes(current.state) && (
                 <>
@@ -255,11 +258,38 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                       ? 'Änderungen zuerst speichern.'
                       : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
+                  {current.checkpoint && (
+                    <>
+                      <small>
+                        Checkpoint · {current.outputs?.length ?? 0} Schritte gespeichert. Der offene
+                        Schritt wird erneut angefragt und kann Kontingent verbrauchen. Geänderte
+                        Inhalte verwerfen den Checkpoint.
+                      </small>
+                      <button
+                        className="primary"
+                        disabled={!!data.active || !!dirty || !!reason}
+                        onClick={() => {
+                          warn('')
+                          follow(true)
+                          void api
+                            .runTask({
+                              type: 'resume',
+                              id,
+                              version: current.version,
+                              plan: JSON.stringify(steps),
+                            })
+                            .catch(fail)
+                        }}
+                      >
+                        Fortsetzen
+                      </button>
+                    </>
+                  )}
                   <button
                     disabled={!!data.active || !!dirty || !!reason}
                     onClick={() => {
                       if (
-                        (current.result || current.question) &&
+                        (current.result || current.question || current.checkpoint) &&
                         !window.confirm('Bisherige Ergebnisse durch neuen Lauf ersetzen?')
                       )
                         return
@@ -277,7 +307,7 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                         .catch(fail)
                     }}
                   >
-                    Plan starten
+                    {current.checkpoint ? 'Von vorn starten' : 'Plan starten'}
                   </button>
                 </>
               )

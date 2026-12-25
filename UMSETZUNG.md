@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5f · 0.5.5 · Aufgaben pausieren und vom Checkpoint fortsetzen
+
+Jeder Schritt speichert die bisherige Ausgabe, Besetzung und Zähler in SQLite. Pausieren und reguläres Schließen beenden den aktiven Aufruf. Ein verwaister Checkpoint wird beim Öffnen als pausiert markiert. Bei unklarem Prozessende zählt die Zeit bis zum nächsten Öffnen vorsorglich mit, Token und USD bleiben unbekannt. Die Fortsetzung überspringt gespeicherte Antworten.
+
+**Prüfung** Build, 75 Tests sowie Board-, Chat- und Desktop-Test mit zwei PowerShell-Tabs unter Windows bestanden.
+
+**Offen** Der unterbrochene Schritt kann erneut Kontingent verbrauchen. Die Abnahme mit echten Anbietern für Phase 5 und macOS bleibt offen. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.
+
 ## 5e · 0.5.4 · Agentenergebnisse freigeben und Rückfragen klären
 
 Jeder Lauf setzt Kriterien voraus. Beginnt eine Antwort mit `KLÄRUNG:`, hält die Verarbeitung an. Ein eigener Entscheidungskanal prüft Version, Vollständigkeit und Bestätigung. Entscheidung und Begründung erscheinen im Verlauf.
