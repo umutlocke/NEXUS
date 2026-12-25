@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  graph: () => ipcRenderer.invoke('graph'),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),
   decide: (data) => ipcRenderer.invoke('decision', data),
   runTask: (action) => ipcRenderer.invoke('run-task', action),

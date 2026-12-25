@@ -6,6 +6,7 @@ import { Roster } from './roster'
 import { MessageBus } from './bus'
 import { Tasks } from './tasks'
 
+import { collect } from './graph'
 export class History {
   private db: DatabaseSync
   readonly team: Roster
@@ -19,6 +20,7 @@ export class History {
         id TEXT PRIMARY KEY, created INTEGER, title TEXT, author TEXT,
         mode TEXT, state TEXT, error TEXT DEFAULT ''
       );
+      CREATE TABLE IF NOT EXISTS review_starts(run TEXT PRIMARY KEY REFERENCES runs(id),at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS messages(
         run_id TEXT REFERENCES runs(id), sender TEXT, body TEXT, created INTEGER,
         UNIQUE(run_id,sender)
@@ -98,6 +100,12 @@ export class History {
     return this.db
       .prepare('SELECT sender,body,created FROM messages WHERE run_id=? ORDER BY rowid')
       .all(id) as Message[]
+  }
+  beginReview(id: string) {
+    this.db.prepare('INSERT INTO review_starts VALUES(?,?)').run(id, Date.now())
+  }
+  graph() {
+    return collect(this.db, this)
   }
   close() {
     if (this.db.isOpen) this.db.close()

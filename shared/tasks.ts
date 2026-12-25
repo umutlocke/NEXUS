@@ -48,6 +48,11 @@ export type Form = z.infer<typeof taskForm>
 export type Save = z.infer<typeof saveTask>
 export type Usage = { tokens?: number; usd?: number }
 export type Meter = Usage & { calls: number; ms: number }
+export type Trace = {
+  actor?: { id: string; name: string }
+  kind?: 'Delegation' | 'Beitrag' | 'Review' | 'Rückfrage' | 'Entscheidung' | 'Benutzer'
+  body?: string
+}
 export type Task = Form & {
   id: string
   version: number
@@ -58,7 +63,13 @@ export type Task = Form & {
   reviewed?: boolean
   outputs?: { id: string; name: string; line: string; text: string }[]
   updated: number
-  events: { time: number; text: string }[]
+  events: (Trace & {
+    time: number
+    text: string
+    title?: string
+    state?: Form['state']
+    meter?: Meter
+  })[]
 }
 export function scope(t: Form) {
   return JSON.stringify([

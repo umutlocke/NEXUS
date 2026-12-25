@@ -6,7 +6,7 @@ import { plan, type Action, type Steps } from '../shared/plan'
 import type { Task } from '../shared/tasks'
 
 import { empty, charge, limit } from './meter'
-import type { Usage } from '../shared/tasks'
+import type { Usage, Trace } from '../shared/tasks'
 export class TaskRunner {
   active: Provider | null = null
   id = ''
@@ -77,14 +77,14 @@ export class TaskRunner {
   private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
     const planText = JSON.stringify(steps)
     let inFlight: number | undefined
-    const save = (change: Partial<Task>, message: string) => {
+    const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
       const state = change.state ?? task.state
       const active = ['In Bearbeitung', 'Wartet auf Agent', 'Im Review'].includes(state)
       const checkpoint =
         change.readyForApproval || change.question || state === 'Abgebrochen'
           ? undefined
           : { plan: planText, active, inFlight }
-      task = this.db.tasks.record({ ...task, ...change, checkpoint }, message)
+      task = this.db.tasks.record({ ...task, ...change, checkpoint }, message, trace)
       this.notify()
     }
     const meter = resume && task.meter ? task.meter : empty()
@@ -110,6 +110,7 @@ export class TaskRunner {
           outputs: [],
         },
         'Vom Benutzer gestartet · ' + steps.map((s) => s.agent.name).join(' → '),
+        { kind: 'Benutzer' },
       )
     try {
       for (const [i, { agent, role, line, review }] of steps.entries()) {
@@ -121,6 +122,7 @@ export class TaskRunner {
           save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + exhausted)
           return
         }
+        const actor = { id: agent.id, name: agent.name }
         this.active = agent.provider
         save(
           { state: review ? 'Im Review' : 'Wartet auf Agent' },
@@ -134,6 +136,7 @@ export class TaskRunner {
             agent.provider +
             ' ' +
             agent.model,
+          { kind: 'Delegation', actor, body: line },
         )
         const beitraege = review ? task.outputs : undefined
         if (beitraege && JSON.stringify(beitraege).length > 48000)
@@ -178,6 +181,7 @@ export class TaskRunner {
           save(
             { state: 'Wartet auf Benutzer', question: text.trim() },
             agent.name + ' bittet um Klärung.',
+            { kind: 'Rückfrage', actor, body: text },
           )
           return
         }
@@ -194,6 +198,7 @@ export class TaskRunner {
             progress: Math.floor((95 * (i + 1)) / steps.length),
           },
           agent.name + ' hat geantwortet.',
+          { kind: review ? 'Review' : 'Beitrag', actor, body: text },
         )
       }
       const warning = limit(task, meter)

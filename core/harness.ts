@@ -52,6 +52,7 @@ export class Harness {
           agent.instructions +
           '\n\n' +
           prompt
+      if (p !== input.author) this.history.beginReview(id)
       this.active = p
       this.notify()
       let timer: ReturnType<typeof setTimeout> | undefined

@@ -125,6 +125,7 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
+    handle('graph', z.undefined(), () => history.graph())
     handle('tasks', z.undefined(), () => history.tasks.list())
     handle('save-task', saveTask, (data) => {
       if (runner.active) throw Error('Aufgabenlauf aktiv.')

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { saveTask, decision, scope, fields, type Task } from '../shared/tasks'
+import { saveTask, decision, scope, fields, type Task, type Trace } from '../shared/tasks'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
@@ -79,7 +79,10 @@ export class Tasks {
     }
     t.readyForApproval = false
     t.question = undefined
-    return this.record(t, 'Benutzer · ' + choice + ' · ' + note)
+    return this.record(t, 'Benutzer · ' + choice + ' · ' + note, {
+      kind: 'Entscheidung',
+      body: note,
+    })
   }
   save(data: unknown) {
     const { id, version, form } = saveTask.parse(data)
@@ -149,14 +152,26 @@ export class Tasks {
       updated: Date.now(),
       events: old?.events ?? [],
     }
-    return this.record(task, old ? 'Gespeichert · ' + task.state : 'Erstellt · ' + task.state)
+    return this.record(task, old ? 'Gespeichert · ' + task.state : 'Erstellt · ' + task.state, {
+      kind: 'Benutzer',
+    })
   }
-  record(task: Task, text: string) {
+  record(task: Task, text: string, trace: Trace = {}) {
     const next = {
       ...task,
       updated: Date.now(),
       version: task.version + 1,
-      events: [...task.events, { time: Date.now(), text }],
+      events: [
+        ...task.events,
+        {
+          time: Date.now(),
+          text,
+          title: task.title,
+          state: task.state,
+          meter: task.meter ? { ...task.meter } : undefined,
+          ...trace,
+        },
+      ],
     }
     const result = this.db
       .prepare(
