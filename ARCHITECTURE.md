@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## 006 · Fortsetzung mit expliziter Auswahl
+
+NEXUS startet pro Folgefrage eine frische CLI-Anfrage. Damit ist der mitgesendete Gesprächskontext unabhängig vom Sitzungsformat eines Anbieters. Die Tabelle continuations verknüpft einen Folgeauftrag mit genau einem Ursprung und einer Liste gewählter Absender. Die Kombination aus Lauf und Absender ist im aktuellen Zweischrittmodell eindeutig. Für längere Gruppenchats müssen einzelne Nachrichten eigene IDs erhalten.
+
+Der Hauptprozess prüft den Ursprung und erstellt Auftrag, Nutzertext und Verknüpfung in derselben SQLite-Transaktion. Er lädt die ausgewählten Nachrichten chronologisch, ohne ältere Verknüpfungen zu verfolgen. Der zweite Review-Schritt erhält zusätzlich den aktuellen Entwurf. Die Historie zeigt weiterhin die originale Frage und die bestätigten Antworten. Bestehende Datenbanken erhalten die neue Tabelle beim Öffnen.
+
 ## 005 · Vorläufige Ausgabe und bestätigte Nachrichten
 
 Der Prozessadapter liefert UTF-8-Datenblöcke an einen zeilenorientierten Parser. Dieser puffert unvollständige JSON-Zeilen. Claude-Textfragmente werden angehängt, Codex-Nachrichtenstände ersetzen den bisherigen Text. Die Vorschau wird im laufenden Auftrag gehalten. Das Harness benachrichtigt die Oberfläche höchstens etwa alle 80 ms über Teiltexte. Nach Abschluss oder Abbruch wird der Puffer verworfen. Nur die validierte Endantwort gelangt in SQLite und gegebenenfalls an den zweiten Anbieter.

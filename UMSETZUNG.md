@@ -1,5 +1,15 @@
 # Umsetzungsprotokoll
 
+## Phase 2b.3 · Gesprächsfortsetzung in 0.2.2
+
+**Umsetzung** Abgeschlossene Direktaufträge und Reviews können über eine leere Vorauswahl fortgesetzt werden. Der Benutzer bestimmt die Nachrichten, die der nächste Aufruf erhält. Jede Folgefrage bekommt einen eigenen Verlaufseintrag mit Rücksprung zum Ursprung. Es gibt keine automatische Übernahme von Vorfahren. Das Limit für ausgewählte Nachrichten beträgt 48.000 Zeichen zusätzlich zur Frage mit maximal 12.000 Zeichen.
+
+**Abnahme unter Windows** Build und 26 Tests bestanden. Fünf neue Tests prüfen unter anderem die Übermittlung an beide Review-Schritte, das Zurückweisen manipulierter Anfragen, den Ausschluss anderer Zweige und das Wiederöffnen einer SQLite-Datei. Der separate Live-Test im isolierten Profil hat über Codex im Direktmodus 13 × 17 berechnen lassen. Nur die Antwort 221 wurde für die Frage nach dem Ergebnis plus 18 ausgewählt. Die Antwort war 239. Nach einem Neustart führte der Rücksprung zum unveränderten ersten Auftrag.
+
+**Wiederholung** Nach dem Build optional `node tests/continue.mjs --use-quota` ausführen. Der Test verbraucht für zwei kurze Anfragen Codex-Kontingent. Die regulären Tests verwenden keine Modelle. Die Fortsetzung im Review wurde mit Testadapter geprüft.
+
+**Offen** Der Verlauf ist lokal. Eine native Wiederaufnahme der internen CLI-Sitzung, die Erkennung von Kontowechseln, der Live-Abbruch und macOS sind nicht abgenommen. Weiter geht es mit frei benennbaren Positionen und getrennten Agentenprofilen.
+
 ## GitHub-Anbindung · 25.12.2026
 
 Das Projekt verwendet [umutlocke/NEXUS](https://github.com/umutlocke/NEXUS) als origin. Der eigenständige Start-Commit auf GitHub und die sechs lokalen Commits wurden zusammengeführt. Beide README-Inhalte sind berücksichtigt. Build und alle 21 Tests bestanden vor dem Merge-Commit. Nach jeder abgeschlossenen Phase gehören Dokumentation, Build, Tests, Commit, Push und der Abgleich der Commit-ID zum Ablauf. Lokale Datenbanken, Abhängigkeiten und Build-Ausgaben bleiben außerhalb von Git.

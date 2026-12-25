@@ -27,6 +27,7 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
+import { contextLimit } from '../shared/api'
 import './style.css'
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
@@ -85,6 +86,9 @@ function App() {
   const [author, setAuthor] = useState<Provider>('codex')
   const [mode, setMode] = useState<Request['mode']>('review')
   const [prompt, edit] = useState('')
+  const [following, setFollowing] = useState(false)
+  const [question, setQuestion] = useState('')
+  const [chosen, setChosen] = useState<Message['sender'][]>([])
   const [error, warn] = useState('')
   const [busy, setBusy] = useState(false)
   const [light, theme] = useState(localStorage.theme === 'light')
@@ -126,8 +130,22 @@ function App() {
   const review = (run?.mode ?? mode) === 'review'
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
   const ready = providers[first].ready && (!review || providers[second].ready)
-  const enabled = ready && !!prompt.trim() && !busy && !active && !checking
+  const total = messages.reduce((n, m) => n + (chosen.includes(m.sender) ? m.body.length : 0), 0)
+  const value = following ? question : prompt
+  const enabled =
+    ready &&
+    !!value.trim() &&
+    !busy &&
+    !active &&
+    !checking &&
+    (!following || (run?.state === 'done' && chosen.length > 0 && total <= contextLimit))
+  function resetContext() {
+    setFollowing(false)
+    setChosen([])
+    setQuestion('')
+  }
   function open(key: string) {
+    if (key !== id) resetContext()
     showTerminal(false)
     if (key !== id) setMessages([])
     select(key)
@@ -137,8 +155,17 @@ function App() {
     if (!enabled) return
     setBusy(true)
     try {
-      const key = await api.start({ prompt, mode, author })
-      edit('')
+      const key = await api.start(
+        following && run
+          ? {
+              prompt: question,
+              mode: run.mode,
+              author: run.author,
+              context: { source: run.id, senders: chosen },
+            }
+          : { prompt, mode, author },
+      )
+      if (!following) edit('')
       open(key)
     } catch (e) {
       fail(e)
@@ -195,6 +222,7 @@ function App() {
                   <div>
                     <b>{r.title}</b>
                     <small>
+                      {r.context ? '↳ Folgefrage · ' : ''}
                       {new Date(r.created).toLocaleDateString('de-DE')} · {time(r.created)}
                     </small>
                   </div>
@@ -259,6 +287,14 @@ function App() {
               </div>
             )}
             <div className="spacer" />
+            {run?.context && (
+              <button
+                title={'Übernommen von ' + run.context.senders.map((s) => names[s]).join(', ')}
+                onClick={() => open(run.context!.source)}
+              >
+                ← Ursprung öffnen
+              </button>
+            )}
             {!run && (
               <button onClick={() => setAuthor(second)}>
                 <ArrowLeftRight />
@@ -306,7 +342,23 @@ function App() {
             ) : (
               <>
                 {messages.map((m) => (
-                  <div className="msg" key={m.sender}>
+                  <div
+                    className={'msg' + (chosen.includes(m.sender) ? ' included' : '')}
+                    key={m.sender}
+                  >
+                    {following && (
+                      <input
+                        type="checkbox"
+                        aria-label={'Nachricht von ' + names[m.sender] + ' übernehmen'}
+                        checked={chosen.includes(m.sender)}
+                        onChange={(e) => {
+                          const checked = e.target.checked
+                          setChosen((old) =>
+                            checked ? [...old, m.sender] : old.filter((s) => s !== m.sender),
+                          )
+                        }}
+                      />
+                    )}
                     <Avatar id={m.sender} />
                     <div>
                       <b>{names[m.sender]}</b> <small>{time(m.created)}</small>
@@ -338,13 +390,41 @@ function App() {
             )}
           </div>
           {error && <p className="hint">{error}</p>}
-          {run ? (
-            <button className="new" onClick={() => open('')}>
-              <Plus />
-              Neuer Auftrag
-            </button>
+          {run && !following ? (
+            <div className="actions">
+              <button className="new" onClick={() => open('')}>
+                <Plus />
+                Neuer Auftrag
+              </button>
+              {run.state === 'done' && (
+                <button
+                  className="primary"
+                  disabled={!!active}
+                  onClick={() => {
+                    setFollowing(true)
+                    document.querySelector('.scroll')?.scrollTo(0, 0)
+                  }}
+                >
+                  <MessageSquare />
+                  Gespräch fortsetzen
+                </button>
+              )}
+            </div>
           ) : (
             <>
+              {following && (
+                <div className="contextBar">
+                  <span className={total > contextLimit ? 'failed' : ''}>
+                    {!chosen.length
+                      ? 'Oben Nachrichten auswählen'
+                      : chosen.length +
+                        ' ausgewählt · ' +
+                        total.toLocaleString('de-DE') +
+                        ' / 48.000 Zeichen'}
+                  </span>
+                  <button onClick={resetContext}>Abbrechen</button>
+                </div>
+              )}
               {!ready && !checking && (
                 <p className="hint">
                   <CircleAlert />
@@ -359,25 +439,28 @@ function App() {
               <div className="composer">
                 <textarea
                   maxLength={12000}
-                  value={prompt}
+                  value={value}
                   ref={area}
-                  onChange={(e) => edit(e.target.value)}
-                  placeholder="Beschreibe deinen Auftrag …"
+                  onChange={(e) => (following ? setQuestion(e.target.value) : edit(e.target.value))}
+                  placeholder={
+                    following ? 'Stelle deine Folgefrage …' : 'Beschreibe deinen Auftrag …'
+                  }
                   onKeyDown={(e) => {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') void submit()
                   }}
                 />
                 <div className="bar">
-                  <small>{prompt.length.toLocaleString('de-DE')} / 12.000</small>
+                  <small>{value.length.toLocaleString('de-DE')} / 12.000</small>
                   <div className="spacer" />
                   <button className="primary" disabled={!enabled} onClick={submit}>
-                    {review ? 'Review starten' : 'Senden'}
+                    {following ? 'Folgefrage senden' : review ? 'Review starten' : 'Senden'}
                     <ArrowUp />
                   </button>
                 </div>
               </div>
               <small className="notice">
-                Online über {review ? 'beide CLI-Konten inkl. Entwurfsweitergabe' : names[first]} ·
+                {following ? 'Auswahl und Frage an ' : 'Online über '}
+                {review ? 'beide CLI-Konten inkl. Entwurfsweitergabe' : names[first]} ·
                 Kontingentverbrauch möglich
               </small>
             </>
@@ -398,7 +481,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.2.1
+          NEXUS 0.2.2
         </footer>
       </main>
     </div>

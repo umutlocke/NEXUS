@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.2 · Phase 2b.3 · 25.12.2026
+
+Einzelne Nachrichten für Folgefragen auswählen, Gesprächszweige speichern und zum Ursprung zurückkehren. 26 Tests und Live-Test im Direktmodus mit Neustart bestanden. Native CLI-Sitzungen werden nicht fortgesetzt. Als Nächstes folgen Positionen und Agentenprofile.
+
 ## GitHub-Anbindung · 25.12.2026
 
 Projektverläufe zusammengeführt und das Vorgehen für künftige Phasen in AGENTS.md festgehalten. Nächster Schritt ist die kontrollierte Fortsetzung früherer Gespräche.

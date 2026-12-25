@@ -1,5 +1,7 @@
 # Sicherheitsgrenzen
 
+- Für Folgefragen akzeptiert der Hauptprozess nur Verweise auf Nachrichten aus einem abgeschlossenen Auftrag. Er prüft Absender, Modus, Anbieter, Verfügbarkeit und Textumfang. Er liest die Originaltexte aus SQLite. Die Auswahl ist eine Freigabe zur Übermittlung an die aktuellen CLI-Konten. Die Identität früherer Konten wird nicht erfasst. Nach Kontowechsel die Zielkonten prüfen. Ausgewählte Texte können ihrerseits Zitate aus älteren Gesprächen enthalten.
+
 - Für die Live-Vorschau gelangen ausschließlich ausdrücklich als Antworttext erkannte Anbieterereignisse in die Oberfläche. Werkzeugdaten, interne Ereignisse und rohe CLI-Protokolle werden nicht als Vorschau angezeigt. Vorläufige Texte lösen weder Terminaleingaben noch weitere Aufträge aus.
 
 - Der Renderer erhält keinen direkten Node-Zugriff. Navigation und neue Fenster sind gesperrt. Der Hauptprozess prüft Absender, Hauptframe und IPC-Daten. Für xterm.js sind Inline-Stile zugelassen. Skripte bleiben auf lokale Ressourcen beschränkt.

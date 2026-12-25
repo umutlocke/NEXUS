@@ -2,7 +2,7 @@
 
 Multi-Agent Operating Workspace
 
-**0.2.1 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.2.2 · Entwicklungsstand für Windows** — In diesem vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Desktop mit Anbieterstatus bei der Windows-Abnahme](Vorschau.png)
 
@@ -23,6 +23,15 @@ Lokaler Desktop-Arbeitsplatz für nachvollziehbare KI-Aufträge. Erster Meilenst
 Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Bei einer frischen Kopie von GitHub zuerst die folgenden Installationsschritte ausführen. Die App benötigt zur Laufzeit kein GitHub-Konto.
 
 Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlauf enthält nur abgeschlossene Nachrichten. Mit **Auftrag stoppen** kannst du den laufenden KI-Auftrag abbrechen. Eigene Terminal-Tabs laufen dabei weiter.
+
+## Ein Gespräch fortsetzen
+
+1. Im Verlauf einen abgeschlossenen Auftrag öffnen und **Gespräch fortsetzen** wählen.
+2. Die Nachrichten anhaken, die für die Folgefrage nötig sind. Die Auswahl ist zunächst leer. Bis zu 48.000 Zeichen können übernommen werden.
+3. Die neue Frage eingeben. Im Direktmodus gehen Frage und Auswahl an den bisherigen Anbieter, beim Review an beide Anbieter. Es gelten die aktuell angemeldeten CLI-Konten.
+4. **Folgefrage senden** wählen. Im Verlauf entsteht ein neuer Eintrag. Über **Ursprung öffnen** gelangst du zurück. So lassen sich mehrere Varianten ausprobieren, ohne eine frühere Antwort zu überschreiben.
+
+Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. Ältere Aufträge und andere Gesprächszweige bleiben lokal. Bei einem neuen Auftrag ist der Kontext leer.
 
 ## Das Terminal in der App verwenden
 

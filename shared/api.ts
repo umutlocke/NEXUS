@@ -2,15 +2,27 @@ import { z } from 'zod'
 
 export const provider = z.enum(['codex', 'claude'])
 export type Provider = z.infer<typeof provider>
+const sender = z.enum(['user', 'codex', 'claude'])
+export const contextLimit = 48000
+const selection = z.strictObject({
+  source: z.uuid(),
+  senders: z
+    .array(sender)
+    .min(1)
+    .max(3)
+    .refine((items) => new Set(items).size === items.length),
+})
 export const request = z.strictObject({
   prompt: z.string().trim().min(1).max(12000),
   author: provider,
   mode: z.enum(['direct', 'review']),
+  context: selection.optional(),
 })
 export type Request = z.infer<typeof request>
 export const other = (p: Provider): Provider => (p === 'codex' ? 'claude' : 'codex')
 export type Status = { ready: boolean; label: string; version: string }
 export type Run = Pick<Request, 'author' | 'mode'> & {
+  context?: Request['context']
   id: string
   created: number
   title: string

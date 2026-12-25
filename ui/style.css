@@ -331,6 +331,43 @@ h1 {
 .msg small {
   margin-left: 7px;
 }
+.actions,
+.contextBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.actions button {
+  flex: 1;
+}
+.contextBar {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 4px 0;
+}
+.msg input {
+  width: 17px;
+  height: 17px;
+  accent-color: #8b5cf6;
+  cursor: pointer;
+  flex: none;
+  margin-top: 8px;
+}
+.msg.included {
+  background: var(--wash);
+  border-radius: 8px;
+}
+.msg > div {
+  min-width: 0;
+}
+.msg:has(input) {
+  padding-inline: 10px;
+}
+.msg:has(input) p {
+  max-height: 160px;
+  overflow: auto;
+}
 .hint,
 .line {
   font-size: 13px;
