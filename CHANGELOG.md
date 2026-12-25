@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.8.2 · 8c
+
+DMG-Bau und plattformübergreifende Paketprüfung einrichten. Build, 96 Tests, YAML-Prüfung sowie lokaler Windows-x64-Pakettest mit SQLite-Neustart und PowerShell bestanden. Beim Erstellen des Workflows war die Abnahme auf den gehosteten Systemen noch offen. Nach den Paketprüfungen stehen Signierung, Notarisierung und die Live-Abnahme an.
+
 ## 0.8.1 · 8b
 
 Windows-Installer und Paketprüfung erstellen. Saubere Installation mit npm ci, npm ls, Build, 96 Tests, NSIS-Bau und npm run test:package bestanden. npm audit meldete anschließend null Treffer. Nicht signierter Testbuild mit Electron-Standardsymbol. Der lokale Test startete den gepackten Programmordner, der Installationsassistent wurde lokal nicht ausgeführt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.

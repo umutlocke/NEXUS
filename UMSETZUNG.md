@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 8c · 0.8.2 · DMG-Bau und plattformübergreifende Paketprüfung einrichten
+
+Der Workflow NEXUS packages nutzt festgelegte Action-Commits mit lesendem Repository-Zugriff. Windows installiert das NSIS-Paket in einen temporären Pfad. macOS baut je Prozessorarchitektur eine DMG und prüft das kopierte Programm. Artefakte stehen nach erfolgreichem Job sieben Tage im Workflow bereit. Änderungen an Paketdateien auf main und manuelle Starts lösen die Jobs aus.
+
+**Prüfung** Build, 96 Tests, YAML-Prüfung sowie lokaler Windows-x64-Pakettest mit SQLite-Neustart und PowerShell bestanden.
+
+**Offen** Beim Erstellen des Workflows war die Abnahme auf den gehosteten Systemen noch offen. Nach den Paketprüfungen stehen Signierung, Notarisierung und die Live-Abnahme an.
+
 ## 8b · 0.8.1 · Windows-Installer und Paketprüfung erstellen
 
 electron-builder erzeugt einen benutzerbezogenen NSIS-Installer für Windows x64. Der Terminaldienst verwendet im Paket einen beschreibbaren Ordner im lokalen Profil. Die nativen PTY-Dateien liegen außerhalb des ASAR-Archivs. release ist vom Git-Index ausgeschlossen.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 8c
+
+Keine Veröffentlichungsrechte und keine Signaturschlüssel im Workflow. Windows bleibt unsigniert. Die Mac-Testfassung nutzt eine Ad-hoc-Signatur ohne Hardened Runtime oder Notarisierung und ist nicht für öffentliche Verteilung freigegeben.
+
 ## 8b
 
 Die Paketliste begrenzt die Anwendung auf gebaute Dateien und produktive Abhängigkeiten. Der Pakettest nutzt einen separaten Profilordner. Die Deinstallation löscht keine Nutzerdaten. Vor einer öffentlichen Ausgabe signieren.

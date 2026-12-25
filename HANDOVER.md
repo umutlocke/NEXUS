@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 8c · DMG-Bau und plattformübergreifende Paketprüfung einrichten
+
+Ab c9b04bc. Auf Windows wurde 0.8.2 neu gebaut, mit dem gepackten Programm geprüft und die Prüfsumme ermittelt. Auf diesem Rechner ist kein macOS verfügbar. Die Workflows prüfen Intel und Apple Silicon separat. Die lokale Prüfung ersetzt keine native Mac-Abnahme.
+
 ## 8b · Windows-Installer und Paketprüfung erstellen
 
 Ausgangspunkt c1ba2df. Die neue Build-Kette brachte acht npm-Meldungen mit. Eng begrenzte Overrides für tar, minimatch und semver sowie eine bereinigte Sperrdatei lösten sie. npm ci, npm ls und npm audit waren erfolgreich. Der Test prüfte das gepackte Programm mit echter PowerShell, SQLite und Neustart. Im ASAR fanden sich keine lokalen Datenbanken, .env- oder Logdateien. Weiter mit 8c.
@@ -77,7 +81,17 @@ Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war
 | 6a | 575fb8a | core/graph.ts, shared/graph.ts |
 | 6b | b6cf8f7 | ui/map.ts, ui/network.tsx |
 | 6c | 3e1affa | shared/views.ts, shared/network.ts |
-| 6d | Version 0.6.3 auf main | shared/replay.ts, ui/timeline.tsx |
+| 6d | 7d4a5cf | shared/replay.ts, ui/timeline.tsx |
+| 7a | 53b02ba | core/memory.ts, ui/library.tsx |
+| 7b | d0e097b | shared/memory.ts, core/graph.ts |
+| 7c | 808e85c | core/history.ts, ui/memory-picker.tsx |
+| 8a | c1ba2df | tests/load.mjs, tests/stability.test.ts |
+| 8b | c9b04bc | electron-builder.yml, tests/package.mjs |
+| 8c | Version 0.8.2 | .github/workflows/packages.yml, tests/mac-preflight.mjs |
+
+### Vor einer Veröffentlichung
+
+Nach einem Versionswechsel die Befehle im README ausführen. In GitHub Actions die drei Jobs einzeln prüfen. Das Windows-Setup läuft nur auf dem gehosteten Windows-System automatisch. Jeder macOS-Job prüft die DMG und kopiert die App aus dem eingehängten Image in ein temporäres Verzeichnis. Danach prüft Playwright den Start der Paketversion, eine SQLite-Notiz, einen nativen Terminalbefehl und den Neustart. Die Tests rufen keine Modelle auf. Offene Abnahmen in UMSETZUNG.md beachten. Noch keine öffentliche Produktfreigabe.
 
 ### Phase 6 lokal prüfen
 

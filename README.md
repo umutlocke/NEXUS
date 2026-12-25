@@ -2,21 +2,35 @@
 
 Multi-Agent Operating Workspace
 
-**Windows-Paket** · Im Projekt nach `npm.cmd ci` mit `npm.cmd run package:win` erzeugen und mit `npm.cmd run test:package` prüfen. Die EXE unter `release` ist eine unsignierte Testversion.
-
-**Prüfungen** · `npm.cmd run test:desktop` startet die fünf isolierten Windows-Oberflächentests. `npm.cmd run test:load` erzeugt synthetische Daten nur im Arbeitsspeicher.
-
-**Wissen wählen** · Im Eintrag passende Profile freigeben. Im neuen Auftrag diese Profile einstellen und den Kontext auswählen. Bei Reviews brauchen beide Profile Zugriff. Die Option **Nur Kurzfassung** verwendet die hinterlegte Zusammenfassung.
-
-**Austausch** · Suche und Bereich bestimmen den JSON-Export. Importieren legt private Kopien an. Titel und Tags für den Wissensgraphen im Eintrag einzeln einschalten.
-
-**Wissen** · Über **Neuer Eintrag** eine Notiz mit Quelle, Tags und Kurzfassung anlegen. Die Suche findet auch Wortanfänge. Eine ältere Version auswählen und speichern legt eine neue Revision an.
-
-**0.8.1 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
+**0.8.2 · Entwicklungsstand für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
+
+## Testpakete bauen und prüfen
+
+| System | Befehl nach `npm ci` | Ergebnis unter `release` |
+|---|---|---|
+| Windows x64 | `npm.cmd run package:win` | NSIS-Installer für das Benutzerkonto |
+| macOS auf Apple Silicon | `npm run package:mac` | DMG für arm64 |
+| macOS auf Intel | `npm run package:mac` | DMG für x64 |
+
+Die [GitHub-Paketprüfung](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) erstellt die drei Varianten auf getrennten Systemen. Nach einem erfolgreichen Job liegen die Testpakete sieben Tage bei den Artefakten des jeweiligen Laufs. Über **Run workflow** lässt sich ein neuer Lauf auslösen. Binärdateien und lokale Benutzerdaten gehören nicht in die Git-Historie.
+
+Unter Windows die EXE aus vertrauenswürdiger Quelle starten und den Zielordner wählen. Unter macOS die passende DMG öffnen und NEXUS nach Programme kopieren. Windows ist unsigniert. Die Mac-App hat nur eine lokale Ad-hoc-Signatur und keine Apple-Notarisierung. Das Betriebssystem kann den Start verweigern. Schutzfunktionen eingeschaltet lassen. Für eine öffentliche Verteilung fehlen vertrauenswürdige Signaturen und die Freigabe auf beiden Plattformen.
+
+Die App benötigt die gewünschten Anbieter-CLIs separat. Installierte Programme verwenden die CLI-Suchpfade oder die absoluten Pfade in `NEXUS_CODEX` und `NEXUS_CLAUDE`. Terminals starten in der Paketversion im Unterordner `terminal` des App-Profils. Vor Versionswechseln das lokale Profil bei geschlossener App sichern.
+
+`npm run test:desktop` startet die fünf Oberflächentests. `npm run test:load` verwendet temporäre Beispieldaten. Unter Windows prüft `npm run test:package` den gebauten Programmordner und einen Neustart. Auf macOS nach dem Kopieren der App `node tests/package.mjs "/Applications/NEXUS.app/Contents/MacOS/NEXUS"` ausführen.
+
+## Wissen dauerhaft speichern
+
+1. **Wissen → Neuer Eintrag** öffnen. Bereich, Titel und Inhalt einstellen. Quelle, Tags und eine Kurzfassung sind optional. Die Suche findet Wortanfänge in aktuellen Versionen. Eine frühere Version lässt sich als neue Fassung speichern.
+2. Unter **Querverweise** Einträge verknüpfen. **Rückverweise** zeigt eingehende Links. Über eine separate Option kannst du Titel und Tags im Graphen zeigen.
+3. Unter **Profilfreigaben** einzelne Profile zulassen. Ohne Freigabe bleibt der Eintrag privat. Bereich und Freigabe werden bei jedem Zugriff zusammen geprüft.
+4. Im neuen Direktauftrag oder Review die Profile einstellen und **Wissen wählen** öffnen. Für ein Review brauchen beide Profile Zugriff. **Nur Kurzfassung** verwendet die hinterlegte Zusammenfassung. Die Auswahl gilt für diesen Auftrag. Ein Widerruf kann Folgefragen blockieren. Bereits gesendete Inhalte und Antworten bleiben davon unberührt.
+5. Suche und Bereich bestimmen den JSON-Export von bis zu 500 aktuellen Einträgen und 5 MiB. Der Import erzeugt private Kopien ohne Profilrechte und ohne alte Versionen. Die JSON-Datei enthält Klartext.
 
 ## Den Graphen erkunden
 
