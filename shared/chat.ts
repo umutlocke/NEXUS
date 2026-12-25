@@ -13,6 +13,9 @@ export const chatInput = z.strictObject({
   targets: members,
   reply: z.uuid().optional(),
   priority: z.enum(['normal', 'high']),
+  chain: z
+    .strictObject({ maxCalls: z.int().min(2).max(8), seconds: z.int().min(30).max(900) })
+    .optional(),
 })
 export type Post = z.infer<typeof chatInput>
 export type Member = Pick<Agent, 'id' | 'name' | 'position' | 'provider'>
@@ -24,6 +27,7 @@ export type Receipt = {
   error: string
 }
 export type Letter = {
+  plan?: { targets: string[]; maxCalls: number; seconds: number }
   id: string
   room: string
   sender: string

@@ -23,6 +23,7 @@ export class MessageBus {
     attachments TEXT NOT NULL DEFAULT '[]');
    CREATE INDEX IF NOT EXISTS chat_room ON letters(room);
    CREATE INDEX IF NOT EXISTS chat_task ON letters(task);
+   CREATE TABLE IF NOT EXISTS chat_plans(task TEXT PRIMARY KEY REFERENCES letters(id),plan TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS deliveries(
     message TEXT NOT NULL REFERENCES letters(id),target TEXT NOT NULL,
     state TEXT NOT NULL DEFAULT 'queued', error TEXT NOT NULL DEFAULT '',PRIMARY KEY(message,target));
@@ -104,7 +105,11 @@ export class MessageBus {
     const input = chatInput.parse(data)
     return this.atomic(() => {
       if (this.has(input.id)) return false
-      this.insert(input, input.id)
+      this.insert(input.chain ? { ...input, targets: input.targets.slice(0, 1) } : input, input.id)
+      if (input.chain)
+        this.db
+          .prepare('INSERT INTO chat_plans VALUES(?,?)')
+          .run(input.id, JSON.stringify({ ...input.chain, targets: input.targets }))
       return true
     })
   }
@@ -150,12 +155,12 @@ export class MessageBus {
       )
       .run(error, job.message, job.target)
   }
-  stop(task: string, error = 'Gestoppt.') {
+  stop(task: string, error = 'Gestoppt.', state: 'paused' | 'stopped' = 'stopped') {
     this.db
       .prepare(
-        `UPDATE deliveries SET state='stopped',error=? WHERE state IN ('queued','running') AND message IN (SELECT id FROM letters WHERE task=?)`,
+        `UPDATE deliveries SET state=?,error=? WHERE state IN ('queued','running') AND message IN (SELECT id FROM letters WHERE task=?)`,
       )
-      .run(error, task)
+      .run(state, error, task)
   }
   read(room: string): Letter[] {
     const groups = new Map<string, Receipt[]>()
@@ -170,10 +175,13 @@ export class MessageBus {
       groups.set(r.message, list)
     }
     return this.db
-      .prepare('SELECT * FROM letters WHERE room=? ORDER BY rowid')
+      .prepare(
+        'SELECT l.*,p.plan FROM letters l LEFT JOIN chat_plans p ON p.task=l.id WHERE l.room=? ORDER BY l.rowid',
+      )
       .all(room)
       .map((row) => ({
         ...row,
+        plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
         attachments: JSON.parse(String(row.attachments)),
         receipts: groups.get(String(row.id)) ?? [],
       })) as Letter[]

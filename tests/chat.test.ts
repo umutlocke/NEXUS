@@ -1,4 +1,4 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterEach, vi } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { History } from '../core/history'
 import { Chat } from '../core/chat'
@@ -46,6 +46,71 @@ it('prüft Zielmenge und Kontaktrecht vor Weitergabe', () => {
 import type { Invoke } from '../core/harness'
 import type { Post } from '../shared/chat'
 let db: History
+const chain = { maxCalls: 3, seconds: 30 }
+it('gibt genau die letzte Antwort an das nächste Profil, keine dynamischen Ziele', async () => {
+  const prompts: string[] = []
+  const { chat, room, post, done, ids } = setup(async (_, prompt) => {
+    prompts.push(prompt)
+    return 'Ergebnis-' + prompts.length + ' @Atlas'
+  })
+  chat.start({
+    ...post,
+    targets: [ids[2], ids[0], ids[1]],
+    body: '@Gamma @Atlas @Beta prüfen',
+    chain,
+  })
+  await done
+  expect(prompts).toHaveLength(3)
+  expect(prompts[1]).toContain('Ergebnis-1')
+  expect(prompts[2]).toContain('Ergebnis-2')
+  expect(prompts[2]).not.toContain('Ergebnis-1')
+  const rows = db.bus.read(room)
+  expect(rows.map((m) => m.name)).toEqual(['Du', 'Gamma', 'Atlas', 'Beta'])
+  expect(rows[0].plan?.targets).toEqual([ids[2], ids[0], ids[1]])
+  expect(rows[2].reply).toBe(rows[1].id)
+  expect(rows.every((m) => m.task === post.id)).toBe(true)
+})
+it('pausiert vor einer weiteren identischen Übergabe', async () => {
+  const { chat, room, post, done } = setup(async () => 'Gleich')
+  chat.start({ ...post, chain })
+  await done
+  const rows = db.bus.read(room)
+  expect(rows).toHaveLength(3)
+  expect(rows[2].receipts[0].state).toBe('paused')
+})
+it('verhindert manipulierte Reihenfolge und übergroße Pläne', () => {
+  const { chat, room, post, ids } = setup(async () => 'Nein')
+  expect(() => chat.start({ ...post, chain: { ...chain, maxCalls: 2 } })).toThrow()
+  expect(() => chat.start({ ...post, targets: ids.slice().reverse(), chain })).toThrow()
+  expect(() => chat.start({ ...post, chain: { ...chain, seconds: 9999 } })).toThrow()
+  expect(db.bus.read(room)).toEqual([])
+})
+it('bricht bei Zeitlimit ab und leitet keine späte Antwort weiter', async () => {
+  vi.useFakeTimers()
+  try {
+    const { chat, room, post, done } = setup(
+      async (_, __, signal) =>
+        new Promise((resolve) => signal.addEventListener('abort', () => resolve('Spät'))),
+    )
+    chat.start({ ...post, chain })
+    await vi.advanceTimersByTimeAsync(30001)
+    await done
+    const rows = db.bus.read(room)
+    expect(rows).toHaveLength(1)
+    expect(rows[0].receipts[0].state).toBe('paused')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it('erzeugt bei einem Anbieterfehler keinen Folgeauftrag', async () => {
+  const { chat, room, post, done } = setup(async () => {
+    throw Error('offline')
+  })
+  chat.start({ ...post, chain })
+  await done
+  expect(db.bus.read(room)).toHaveLength(1)
+  expect(db.bus.read(room)[0].receipts[0].state).toBe('failed')
+})
 afterEach(() => db.close())
 function setup(invoke: Invoke, approve = () => true) {
   db = new History(':memory:')
