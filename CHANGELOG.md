@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta A · Live-Abnahme unter Windows
+
+Direktauftrag, Review, Stopp im laufenden Claude-Stream und Neustart unter Windows mit beiden echten Anbietern geprüft. Keine weiteren Modellaufrufe in den Standardtests.
+
 ## Beta A · Windows-Durchlauf und Fehlerbehandlung
 
 Der lokale Beta-Test prüft zusätzlich die Fehleranzeige und den nächsten Auftrag nach einem Ausfall. Die Anleitung trennt den lokalen Durchlauf von der optionalen Live-Prüfung.

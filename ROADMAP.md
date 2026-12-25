@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta A · Live-Abnahme unter Windows
+
+Windows-Live-Prüfung für Direktauftrag, Review, Stopp und Neustart bestanden. Für die Abnahme fehlen weiterhin der zweite Rechner und echte Anbieter unter macOS.
+
 ## Beta A · Windows-Durchlauf und Fehlerbehandlung
 
 A lokal abgeschlossen. Die separate Prüfung mit Modellkontingent bleibt offen. B ergänzt eine lokale Testliste und einen Bericht ohne Gesprächsinhalte.

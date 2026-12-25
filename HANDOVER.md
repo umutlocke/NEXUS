@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta A · Live-Abnahme unter Windows
+
+Der getrennte Durchlauf auf 112cd4b war unter Windows erfolgreich. Die vier erlaubten Modellaufrufe sind ausgeschöpft. Für B und C die lokalen Tests ohne Kontingent verwenden. Keine CLI-Protokolle oder Testprofile hochladen.
+
 ## Beta A · Windows-Durchlauf und Fehlerbehandlung
 
 Ausgehend von 8887a36, Zwischenstand 8496eb0. Die Suche nach „Neuer Auftrag“ erfasste nach Abschluss zwei Schaltflächen. Der Test verwendet jetzt die Seitenleiste. Die Wiederholung prüfte auch den Wiederanlauf nach einem simulierten Anbieterfehler. [Beta-Anleitung](BETA.md) beachten. Als Nächstes sollen beide Tester ihre Ergebnisse unabhängig erfassen können.

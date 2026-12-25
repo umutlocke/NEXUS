@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta A · Live-Abnahme unter Windows
+
+Auf Stand 112cd4b lief der Live-Test mit einem separaten Profil und vier freigegebenen Modellaufrufen. Codex beantwortete die Rechenaufgabe richtig. Beim Review bestätigte der Test die Reihenfolge und eine nicht leere Claude-Prüfung. Bei einer weiteren Claude-Anfrage erschien die Vorschau. Nach „Auftrag stoppen“ waren Auftrag und Vorschau inaktiv und nur die Benutzerfrage gespeichert. Nach dem Neustart blieben Zustände und Nachrichten unverändert. Die inhaltliche Qualität der Kritik und die Live-Abnahme auf macOS sind offen.
+
 ## Beta A · Windows-Durchlauf und Fehlerbehandlung
 
 Build und 98 Tests bestanden. Unter Windows bestand auch der erweiterte Ablauf mit simuliertem Fehler und erneutem Auftrag. Beim Neustart waren alle fünf Zustände und Nachrichten unverändert. Die Kontoprüfung erkannte Codex 0.180.0 und Claude Code 2.1.332. Sie prüft keine Modellantworten. Live-Abnahme offen.
