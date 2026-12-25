@@ -1,0 +1,80 @@
+name: NEXUS packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - electron-builder.yml
+      - .github/workflows/packages.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            platform: win
+            arch: x64
+          - os: macos-15
+            platform: mac
+            arch: arm64
+          - os: macos-15-intel
+            platform: mac
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:load
+      - run: npm run package:${{ matrix.platform }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Windows installation and restart
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter '*.exe' -File | Select-Object -First 1
+          $dest = Join-Path $env:RUNNER_TEMP 'NexusInstall'
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList @('/S',"/D=$dest") -WindowStyle Hidden -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw 'Installation fehlgeschlagen' }
+          node tests/package.mjs (Join-Path $dest 'NEXUS.exe')
+          if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash -Algorithm SHA256 $setup.FullName | Format-List
+      - name: macOS disk image and restart
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          volume="$RUNNER_TEMP/nexus-image"
+          hdiutil verify release/*.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$volume" release/*.dmg
+          trap 'hdiutil detach "$volume"' EXIT
+          ditto "$volume/NEXUS.app" "$RUNNER_TEMP/NEXUS.app"
+          node tests/package.mjs "$RUNNER_TEMP/NEXUS.app/Contents/MacOS/NEXUS"
+          shasum -a 256 release/*.dmg
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: NEXUS-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/*.dmg
+            release/*.exe
+          if-no-files-found: error
+          retention-days: 7

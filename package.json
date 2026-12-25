@@ -2,10 +2,11 @@
   "name": "nexus",
   "description": "NEXUS Multi-Agent Operating Workspace",
   "author": "NEXUS",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "main": "dist/core/main.js",
   "scripts": {
+    "package:mac": "node tests/mac-preflight.mjs && npm run build && electron-builder --mac dmg --publish never",
     "package:win": "npm run build && electron-builder --win nsis --x64 --publish never",
     "test:package": "node tests/package.mjs",
     "build": "tsc -p tsconfig.json && vite build --base ./ --outDir dist/ui",

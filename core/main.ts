@@ -22,9 +22,11 @@ else
   app.whenReady().then(async () => {
     const base = app.getPath('userData')
     const cwd = join(base, 'cli')
+    const shellDirectory = app.isPackaged ? join(base, 'terminal') : app.getAppPath()
     let history: History
     try {
       mkdirSync(cwd, { recursive: true })
+      if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
       history = new History(join(base, 'nexus.sqlite'))
     } catch {
       dialog.showErrorBox(
@@ -141,8 +143,6 @@ else
         return fn(parsed.data)
       })
     }
-    const shellDirectory = app.isPackaged ? join(base, 'terminal') : app.getAppPath()
-    if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
     const terminals = new Terminals(shellDirectory, (event) => {
       if (!win.isDestroyed() && !win.webContents.isDestroyed())
         win.webContents.send('terminal-output', event)
