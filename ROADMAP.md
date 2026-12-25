@@ -1,0 +1,16 @@
+# Entwicklungsplan
+
+| Phase | Ergebnis und Abnahmekriterium |
+|---|---|
+| 0 | Spezifikation sichern, Risiken und CLI-Verträge dokumentieren |
+| 1 | Desktop startet lokal, Historie übersteht Neustart |
+| 2a | Direkter Textauftrag und automatisches Review mit realen CLI-Prozessen, Stopp und Fehlerbehandlung |
+| 2b | Streaming, Sitzungsverwaltung, getrennte Benutzerterminals mit PTY |
+| 3 | Positionen und Agenten unabhängig verwalten, Rechte durchsetzen und Besetzung wechseln |
+| 4 | Persistente Nachrichtenwarteschlange, Threads und Gruppenchat mit Deduplizierung |
+| 5 | Kontrollierte Delegation, Freigaben, Budgets, Pause und Checkpoints |
+| 6 | Graph aus tatsächlichen Ereignissen, Filter und nebenwirkungsfreies Replay |
+| 7 | Abgeschirmte Wissensbereiche, Suche, Quellen und Versionierung |
+| 8 | Fehlertests, Lasttests, Windows- und macOS-Pakete und Installationsprüfung |
+
+Vor Phase 2b zuerst den vollständigen Review mit zwei angemeldeten Anbietern abnehmen. Die Produktfreigabe folgt Abschnitt 19 der Spezifikation.

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.sqlite*
+*.log
+.env*
+.DS_Store
+test-results/
+coverage/
