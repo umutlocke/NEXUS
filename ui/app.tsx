@@ -617,7 +617,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.5.0
+          NEXUS 0.5.1
         </footer>
       </main>
     </div>

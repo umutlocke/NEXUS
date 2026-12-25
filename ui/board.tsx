@@ -3,6 +3,7 @@ import { Plus, X, CalendarDays, Search } from 'lucide-react'
 import { taskForm, fields, stages, type Form, type Task } from '../shared/tasks'
 import type { Snapshot } from '../shared/api'
 import './board.css'
+import { plan, type Steps } from '../shared/plan'
 const columns = [
   ['Backlog', 'Geplant'],
   ['In Bearbeitung', 'Wartet auf Agent'],
@@ -22,6 +23,22 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   const [version, revision] = useState<number>()
   const dialog = useRef<HTMLDialogElement>(null)
   const current = tasks.find((t) => t.id === id)
+  const running = !!id && data.activeTask === id
+  const dirty = current && JSON.stringify(fields(current)) !== JSON.stringify(form)
+  const [following, follow] = useState(false)
+  useEffect(() => {
+    if (current && current.version !== version && (following || running)) {
+      change(fields(current))
+      revision(current.version)
+    }
+  }, [current, version, following, running])
+  let steps: Steps = [],
+    reason = ''
+  try {
+    steps = plan(form, data.team, (p) => data.providers[p].ready)
+  } catch (e) {
+    reason = (e as Error).message
+  }
   const agents = data.team.agents.filter((a) => a.position && a.state === 'active')
   const fail = (e: unknown) => warn(String(e).split('Error: ').pop() || 'Fehler')
   useEffect(() => {
@@ -44,6 +61,7 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   }, [])
   function open(t?: Task) {
     warn('')
+    follow(false)
     choose(t?.id ?? '')
     revision(t?.version)
     change(t ? fields(t) : { ...taskForm.parse({ title: 'Neu' }), title: '' })
@@ -143,110 +161,174 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
             <X />
           </button>
         </div>
+        {current && (
+          <div className="execution">
+            <b>{current.events.at(-1)?.text}</b>
+            {current.outputs?.map((o, i) => (
+              <details key={i}>
+                <summary>
+                  Teilergebnis {i + 1} · {o.name}
+                </summary>
+                <p>{o.text}</p>
+              </details>
+            ))}
+            {running ? (
+              <button onClick={() => void api.stop().catch(fail)}>Aufgabe stoppen</button>
+            ) : (
+              !['Abgeschlossen', 'Abgebrochen'].includes(current.state) && (
+                <>
+                  <p>
+                    {reason ||
+                      steps
+                        .map(
+                          (s, i) =>
+                            i + 1 + '. ' + s.agent.name + ' · ' + s.agent.provider + ' · ' + s.line,
+                        )
+                        .join('\n')}
+                  </p>
+                  <small>
+                    {dirty
+                      ? 'Änderungen zuerst speichern.'
+                      : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Online-Aufrufe können Kontingent verbrauchen.'}
+                  </small>
+                  <button
+                    disabled={!!data.active || !!dirty || !!reason}
+                    onClick={() => {
+                      if (
+                        current.result &&
+                        !window.confirm('Bisherige Ergebnisse durch neuen Lauf ersetzen?')
+                      )
+                        return
+                      warn('')
+                      follow(true)
+                      void api
+                        .runTask({
+                          type: 'start',
+                          id,
+                          version: current.version,
+                          plan: JSON.stringify(steps),
+                        })
+                        .catch(fail)
+                    }}
+                  >
+                    Plan starten
+                  </button>
+                </>
+              )
+            )}
+          </div>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault()
             void save()
           }}
         >
-          <label>
-            Titel
-            <input
-              required
-              maxLength={120}
-              value={form.title}
-              onChange={(e) => change({ ...form, title: e.target.value, accepted: false })}
-            />
-          </label>
-          <div className="pair">
+          <fieldset disabled={!!data.activeTask}>
             <label>
-              Status
-              <select
-                value={form.state}
-                onChange={(e) =>
-                  change({ ...form, state: e.target.value as Form['state'], accepted: false })
-                }
-              >
-                {stages.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Priorität
-              <select
-                value={form.priority}
-                onChange={(e) => change({ ...form, priority: e.target.value as Form['priority'] })}
-              >
-                {Object.keys(rank).map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Verantwortlich
-              <select
-                value={form.owner}
-                onChange={(e) => change({ ...form, owner: e.target.value })}
-              >
-                <option value="">Automatisch</option>
-                {agents.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Fällig am
+              Titel
               <input
-                type="date"
-                value={form.due}
-                onChange={(e) => change({ ...form, due: e.target.value })}
+                required
+                maxLength={120}
+                value={form.title}
+                onChange={(e) => change({ ...form, title: e.target.value, accepted: false })}
               />
             </label>
-            <label>
-              Diskussion
-              <select value={form.room} onChange={(e) => change({ ...form, room: e.target.value })}>
-                <option value="">Kein Chat</option>
-                {data.rooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Fortschritt · {form.progress} %
-              <input
-                type="range"
-                min="0"
-                max="99"
-                value={form.progress}
-                onChange={(e) => change({ ...form, progress: Number(e.target.value) })}
-              />
-            </label>
-          </div>
-          {input('description', 'Beschreibung', 8000, 3)}
-          <div className="pair">
-            {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}
-            {input('criteria', 'Akzeptanzkriterien', 3000)}
-          </div>
-          {input('artifacts', 'Artefakte · Verweise', 4000)}
-          {input('result', 'Ergebnis', 48000, 3)}
-          {form.state === 'Abgeschlossen' && (
-            <label className="accept">
-              <input
-                type="checkbox"
-                checked={form.accepted}
-                onChange={(e) => change({ ...form, accepted: e.target.checked })}
-              />
-              Alle Kriterien geprüft und erfüllt
-            </label>
-          )}
-          <button className="primary" disabled={!form.title.trim()}>
-            Aufgabe speichern
-          </button>
+            <div className="pair">
+              <label>
+                Status
+                <select
+                  value={form.state}
+                  onChange={(e) =>
+                    change({ ...form, state: e.target.value as Form['state'], accepted: false })
+                  }
+                >
+                  {stages.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Priorität
+                <select
+                  value={form.priority}
+                  onChange={(e) =>
+                    change({ ...form, priority: e.target.value as Form['priority'] })
+                  }
+                >
+                  {Object.keys(rank).map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Verantwortlich
+                <select
+                  value={form.owner}
+                  onChange={(e) => change({ ...form, owner: e.target.value })}
+                >
+                  <option value="">Automatisch</option>
+                  {agents.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Fällig am
+                <input
+                  type="date"
+                  value={form.due}
+                  onChange={(e) => change({ ...form, due: e.target.value })}
+                />
+              </label>
+              <label>
+                Diskussion
+                <select
+                  value={form.room}
+                  onChange={(e) => change({ ...form, room: e.target.value })}
+                >
+                  <option value="">Kein Chat</option>
+                  {data.rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Fortschritt · {form.progress} %
+                <input
+                  type="range"
+                  min="0"
+                  max="99"
+                  value={form.progress}
+                  onChange={(e) => change({ ...form, progress: Number(e.target.value) })}
+                />
+              </label>
+            </div>
+            {input('description', 'Beschreibung', 8000, 3)}
+            <div className="pair">
+              {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}
+              {input('criteria', 'Akzeptanzkriterien', 3000)}
+            </div>
+            {input('artifacts', 'Artefakte · Verweise', 4000)}
+            {input('result', 'Ergebnis', 48000, 3)}
+            {form.state === 'Abgeschlossen' && (
+              <label className="accept">
+                <input
+                  type="checkbox"
+                  checked={form.accepted}
+                  onChange={(e) => change({ ...form, accepted: e.target.checked })}
+                />
+                Alle Kriterien geprüft und erfüllt
+              </label>
+            )}
+            <button className="primary" disabled={!form.title.trim()}>
+              Aufgabe speichern
+            </button>
+          </fieldset>
         </form>
         {error && (
           <p className="hint" role="alert">

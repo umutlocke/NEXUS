@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 5b · Unteraufgaben passenden Profilen zuweisen
+
+Die lokale Planung zerlegt die Liste zeilenweise und vergleicht Wörter mit Profilnamen, Positionen und Rollenhinweisen. Eine manuelle Auswahl hat Vorrang. Der Runner verarbeitet bis zu acht Schritte seriell und protokolliert Teilantworten.
+
 ## 5a · Lokales Kanban-Board
 
 Neun Zustände erscheinen in fünf Spalten. SQLite speichert Felder und Ereignisse je Karte mit Versionsprüfung. Der Abschluss verlangt Ergebnis, Kriterien und Bestätigung. Chat und Artefakte sind Verweise.

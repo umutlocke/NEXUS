@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5b
+
+Der Hauptprozess prüft den angezeigten Plan, die Version und alle Online-Rechte erneut. Die laufende Aufgabe sperrt Planänderungen. Ein Stopp verwirft nachträgliche Antworten.
+
 ## 5a
 
 Die Main-IPC prüft Eingaben, Version, aktive Profile, Räume und Abnahme. Artefakttexte öffnen keine Dateien.

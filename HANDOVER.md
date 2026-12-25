@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5b · Unteraufgaben passenden Profilen zuweisen
+
+Auf 57681e5 aufgesetzt. shared/plan.ts wählt die Besetzung, core/runner.ts prüft sie vor dem Start. Ablehnung, geänderte Auswahl und Stopp getestet. Keine echten Onlineanfragen. Als Nächstes getrennte Prüfung in 5c.
+
 ## 5a · Lokales Kanban-Board
 
 Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war das exakte Textlabel der Statusliste im ersten Versuch ungeeignet. Das Auswahlfeld im Dialog lässt sich zuverlässig steuern. Speichern, Neuladen, unvollständige und bestätigte Abnahme sowie Suche unter Windows bestanden. Weiter mit 5b.

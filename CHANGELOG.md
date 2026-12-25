@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.1 · 5b
+
+Unteraufgaben passenden Profilen zuweisen. Build, 60 Tests und Windows-Boardtest bestanden. Regelbasierte Auswahl, keine semantische Zerlegung. Die Anbieter sind im Test simuliert. 5c ergänzt Abhängigkeiten und Review.
+
 ## 0.5.0 · 5a
 
 Lokales Kanban-Board. Build, 57 Tests und node tests/board-ui.mjs unter Windows bestanden. Das Board ist lokal pro Installation. 5b ergänzt die Delegation.

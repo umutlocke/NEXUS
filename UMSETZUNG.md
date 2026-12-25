@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5b · 0.5.1 · Unteraufgaben passenden Profilen zuweisen
+
+Die lokale Planung zerlegt die Liste zeilenweise und vergleicht Wörter mit Profilnamen, Positionen und Rollenhinweisen. Eine manuelle Auswahl hat Vorrang. Der Runner verarbeitet bis zu acht Schritte seriell und protokolliert Teilantworten.
+
+**Prüfung** Build, 60 Tests und Windows-Boardtest bestanden.
+
+**Offen** Regelbasierte Auswahl, keine semantische Zerlegung. Die Anbieter sind im Test simuliert. 5c ergänzt Abhängigkeiten und Review.
+
 ## 5a · 0.5.0 · Lokales Kanban-Board
 
 Neun Zustände erscheinen in fünf Spalten. SQLite speichert Felder und Ereignisse je Karte mit Versionsprüfung. Der Abschluss verlangt Ergebnis, Kriterien und Bestätigung. Chat und Artefakte sind Verweise.

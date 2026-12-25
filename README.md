@@ -2,6 +2,8 @@
 
 Multi-Agent Operating Workspace
 
+**Delegieren** · Pro Unteraufgabe eine Zeile eintragen, speichern und die Karte erneut öffnen. Besetzung prüfen und **Plan starten** wählen. Ohne Unteraufgaben gilt der Titel.
+
 **Aufgaben → Neue Aufgabe** öffnet das Board. Titel eintragen, optional Priorität, Fälligkeit, Chat und Kriterien wählen und speichern. Für den Abschluss Status auf **Abgeschlossen** setzen, Ergebnis eintragen und die Kriterien bestätigen.
 
 **Automatische Übergabe** · Im Gruppenchat zwei bis acht Profile in der gewünschten Reihenfolge erwähnen, etwa `@Atlas @Beta Entwerft und prüft einen Testplan.` Die Option aktivieren, Reihenfolge und Grenzen prüfen und **Übergabe starten** wählen. Ohne Erwähnungen gilt die Reihenfolge der Raumliste. Nur die jeweils letzte Antwort wird automatisch weitergereicht.
@@ -12,7 +14,7 @@ Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder meh
 
 [Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
 
-**0.5.0 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.5.1 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
 
