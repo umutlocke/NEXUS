@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Room, Letter, Post } from './chat'
 
 export const provider = z.enum(['codex', 'claude'])
 export type Provider = z.infer<typeof provider>
@@ -98,6 +99,7 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
 export type Snapshot = {
+  rooms: Room[]
   team: Team
   runs: Run[]
   active: Provider | null
@@ -118,6 +120,9 @@ export const terminalAction = z.discriminatedUnion('type', [
 export type TerminalAction = z.infer<typeof terminalAction>
 export type TerminalEvent = { id: string; data: string } | { id: string; exitCode: number }
 export interface Bridge {
+  createRoom(input: { title: string; members: string[] }): Promise<string>
+  readRoom(id: string): Promise<Letter[]>
+  post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>
   shells(): Promise<{ names: string[]; cwd: string }>
   terminal(action: TerminalAction): Promise<void>

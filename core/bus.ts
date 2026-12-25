@@ -133,7 +133,7 @@ export class MessageBus {
         throw Error('Zustellung nicht aktiv.')
       const parent = this.db
         .prepare('SELECT room,task,priority FROM letters WHERE id=?')
-        .get(job.message) as Pick<Letter,'room'|'task'|'priority'>
+        .get(job.message) as Pick<Letter, 'room' | 'task' | 'priority'>
       const id = randomUUID()
       this.insert(
         { id, room: parent.room, reply: job.message, priority: parent.priority, body, targets },

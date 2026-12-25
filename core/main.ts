@@ -10,6 +10,8 @@ import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
+import { chatInput, roomInput } from '../shared/chat'
+import { Chat } from './chat'
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else
@@ -49,27 +51,35 @@ else
     let quitting = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')
-      if (quitting && !harness.active) win.close()
+      if (quitting && !harness.active && !chat.active) win.close()
     }
-    const harness = new Harness(
+    const approve = (details: string[]) =>
+      dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · Freigabe',
+        message: 'Diese Aktionen für einen Auftrag erlauben?',
+        detail: details.join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
+        buttons: ['Abbrechen', 'Einmal erlauben'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      }) === 1
+    const harness = new Harness(history, provider.invoke.bind(provider), notify, approve)
+    const chat = new Chat(
       history,
       provider.invoke.bind(provider),
       notify,
-      (details) =>
-        dialog.showMessageBoxSync(win, {
-          type: 'question',
-          title: 'NEXUS · Freigabe',
-          message: 'Diese Aktionen für einen Auftrag erlauben?',
-          detail: details.join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
-          buttons: ['Abbrechen', 'Einmal erlauben'],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-        }) === 1,
+      approve,
+      (p) => providers[p].ready,
     )
+    const active = () => harness.active ?? chat.active
+    const stop = () => {
+      harness.stop()
+      chat.stop()
+    }
     let checking = false
     async function refresh() {
-      if (checking || harness.active) return
+      if (checking || active()) return
       checking = true
       providers = { codex: pending, claude: pending }
       notify()
@@ -105,27 +115,40 @@ else
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
     handle('save-team', teamAction, (action) => {
-      if (harness.active)
-        throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       history.team.save(action)
       notify()
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
+      rooms: history.bus.rooms(),
       team: history.team.list(),
       runs: history.runs(),
-      active: harness.active,
+      active: active(),
       preview: harness.preview,
       providers,
     }))
     handle('messages', z.uuid(), (id) => history.messages(id))
-    handle('start', z.unknown(), (input) => harness.start(input, (p) => providers[p].ready))
-    handle('stop', z.undefined(), () => harness.stop())
+    handle('create-room', roomInput, (input) => {
+      const id = chat.create(input.title, input.members)
+      notify()
+      return id
+    })
+    handle('read-room', z.uuid(), (id) => history.bus.read(id))
+    handle('post', chatInput, (input) => {
+      if (active()) throw Error('Auftrag läuft.')
+      chat.start(input)
+    })
+    handle('start', z.unknown(), (input) => {
+      if (active()) throw Error('Auftrag läuft.')
+      return harness.start(input, (p) => providers[p].ready)
+    })
+    handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
     win.on('close', (e) => {
-      if (harness.active) {
+      if (active()) {
         e.preventDefault()
         quitting = true
-        harness.stop()
+        stop()
       }
     })
     win.on('closed', () => {
