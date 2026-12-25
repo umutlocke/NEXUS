@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta B · Lokale Testliste für zwei Rechner
+
+In der Fußzeile öffnet **Beta-Test** elf manuelle Prüfungen. Eine Vorschau zeigt den lokalen Markdown-Bericht vor dem Speichern. Die GitHub-Vorlage unterstützt die Gegenprobe durch den zweiten Tester.
+
 ## Beta B · Zwischenstand zum Testbericht
 
 Der Testbericht hat ein überprüfbares Format. Die Fußzeile zeigt die tatsächliche App-Version. Die Testliste folgt.

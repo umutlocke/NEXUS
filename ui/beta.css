@@ -1,0 +1,150 @@
+.betaPanel {
+  color: var(--ink);
+  background: var(--side);
+  border: 1px solid var(--line);
+  padding: 0;
+  border-radius: 17px;
+  width: min(745px, 92vw);
+  max-height: 90vh;
+  box-shadow: 0 20px 70px #0005;
+}
+.betaPanel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.betaPanel::backdrop {
+  background: #050611a8;
+}
+.betaTop,
+.betaBottom,
+.betaMeter > div,
+.betaPanel label,
+.betaBottom small {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.betaTop,
+.betaBottom {
+  padding: 17px 24px;
+}
+.betaTop > svg {
+  color: var(--accent);
+  height: 40px;
+  width: 40px;
+  background: var(--wash);
+  padding: 9px;
+  border-radius: 12px;
+}
+.betaTop button,
+.betaBottom .primary,
+.betaMeter b {
+  margin-left: auto;
+}
+.betaTop h2 {
+  margin: 0 0 3px;
+  font-size: 19px;
+}
+.betaPanel small,
+.betaPanel p,
+.betaMeter span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.betaPanel p[role='alert'] {
+  padding: 6px 24px;
+  color: var(--warn);
+}
+.betaMeter {
+  padding: 0 24px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.betaMeter b {
+  margin: 0 auto 0 0;
+  font-weight: 600;
+}
+.betaMeter .betaSegments {
+  gap: 4px;
+  margin-top: 12px;
+}
+.betaSegments i {
+  height: 5px;
+  border-radius: 4px;
+  flex: 1;
+  background: var(--line);
+}
+.betaPanel [data-result='Bestanden'] {
+  --tone: var(--green);
+}
+.betaPanel [data-result='Fehler'] {
+  --tone: #ee727b;
+}
+.light .betaPanel [data-result='Fehler'] {
+  --tone: #b53048;
+}
+.betaPanel [data-result='Blockiert'] {
+  --tone: var(--warn);
+}
+.betaSegments i[data-result] {
+  background: var(--tone, var(--line));
+}
+.betaBody {
+  overflow: auto;
+  min-height: 0;
+  padding: 16px 24px;
+  background: var(--bg);
+}
+.betaBody h3 {
+  margin: 20px 0 6px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.betaBody label {
+  padding: 12px 0;
+  justify-content: space-between;
+}
+.betaBody label + label {
+  border-top: 1px solid var(--line);
+}
+.betaBody b {
+  font-weight: 600;
+}
+.betaBody small {
+  display: block;
+  margin-top: 3px;
+}
+.betaPanel select {
+  flex: none;
+  padding: 7px 9px;
+  width: 128px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--tone, var(--ink));
+  border-radius: 8px;
+  font: inherit;
+}
+.betaPanel option {
+  color: var(--ink);
+  background: var(--panel);
+}
+.betaPanel pre {
+  font:
+    13px/1.6 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.betaBottom {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.betaBottom small {
+  gap: 6px;
+}
+footer .betaOpen {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--wash);
+}

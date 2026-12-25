@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta B · Lokale Testliste für zwei Rechner
+
+Build, 102 Tests und Windows-UI-Test bestanden. Die neue Testliste speichert pro Version, System, Architektur und Startart getrennt im lokalen Webspeicher. Die Prüfung deckte Neuladen, Escape, das Mindestfenster, einzelne Rücksetzungen, fehlerhaften Speicher und die Übereinstimmung von Markdown-Vorschau und Downloadinhalt ab. Der Test fing den Download vor dem Speichern ab. Eine Testnotiz erschien nicht im Bericht. Die Bewertungen beider Nutzer stehen aus.
+
 ## Beta B · Zwischenstand zum Testbericht
 
 Elf feste Prüfpunkte mit vier möglichen Bewertungen. Das Markdown-Format nutzt nur System, Prozessorarchitektur, Version, Startart und definierte Bewertungen. Build und 102 Tests bestanden, einschließlich ungültiger Speicherinhalte und fremder Felder. Die Bedienoberfläche folgt im nächsten Schritt.

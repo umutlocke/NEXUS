@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Plus,
+  ClipboardCheck,
   RefreshCw,
   ArrowRight,
   ArrowUp,
@@ -38,6 +39,7 @@ import { Chats } from './chats'
 import { Board } from './board'
 import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
+import { Beta } from './beta'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
@@ -105,6 +107,7 @@ function App() {
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
   const [managing, manage] = useState(false)
+  const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
   const [knowledge, attach] = useState<Request['knowledge']>()
@@ -310,6 +313,7 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
+      {beta && <Beta build={data.build} close={() => showBeta(false)} />}
       {managing && (
         <TeamEditor
           team={data.team}
@@ -715,6 +719,10 @@ function App() {
               Auftrag stoppen
             </button>
           )}
+          <button className="betaOpen" onClick={() => showBeta(true)}>
+            <ClipboardCheck />
+            Beta-Test
+          </button>
           NEXUS {data.build.version}
         </footer>
       </main>

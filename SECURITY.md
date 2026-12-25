@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta B · Lokale Testliste für zwei Rechner
+
+Der lokale Webspeicher enthält nur die Prüfschlüssel und Bewertungen. Das Speichern des Markdown-Berichts verwendet einen lokalen Blob. Es gibt keine automatische Verbindung zu einem Issue-Tracker und keine Erfassung persönlicher Freitexte. Eine manuell eingereichte Fehlermeldung muss vor dem Absenden geprüft werden.
+
 ## Beta B · Zwischenstand zum Testbericht
 
 Der bestehende Snapshot liefert zusätzlich App-Version, Betriebssystemfamilie, Architektur und Paketstatus. Es gibt keinen neuen Befehl für Dateizugriff oder Versand. Die Berichtsfunktion erzeugt alle Zeilen aus festen Titeln, bekannten Ergebnissen und eingeschränkten Versions- und Plattformwerten. Gesprächsdaten, Anmeldestatus, Profilnamen und Pfade gehören nicht zum Bericht.

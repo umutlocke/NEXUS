@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta B · Lokale Testliste für zwei Rechner
+
+Die Testliste, Berichtsvorschau und GitHub-Vorlage sind verfügbar. Beta C prüft die Liste in den Installationspaketen nach einem Neustart.
+
 ## Beta A · Live-Abnahme unter Windows
 
 Windows-Live-Prüfung für Direktauftrag, Review, Stopp und Neustart bestanden. Für die Abnahme fehlen weiterhin der zweite Rechner und echte Anbieter unter macOS.

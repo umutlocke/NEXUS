@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta B · Lokale Testliste für zwei Rechner
+
+Auf 08a415c aufgebaut, Berichtsformat und Versionsanzeige in 84f8ed5. Über die Fußzeile den Beta-Test öffnen. Der Test `node tests/beta-ui.mjs` arbeitet im temporären Profil mit absichtlich unterschiedlichen Bewertungen. Bei einem beschädigten Eintrag warnt die Liste und lässt einen neuen Durchlauf zu. Für die gemeinsame Gegenprobe die [Anleitung](BETA.md) verwenden.
+
 ## Beta A · Live-Abnahme unter Windows
 
 Der getrennte Durchlauf auf 112cd4b war unter Windows erfolgreich. Die vier erlaubten Modellaufrufe sind ausgeschöpft. Für B und C die lokalen Tests ohne Kontingent verwenden. Keine CLI-Protokolle oder Testprofile hochladen.
