@@ -12,6 +12,7 @@ import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
 import { chatInput, roomInput } from '../shared/chat'
 import { Chat } from './chat'
+import { saveTask } from '../shared/tasks'
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else
@@ -114,6 +115,12 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
+    handle('tasks', z.undefined(), () => history.tasks.list())
+    handle('save-task', saveTask, (data) => {
+      const saved = history.tasks.save(data)
+      notify()
+      return saved
+    })
     handle('save-team', teamAction, (action) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       history.team.save(action)

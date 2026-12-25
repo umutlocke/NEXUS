@@ -126,7 +126,10 @@ export const terminalAction = z.discriminatedUnion('type', [
 ])
 export type TerminalAction = z.infer<typeof terminalAction>
 export type TerminalEvent = { id: string; data: string } | { id: string; exitCode: number }
+import type { Task, Save } from './tasks'
 export interface Bridge {
+  tasks(): Promise<Task[]>
+  saveTask(input: Save): Promise<Task>
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
   post(input: Post): Promise<void>

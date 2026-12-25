@@ -4,11 +4,13 @@ import type { Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import { Roster } from './roster'
 import { MessageBus } from './bus'
+import { Tasks } from './tasks'
 
 export class History {
   private db: DatabaseSync
   readonly team: Roster
   readonly bus: MessageBus
+  readonly tasks: Tasks
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec(`
@@ -32,6 +34,7 @@ export class History {
     `)
     this.team = new Roster(this.db)
     this.bus = new MessageBus(this.db)
+    this.tasks = new Tasks(this.db)
   }
   private resolve(input: Request) {
     if (!input.context) return []

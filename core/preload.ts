@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  tasks: () => ipcRenderer.invoke('tasks'),
+  saveTask: (data) => ipcRenderer.invoke('save-task', data),
   createRoom: (input) => ipcRenderer.invoke('create-room', input),
   readRoom: (id) => ipcRenderer.invoke('read-room', id),
   post: (input) => ipcRenderer.invoke('post', input),
