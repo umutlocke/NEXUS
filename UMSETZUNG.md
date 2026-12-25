@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5c · 0.5.2 · Voraussetzungen und unabhängiges Review prüfen
+
+Vor Start und Abschluss durchsucht der Hauptprozess alle Voraussetzungen. Zyklen werden schon beim Speichern abgewiesen. Ein optionales separates Prüfprofil erhält die Beiträge zusammen bis 48.000 JSON-Zeichen. Geänderte Inhalte entwerten die Prüfung.
+
+**Prüfung** Build und 63 Tests bestanden.
+
+**Offen** Das Review liefert Text, die Abnahme bleibt beim Menschen. 5d ergänzt Laufzeit und Verbrauch.
+
 ## 5b · 0.5.1 · Unteraufgaben passenden Profilen zuweisen
 
 Die lokale Planung zerlegt die Liste zeilenweise und vergleicht Wörter mit Profilnamen, Positionen und Rollenhinweisen. Eine manuelle Auswahl hat Vorrang. Der Runner verarbeitet bis zu acht Schritte seriell und protokolliert Teilantworten.

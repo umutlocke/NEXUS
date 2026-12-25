@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5c · Voraussetzungen und unabhängiges Review prüfen
+
+Ab a438dc8. Zyklen, nicht abgeschlossene Vorgänger, Kontextverbot und Entwertung eines Reviews in tests/runner.test.ts geprüft. Bei zu großem Kontext bricht das Review mit Hinweis ab. Weiter mit 5d.
+
 ## 5b · Unteraufgaben passenden Profilen zuweisen
 
 Auf 57681e5 aufgesetzt. shared/plan.ts wählt die Besetzung, core/runner.ts prüft sie vor dem Start. Ablehnung, geänderte Auswahl und Stopp getestet. Keine echten Onlineanfragen. Als Nächstes getrennte Prüfung in 5c.

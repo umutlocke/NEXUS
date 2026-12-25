@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 5c · Voraussetzungen und unabhängiges Review prüfen
+
+Vor Start und Abschluss durchsucht der Hauptprozess alle Voraussetzungen. Zyklen werden schon beim Speichern abgewiesen. Ein optionales separates Prüfprofil erhält die Beiträge zusammen bis 48.000 JSON-Zeichen. Geänderte Inhalte entwerten die Prüfung.
+
 ## 5b · Unteraufgaben passenden Profilen zuweisen
 
 Die lokale Planung zerlegt die Liste zeilenweise und vergleicht Wörter mit Profilnamen, Positionen und Rollenhinweisen. Eine manuelle Auswahl hat Vorrang. Der Runner verarbeitet bis zu acht Schritte seriell und protokolliert Teilantworten.

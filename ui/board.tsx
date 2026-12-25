@@ -189,7 +189,7 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                   <small>
                     {dirty
                       ? 'Änderungen zuerst speichern.'
-                      : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Online-Aufrufe können Kontingent verbrauchen.'}
+                      : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
                   <button
                     disabled={!!data.active || !!dirty || !!reason}
@@ -276,6 +276,21 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                 </select>
               </label>
               <label>
+                Prüfprofil
+                <select
+                  aria-label="Prüfprofil"
+                  value={form.reviewer}
+                  onChange={(e) => change({ ...form, reviewer: e.target.value, accepted: false })}
+                >
+                  <option value="">Ohne Review</option>
+                  {agents.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 Fällig am
                 <input
                   type="date"
@@ -308,6 +323,31 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                 />
               </label>
             </div>
+            {tasks.some((t) => t.id !== id) && (
+              <details>
+                <summary>Voraussetzungen · {form.depends.length}</summary>
+                {tasks
+                  .filter((t) => t.id !== id)
+                  .map((t) => (
+                    <label key={t.id} className="accept">
+                      <input
+                        type="checkbox"
+                        checked={form.depends.includes(t.id)}
+                        onChange={(e) =>
+                          change({
+                            ...form,
+                            depends: e.target.checked
+                              ? [...form.depends, t.id]
+                              : form.depends.filter((x) => x !== t.id),
+                            accepted: false,
+                          })
+                        }
+                      />
+                      {t.title} · {t.state}
+                    </label>
+                  ))}
+              </details>
+            )}
             {input('description', 'Beschreibung', 8000, 3)}
             <div className="pair">
               {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}

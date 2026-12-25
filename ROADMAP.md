@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+**5c** Voraussetzungen und unabhängiges Review prüfen umgesetzt. 5d ergänzt Laufzeit und Verbrauch.
+
 **5b** Unteraufgaben passenden Profilen zuweisen umgesetzt. 5c ergänzt Abhängigkeiten und Review.
 
 **5a** Lokales Kanban-Board umgesetzt. 5b ergänzt die Delegation.

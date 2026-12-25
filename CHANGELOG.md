@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.2 · 5c
+
+Voraussetzungen und unabhängiges Review prüfen. Build und 63 Tests bestanden. Das Review liefert Text, die Abnahme bleibt beim Menschen. 5d ergänzt Laufzeit und Verbrauch.
+
 ## 0.5.1 · 5b
 
 Unteraufgaben passenden Profilen zuweisen. Build, 60 Tests und Windows-Boardtest bestanden. Regelbasierte Auswahl, keine semantische Zerlegung. Die Anbieter sind im Test simuliert. 5c ergänzt Abhängigkeiten und Review.

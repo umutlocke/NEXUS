@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5c
+
+Für ein Review brauchen alle Beteiligten Rechte für Online-Aufrufe, Kontakt, Kontext und Review. Ein gesperrtes Recht verhindert den gesamten Start.
+
 ## 5b
 
 Der Hauptprozess prüft den angezeigten Plan, die Version und alle Online-Rechte erneut. Die laufende Aufgabe sperrt Planänderungen. Ein Stopp verwirft nachträgliche Antworten.
