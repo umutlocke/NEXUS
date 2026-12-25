@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## 5e · 0.5.4 · Agentenergebnisse freigeben und Rückfragen klären
+
+Jeder Lauf setzt Kriterien voraus. Beginnt eine Antwort mit `KLÄRUNG:`, hält die Verarbeitung an. Ein eigener Entscheidungskanal prüft Version, Vollständigkeit und Bestätigung. Entscheidung und Begründung erscheinen im Verlauf.
+
+**Prüfung** Build, 71 Tests und Windows-Boardtest mit Freigabe bestanden.
+
+**Offen** Nur ausdrücklich markierte Rückfragen halten den Plan automatisch an. 5f ergänzt Checkpoints.
+
 ## 5d · 0.5.3 · Laufzeit und gemeldeten Verbrauch begrenzen
 
 Je Lauf gelten standardmäßig neun Aufrufe, 600 Sekunden und ein Prozess gleichzeitig. Zeitablauf bricht das Signal ab. Token und USD werden zwischen Schritten verglichen. Codex meldet Eingabe inklusive Cache, bei Claude zählen zusätzlich Cache-Lese- und Schreibwerte.

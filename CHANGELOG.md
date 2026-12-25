@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.4 · 5e
+
+Agentenergebnisse freigeben und Rückfragen klären. Build, 71 Tests und Windows-Boardtest mit Freigabe bestanden. Nur ausdrücklich markierte Rückfragen halten den Plan automatisch an. 5f ergänzt Checkpoints.
+
 ## 0.5.3 · 5d
 
 Laufzeit und gemeldeten Verbrauch begrenzen. Build und 68 Tests einschließlich Zeitabbruch, fehlender Messung und Grenzwerten bestanden. Eine Antwort kann die Messgrenze überschreiten. Claude-USD sind CLI-Werte ohne Abrechnungsgarantie. 5e ergänzt Freigabe und Klärung.

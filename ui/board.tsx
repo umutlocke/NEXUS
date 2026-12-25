@@ -25,6 +25,8 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   const current = tasks.find((t) => t.id === id)
   const running = !!id && data.activeTask === id
   const dirty = current && JSON.stringify(fields(current)) !== JSON.stringify(form)
+  const [note, setNote] = useState('')
+  const [confirmed, confirmResult] = useState(false)
   const [following, follow] = useState(false)
   useEffect(() => {
     if (current && current.version !== version && (following || running)) {
@@ -39,6 +41,7 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   } catch (e) {
     reason = (e as Error).message
   }
+  if (!form.criteria.trim()) reason = 'Vor dem Start Akzeptanzkriterien festlegen.'
   const agents = data.team.agents.filter((a) => a.position && a.state === 'active')
   const fail = (e: unknown) => warn(String(e).split('Error: ').pop() || 'Fehler')
   useEffect(() => {
@@ -61,6 +64,8 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   }, [])
   function open(t?: Task) {
     warn('')
+    setNote('')
+    confirmResult(false)
     follow(false)
     choose(t?.id ?? '')
     revision(t?.version)
@@ -179,6 +184,58 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                 <p>{o.text}</p>
               </details>
             ))}
+            {current.state === 'Wartet auf Benutzer' &&
+              (current.readyForApproval || current.question) && (
+                <>
+                  <strong>{current.question ? 'Klärung erforderlich' : 'Ergebnis prüfen'}</strong>
+                  <p>{current.question || current.result}</p>
+                  <p>Kriterien · {current.criteria}</p>
+                  <label>
+                    Entscheidungsgrund
+                    <input
+                      maxLength={1000}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </label>
+                  {current.readyForApproval && (
+                    <label className="accept">
+                      <input
+                        type="checkbox"
+                        checked={confirmed}
+                        onChange={(e) => confirmResult(e.target.checked)}
+                      />
+                      Ergebnis und Kriterien geprüft
+                    </label>
+                  )}
+                  <div className="bar">
+                    {(['Freigeben', 'Überarbeiten', 'Ablehnen'] as const).map((choice) => (
+                      <button
+                        key={choice}
+                        disabled={
+                          !!dirty ||
+                          !!data.active ||
+                          !note.trim() ||
+                          (choice === 'Freigeben' &&
+                            (!confirmed || !current.criteria.trim() || !current.readyForApproval))
+                        }
+                        onClick={() =>
+                          void api
+                            .decide({ id, version: current.version, choice, note, confirmed })
+                            .then(() => dialog.current?.close())
+                            .catch(fail)
+                        }
+                      >
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                  <small>
+                    Überarbeiten setzt die Karte auf Geplant. Hinweise für den nächsten Lauf in die
+                    Beschreibung übernehmen.
+                  </small>
+                </>
+              )}
             {running ? (
               <button onClick={() => void api.stop().catch(fail)}>Aufgabe stoppen</button>
             ) : (
@@ -202,11 +259,13 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                     disabled={!!data.active || !!dirty || !!reason}
                     onClick={() => {
                       if (
-                        current.result &&
+                        (current.result || current.question) &&
                         !window.confirm('Bisherige Ergebnisse durch neuen Lauf ersetzen?')
                       )
                         return
                       warn('')
+                      setNote('')
+                      confirmResult(false)
                       follow(true)
                       void api
                         .runTask({
@@ -250,9 +309,16 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                     change({ ...form, state: e.target.value as Form['state'], accepted: false })
                   }
                 >
-                  {stages.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
+                  {stages
+                    .filter(
+                      (s) =>
+                        !current?.meter ||
+                        current.state === 'Abgeschlossen' ||
+                        s !== 'Abgeschlossen',
+                    )
+                    .map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
                 </select>
               </label>
               <label>

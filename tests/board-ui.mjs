@@ -24,6 +24,19 @@ for (const [title, state, progress, priority] of [
     },
   })
 }
+const sample = db.tasks.save({
+  form: { title: 'Dokumentation abnehmen', criteria: 'Anleitung vorhanden' },
+})
+db.tasks.record(
+  {
+    ...sample,
+    state: 'Wartet auf Benutzer',
+    meter: { ms: 50, calls: 1 },
+    readyForApproval: true,
+    result: 'Anleitung erstellt',
+  },
+  'Prüfen',
+)
 db.close()
 const app = await _electron.launch({
   args: [
@@ -60,6 +73,14 @@ try {
   await card.filter({ hasText: 'Abgeschlossen' }).waitFor()
   await page.getByLabel('Aufgaben suchen').fill('release')
   assert.equal(await page.locator('.taskCard').count(), 1)
+  await page.getByLabel('Aufgaben suchen').fill('')
+  const pending = page.locator('.taskCard').filter({ hasText: 'Dokumentation abnehmen' })
+  await pending.click()
+  await page.getByLabel('Entscheidungsgrund').fill('Schritte geprüft')
+  assert.ok(await page.getByRole('button', { name: 'Freigeben', exact: true }).isDisabled())
+  await page.getByLabel('Ergebnis und Kriterien geprüft').check()
+  await click('Freigeben')
+  await pending.filter({ hasText: 'Abgeschlossen' }).waitFor()
   console.log('Board UI OK')
 } finally {
   await app.close()

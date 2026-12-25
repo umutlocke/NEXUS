@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 5e · Agentenergebnisse freigeben und Rückfragen klären
+
+Ab fa3368a. Doppelte und ungeprüfte Abnahmen sind gesperrt. Rückfrage und beide Rückgabewege mit Testadapter geprüft. In Electron wurde eine synthetische Karte nach Bestätigung freigegeben. Weiter mit 5f.
+
 ## 5d · Laufzeit und gemeldeten Verbrauch begrenzen
 
 Ab b325a50. core/meter.ts wertet die Abschlussereignisse aus. Eine fehlende JSX-Klammer in der Anzeige wurde beim ersten Build erkannt und behoben. Der Wiederholungslauf mit 68 Tests war grün. Reale Messwerte je CLI-Version noch prüfen. Weiter mit 5e.

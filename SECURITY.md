@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 5e
+
+Der Formularstatus kann die Abnahme von Agentenergebnissen nicht umgehen. Die Freigabe prüft die Voraussetzungen erneut. Entscheidungsgründe bleiben lokal.
+
 ## 5d
 
 USD-Limits blockieren Pläne mit Codex. Bei eingeschalteter Messgrenze hält fehlende Telemetrie weitere Schritte an. Rohdaten der CLI werden nicht gespeichert.

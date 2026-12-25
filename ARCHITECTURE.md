@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 5e · Agentenergebnisse freigeben und Rückfragen klären
+
+Jeder Lauf setzt Kriterien voraus. Beginnt eine Antwort mit `KLÄRUNG:`, hält die Verarbeitung an. Ein eigener Entscheidungskanal prüft Version, Vollständigkeit und Bestätigung. Entscheidung und Begründung erscheinen im Verlauf.
+
 ## 5d · Laufzeit und gemeldeten Verbrauch begrenzen
 
 Je Lauf gelten standardmäßig neun Aufrufe, 600 Sekunden und ein Prozess gleichzeitig. Zeitablauf bricht das Signal ab. Token und USD werden zwischen Schritten verglichen. Codex meldet Eingabe inklusive Cache, bei Claude zählen zusätzlich Cache-Lese- und Schreibwerte.

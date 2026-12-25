@@ -2,6 +2,8 @@
 
 Multi-Agent Operating Workspace
 
+**Abnahme** · Vor dem Start Kriterien eintragen. Im Anschluss Ergebnisse prüfen, Begründung eintragen und **Freigeben**, **Überarbeiten** oder **Ablehnen** wählen. Überarbeitungshinweise bei Bedarf selbst in die Beschreibung übertragen.
+
 **Grenzen pro Lauf** steuert Aufrufe und Sekunden. Token und USD sind optional. Ein Aufruf kann die Grenze überschreiten, da die Messung erst mit der Antwort kommt. USD erfordert durchgehend Claude.
 
 **Voraussetzungen** in der Karte aufklappen und Vorgängerkarten wählen. Ein optionales **Prüfprofil** fasst die Beiträge zusammen. Voraussetzungen müssen vor dem Start abgeschlossen sein.
@@ -18,7 +20,7 @@ Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder meh
 
 [Übergabe für die gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md)
 
-**0.5.3 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
+**0.5.4 · Entwicklungsstand für Windows** — Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach Änderungen am Code mit `npm start` neu bauen. Für einen frischen Checkout gilt die Anleitung unten.
 
 ![Aufgabenboard im isolierten Windows-Test mit Beispieldaten](Vorschau.png)
 
