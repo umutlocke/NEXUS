@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.0 · 7a
+
+Lokales Wissen versionieren und durchsuchen. Build, 87 Tests und Windows-Probe mit Neuladen, früherer Version und Archiv bestanden. Lokale Daten sind unverschlüsselt im Benutzerprofil. 7b verbindet Wissen, Verweise und Dateiaustausch.
+
 ## 0.6.3 · 6d
 
 Zeitleiste und schreibgeschütztes Replay mit Export. Build, 84 Tests und Windows-Proben für Graph, Chat und Aufgabenboard bestanden. Der Datenvergleich vor und nach dem Replay war identisch. Windows-Abnahme mit Testdaten. Reale Modellaufrufe und macOS wurden in Phase 6 nicht getestet. Ältere Aufträge haben teils nur Textprotokolle. Phase 7 ergänzt abgeschirmte Wissensbereiche mit Quellen und Versionierung.

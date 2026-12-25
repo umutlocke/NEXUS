@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## 7a · Lokales Wissen versionieren und durchsuchen
+
+Ab 7d4a5cf. FTS5 unter Node und Electron separat geprüft. Versionskonflikte, Neustart, Suche, Löschung und unzulässige Zuordnungen getestet. Der Windows-Test tests/memory-ui.mjs arbeitet in einer isolierten Datenbank. Weiter mit 7b.
+
 ## 6d · Zeitleiste und schreibgeschütztes Replay mit Export
 
 Auf 3e1affa aufgebaut. Die Windows-Probe spielte eine Testkette vorwärts und rückwärts ab und prüfte den Chatverlauf sowie unveränderte Graphdaten. Alle 84 Tests, Graph-, Chat- und Boardprobe erfolgreich. Die PNG-Prüfung fängt die Bilddaten vor dem Speichern ab. In Phase 7 zuerst Zugriffsrechte für Wissensquellen definieren und nur autorisierte Inhalte in die Projektion aufnehmen.

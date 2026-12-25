@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## 7a
+
+Leere Freigaben sind der Standard. Bereich und aktive Profile werden im Hauptprozess geprüft. Versionskonflikte verhindern Überschreiben. Löschen entfernt die Revisionen logisch aus der Datenbank.
+
 ## 6d
 
 Die Wiedergabefunktion arbeitet ohne IPC auf einer Kopie der sichtbaren Ereignisse. Während des Replays ist die Direktchat-Aktion im Graphen deaktiviert. Die Anzeige pausiert keine extern laufenden Aufträge. Exporte enthalten Klartext und werden nur auf Wunsch ausgelöst. HTML maskiert Markup, CSV markiert potenzielle Formeln als Text.

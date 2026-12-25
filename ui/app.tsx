@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Terminal,
   Kanban,
+  BookOpen,
   Network,
   Asterisk,
   Workflow,
@@ -35,6 +36,7 @@ import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
 import { Board } from './board'
+import { Library } from './library'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
@@ -103,6 +105,7 @@ function App() {
   const [managing, manage] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
+  const [library, showLibrary] = useState(false)
   const [graph, showGraph] = useState(false)
   const [direct, goTo] = useState('')
   const [board, showBoard] = useState(false)
@@ -203,6 +206,7 @@ function App() {
     showChats(true)
   }
   function open(key: string) {
+    showLibrary(false)
     showGraph(false)
     showBoard(false)
     showChats(false)
@@ -316,6 +320,7 @@ function App() {
             onClick={() => {
               showTerminal(false)
               showBoard(false)
+              showLibrary(false)
               goTo('')
               showGraph(false)
               showChats(true)
@@ -330,6 +335,7 @@ function App() {
               showChats(false)
               showTerminal(false)
               showGraph(false)
+              showLibrary(false)
               showBoard(true)
             }}
           >
@@ -342,11 +348,25 @@ function App() {
               showTerminal(false)
               showBoard(false)
               showChats(false)
+              showLibrary(false)
               showGraph(true)
             }}
           >
             <Network />
             Graph
+          </button>
+          <button
+            className={library ? 'selected' : ''}
+            onClick={() => {
+              showTerminal(false)
+              showGraph(false)
+              showBoard(false)
+              showChats(false)
+              showLibrary(true)
+            }}
+          >
+            <BookOpen />
+            Wissen
           </button>
           <button onClick={() => manage(true)}>
             <Users />
@@ -393,15 +413,17 @@ function App() {
           <b>
             {terminal
               ? 'Terminal'
-              : graph
-                ? 'Graph'
-                : board
-                  ? 'Aufgaben'
-                  : chats
-                    ? 'Nachrichten'
-                    : run
-                      ? 'Auftrag'
-                      : 'Neuer Auftrag'}
+              : library
+                ? 'Wissen'
+                : graph
+                  ? 'Graph'
+                  : board
+                    ? 'Aufgaben'
+                    : chats
+                      ? 'Nachrichten'
+                      : run
+                        ? 'Auftrag'
+                        : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button
@@ -413,13 +435,15 @@ function App() {
           >
             <Terminal />
             {terminal
-              ? graph
-                ? 'Zum Graph'
-                : board
-                  ? 'Zum Board'
-                  : chats
-                    ? 'Zum Chat'
-                    : 'Zum Auftrag'
+              ? library
+                ? 'Zum Wissen'
+                : graph
+                  ? 'Zum Graph'
+                  : board
+                    ? 'Zum Board'
+                    : chats
+                      ? 'Zum Chat'
+                      : 'Zum Auftrag'
               : 'Terminal'}
           </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
@@ -445,7 +469,8 @@ function App() {
           <Chats initial={direct} data={data} hidden={terminal} manage={() => manage(true)} />
         )}
         {board && <Board data={data} hidden={terminal} />}
-        <section hidden={terminal || chats || board || graph}>
+        {library && <Library hidden={terminal} data={data} />}
+        <section hidden={terminal || chats || board || graph || library}>
           <div className="bar">
             {run ? (
               <h3>
@@ -669,7 +694,7 @@ function App() {
               Auftrag stoppen
             </button>
           )}
-          NEXUS 0.6.3
+          NEXUS 0.7.0
         </footer>
       </main>
     </div>

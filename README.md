@@ -2,7 +2,9 @@
 
 Multi-Agent Operating Workspace
 
-**0.6.3 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
+**Wissen** · Über **Neuer Eintrag** eine Notiz mit Quelle, Tags und Kurzfassung anlegen. Die Suche findet auch Wortanfänge. Eine ältere Version auswählen und speichern legt eine neue Revision an.
+
+**0.7.0 · Entwicklungsstand für Windows** · Im vorbereiteten Ordner [NEXUS.cmd](NEXUS.cmd) doppelklicken. Nach einem Update mit neuen Abhängigkeiten NEXUS schließen und im Projektordner `npm.cmd ci` und danach `npm.cmd start` ausführen.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 

@@ -1,0 +1,55 @@
+import { _electron } from 'playwright'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+const profile = await mkdtemp(join(tmpdir(), 'nexus-memory-'))
+const app = await _electron.launch({
+  args: [
+    'tests/board-host.cjs',
+    '--smoke',
+    '--user-data-dir=' + profile,
+    '--disable-renderer-backgrounding',
+    '--disable-background-timer-throttling',
+  ],
+})
+try {
+  const page = await app.firstWindow()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.setDefaultTimeout(10000)
+  const click = (name) => page.getByRole('button', { name, exact: true }).click()
+  const form = page.locator('.library dialog')
+  await click('Wissen')
+  await click('Neuer Eintrag')
+  await form.getByLabel('Titel').fill('Dokumentation')
+  await form.getByLabel('Inhalt').fill('Einführung')
+  await form.getByLabel('Quelle').fill('Konzept')
+  await click('Eintrag speichern')
+  const card = page.locator('.book').filter({ hasText: 'Dokumentation' })
+  await card.click()
+  await form.getByLabel('Inhalt').fill('Handbuch')
+  await click('Eintrag speichern')
+  await card.filter({ hasText: 'Version 2' }).waitFor()
+  await page.reload()
+  await click('Wissen')
+  await page.getByLabel('Wissen suchen').fill('Handb')
+  await card.click()
+  await form.getByLabel('Version anzeigen').selectOption('1')
+  await page.waitForFunction(
+    () => document.querySelector('.library textarea')?.value === 'Einführung',
+  )
+  await page.getByTitle('Eintrag schließen').click()
+  await card.click()
+  await click('Archivieren')
+  await card.waitFor({ state: 'hidden' })
+  await click('Archiv')
+  await card.click()
+  await click('Zurückholen')
+  await click('Zur Bibliothek')
+  await card.waitFor()
+  assert.deepEqual(errors, [])
+  console.log('Memory UI OK')
+} finally {
+  await app.close()
+}

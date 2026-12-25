@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## 7a · Lokales Wissen versionieren und durchsuchen
+
+Neue Tabellen speichern Metadaten, Revisionen und einen FTS5-Index der aktuellen Fassungen. Die Bibliothek trennt Projekt, Agent, Position, Organisation, Präferenzen und Entscheidungen. Freigaben werden explizit nach Profil-ID vergeben. Bei Modellwechsel bleibt der Eintrag erhalten.
+
 ## 6d · Zeitleiste und schreibgeschütztes Replay mit Export
 
 Beim Öffnen der Zeitleiste wird die gefilterte Ereignisfolge chronologisch eingefroren. Die Wiedergabe zeichnet nur den bereits erreichten Teil und zeigt daneben Ereignisse oder die adressierten Chatbeiträge. Die Geschwindigkeit steuert den Abstand zwischen Schritten. Aktuelle Zustellstatus und undatierte Beziehungen bleiben außen vor. Mehrere Empfänger erzeugen mehrere Ansichten einer Nachricht. Exportiert werden die gefilterten Einträge als JSON, Markdown, HTML oder CSV.
