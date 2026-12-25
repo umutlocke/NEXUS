@@ -1,0 +1,101 @@
+[hidden] {
+  display: none !important;
+}
+.chats {
+  display: grid;
+  grid-template-columns: clamp(155px, 17vw, 235px) 1fr;
+  min-height: 0;
+  flex: 1;
+}
+.rooms {
+  border-right: 1px solid var(--line);
+  overflow: auto;
+  padding: 16px 10px;
+  background: var(--side);
+}
+.rooms button {
+  width: 100%;
+  margin-bottom: 6px;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rooms small,
+.letter small {
+  display: block;
+  margin-top: 3px;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px clamp(14px, 2.4vw, 36px);
+  overflow-wrap: anywhere;
+}
+.chats {
+  grid-template-rows: minmax(0, 1fr);
+}
+.letters,
+.createChat {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.letters {
+  padding: 10px 0;
+}
+.letters > p,
+.createChat p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 20px 0;
+}
+.roomTitle {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.roomTitle h3 {
+  margin-bottom: 5px;
+}
+.letter {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.letter b {
+  color: var(--accent);
+}
+.letter p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin: 7px 0;
+}
+.chats label {
+  font-size: 13px;
+}
+.chats input {
+  accent-color: #8b5cf6;
+}
+.createChat {
+  width: min(490px, 100%);
+  margin: 0 auto;
+}
+.createChat label,
+.createChat input[aria-label] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px;
+  margin: 9px 0;
+  color: var(--ink);
+}
+.createChat label small {
+  margin-left: auto;
+}
+.createChat .primary {
+  margin-top: 16px;
+}
