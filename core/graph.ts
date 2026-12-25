@@ -111,6 +111,12 @@ export function collect(db: DatabaseSync, h: History): Atlas {
       id: base.message,
       from,
       to,
+      status:
+        m.sender === 'user' && r.state === 'failed' && !reviews.has(r.id)
+          ? 'failed'
+          : m.sender === 'user' && r.state === 'running' && !reviews.has(r.id)
+            ? 'running'
+            : undefined,
       relation: m.sender === 'user' ? 'Auftrag' : m.sender === r.author ? 'Entwurf' : 'Review',
     })
     if (m.sender === r.author && r.mode === 'review' && (reviews.has(r.id) || reviewed.has(r.id)))
@@ -120,6 +126,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         at: reviews.get(r.id) ?? m.created,
         from,
         to: profile(other(r.author)),
+        status: r.state === 'running' ? 'running' : r.state === 'failed' ? 'failed' : undefined,
         relation: 'Zur Prüfung',
       })
   }
@@ -137,6 +144,28 @@ export function collect(db: DatabaseSync, h: History): Atlas {
   for (const t of tasks) {
     const card = cards.get(t.id)!
     link(card, workspace, 'Gehört zu')
+    const tags = (text: string) => [
+      ...new Set(
+        Array.from(text.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]{1,60})(?=\s|$|[.,!])/gu), (m) =>
+          m[1].toLowerCase(),
+        ),
+      ),
+    ]
+    const tag = (s: string) => point('Tag', s, '#' + s)
+    for (const s of tags(t.title + ' ' + t.description + ' ' + t.artifacts))
+      link(card, tag(s), 'Markiert')
+    for (const line of new Set(
+      t.artifacts
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean),
+    )) {
+      const ref = line.replace(/(?:^|\s)#[\p{L}\p{N}_-]+(?=\s|$)/gu, '').trim()
+      if (!ref) continue
+      const doc = point('Dokument', ref, ref)
+      link(card, doc, 'Referenziert')
+      for (const s of tags(line)) link(doc, tag(s), 'Markiert')
+    }
     if (t.owner && agents.has(t.owner)) link(agents.get(t.owner)!, card, 'Verantwortlich')
     if (t.reviewer && agents.has(t.reviewer)) link(agents.get(t.reviewer)!, card, 'Prüfprofil')
     if (t.room && rooms.has(t.room))

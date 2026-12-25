@@ -103,3 +103,52 @@ it('bündelt Gegenrichtungen ohne die Reihenfolge zu verlieren', () => {
   expect(scene.edges[0].weight).toBe(2)
   expect(scene.edges[0].items.map((f) => f.text)).toEqual(['Frage', 'Antwort'])
 })
+import { initial, view, display } from '../shared/views'
+import { point, user } from '../shared/graph'
+it('trennt Aufbau, Tags, Abhängigkeiten und lokale Umgebung', () => {
+  const [a] = team()
+  const card = db.tasks.save({
+    form: { title: 'Planung', owner: a.id, artifacts: 'Plan.md #text\nDesign.png #bild' },
+  })
+  db.tasks.save({ form: { title: 'Umsetzung', depends: [card.id] } })
+  const data = db.graph()
+  const org = view(data, { ...initial, mode: 'Organisation' }).scene
+  expect(org.points).toHaveLength(3)
+  expect(org.points.every((p) => p.kind !== 'Aufgabe')).toBe(true)
+  const docs = view(data, { ...initial, mode: 'Wissen', tag: 'Tag:text' }).scene
+  expect(docs.points.map((p) => p.name).sort()).toEqual(['#text', 'Plan.md', 'Planung'])
+  const local = view(data, { ...initial, mode: 'Lokal', focus: ['Agent:' + a.id] }).scene
+  expect(local.points.some((p) => p.name === 'Umsetzung')).toBe(false)
+  expect(
+    view(data, { ...initial, mode: 'Aufgaben' }).scene.edges.some(
+      (e) => e.items[0].relation === 'Abhängig von',
+    ),
+  ).toBe(true)
+})
+it('berücksichtigt Zeitgrenzen, Typ und Stärke und blendet aktuelle Struktur aus', () => {
+  team()
+  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' })
+  db.add(id, 'codex', 'Antwort')
+  const data = db.graph()
+  expect(view(data, { ...initial, end: '2000-01-01' }).scene.points).toHaveLength(0)
+  expect(view(data, { ...initial, strength: 2, kind: 'Agent' }).scene.edges).toHaveLength(1)
+  expect(
+    view(data, { ...initial, messages: true }).scene.points.filter((p) => p.kind === 'Nachricht'),
+  ).toHaveLength(2)
+  expect(view(data, { ...initial, mode: 'Live' }, Date.now() + 600000).scene.active.size).toBe(1)
+})
+it('begrenzt die Zeichenfläche und hält gesuchte Punkte bei 5000 Kanten sichtbar', () => {
+  const facts = Array.from({ length: 5000 }, (_, i) => ({
+    from: user,
+    to: point('Agent', String(i), 'Profil ' + i),
+    id: String(i),
+    at: i,
+    relation: 'Nachricht',
+    text: '',
+  }))
+  const all = network({ facts, points: [], links: [] })
+  const limited = display(all, ['Agent:4999'])
+  expect(limited.points).toHaveLength(500)
+  expect(limited.points.at(-1)?.id).toBe('Agent:4999')
+  expect(limited.edges).toHaveLength(499)
+})
