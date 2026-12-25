@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta E1 · Agentenprofile austauschen
+
+Build, 119 Tests und der Windows-Test mit einer tatsächlich gespeicherten Profildatei bestanden. Geprüft wurden Vorschau, Namenskonflikt, ungültige Datei, unterschiedliche Übernahme der Rollenhinweise, Mindestbreite und Neustart. Die beiden Testprofile liefen auf demselben Rechner. Eine echte gemeinsame Erprobung ist offen.
+
 ## Beta E1 · Zwischenstand zum Profilaustausch
 
 Das neue Format nexus-profiles-1 transportiert maximal 50 Profile als JSON mit höchstens 768 KiB. Sechs Tests prüfen Datenumfang, Eingabegrenzen, Namen, zurückgewiesene Rechte, die Trennung von alten Wissensfreigaben und ein vollständiges Rollback nach einem simulierten Datenbankfehler. Der UI-Anschluss folgt.

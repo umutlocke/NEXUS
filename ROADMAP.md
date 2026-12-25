@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta E1 · Agentenprofile austauschen
+
+E1 ist unter Windows mit zwei Testprofilen abgenommen. E2 ergänzt Positionsvorlagen und die Prüfung der lokalen Rechte vor dem Aktivieren.
+
 ## Beta E1 · Zwischenstand zum Profilaustausch
 
 Ausgangspunkt 46e1b70. Die Issue-Liste war leer, im Repository lagen nur künstliche Testberichte. Für die gemeinsame Nutzung ergänzen wir zwei offene Punkte aus Abschnitt 4 der Spezifikation. E1 führt den Austausch von Agentenprofilen ein, E2 die bearbeitbaren Positionsvorlagen. E3 prüft die Programme und den Wechsel auf Beta 3. Die beiden persönlichen Testberichte bleiben offen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta E1 · Agentenprofile austauschen
+
+Der Reiter Austausch zeigt eine JSON-Vorschau, schlägt lokale Namen vor und übernimmt Hinweise nur nach Auswahl. Der Standarddateiname ist in .gitignore erfasst. Näheres in [BETA.md](BETA.md).
+
 ## Beta E1 · Zwischenstand zum Profilaustausch
 
 Der Profilaustausch erhält ein versioniertes Format und eine gemeinsame SQLite-Transaktion. Importierte Profile starten mit neuen IDs, inaktiv und ohne Position.

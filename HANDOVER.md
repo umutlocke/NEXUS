@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta E1 · Agentenprofile austauschen
+
+Auf 46e1b70 aufgesetzt, Datenformat und Transaktion in 0525564. Der erste Dateitest verlor den verwalteten Download nach Schließen des Senderfensters. Nun kopiert der Test die geprüfte Datei vor dem Schließen in den temporären Austauschordner. Die Wiederholung mit zwei getrennten App-Profilen und Neustart bestand. Prüfen mit `node tests/profiles-ui.mjs` nach dem Build.
+
 ## Beta D3 · Interne Beta 0.9.0-beta.2
 
 Ausgangspunkt c5e70d2. Für den Einstieg die [Beta-Anleitung](BETA.md) und die [künstlichen Beispiele](tests/fixtures/beta/README.md) verwenden. Der [geprüfte Paketstand](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) ist bfdc324. Danach kamen ausschließlich Tests, Beispiele und Dokumentation hinzu.

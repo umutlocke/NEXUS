@@ -1,0 +1,96 @@
+.profileTransfer {
+  margin-top: 16px;
+  min-height: min(432px, 65vh);
+}
+.profileTransfer .tabs {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 16px;
+}
+.transferGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: 22px;
+}
+.transferList {
+  max-height: 39vh;
+  overflow: auto;
+  margin: 10px 0;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.team .transferChoice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.team .transferChoice:has(:checked) {
+  background: var(--wash);
+  border-radius: 8px;
+}
+.team .transferChoice small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.team .transferChoice input {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.profileTransfer pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  max-height: 21vh;
+  overflow: auto;
+  font:
+    12px/1.5 Consolas,
+    monospace;
+}
+.team .transferPrivacy {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transferPrivacy svg {
+  width: 17px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+.transferImport .bar button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+.transferItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.transferItem + .transferItem {
+  border-top: 1px solid var(--line);
+}
+.transferHints {
+  grid-column: 1/-1;
+}
+.transferHints pre {
+  margin: 0 0 6px;
+  background: var(--panel);
+}
+.profileTransfer [role='alert'] {
+  color: var(--warn);
+}

@@ -10,6 +10,10 @@ Multi-Agent Operating Workspace
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
+## Agentenprofile teilen
+
+Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](BETA.md)
+
 ## Berichte aus zwei Betatests vergleichen
 
 Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B laden** den NEXUS-Export vom zweiten Rechner einlesen. Über **Prüfplan ansehen** alle elf Ergebnisse und nächste Schritte prüfen. Für ein einzelnes Problem **Entwurf** wählen. [Anleitung und Grenzen](BETA.md)

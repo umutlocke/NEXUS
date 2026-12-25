@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { X, Plus, Users, Copy, Archive, Network, ShieldCheck } from 'lucide-react'
+import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
+import { ProfileTransfer } from './profile-transfer'
 import {
   initialPolicy,
   modelId,
@@ -25,8 +26,8 @@ const empty: Agent = {
 }
 const unassigned: Position = { id: '', name: '', unit: null, policy: initialPolicy }
 const root: Unit = { id: '', name: '', parent: null }
-const pages = ['Profile', 'Positionen & Rechte', 'Organisation', 'Archiv'] as const
-const icons = [Users, ShieldCheck, Network, Archive]
+const pages = ['Profile', 'Positionen & Rechte', 'Organisation', 'Archiv', 'Austausch'] as const
+const icons = [Users, ShieldCheck, Network, Archive, ArrowLeftRight]
 const status = { active: 'Aktiv', inactive: 'Inaktiv', archived: 'Archiviert' }
 
 function unitTree(
@@ -129,6 +130,11 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
           )
         })}
       </div>
+      {page === 4 ? <ProfileTransfer agents={team.agents} busy={busy} lock={lock} /> : editor()}
+    </dialog>
+  )
+  function editor() {
+    return (
       <div className="teamGrid">
         <div className="directory">
           {!archive && (
@@ -474,6 +480,6 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
           )}
         </div>
       </div>
-    </dialog>
-  )
+    )
+  }
 }

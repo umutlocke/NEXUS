@@ -18,6 +18,17 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 1](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) separat dokumentiert.
 
+## Agentenprofile zwischen zwei Rechnern austauschen
+
+Ab Beta 3 steht unter **Agenten verwalten → Austausch** der lokale Profilaustausch zur Verfügung. Beide Personen benötigen für spätere Aufträge weiterhin ihre eigenen CLI-Anmeldungen.
+
+1. Auf dem ersten Rechner **Exportieren** öffnen und die gewünschten aktiven oder inaktiven Profile auswählen. Die Vorschau zeigt genau den Inhalt von `NEXUS-Profile.json`. Standardmäßig enthält sie Name, Anbieter und Modellkennung. Bei Bedarf **Rollenhinweise mitgeben** wählen. Eine Änderung der Auswahl setzt die Freigabe zurück.
+2. Die Klartextvorschau auf sensible Angaben prüfen, **Auswahl speichern** wählen und die Datei gezielt weitergeben. Private Dateien nicht ins Repository legen. Die Grenze liegt bei 50 Profilen und 768 KiB.
+3. Am zweiten Rechner **Importieren → Profildatei wählen** öffnen. Nicht benötigte Profile abwählen. Die vorgeschlagenen lokalen Namen lassen sich ändern. Auch archivierte Profile belegen ihren Namen. Hinweise sind einzeln zu prüfen und standardmäßig abgewählt.
+4. **Inaktiv importieren** legt neue Profile an. Unter **Profile** einzeln eine lokale Position zuweisen, speichern, das Profil erneut öffnen und erst nach Prüfung aktivieren. Vorhandene Profile bleiben unverändert.
+
+Der Austausch überträgt keine Chats, Aufgaben, Wissensfreigaben, Anmeldungen, Positionen oder Berechtigungen. Eine gültige Modellkennung sagt noch nichts über die Verfügbarkeit auf dem zweiten Konto aus. Die Prüfung mit Beispieldaten gelingt ohne Online-Auftrag.
+
 ## So testet ihr zu zweit
 
 1. Beide öffnen dieselbe Version und wählen unten rechts **Beta-Test**. Die elf Bewertungen starten auf jedem Rechner offen. Entwicklungs- und Paketversion führen getrennte Listen.
