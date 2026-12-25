@@ -1,6 +1,6 @@
 # Entwicklungsplan
 
-**8c** DMG-Bau und plattformübergreifende Paketprüfung einrichten umgesetzt. Nach den Paketprüfungen stehen Signierung, Notarisierung und die Live-Abnahme an.
+**8c** Die [Paketprüfungen](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) für Windows x64, macOS auf Apple Silicon und macOS auf Intel sind bestanden. Signierung für die Verteilung, Notarisierung und die Live-Abnahme stehen aus.
 
 **8b** Windows-Installer und Paketprüfung erstellen umgesetzt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.
 
@@ -65,4 +65,4 @@
 | 7 | Abgeschirmte Wissensbereiche, Suche, Quellen und Versionierung |
 | 8 | Fehlertests, Lasttests, Windows- und macOS-Pakete und Installationsprüfung |
 
-Vor Phase 2b zuerst den vollständigen Review mit zwei angemeldeten Anbietern abnehmen. Die Produktfreigabe folgt Abschnitt 19 der Spezifikation.
+Für die Produktfreigabe gilt Abschnitt 19 der [Spezifikation](PROJECT_SPEC.md). Als Nächstes auf beiden Plattformen Direktauftrag, Review, Abbruch und Neustart mit echten Anbietern prüfen. Dabei nur für den Test freigegebene Inhalte verwenden und keine privaten Ausgaben im Repository speichern.

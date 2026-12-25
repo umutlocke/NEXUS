@@ -2,7 +2,7 @@
 
 ## 0.8.2 · 8c
 
-DMG-Bau und plattformübergreifende Paketprüfung einrichten. Build, 96 Tests, YAML-Prüfung sowie lokaler Windows-x64-Pakettest mit SQLite-Neustart und PowerShell bestanden. Beim Erstellen des Workflows war die Abnahme auf den gehosteten Systemen noch offen. Nach den Paketprüfungen stehen Signierung, Notarisierung und die Live-Abnahme an.
+NEXUS baut jetzt DMGs für beide Mac-Architekturen. Build, 96 Tests, YAML-Prüfung und lokaler Windows-Pakettest bestanden. [GitHub Actions](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) bestätigte Installation, Terminal und Neustart unter Windows x64, macOS arm64 und macOS x64. Die Übergabe enthält alle Zwischenstände für 7a bis 8c. Signierung für die Verteilung, Notarisierung und die Live-Abnahme stehen aus.
 
 ## 0.8.1 · 8b
 

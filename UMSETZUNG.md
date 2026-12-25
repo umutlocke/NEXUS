@@ -6,7 +6,17 @@ Der Workflow NEXUS packages nutzt festgelegte Action-Commits mit lesendem Reposi
 
 **Prüfung** Build, 96 Tests, YAML-Prüfung sowie lokaler Windows-x64-Pakettest mit SQLite-Neustart und PowerShell bestanden.
 
-**Offen** Beim Erstellen des Workflows war die Abnahme auf den gehosteten Systemen noch offen. Nach den Paketprüfungen stehen Signierung, Notarisierung und die Live-Abnahme an.
+**Gehostete Prüfung** Im [GitHub-Lauf für 4fb13bf](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) bestanden alle drei Jobs einschließlich Tests, Lasttest, Paketbau und Neustart.
+
+| System | Installation und Prüfung | Artefakt |
+|---|---|---|
+| [Windows x64](https://github.com/umutlocke/NEXUS/actions/runs/51851793934/job/160306143511) | NSIS-Setup im temporären Zielverzeichnis ausgeführt | `NEXUS-win-x64` |
+| [macOS Apple Silicon](https://github.com/umutlocke/NEXUS/actions/runs/51851793934/job/160306143592) | DMG geprüft, eingehängt und App herauskopiert | `NEXUS-mac-arm64` |
+| [macOS Intel](https://github.com/umutlocke/NEXUS/actions/runs/51851793934/job/160306143201) | DMG geprüft, eingehängt und App herauskopiert | `NEXUS-mac-x64` |
+
+Jeder Pakettest startete die gepackte Anwendung mit einem frischen Profil, prüfte die Trennung von Oberfläche und Node.js, speicherte eine Notiz und führte eine Berechnung im nativen Terminal aus. Nach dem Neustart war die Notiz in der Oberfläche und über die Volltextsuche auffindbar.
+
+**Offen** Die Pakettests verwendeten keine echten Modellkonten. Für eine öffentliche Ausgabe fehlen die Anbieterabnahme, vertrauenswürdige Signaturen und die Apple-Notarisierung.
 
 ## 8b · 0.8.1 · Windows-Installer und Paketprüfung erstellen
 

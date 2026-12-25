@@ -10,6 +10,8 @@ Multi-Agent Operating Workspace
 
 ## Testpakete bauen und prüfen
 
+Für 0.8.2 den [geprüften Lauf auf GitHub](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|
 | Windows x64 | `npm.cmd run package:win` | NSIS-Installer für das Benutzerkonto |
@@ -100,7 +102,7 @@ Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. 
 
 ## Das Terminal in der App verwenden
 
-Oben **Terminal** wählen, zum Beispiel **Windows PowerShell** auswählen und auf **Neues Terminal** klicken. Die Shell startet im Projektordner. Gib zum Ausprobieren `git status -sb` ein und drücke die Eingabetaste. Mit **Zum Auftrag** kehrst du zurück. Der Tab bleibt aktiv. Das × am Tab beendet die Sitzung.
+Oben **Terminal** wählen, zum Beispiel **Windows PowerShell** auswählen und auf **Neues Terminal** klicken. Im Entwicklungsbetrieb startet die Shell im Projektordner, in der installierten App im Ordner `terminal` des Benutzerprofils. Gib `pwd` ein und drücke die Eingabetaste, um den Pfad zu sehen. Für Git-Befehle zunächst mit `cd` in deine lokale Kopie des Repositorys wechseln. Mit **Zum Auftrag** kehrst du zurück. Der Tab bleibt aktiv. Das × am Tab beendet die Sitzung.
 
 Die Shell hat deine Benutzerrechte. Verwende für Neuinstallationen und Neustarts die externe PowerShell bei geschlossener App.
 
@@ -128,4 +130,4 @@ npm test
 npm start
 ```
 
-Der Desktop startet auch ohne angemeldete Anbieter. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll. Die macOS-Abnahme ist offen.
+Der Desktop startet auch ohne angemeldete Anbieter. Für Online-Aufträge zuerst die gewünschte CLI separat anmelden. Details und Testschritte stehen im Umsetzungsprotokoll. Beide macOS-Pakettests sind bestanden. Die Prüfung mit echten Anbietern steht dort noch aus.

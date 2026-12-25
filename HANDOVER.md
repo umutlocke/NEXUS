@@ -1,8 +1,23 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Phasen 7 und 8 gemeinsam nachvollziehen
+
+Die Tabelle zeigt den Zwischenstand und den Abschluss jeder Teilphase auf `main`. Mit `git diff 7d4a5cf 53b02ba` seht ihr zum Beispiel die gesamte Änderung für 7a. Für die nächste Teilphase ist der vorherige Abschluss der Ausgangspunkt.
+
+| Teilphase | Zwischenstand | Abschluss | Was ihr prüfen könnt |
+|---|---|---|---|
+| 7a | `3d6f7c8` | `53b02ba` | Eintrag speichern, ändern, wiederfinden und eine ältere Fassung öffnen |
+| 7b | `06f47f9` | `d0e097b` | Zwei Einträge verknüpfen, gemeinsam exportieren und als private Kopien importieren |
+| 7c | `ab47a47` | `808e85c` | Für ein Review beide Profile freigeben, anschließend eine Freigabe widerrufen und die Auswahl erneut prüfen |
+| 8a | `6c90bc3` | `c1ba2df` | Lasttest mit `npm run test:load` und Oberfläche mit `npm run test:desktop` prüfen |
+| 8b | `605bb15` | `c9b04bc` | Windows-Paket bauen und das gepackte Programm mit `npm run test:package` prüfen |
+| 8c | `ecc57b4` | `4fb13bf` | Paketprüfungen und Downloads im [GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) öffnen |
+
+Git synchronisiert den Quellcode und die Dokumentation. Eure lokalen Wissenseinträge bleiben in den jeweiligen Benutzerprofilen. Für den gezielten Austausch nur die gewünschten Einträge als JSON exportieren und vor der Weitergabe auf private Inhalte prüfen. Diese Klartextdateien aus dem Repository heraushalten.
+
 ## 8c · DMG-Bau und plattformübergreifende Paketprüfung einrichten
 
-Ab c9b04bc. Auf Windows wurde 0.8.2 neu gebaut, mit dem gepackten Programm geprüft und die Prüfsumme ermittelt. Auf diesem Rechner ist kein macOS verfügbar. Die Workflows prüfen Intel und Apple Silicon separat. Die lokale Prüfung ersetzt keine native Mac-Abnahme.
+Ab c9b04bc. Auf Windows wurde 0.8.2 neu gebaut, mit dem gepackten Programm geprüft und die Prüfsumme ermittelt. Die drei Jobs für 4fb13bf haben die Installation, einen Terminalbefehl und die Suche nach einem Neustart bestätigt. Im [Prüfprotokoll](UMSETZUNG.md) stehen die einzelnen Ergebnisse. Vor einer öffentlichen Ausgabe die Abläufe mit echten Anbietern auf beiden Betriebssystemen abnehmen und die Pakete für die Verteilung signieren.
 
 ## 8b · Windows-Installer und Paketprüfung erstellen
 
@@ -87,7 +102,7 @@ Ab 771f4e5. In core/tasks.ts stehen Speicher- und Abnahmeregeln. Für die UI war
 | 7c | 808e85c | core/history.ts, ui/memory-picker.tsx |
 | 8a | c1ba2df | tests/load.mjs, tests/stability.test.ts |
 | 8b | c9b04bc | electron-builder.yml, tests/package.mjs |
-| 8c | Version 0.8.2 | .github/workflows/packages.yml, tests/mac-preflight.mjs |
+| 8c | 4fb13bf | .github/workflows/packages.yml, tests/mac-preflight.mjs |
 
 ### Vor einer Veröffentlichung
 
