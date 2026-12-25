@@ -45,7 +45,7 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
       : mode === 'Organisation'
         ? ['Abteilung', 'Position', 'Agent'].includes(p.kind)
         : mode === 'Wissen'
-          ? ['Dokument', 'Tag', 'Aufgabe'].includes(p.kind)
+          ? ['Dokument', 'Tag', 'Aufgabe', 'Wissen'].includes(p.kind)
           : mode === 'Aufgaben'
             ? p.kind === 'Aufgabe'
             : true
@@ -68,7 +68,12 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
       extras.push({ ...f, id: f.id + '-a', to: mid }, { ...f, id: f.id + '-b', from: mid })
     }
   }
-  const points = temporal || agent || mode === 'Wissen' ? [] : data.points.filter(includes)
+  const points =
+    temporal || agent
+      ? []
+      : mode === 'Wissen'
+        ? data.points.filter((p) => p.kind === 'Wissen')
+        : data.points.filter(includes)
   const scene = network({ points, links: selectedLinks, facts: [...facts, ...extras] })
   let edges = scene.edges.filter((b) => b.weight >= q.strength)
   const keep = new Set<string>()

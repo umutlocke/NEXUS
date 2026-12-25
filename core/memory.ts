@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { editNote, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
 import type { Roster } from './roster'
 
+import { fileSchema, exportRefs, maxBytes, fields } from '../shared/memory'
 export class Memory {
   constructor(
     private db: DatabaseSync,
@@ -66,6 +67,54 @@ export class Memory {
       .run(id, form.title, body, summary, source, form.tags.join(' '))
     return { ...form, id, version, updated }
   }
+  exportFile(input: unknown) {
+    const refs = exportRefs.parse(input)
+    const keep = new Set(refs.map((r) => r.id))
+    const items = refs.map(({ id, version }) => {
+      const n = this.read(id)
+      if (n.version !== version) throw Error('Auswahl wurde geändert.')
+      const { title, body, summary, tags, scope, source, links } = n
+      return {
+        id,
+        title,
+        body,
+        summary,
+        tags,
+        scope,
+        source,
+        links: links.filter((k) => keep.has(k)),
+      }
+    })
+    const json = JSON.stringify({ format: 'nexus-knowledge-1', items }, null, 2)
+    if (Buffer.byteLength(json) > maxBytes) throw Error('Über 5 MiB. Bitte Auswahl eingrenzen.')
+    return json
+  }
+  importFile(text: string) {
+    if (Buffer.byteLength(text) > maxBytes) throw Error('Maximal 5 MiB.')
+    const { items } = fileSchema.parse(JSON.parse(text))
+    const ids = new Map(items.map((n) => [n.id, randomUUID()]))
+    if (ids.size !== items.length) throw Error('Doppelte Kennung.')
+    return this.atomic(() => {
+      for (const n of items) {
+        const links = n.links.map((id) => {
+          const next = ids.get(id)
+          if (!next || id === n.id) throw Error('Ungültiger Verweis in der Datei.')
+          return next
+        })
+        const { id, ...rest } = n
+        this.store(ids.get(id)!, 1, {
+          ...rest,
+          links,
+          scope: n.scope === 'Entscheidung' || n.scope === 'Präferenzen' ? n.scope : 'Projekt',
+          owner: '',
+          archived: false,
+          visible: false,
+          grants: [],
+        })
+      }
+      return items.length
+    })
+  }
   edit(input: unknown) {
     const op = editNote.parse(input)
     return this.atomic(() => {
@@ -73,9 +122,21 @@ export class Memory {
       if (op.base && this.read(id).version !== op.base.version)
         throw Error('Veraltete Version. Erneut öffnen.')
       if (op.type === 'delete') {
+        for (const row of this.db
+          .prepare(
+            "SELECT id FROM notes WHERE EXISTS(SELECT 1 FROM json_each(meta,'$.links') WHERE value=?)",
+          )
+          .all(id)) {
+          const n = this.read(String(row.id))
+          this.store(n.id, n.version + 1, { ...fields(n), links: n.links.filter((k) => k !== id) })
+        }
         this.db.prepare('DELETE FROM note_index WHERE id=?').run(id)
         this.db.prepare('DELETE FROM notes WHERE id=?').run(id)
         return null
+      }
+      if (op.form.archived) {
+        op.form.grants = []
+        op.form.visible = false
       }
       const form = op.form,
         team = this.roster.list()

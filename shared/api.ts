@@ -131,6 +131,8 @@ import type { Task, Save } from './tasks'
 import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 export interface Bridge {
+  importNotes(text: string): Promise<number>
+  exportNotes(refs: { id: string; version: number }[]): Promise<string>
   notes(input: { query?: string; archived?: boolean }): Promise<Index[]>
   readNote(input: { id: string; version?: number }): Promise<Note>
   editNote(input: Edit): Promise<Note | null>

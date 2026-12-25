@@ -130,6 +130,15 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         relation: 'Zur Prüfung',
       })
   }
+  const shared = h.memory.list().filter((n) => n.visible)
+  const notes = new Map(shared.map((n) => [n.id, add(point('Wissen', n.id, n.title))]))
+  for (const n of shared) {
+    const doc = notes.get(n.id)!
+    for (const id of n.links) if (notes.has(id)) link(doc, notes.get(id)!, 'Verweist auf')
+    for (const tag of n.tags)
+      link(doc, point('Tag', tag.toLowerCase(), '#' + tag.toLowerCase()), 'Markiert')
+    if (n.scope === 'Projekt') link(doc, workspace, 'Gehört zu')
+  }
   const tasks = h.tasks.list()
   const cards = new Map(
     tasks.map((t) => [

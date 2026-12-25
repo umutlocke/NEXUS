@@ -49,3 +49,34 @@ it('verweigert ungültige Zuordnungen und Rechte', () => {
     expect(() => create(f)).toThrow()
   expect(db.memory.list()).toHaveLength(0)
 })
+it('verknüpft sichtbare Titel ohne Inhalte und bereinigt Links bei Löschung', () => {
+  db = new History(':memory:')
+  const a = create({ visible: true, body: 'Vertraulicher Inhalt' }),
+    b = create({ title: 'Notiz B', links: [a.id], visible: true })
+  create({ title: 'Privater Titel', links: [a.id] })
+  const graph = db.graph()
+  expect(graph.links.some((l) => l.relation === 'Verweist auf')).toBe(true)
+  expect(JSON.stringify(graph)).not.toMatch(/Privater Titel|Vertraulicher Inhalt/)
+  db.memory.edit({ type: 'delete', base: { id: a.id, version: 1 } })
+  expect(db.memory.read(b.id).links).toEqual([])
+})
+it('importiert mit neuen IDs und ohne Freigaben, verwirft defekte Pakete vollständig', () => {
+  db = new History(':memory:')
+  const a = create({ visible: true }),
+    b = create({ title: 'B', links: [a.id] })
+  const text = db.memory.exportFile([a, b].map(({ id, version }) => ({ id, version })))
+  const broken = JSON.parse(text)
+  broken.items[1].links = [randomUUID()]
+  expect(() => db.memory.importFile(JSON.stringify(broken))).toThrow(/Verweis/)
+  expect(db.memory.list()).toHaveLength(2)
+  expect(db.memory.importFile(text)).toBe(2)
+  const copy = db.memory.list().find((n) => n.title === 'B' && n.id !== b.id)!
+  expect(copy.links).toHaveLength(1)
+  expect(copy.links[0]).not.toBe(a.id)
+  expect(db.memory.read(copy.links[0])).toMatchObject({
+    title: a.title,
+    grants: [],
+    visible: false,
+  })
+  expect(() => db.memory.importFile('x'.repeat(5242881))).toThrow(/5 MiB/)
+})

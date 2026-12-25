@@ -6,6 +6,7 @@ export const palette = {
   Aufgabe: '#66ddb1',
   Projekt: '#9b92ff',
   Chat: '#6f9fff',
+  Wissen: '#56dfce',
   Dokument: '#f6c26c',
   Tag: '#dca4ff',
   Entscheidung: '#8ce890',

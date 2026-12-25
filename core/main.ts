@@ -16,7 +16,7 @@ import { saveTask, decision } from '../shared/tasks'
 
 import { TaskRunner } from './runner'
 import { taskAction } from '../shared/plan'
-import { lookup, editNote } from '../shared/memory'
+import { lookup, editNote, exportRefs, maxBytes } from '../shared/memory'
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.whenReady().then(async () => {
@@ -126,6 +126,13 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
+    handle('export-notes', exportRefs, (refs) => history.memory.exportFile(refs))
+    handle('import-notes', z.string().max(maxBytes), (text) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const count = history.memory.importFile(text)
+      notify()
+      return count
+    })
     handle('notes', lookup, (input) => history.memory.list(input))
     handle(
       'read-note',

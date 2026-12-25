@@ -61,3 +61,24 @@ export function fields(n: Note): Entry {
   const { id, version, updated, ...form } = n
   return form
 }
+export const maxBytes = 5 * 1024 * 1024
+export const exportRefs = z.array(ref).min(1).max(500)
+export const fileSchema = z.strictObject({
+  format: z.literal('nexus-knowledge-1'),
+  items: z
+    .array(
+      entry
+        .pick({
+          title: true,
+          body: true,
+          source: true,
+          summary: true,
+          tags: true,
+          links: true,
+          scope: true,
+        })
+        .extend({ id: z.uuid() }),
+    )
+    .min(1)
+    .max(500),
+})
