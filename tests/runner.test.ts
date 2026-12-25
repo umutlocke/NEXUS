@@ -5,8 +5,8 @@ import { plan } from '../shared/plan'
 import type { Invoke } from '../core/harness'
 let db: History
 afterEach(() => db.close())
-function setup(invoke: Invoke = async () => 'OK', approve = () => true) {
-  db = new History(':memory:')
+function setup(invoke: Invoke = async () => 'OK', approve = () => true, path = ':memory:') {
+  db = new History(path)
   const ids = ['Design', 'Tests'].map((name) => {
     const position = db.team.save({
       type: 'position',
@@ -215,3 +215,87 @@ it.each(['Ablehnen', 'Überarbeiten'])(
     expect(db.tasks.decide(d).state).toBe(choice === 'Ablehnen' ? 'Abgebrochen' : 'Geplant')
   },
 )
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+it('führt nach Pause nur den offenen Schritt aus und behält die Aufrufzahl', async () => {
+  const invoke = vi.fn(async () => 'Text')
+  const { runner, action, create } = setup(invoke)
+  const a = action(create())
+  const pending = runner.start(a)
+  await Promise.resolve()
+  runner.pause()
+  await pending
+  const paused = db.tasks.get(a.id)
+  expect(paused.checkpoint?.active).toBe(false)
+  expect(paused.outputs).toHaveLength(1)
+  await runner.start({ ...action(paused), type: 'resume' })
+  const done = db.tasks.get(a.id)
+  expect(done.outputs).toHaveLength(2)
+  expect(done.meter?.calls).toBe(3)
+  expect(done.checkpoint).toBeUndefined()
+  expect(done.readyForApproval).toBe(true)
+})
+it('setzt nach Budgetpause nur mit ausreichend Restbudget fort', async () => {
+  const { runner, create, action } = setup()
+  const a = action(create({ calls: 1 }))
+  await runner.start(a)
+  const paused = db.tasks.get(a.id)
+  await expect(runner.start({ ...action(paused), type: 'resume' })).rejects.toThrow(/Aufruflimit/)
+  const raised = db.tasks.save({
+    id: a.id,
+    version: paused.version,
+    form: { ...fields(paused), calls: 2 },
+  })
+  await runner.start({ ...action(raised), type: 'resume' })
+  expect(db.tasks.get(a.id).meter?.calls).toBe(2)
+})
+it('setzt veraltete Pläne nach geänderter Rolle oder Beschreibung nicht fort', async () => {
+  const { runner, create, action } = setup()
+  const a = action(create())
+  const pending = runner.start(a)
+  runner.pause()
+  await pending
+  const t = db.tasks.get(a.id)
+  const role = db.team.list().positions[0]
+  db.team.save({ type: 'position', ...role, policy: { ...role.policy, online: 'allow' } })
+  await expect(runner.start({ ...action(t), type: 'resume' })).rejects.toThrow(/Checkpoint/)
+  const saved = db.tasks.save({
+    id: t.id,
+    version: t.version,
+    form: { ...fields(t), description: 'Neu' },
+  })
+  expect(saved.checkpoint).toBeUndefined()
+})
+it('stellt einen verwaisten Lauf ohne automatische Anfrage wieder her', async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'nexus-resume-')), 'db')
+  const { create, action } = setup(undefined, undefined, path)
+  const t = create(),
+    a = action(t)
+  db.tasks.record(
+    {
+      ...t,
+      state: 'Wartet auf Agent',
+      checkpoint: { plan: a.plan, active: true, inFlight: Date.now() },
+      meter: { ...empty(), calls: 1 },
+    },
+    'Anfrage',
+  )
+  db.close()
+  db = new History(path)
+  const paused = db.tasks.get(t.id)
+  expect(paused.state).toBe('Wartet auf Benutzer')
+  expect(paused.meter?.tokens).toBeUndefined()
+  expect(paused.checkpoint?.active).toBe(false)
+  const invoke = vi.fn(async () => 'Text')
+  const runner = new TaskRunner(
+    db,
+    invoke,
+    () => {},
+    () => true,
+    () => true,
+  )
+  expect(invoke).not.toHaveBeenCalled()
+  await runner.start({ ...action(paused), type: 'resume' })
+  expect(invoke).toHaveBeenCalledTimes(2)
+})

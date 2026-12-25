@@ -51,6 +51,7 @@ export type Meter = Usage & { calls: number; ms: number }
 export type Task = Form & {
   id: string
   version: number
+  checkpoint?: { plan: string; active: boolean; inFlight?: number }
   meter?: Meter
   readyForApproval?: boolean
   question?: string

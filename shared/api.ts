@@ -130,6 +130,7 @@ export type TerminalEvent = { id: string; data: string } | { id: string; exitCod
 import type { Task, Save } from './tasks'
 import type { Action } from './plan'
 export interface Bridge {
+  pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>
   runTask(action: Action): Promise<void>
   tasks(): Promise<Task[]>

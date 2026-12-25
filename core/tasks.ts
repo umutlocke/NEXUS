@@ -11,6 +11,19 @@ export class Tasks {
     db.exec(
       'CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL)',
     )
+    for (const t of this.list()) {
+      const cp = t.checkpoint
+      if (!cp?.active) continue
+      if (cp.inFlight && t.meter) {
+        t.meter.ms += Math.max(0, Date.now() - cp.inFlight)
+        delete t.meter.usd
+        delete t.meter.tokens
+      }
+      this.record(
+        { ...t, state: 'Wartet auf Benutzer', checkpoint: { plan: cp.plan, active: false } },
+        'Nach Neustart pausiert · ausstehende Antwort und Verbrauch prüfen.',
+      )
+    }
   }
   list(): Task[] {
     return this.db
@@ -122,6 +135,13 @@ export class Tasks {
       ...old,
       ...form,
       reviewed,
+      checkpoint:
+        old?.checkpoint &&
+        form.state === old.state &&
+        scope(old) === scope(form) &&
+        form.result === old.result
+          ? old.checkpoint
+          : undefined,
       readyForApproval: pending && old?.readyForApproval,
       question: pending ? old?.question : undefined,
       id: id ?? randomUUID(),

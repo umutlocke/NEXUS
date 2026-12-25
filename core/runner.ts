@@ -18,6 +18,9 @@ export class TaskRunner {
     private approve: (items: string[]) => boolean,
     private ready: (p: Provider) => boolean,
   ) {}
+  pause() {
+    this.controller?.abort('pause')
+  }
   stop() {
     this.controller?.abort()
   }
@@ -32,6 +35,19 @@ export class TaskRunner {
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
     if (task.usd && steps.some((s) => s.agent.provider !== 'claude'))
       throw Error('USD-Limit erfordert Kostenmeldungen von Claude für jeden Schritt.')
+    const resume = action.type === 'resume'
+    if (resume) {
+      if (
+        !task.checkpoint ||
+        task.checkpoint.active ||
+        !task.meter ||
+        task.checkpoint.plan !== action.plan
+      )
+        throw Error('Kein passender Checkpoint. Bitte neu planen.')
+      const exhausted = limit(task, task.meter)
+      if (exhausted && (task.outputs?.length ?? 0) < steps.length)
+        throw Error(exhausted + ' · Grenzen vor der Fortsetzung prüfen.')
+    }
     const questions = new Set<string>()
     for (const { agent, role } of steps) {
       const requireRight = (key: keyof Policy) => {
@@ -50,7 +66,7 @@ export class TaskRunner {
     this.controller = new AbortController()
     this.active = steps[0].agent.provider
     try {
-      await this.execute(task, steps, this.controller.signal)
+      await this.execute(task, steps, this.controller.signal, resume)
     } finally {
       this.controller = undefined
       this.active = null
@@ -58,32 +74,46 @@ export class TaskRunner {
       this.notify()
     }
   }
-  private async execute(task: Task, steps: Steps, signal: AbortSignal) {
+  private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
+    const planText = JSON.stringify(steps)
+    let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string) => {
-      task = this.db.tasks.record({ ...task, ...change }, message)
+      const state = change.state ?? task.state
+      const active = ['In Bearbeitung', 'Wartet auf Agent', 'Im Review'].includes(state)
+      const checkpoint =
+        change.readyForApproval || change.question || state === 'Abgebrochen'
+          ? undefined
+          : { plan: planText, active, inFlight }
+      task = this.db.tasks.record({ ...task, ...change, checkpoint }, message)
       this.notify()
     }
-    const meter = empty()
+    const meter = resume && task.meter ? task.meter : empty()
+    const offset = resume ? (task.outputs?.length ?? 0) : 0
+    const used = meter.ms
     const begin = performance.now()
-    const elapsed = () => (meter.ms = Math.ceil(performance.now() - begin))
-    const timeout = AbortSignal.timeout(task.seconds * 1000)
+    const elapsed = () => (meter.ms = used + Math.ceil(performance.now() - begin))
+    const timeout = AbortSignal.timeout(Math.max(0, task.seconds * 1000 - used))
     const bounded = AbortSignal.any([signal, timeout])
-    save(
-      {
-        meter,
-        state: 'In Bearbeitung',
-        accepted: false,
-        reviewed: false,
-        readyForApproval: false,
-        question: undefined,
-        result: '',
-        progress: 0,
-        outputs: [],
-      },
-      'Vom Benutzer gestartet · ' + steps.map((s) => s.agent.name).join(' → '),
-    )
+    if (resume)
+      save({ state: 'In Bearbeitung', meter }, 'Fortgesetzt · ' + offset + ' Schritte erledigt')
+    else
+      save(
+        {
+          meter,
+          state: 'In Bearbeitung',
+          accepted: false,
+          reviewed: false,
+          readyForApproval: false,
+          question: undefined,
+          result: '',
+          progress: 0,
+          outputs: [],
+        },
+        'Vom Benutzer gestartet · ' + steps.map((s) => s.agent.name).join(' → '),
+      )
     try {
       for (const [i, { agent, role, line, review }] of steps.entries()) {
+        if (i < offset) continue
         signal.throwIfAborted()
         elapsed()
         const exhausted = limit(task, meter)
@@ -124,6 +154,7 @@ export class TaskRunner {
         let u: Usage = {},
           text = ''
         meter.calls++
+        inFlight = Date.now()
         save({ meter }, 'Aufruf ' + meter.calls + ' von ' + task.calls)
         try {
           text = await this.invoke(
@@ -137,6 +168,7 @@ export class TaskRunner {
             },
           )
         } finally {
+          inFlight = undefined
           charge(meter, u)
           elapsed()
         }
@@ -171,6 +203,13 @@ export class TaskRunner {
       )
     } catch (e) {
       elapsed()
+      if (signal.reason === 'pause') {
+        save(
+          { state: 'Wartet auf Benutzer' },
+          'Pausiert · unvollständiger Schritt wird beim Fortsetzen neu angefragt.',
+        )
+        return
+      }
       if (timeout.aborted && !signal.aborted) {
         save({ state: 'Wartet auf Benutzer' }, 'Pausiert · Zeitlimit erreicht')
         return

@@ -4,7 +4,7 @@ import type { Form } from './tasks'
 export const taskAction = z.strictObject({
   id: z.uuid(),
   version: z.int().positive(),
-  type: z.enum(['start']),
+  type: z.enum(['start', 'resume']),
   plan: z.string().max(80000),
 })
 export type Action = z.infer<typeof taskAction>

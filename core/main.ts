@@ -138,6 +138,9 @@ else
       notify()
       return task
     })
+    handle('pause-task', z.uuid(), (id) => {
+      if (runner.id === id) runner.pause()
+    })
     handle('run-task', taskAction, (action) => {
       if (active()) throw Error('Auftrag läuft.')
       return runner.start(action)
@@ -177,7 +180,8 @@ else
       if (active()) {
         e.preventDefault()
         quitting = true
-        stop()
+        if (runner.active) runner.pause()
+        else stop()
       }
     })
     win.on('closed', () => {
