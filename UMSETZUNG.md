@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta D2 · Prüfschritte und Entwurfsformat
+
+Vier neue Tests prüfen die Zuordnung der Gegenprobe zu A und B, gemischte Fehler und Blockaden, identische Berichte und den vollständig bestandenen Fall. Der Einzelexport ist auf Fehler und Blockaden beschränkt. UI und Download folgen separat.
+
 ## Beta D1 · Berichte auf zwei Rechnern vergleichen
 
 Build, 108 Tests und die Windows-Probe mit `node tests/beta-ui.mjs` bestanden. Im Test ersetzte eine ungültige Datei ein zuvor gültiges Ergebnis. Der Vergleich verschwand, ohne Dateiname oder Rohdaten anzuzeigen. Identische Eingaben, Filter und Versionskonflikte wurden ebenfalls geprüft. Keine echten Nutzerberichte verfügbar.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta D2 · Prüfschritte und Entwurfsformat
+
+Der Vergleich kann einen gemeinsamen Prüfplan und pro Problem einen Markdown-Entwurf erzeugen. Eigene Beobachtungen bleiben als auszufüllende Stellen gekennzeichnet.
+
 ## Beta D1 · Berichte auf zwei Rechnern vergleichen
 
 Im Beta-Dialog lassen sich zwei Markdown-Berichte lokal vergleichen. Filter zeigen abweichende Bewertungen, Fehler und Blockaden. Der Vergleich verändert die eigene Liste nicht.
