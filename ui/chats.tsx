@@ -3,6 +3,7 @@ import { ArrowUp, Plus, Reply, Users, MessageSquare, X } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { Letter } from '../shared/chat'
 import './chats.css'
+import { Manual } from './manual'
 import { mention, route, threadRoots } from '../shared/routing'
 const labels = {
   queued: 'Wartet',
@@ -35,6 +36,9 @@ export function Chats({
   const [error, warn] = useState('')
   const [busy, lock] = useState(false)
   const [items, setItems] = useState<Letter[]>([])
+  const [manual, showManual] = useState<{ request?: Letter }>()
+  const [notice, info] = useState('')
+  const answered = new Set(items.filter((m) => m.kind === 'external').map((m) => m.reply))
   const [high, prioritize] = useState(false)
   const [chain, auto] = useState(false)
   const [maxCalls, limit] = useState(4)
@@ -71,6 +75,7 @@ export function Chats({
   }, [items.length, id, hidden])
   function open(next: string) {
     if (next !== id) setItems([])
+    info('')
     choose(next)
     focus('')
     auto(false)
@@ -195,7 +200,25 @@ export function Chats({
           </form>
         ) : (
           <>
+            {manual && (
+              <Manual
+                room={room}
+                items={items}
+                team={team}
+                request={manual.request}
+                close={(message) => {
+                  if (message) {
+                    focus('')
+                    info(message)
+                  }
+                  showManual(undefined)
+                }}
+              />
+            )}
             <div className="roomTitle">
+              <button className="manualLaunch" onClick={() => showManual({})}>
+                Freebuff · Übergabe vorbereiten
+              </button>
               <h3>{room.title}</h3>
               <div className="mentions">
                 {room.members.map((m) => (
@@ -210,6 +233,14 @@ export function Chats({
                 </button>
               )}
             </div>
+            {notice && (
+              <div className="bar manualNotice" role="status">
+                {notice}
+                <button title="Hinweis schließen" onClick={() => info('')}>
+                  <X />
+                </button>
+              </div>
+            )}
             <div className="letters">
               {!items.length && (
                 <p>
@@ -248,6 +279,11 @@ export function Chats({
                   )}
                   {m.kind === 'handoff' && <small className="route">Automatische Übergabe</small>}
                   <p>{m.body}</p>
+                  {m.kind === 'manual' && !answered.has(m.id) && (
+                    <button className="manualReply" onClick={() => showManual({ request: m })}>
+                      Antwort einfügen
+                    </button>
+                  )}
                   {m.sender !== 'user' && room.members.length > 1 && (
                     <div className="mentions">
                       {room.members

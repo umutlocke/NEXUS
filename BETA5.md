@@ -1,6 +1,6 @@
 # Beta 5 · Gemeinsame Skills und automatische Modellwahl
 
-Planungsstand nach Beta 4 (`ae5d5e9`). Dieser Arbeitsplan beschreibt die nächste Umsetzung. Die installierbare App ist weiterhin Beta 4.
+G2a ist im Entwicklungsstand umgesetzt und unter Windows mit Testdaten geprüft. Die übrigen Teilphasen sind geplant. Die installierbare App ist weiterhin Beta 4.
 
 ## Ziel für beide Entwickler
 
@@ -27,7 +27,7 @@ Einmal angelegte Skills sollen allen Agenten unabhängig von Anbieter, Modell un
 
 ### G2a · Manuelle Übergabe an Freebuff
 
-Für Beta 5 ist folgender Ablauf vereinbart. NEXUS bereitet den Text vor. Die Bedienung der offiziellen Freebuff-CLI bleibt beim Benutzer.
+Im Entwicklungsstand unter **Chats** einen Raum wählen und **Freebuff · Übergabe vorbereiten** öffnen. NEXUS bereitet den Text vor. Die Bedienung der offiziellen Freebuff-CLI bleibt beim Benutzer. Bis G1 stehen drei feste Anleitungen und ein Freitextfeld bereit. Als Rolle wird nur der Positionsname übernommen.
 
 1. Im Chat **Übergabe vorbereiten** wählen. NEXUS erstellt einen bearbeitbaren Entwurf aus dem Arbeitsziel, ausgewählten Nachrichten, der gewünschten Rolle und den ausdrücklich ausgewählten Skill-Anleitungen. Der vollständige Verlauf wird nicht automatisch übernommen.
 2. In der Vorschau sensible Angaben entfernen und mit **Auftrag kopieren** genau den sichtbaren Text in die Zwischenablage legen. Abbrechen lässt die Zwischenablage unverändert.

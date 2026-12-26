@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
+
+Unter Windows bestanden der neue Electron-Test mit zwei Räumen und Neustart sowie der bestehende Chat-Test. Geprüft wurden Abbruch, Auswahl, bearbeitete Vorschau, leere Antwort, Zuordnung und Speicherung ohne Zustellung. Die echte Systemzwischenablage, Freebuff-Sitzung und macOS wurden in G2a nicht live geprüft.
+
 ## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
 
 Manuelle Einträge verwenden die vorhandenen Nachrichten und Threads ohne Empfänger. Eine Transaktion prüft den offenen Auftrag und seinen Raum. Typprüfung und beide neuen Tests bestanden. Die Oberfläche folgt.

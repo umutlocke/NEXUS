@@ -1,0 +1,86 @@
+.manual {
+  width: min(650px, 92vw);
+  max-height: 86vh;
+  color: var(--ink);
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.manual::backdrop {
+  background: #0009;
+}
+.manual h2 {
+  margin: 10px 0 16px;
+  font-size: 21px;
+}
+.manual label:not(.manualChoice),
+.manual small,
+.manual p {
+  display: block;
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.manual small,
+.manual p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.manual textarea,
+.manual select,
+.manual fieldset {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 12px;
+  border-radius: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+.manual textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.manualChoice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+  padding: 5px;
+}
+.manualChoice:hover {
+  background: var(--wash);
+}
+.manualList,
+.manual details p {
+  max-height: 138px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.manual .primary {
+  margin-left: auto;
+}
+.manual summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.manualNotice {
+  color: var(--green);
+  font-size: 12px;
+  padding: 6px 0;
+}
+.roomTitle .manualLaunch {
+  float: right;
+  margin: 0 0 5px 8px;
+  color: var(--accent);
+  background: var(--wash);
+}
+.letter .manualReply {
+  color: var(--accent);
+  background: var(--wash);
+}

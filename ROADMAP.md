@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
+
+G2a ist im Entwicklungsstand unter Windows geprüft. G1, zusätzliche Anbieter, Modellwahl und die Beta-5-Paketprüfung bleiben offen. Freebuff bleibt außerhalb der automatischen Modellwahl.
+
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
 G2a ergänzt die manuelle Übergabe an Freebuff mit Textvorschau und Rückgabe in den ursprünglichen Chat. Die automatische Modellwahl in G3 berücksichtigt Freebuff nicht.

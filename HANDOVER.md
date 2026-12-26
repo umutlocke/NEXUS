@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
+
+Auf b3c35d1 aufgebaut. Die Anleitung steht in README.md. G1 sollte die drei festen Anleitungen in ui/manual.tsx durch den gemeinsamen Katalog ersetzen. Der Desktop-Test simuliert die Zwischenablage. Freebuff wurde weder installiert noch aufgerufen.
+
 ## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
 
 Auf 3c9f69c aufgesetzt. G2a wird auf Wunsch vor G1 umgesetzt. Zwei Tests für getrennte Räume und ungültige Daten bestanden. Als Nächstes Auswahl, Vorschau und Rückgabe in der Chatansicht ergänzen.

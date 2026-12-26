@@ -10,6 +10,16 @@ Multi-Agent Operating Workspace
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
+## Freebuff manuell verwenden (Entwicklungsstand G2a)
+
+1. Im Projektordner `npm.cmd start` unter Windows oder `npm start` unter macOS ausführen. Die Beta-4-Pakete enthalten diese Funktion noch nicht.
+2. Unter **Chats** einen Raum öffnen. **Freebuff · Übergabe vorbereiten** wählen und das Ziel eintragen. Bei Bedarf Rolle, Anleitungen und einzelne Nachrichten auswählen. Die Vorschau enthält den vollständigen Text ausgewählter Nachrichten. Vertrauliches vor dem Kopieren entfernen.
+3. **Auftrag kopieren** speichert die bearbeitete Vorschau im lokalen Chat und schreibt sie in die Systemzwischenablage. Beides kann sensible Daten enthalten. Bei einem Kopierfehler den gespeicherten Beitrag selbst kopieren.
+4. Bei separat installierter Freebuff-CLI über **Terminal → Neues Terminal** den Projektordner prüfen, `freebuff` selbst starten, Text einfügen, absenden und die Sitzung begleiten. Die CLI hat eigene Zugriffsrechte. Ohne Installation bleibt der Auftrag lokal verfügbar.
+5. Die Antwort kopieren und über **Zum Chat** zurückkehren. Direkt beim Auftrag **Antwort einfügen** wählen, mit Strg+V oder ⌘V einfügen, prüfen und **Antwort übernehmen** wählen. Über **Antworten** kann der Beitrag später bewusst als Zitat mitgesendet werden.
+
+[Grenzen und Abnahme](BETA5.md) · Der lokale Oberflächentest `node tests/manual-ui.mjs` läuft nach dem Build mit einer simulierten Zwischenablage.
+
 ## Dashboard
 
 Über die Seitenleiste **Dashboard** öffnen. Die fünf Zahlen filtern die Karten. **Entscheidungen** zeigt alle Karten, die auf dich warten, einschließlich Rückfragen und Pausen. Ein Klick öffnet die aktuelle Karte im Board. Der Systemstatus zeigt die letzte CLI-Prüfung. Bei Bedarf oben **Verbindungen prüfen** wählen.

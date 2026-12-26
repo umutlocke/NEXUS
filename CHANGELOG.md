@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
+
+Manuelle Übergabe unter Chats mit Ziel, optionalem Positionsnamen, ausgewählten Nachrichten, drei Anleitungen und Freitext. Antwort am ursprünglichen Auftrag einfügen und bestätigen. Die Beta-4-Pakete bleiben unverändert.
+
 ## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
 
 Manuelle Freebuff-Beiträge lassen sich mit einem Ursprungsauftrag verbinden. Noch keine Schaltfläche in der App.
