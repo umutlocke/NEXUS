@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G · Planung für Beta 5
+
+[Beta 5](BETA5.md) ist für die nächste Umsetzung vorgemerkt. G1 führt gemeinsame Skills ein. G2 erweitert die Anbieter und Modelle, zunächst um Ollama. G3 wählt Modell und Denkstufe pro Arbeitsschritt und berücksichtigt Vorschläge der Agenten. G4 prüft den Umstieg und die Pakete.
+
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
 Die technische Abnahme von Beta 4 ist abgeschlossen. Offen bleiben die beiden unabhängigen Praxisberichte, die Live-Abnahme unter macOS und die Signierung für die Verteilung einschließlich Apple-Notarisierung. Bei neuen Fehlerberichten zuerst reproduzierbare Probleme prüfen.

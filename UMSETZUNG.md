@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G · Planung für Beta 5
+
+Planungsstand nach Beta 4. Bestehende Profilwahl, Aufgabenplaner und Anbieterübergabe geprüft. Offizielle Schnittstellen für Ollama und die Nutzungsbedingungen von Freebuff abgeglichen. Der [Arbeitsplan](BETA5.md) enthält Abnahmekriterien für jede Teilphase. Keine Änderung der laufenden App, keine Installation und keine Modellanfrage. Als Nächstes den gemeinsamen Skill-Katalog mit Tests umsetzen.
+
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
 Lokal bestanden Build und 131 Tests in 21 Dateien. Unter Windows bestanden außerdem alle fünf bisherigen Desktop-Abläufe, der neue Dashboard-Test, der Pakettest und der Profilwechsel. Der [GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) prüfte am Paketstand 17fbcd7 jeweils 130 Tests, Lasttest, lokale Beta-Abläufe, Installation bzw. DMG, Neustart, Profilaustausch und Dashboard auf Windows x64, macOS arm64 und macOS x64. Der zusätzliche lokale Test prüft die Auswahl der stärksten Verbindungen. Keine Modellaufrufe. Die Prüfung umfasst keine Freigabe zur öffentlichen Verteilung.

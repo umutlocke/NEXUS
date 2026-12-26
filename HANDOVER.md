@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G · Planung für Beta 5
+
+Ausgangspunkt ae5d5e9. [Arbeitsplan für Beta 5](BETA5.md). Mit G1 beginnen. Im vorhandenen Aufgabenplaner werden Profile anhand von Schlüsselwörtern ausgewählt. Die Modellkennung ist bisher an das Profil gebunden. Für G2 und G3 Anbieterfähigkeiten getrennt von Rolle, Skill und Modellwahl behandeln. Die Angaben zu Freebuff wurden nach Prüfung der Anbieterbedingungen aktualisiert.
+
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
 Ausgangspunkt 1b695a1. Die [Anleitung für zwei Rechner](BETA.md) enthält den Dashboard-Test. Alle drei Pakete stammen aus [Lauf 51869514959](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) zum Stand 17fbcd7. Seitdem kamen ein zusätzlicher Test und Dokumentation hinzu.
@@ -281,7 +285,7 @@ Einstieg über ui/chats.tsx und core/chat.ts. Neue Räume hängen an Profil-IDs 
 
 ## Freebuff
 
-Die [offizielle Beschreibung](https://freebuff.com/perspectives/blog/solution-recommendation/opencode-is-free-to-install-not-to-run-freebuff-is-the-free-coding-agent-with-no) beschreibt eine interaktive CLI. Bei vorhandener Installation in NEXUS **Terminal → Neues Terminal** wählen und `freebuff` im gewünschten Projektordner starten. Auf diesem Entwicklungsrechner war der Befehl im PATH nicht verfügbar. Keine Installation oder Anmeldung vorgenommen. Freebuff läuft mit Benutzerrechten außerhalb der NEXUS-Profilregeln. Vor der Nutzung mit privaten Daten die Anbieterbedingungen prüfen. Für automatische Zustellung fehlt ein unterstützter nichtinteraktiver Aufruf. Keine Auswertung von Terminalbildschirmen als Nachrichtenprotokoll.
+Bei vorhandener Installation in NEXUS **Terminal → Neues Terminal** wählen und `freebuff` im gewünschten Projektordner selbst starten und begleiten. Freebuff läuft mit Benutzerrechten außerhalb der NEXUS-Profilregeln. Die [Nutzungsbedingungen](https://freebuff.com/terms-of-service) schließen automatisierte Bedienung durch externe Agenten aus. Freebuff ist daher aus der automatischen Modellwahl ausgeschlossen.
 
 ## 4a · Lokale Zustellung
 

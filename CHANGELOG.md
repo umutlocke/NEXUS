@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G · Planung für Beta 5
+
+[Plan für Beta 5](BETA5.md) mit gemeinsamem Skill-Katalog, zusätzlichen Anbietern und automatischer Modellwahl ergänzt. Nur Dokumentation. Beta 4 bleibt die aktuelle geprüfte Version.
+
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
 [Beta 4 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51869514959). Das Dashboard zeigt Aufgaben, offene Entscheidungen, verfügbare Messwerte, aktive Profile, Anbieterstatus, aktuelle Chats und eine Graphvorschau. Alle drei Paketprüfungen bestanden. Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung. [Anleitung und Grenzen](BETA.md).
