@@ -18,6 +18,15 @@ ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öf
 
 Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 2](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) separat dokumentiert.
 
+## Dashboard gemeinsam prüfen
+
+Ab Beta 4 lässt sich die Übersicht ohne Modellaufrufe prüfen. Die folgenden Schritte ergänzen die elf Punkte der Testliste. Haltet Abweichungen separat fest.
+
+1. Im Board eine künstliche Aufgabe mit dem Status **Blockiert** anlegen. Unter **Dashboard → Blockiert** muss sie erscheinen. Karte dort öffnen und auf **Wartet auf Benutzer** umstellen, dann speichern. Im Dashboard muss sie jetzt unter **Entscheidungen** erscheinen.
+2. Unter **Systemstatus** die Zahl der aktiven Profile mit der Agentenverwaltung vergleichen. Ohne bisherige Aufgabenläufe sollten keine Messwerte erscheinen. Beträge mit dem Zusatz **teilweise** umfassen nur die verfügbaren Messungen.
+3. Gibt es Chataktivität aus den letzten 24 Stunden, einen angezeigten Raum öffnen und den Titel prüfen. Unter **Zum Graph** den vollständigen Graphen öffnen. Die Vorschau im Dashboard ist auf drei Paare beschränkt. Ein leeres Profil zeigt keine Beispielverbindungen.
+4. App neu starten und den Status der Testkarte erneut kontrollieren. Die Anzeige bezieht sich auf das lokale Profil. Die Zahlen auf den beiden Rechnern dürfen abweichen.
+
 ## Den Austausch ohne eigene Profildaten ausprobieren
 
 Ladet die [Beispieldatei mit Atlas und Nova](tests/fixtures/beta/Beispiel-Profile.json) über **Download raw file** als JSON herunter. Beide Profile enthalten künstliche Rollenhinweise. Die Datei enthält keine Modellvorgabe.

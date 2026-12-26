@@ -16,6 +16,8 @@ Multi-Agent Operating Workspace
 
 **Verbrauch** summiert je Karte den letzten gespeicherten Aufgabenlauf. Direkte Aufträge, Reviews außerhalb des Boards und Chats fehlen in dieser Summe. Teilweise bekannte Beträge und fehlende Messungen sind gekennzeichnet. Die Anzeige dient der Orientierung und ersetzt keine Abrechnung.
 
+**Chats** listet bis zu vier zuletzt aktive Räume der letzten 24 Stunden. Ein Klick öffnet den gewählten Raum. Fehlgeschlagene oder unterbrochene Zustellungen zählen je Empfänger. Der **Chatgraph** verbindet die drei häufigsten Paare anhand bestätigter Zustellungen und Antworten. Er aktualisiert sich bei Änderungen und minütlich, solange das Dashboard sichtbar ist.
+
 ## Positionen und Rechte festlegen
 
 Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 bearbeitbare Vorlagen zur Auswahl. Alle vier Rechte beginnen mit **Vorher fragen**. Bei der Zuordnung zu einem Profil zeigt NEXUS die lokal geltenden Rechte an.

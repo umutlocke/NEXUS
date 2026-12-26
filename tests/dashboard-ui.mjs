@@ -1,4 +1,5 @@
 import { _electron } from 'playwright'
+import { randomUUID } from 'node:crypto'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -40,6 +41,19 @@ db.tasks.record(
   { ...t, readyForApproval: true, meter: { calls: 2, ms: 2860, tokens: 3840 } },
   'Fertig',
 )
+const [atlas, nova] = db.team.list().agents
+const room = db.bus.create('Projektplanung', [atlas, nova])
+db.bus.create('Weiterer Chat', [atlas])
+const task = randomUUID()
+db.bus.post({
+  room,
+  id: task,
+  targets: [atlas.id],
+  body: 'Interner Beispieltext',
+  priority: 'normal',
+})
+db.bus.complete(db.bus.claim(task), atlas, 'Weitergeben', [nova.id])
+db.bus.complete(db.bus.claim(task), nova, 'Test abgeschlossen')
 db.close()
 const executablePath = process.argv[2] ? resolve(process.argv[2]) : undefined
 const app = await _electron.launch({
@@ -74,9 +88,20 @@ try {
     '3.840',
     'Unbekannt',
   ])
-  if (process.env.DASH_PREVIEW) await page.screenshot({ path: process.env.DASH_PREVIEW })
+  await dash.getByText('3 Nachrichten · 0 Zustellprobleme').waitFor()
+  assert.equal(await dash.locator('.dashMap line').count(), 3)
+  assert.equal(await dash.getByText('Interner Beispieltext').count(), 0)
+  if (process.env.DASH_PREVIEW)
+    await page.screenshot({ path: process.env.DASH_PREVIEW, scale: 'css' })
+  await dash.getByText('Projektplanung').click()
+  await page.locator('.roomTitle h3').filter({ hasText: 'Projektplanung' }).waitFor()
+  await page.getByText('Interner Beispieltext', { exact: true }).waitFor()
+  await click('Dashboard')
   await dash.getByRole('button', { name: /Entscheidungen/ }).click()
-  assert.equal(await dash.locator('.dashTask').count(), 1)
+  assert.equal(
+    await dash.getByRole('group', { name: 'Aufgabenliste' }).locator('.dashTask').count(),
+    1,
+  )
   await dash.getByText('Dokumentation prüfen').click()
   const title = page.getByLabel('Titel', { exact: true })
   await page.getByRole('heading', { name: 'Aufgabe bearbeiten' }).waitFor()
@@ -94,6 +119,8 @@ try {
   await page.waitForFunction(() => window.innerWidth <= 930)
   assert.ok(await dash.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   if (process.env.DASH_SMALL) await page.screenshot({ path: process.env.DASH_SMALL })
+  await click('Zum Graph')
+  await page.locator('.network').waitFor()
   await click('Neuer Auftrag')
   assert.equal(await draft.inputValue(), 'Angefangener Entwurf')
   assert.deepEqual(await page.evaluate(async () => (await window.nexus.snapshot()).runs), [])

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F2 · Aktuelle Chats und Graphvorschau
+
+Windows-Desktop-Test mit künstlichen Daten bestanden. Das sichtbare Dashboard aktualisiert sich bei Änderungen und minütlich. Der Zeitfilter bezieht sich auf den Nachrichtenzeitpunkt. Gezeigt werden maximal vier Räume und die drei häufigsten Paare. Die Auswahl der Räume und das Öffnen des Graphen lösen keine Modellanfrage aus. Paketprüfung folgt.
+
 ## Beta F2 · Chataktivität der letzten 24 Stunden
 
 Sieben Dashboard-Tests bestanden. Zeitgrenze, Mehrfachempfänger, ausgefallene Zustellung, Pause und erfolgreiche Übergabe sind geprüft. Im lokalen Lasttest mit 2.000 Notizen und 1.000 Karten dauerte das Auslesen des Dashboards 5 ms. Der Messwert gilt für diesen Durchlauf ohne Chatverlauf.

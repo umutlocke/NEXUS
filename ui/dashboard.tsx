@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import {
   Activity,
+  MessageSquare,
+  Network,
   ArrowUpRight,
   CheckCheck,
   CircleAlert,
@@ -76,12 +78,73 @@ function Consumption({ usage: u }: { usage: Summary['usage'] }) {
   )
 }
 
+function Preview({ links, data }: { links: Summary['activity']['links']; data: Snapshot }) {
+  if (!links.length) return <p>Keine bestätigten Verbindungen in den letzten 24 Stunden.</p>
+  const ids = [...new Set(links.flatMap((link) => [link.a, link.b]))]
+  const points = ids.map((id, i) => {
+    const angle = (2 * Math.PI * i) / ids.length - (ids.length === 3 ? Math.PI / 2 : 0)
+    const name =
+      id === 'user' ? 'Du' : (data.team.agents.find((a) => a.id === id)?.name ?? 'Profil')
+    return { id, name, x: 180 + 118 * Math.cos(angle), y: 85 + 44 * Math.sin(angle) }
+  })
+  const paths = links.map(({ a, b, weight }) => {
+    const from = points[ids.indexOf(a)],
+      to = points[ids.indexOf(b)]
+    return { from, to, weight, label: from.name + ' ↔ ' + to.name + ' · ' + format(weight) }
+  })
+  return (
+    <svg
+      className="dashMap"
+      role="img"
+      aria-label={'Chatverbindungen · ' + paths.map((p) => p.label).join(', ')}
+      viewBox="0 0 360 172"
+    >
+      {paths.map(({ from, to, weight, label }) => (
+        <line
+          key={from.id + to.id}
+          x1={from.x}
+          x2={to.x}
+          y1={from.y}
+          y2={to.y}
+          stroke="var(--accent)"
+          strokeOpacity=".64"
+          strokeWidth={Math.min(7, 1 + Math.sqrt(weight))}
+        >
+          <title>{label}</title>
+        </line>
+      ))}
+      {points.map(({ id, name, x, y }) => {
+        const color = id === 'user' ? 'var(--green)' : 'var(--accent)'
+        const chars = Array.from(name)
+        const offset = y < 65 ? -22 : 30
+        return (
+          <g key={id} transform={'translate(' + x + ' ' + y + ')'}>
+            <title>{name}</title>
+            <circle r="19" fill={color} fillOpacity=".12" />
+            <circle r="13" fill="var(--panel)" stroke={color} strokeWidth="2" />
+            <text y="4" fill={color}>
+              {chars[0]?.toUpperCase()}
+            </text>
+            <text y={offset} fill="var(--ink)">
+              {chars.length > 12 ? chars.slice(0, 11).join('') + '…' : name}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 export function Dashboard({ data, visit, manage }: Props) {
   const [summary, set] = useState<Summary>()
   const [filter, pick] = useState<Group>('Alle')
   const [count, more] = useState(6)
   const [retry, refresh] = useState(0)
   const [failed, fail] = useState(false)
+  useEffect(() => {
+    const timer = window.setInterval(() => refresh((n) => n + 1), 60000)
+    return () => window.clearInterval(timer)
+  }, [])
   useEffect(() => {
     let valid = true
     window.nexus
@@ -107,7 +170,7 @@ export function Dashboard({ data, visit, manage }: Props) {
       </div>
     )
   if (!summary) return <p>Dashboard wird geladen …</p>
-  const { cards, usage } = summary
+  const { cards, usage, activity } = summary
   const filterCards = (target: Group) =>
     target === 'Alle' ? cards : cards.filter((c) => group(c) === target)
   const visible = filterCards(filter)
@@ -144,7 +207,7 @@ export function Dashboard({ data, visit, manage }: Props) {
       </div>
       <div className="dashGrid">
         <div className="dashStack">
-          <div className="dashPanel">
+          <div className="dashPanel" role="group" aria-label="Aufgabenliste">
             <h3>
               {filter === 'Alle' ? 'Zuletzt geändert' : filter}
               <button onClick={() => visit('board')}>
@@ -177,6 +240,33 @@ export function Dashboard({ data, visit, manage }: Props) {
               </button>
             )}
           </div>
+          <div className="dashPanel">
+            <h3>
+              <MessageSquare />
+              Chats · 24 Stunden
+              <button onClick={() => visit('chats')}>
+                Alle Chats <ArrowUpRight />
+              </button>
+            </h3>
+            <p>
+              {format(activity.messages)} {activity.messages === 1 ? 'Nachricht' : 'Nachrichten'} ·{' '}
+              {format(activity.issues)}{' '}
+              {activity.issues === 1 ? 'Zustellproblem' : 'Zustellprobleme'}
+            </p>
+            {activity.rooms.map((room) => (
+              <button key={room.id} className="dashTask" onClick={() => visit('chats', room.id)}>
+                <span className={'dashMark ' + (room.issues ? 'mark3' : 'mark1')} />
+                <span>
+                  <b>{room.title}</b>
+                  <small>
+                    {room.count} {room.count === 1 ? 'Nachricht' : 'Nachrichten'}
+                    {room.issues ? ' · Zustellprobleme (' + room.issues + ')' : ''}
+                  </small>
+                </span>
+                <time>{timestamp(room.latest)}</time>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="dashStack">
           <div className="dashPanel">
@@ -192,10 +282,26 @@ export function Dashboard({ data, visit, manage }: Props) {
             ))}
             <button className="dashTeam" onClick={manage}>
               <Users />
-              {active.length} aktive Profile · {active.filter((a) => a.position).length} mit
-              Position
+              {active.length} {active.length === 1 ? 'aktives Profil' : 'aktive Profile'} ·{' '}
+              {active.filter((a) => a.position).length} mit Position
               <ArrowUpRight />
             </button>
+          </div>
+          <div className="dashPanel">
+            <h3>
+              <Network />
+              Chatgraph
+              <button onClick={() => visit('graph')}>
+                Zum Graph <ArrowUpRight />
+              </button>
+            </h3>
+            <Preview links={activity.links} data={data} />
+            {!!activity.links.length && (
+              <p>
+                Die stärksten Verbindungen der letzten 24 Stunden (maximal drei). Dickere Linien
+                zeigen mehr bestätigte Kontakte.
+              </p>
+            )}
           </div>
           <Consumption usage={usage} />
         </div>

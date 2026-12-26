@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F2 · Aktuelle Chats und Graphvorschau
+
+Auf af28108 aufgebaut. Die ursprüngliche Zählung erfasste auch eine gleich gestaltete Chatzeile. Der Test beschränkt sie jetzt auf die beschriftete Aufgabenliste. Die Wiederholung prüfte drei Nachrichten, drei Verbindungen, Raumwechsel, Filter, Aufgabenwechsel und Graphaufruf. Für F3 das entpackte Programm von Beta 3 vor dem Neubau separat bereithalten.
+
 ## Beta F2 · Chataktivität der letzten 24 Stunden
 
 Auf 75a6be1 aufgebaut. Die Auswertung zählt jede Nachricht einmal und fehlgeschlagene oder unterbrochene Zustellungen pro Empfänger. Die drei stärksten Verbindungspaare und bis zu vier aktuelle Räume gehen an die Übersicht. Als Nächstes Vorschau und Sprung zum Originalchat prüfen.

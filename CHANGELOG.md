@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F2 · Aktuelle Chats und Graphvorschau
+
+Dashboard um Chataktivität, Zustellprobleme und einen kompakten Graphen für 24 Stunden ergänzt. Sprünge zu Raum und Graph unter Windows geprüft. Die Übersicht enthält keine Nachrichtentexte.
+
 ## Beta F2 · Chataktivität der letzten 24 Stunden
 
 Die lokale Auswertung ermittelt Nachrichten, Zustellprobleme und bestätigte Chatverbindungen für die letzten 24 Stunden. Zeitgrenze und Lasttest bestanden. Die grafische Anzeige folgt.

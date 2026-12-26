@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta F2 · Aktuelle Chats und Graphvorschau
+
+F2 ist lokal geprüft. F3 liefert Beta 4 mit dem erweiterten Desktop-Test für alle drei Paketvarianten und prüft das Windows-Profil aus Beta 3.
+
 ## Beta F1 · Dashboard und Aufgabenwechsel
 
 F1 ist unter Windows geprüft. F2 ergänzt die aktuelle Kommunikation und den Sprung zum Chat und zum vollständigen Graphen.
