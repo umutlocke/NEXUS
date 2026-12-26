@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F2 · Chataktivität der letzten 24 Stunden
+
+Sieben Dashboard-Tests bestanden. Zeitgrenze, Mehrfachempfänger, ausgefallene Zustellung, Pause und erfolgreiche Übergabe sind geprüft. Im lokalen Lasttest mit 2.000 Notizen und 1.000 Karten dauerte das Auslesen des Dashboards 5 ms. Der Messwert gilt für diesen Durchlauf ohne Chatverlauf.
+
 ## Beta F1 · Dashboard und Aufgabenwechsel
 
 Ein gemeinsamer Navigationszustand verhindert, dass sich Dashboard und andere Ansichten überlagern. Im Board öffnet das Ziel einmalig nach dem Laden. Systemstatus, aktive Profile, Teilmessungen und Filter wurden in Electron geprüft, auch im hellen Modus bei 930 × 660. Kein Modellaufruf. Die Chatdaten folgen in F2.

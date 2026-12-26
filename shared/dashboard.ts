@@ -3,7 +3,15 @@ import type { Task } from './tasks'
 export type Card = Pick<Task, 'id' | 'title' | 'state' | 'updated' | 'progress' | 'priority'> & {
   action?: 'Freigabe' | 'Rückfrage' | 'Pausiert'
 }
+export type Connection = { a: string; b: string; weight: number }
+export type Activity = {
+  messages: number
+  issues: number
+  rooms: { id: string; title: string; latest: number; count: number; issues: number }[]
+  links: Connection[]
+}
 export type Dashboard = {
+  activity: Activity
   cards: Card[]
   usage: {
     plans: number

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Dashboard, Card } from '../shared/dashboard'
+import type { Dashboard, Card, Activity } from '../shared/dashboard'
 import type { Meter } from '../shared/tasks'
 
 // One current reading per card. Events contain cumulative copies of the same counters.
@@ -34,5 +34,42 @@ export function dashboard(db: DatabaseSync): Dashboard {
     }
     return (action ? { ...card, action } : card) as Card
   })
-  return { cards, usage }
+  return { cards, usage, activity: activity(db, Date.now()) }
+}
+
+// Count letters before joining recipients so a group post is still one message.
+function activity(db: DatabaseSync, now: number): Activity {
+  const start = now - 24 * 60 * 60 * 1000
+  const rooms = db
+    .prepare(
+      `
+    SELECT r.id,r.title,MAX(l.created) latest,COUNT(*) count,
+      SUM((SELECT COUNT(*) FROM deliveries d WHERE d.message=l.id AND d.state IN ('failed','paused'))) issues
+    FROM letters l JOIN rooms r ON r.id=l.room
+    WHERE l.created>? AND l.created<=?
+    GROUP BY l.room ORDER BY latest DESC, r.id`,
+    )
+    .all(start, now) as Activity['rooms']
+
+  // Same relations as the full chat graph, restricted to completed deliveries and final answers.
+  const links = db
+    .prepare(
+      `
+    WITH pairs AS (
+      SELECT l.sender src, d.target dst FROM letters l
+      JOIN deliveries d ON d.message=l.id
+      WHERE d.state='done' AND l.created>:start AND l.created<=:end
+      UNION ALL
+      SELECT sender,'user' FROM letters WHERE kind='answer' AND created>:start AND created<=:end
+    )
+    SELECT min(src,dst) a,max(src,dst) b,count(*) weight
+    FROM pairs WHERE src<>dst GROUP BY a,b ORDER BY weight DESC,a,b LIMIT 3`,
+    )
+    .all({ ':start': start, ':end': now }) as Activity['links']
+  return {
+    rooms: rooms.slice(0, 4),
+    links,
+    messages: rooms.reduce((sum, r) => sum + r.count, 0),
+    issues: rooms.reduce((sum, r) => sum + r.issues, 0),
+  }
 }

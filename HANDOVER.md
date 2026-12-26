@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F2 · Chataktivität der letzten 24 Stunden
+
+Auf 75a6be1 aufgebaut. Die Auswertung zählt jede Nachricht einmal und fehlgeschlagene oder unterbrochene Zustellungen pro Empfänger. Die drei stärksten Verbindungspaare und bis zu vier aktuelle Räume gehen an die Übersicht. Als Nächstes Vorschau und Sprung zum Originalchat prüfen.
+
 ## Beta F1 · Dashboard und Aufgabenwechsel
 
 Auf 2d6dc65 aufgebaut. Der erste Desktop-Test las den Titel des noch geschlossenen Dialogs. Der Test wartet nun auf das sichtbare Bearbeitungsfenster. Danach bestanden Filter, Übergang zur richtigen Karte, Live-Änderung und Entwurfserhalt unter Windows. Ausführen mit `node tests/dashboard-ui.mjs` nach dem Build.

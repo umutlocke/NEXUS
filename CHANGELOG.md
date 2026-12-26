@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F2 · Chataktivität der letzten 24 Stunden
+
+Die lokale Auswertung ermittelt Nachrichten, Zustellprobleme und bestätigte Chatverbindungen für die letzten 24 Stunden. Zeitgrenze und Lasttest bestanden. Die grafische Anzeige folgt.
+
 ## Beta F1 · Dashboard und Aufgabenwechsel
 
 Dashboard mit fünf Aufgabenfiltern, direkten Kartenlinks, Anbieterstatus, aktiven Profilen und Messwerten. Windows-Desktop-Test bestanden. Die Summen sind auf die letzten gespeicherten Aufgabenläufe beschränkt.

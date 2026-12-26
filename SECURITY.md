@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta F2 · Chataktivität der letzten 24 Stunden
+
+Der Dashboard-Abruf enthält zusätzlich Raumtitel, IDs, Zähler und Zeitpunkte. Verbindungen enthalten Teilnehmer-IDs und Häufigkeiten. Nachrichtentexte, Fehlermeldungen, Anhänge und Rollenhinweise werden nicht abgefragt. Es erfolgt keine Zustellung.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 Der parameterlose IPC-Aufruf `dashboard` liest lokale Daten. Die Projektion enthält Karten-ID, Titel, Status, Priorität, Fortschritt, Änderungszeit und gegebenenfalls den Entscheidungstyp. Beschreibungen, Antworten, Fragen, Pläne und Ereignistexte bleiben aus der Antwort ausgeschlossen. Messwerte kommen nur als Summen und Verfügbarkeitsangaben zurück.
