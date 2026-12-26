@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F1 · Datenbasis für das Dashboard
+
+Auf 1b695a1 aufgebaut. Die neue Leseoperation ändert weder Tabellen noch bestehende Aufträge. Vier Tests für Status, Entscheidungen, Datenumfang und Zähler bestanden. Als Nächstes das Dashboard bei Bedarf in der Seitenleiste öffnen und direkt zur passenden Aufgabe springen.
+
 ## Beta E3 · Interne Beta 0.9.0-beta.3
 
 Ausgangspunkt 46e1b70. Für beide Entwickler stehen die [Beta-Anleitung](BETA.md) und die [Beispieldatei](tests/fixtures/beta/Beispiel-Profile.json) bereit. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) verwendet f537b07. Danach änderten sich nur Beispiele, Tests und Dokumentation.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta F1 · Datenbasis für das Dashboard
+
+Der parameterlose IPC-Aufruf `dashboard` liest lokale Daten. Die Projektion enthält Karten-ID, Titel, Status, Priorität, Fortschritt, Änderungszeit und gegebenenfalls den Entscheidungstyp. Beschreibungen, Antworten, Fragen, Pläne und Ereignistexte bleiben aus der Antwort ausgeschlossen. Messwerte kommen nur als Summen und Verfügbarkeitsangaben zurück.
+
 ## Beta E2 · Vorlagen und Aufgabenbeschreibung
 
 Der bestehende Positionsaufruf akzeptiert zusätzlich bis zu 600 Zeichen Beschreibung. Das Feld ist lokal und wird weder automatisch Teil eines Auftrags noch einer Profildatei. Alle Vorlagen beginnen bei viermal „Vorher fragen“.

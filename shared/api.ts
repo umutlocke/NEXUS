@@ -166,6 +166,7 @@ export interface Bridge {
   notes(input: { query?: string; archived?: boolean }): Promise<Index[]>
   readNote(input: { id: string; version?: number }): Promise<Note>
   editNote(input: Edit): Promise<Note | null>
+  dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>

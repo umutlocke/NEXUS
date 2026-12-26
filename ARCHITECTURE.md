@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta F1 · Datenbasis für das Dashboard
+
+SQLite projiziert nur die benötigten Felder aus den aktuellen Karten. Pro Karte zählt der letzte gespeicherte Planlauf. Ereignisse enthalten kumulierte Zwischenstände und dürfen nicht addiert werden. Laufende Aufrufe liefern bis zum Abschluss keine vollständigen Token- und Kostensummen.
+
 ## Beta E2 · Vorlagen und Aufgabenbeschreibung
 
 Die Tabelle position_briefs ergänzt vorhandene Positionen über deren ID. Ein SQLite-Savepoint hält Änderungen an beiden Tabellen zusammen. Weglassen der Beschreibung lässt vorhandenen Text bestehen, eine leere Eingabe entfernt ihn. Die Beschreibung dient der Orientierung bei der Besetzung.

@@ -7,6 +7,7 @@ import { MessageBus } from './bus'
 import { Tasks } from './tasks'
 
 import { collect } from './graph'
+import { dashboard } from './dashboard'
 import { Memory } from './memory'
 export class History {
   private db: DatabaseSync
@@ -117,6 +118,9 @@ export class History {
   }
   beginReview(id: string) {
     this.db.prepare('INSERT INTO review_starts VALUES(?,?)').run(id, Date.now())
+  }
+  dashboard() {
+    return dashboard(this.db)
   }
   graph() {
     return collect(this.db, this)

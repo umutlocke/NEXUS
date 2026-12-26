@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F1 · Datenbasis für das Dashboard
+
+Die lokale Übersicht kann Aufgaben, ausstehende Entscheidungen und verfügbare Messwerte abrufen. Vier Tests bestanden. Die Oberfläche folgt im nächsten Schritt.
+
 ## Beta E3 · Interne Beta 0.9.0-beta.3
 
 [Interne Beta 3 für Windows x64 und beide Mac-Architekturen](https://github.com/umutlocke/NEXUS/actions/runs/51866820981). Neu sind der lokale Profilaustausch und 17 bearbeitbare Positionsvorlagen. Die Anmeldung und Rechtevergabe bleiben auf dem jeweiligen Rechner. [Anleitung mit Testprofilen](BETA.md). Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung.

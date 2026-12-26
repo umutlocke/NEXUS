@@ -170,6 +170,7 @@ else
       notify()
       return result
     })
+    handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
     handle('tasks', z.undefined(), () => history.tasks.list())
     handle('save-task', saveTask, (data) => {

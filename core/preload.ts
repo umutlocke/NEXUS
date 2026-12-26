@@ -6,6 +6,7 @@ const api: Bridge = {
   notes: (input) => ipcRenderer.invoke('notes', input),
   readNote: (input) => ipcRenderer.invoke('read-note', input),
   editNote: (input) => ipcRenderer.invoke('edit-note', input),
+  dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),
   decide: (data) => ipcRenderer.invoke('decision', data),
