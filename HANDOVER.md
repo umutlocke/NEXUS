@@ -1,5 +1,17 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F3 · Interne Beta 0.9.0-beta.4
+
+Ausgangspunkt 1b695a1. Die [Anleitung für zwei Rechner](BETA.md) enthält den Dashboard-Test. Alle drei Pakete stammen aus [Lauf 51869514959](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) zum Stand 17fbcd7. Seitdem kamen ein zusätzlicher Test und Dokumentation hinzu.
+
+| Schritt | Zwischenstand | Ergebnis |
+|---|---|---|
+| F1 · Aufgaben und Messwerte | `2d6dc65` | `75a6be1` Dashboard, Filter und Kartenaufruf |
+| F2 · Chataktivität | `af28108` | `7d109ec` Graphvorschau und direkte Raumwahl |
+| F3 · Paketprüfung | `17fbcd7` | `509b99f` Profilübernahme und Rangfolge der Kontakte |
+
+Vor dem Update die alten Berichte exportieren und bei geschlossener App den Profilordner sichern. Beide Tester prüfen ihre eigene lokale Übersicht. Gleiche Aktionen müssen zum gleichen Status führen. Die absoluten Zähler hängen vom jeweiligen Datenbestand ab. Für einen Fehler am besten eine künstliche Karte und die genaue Klickfolge angeben.
+
 ## Beta F3 · Profilwechsel und Begrenzung der Vorschau
 
 Geprüft mit dem Paketstand 17fbcd7. Windows-Umstieg, Neustart und Dashboard bestanden. Die temporäre Programmkopie wurde nach der Prüfung entfernt. Nach dem Paketbau kam ein Test für die Auswahl der drei stärksten Verbindungen hinzu. Die übrigen Plattformprüfungen stehen noch zur abschließenden Auswertung an.

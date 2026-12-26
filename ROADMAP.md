@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta F3 · Interne Beta 0.9.0-beta.4
+
+Die technische Abnahme von Beta 4 ist abgeschlossen. Offen bleiben die beiden unabhängigen Praxisberichte, die Live-Abnahme unter macOS und die Signierung für die Verteilung einschließlich Apple-Notarisierung. Bei neuen Fehlerberichten zuerst reproduzierbare Probleme prüfen.
+
 ## Beta F2 · Aktuelle Chats und Graphvorschau
 
 F2 ist lokal geprüft. F3 liefert Beta 4 mit dem erweiterten Desktop-Test für alle drei Paketvarianten und prüft das Windows-Profil aus Beta 3.

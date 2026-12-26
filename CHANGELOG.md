@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F3 · Interne Beta 0.9.0-beta.4
+
+[Beta 4 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51869514959). Das Dashboard zeigt Aufgaben, offene Entscheidungen, verfügbare Messwerte, aktive Profile, Anbieterstatus, aktuelle Chats und eine Graphvorschau. Alle drei Paketprüfungen bestanden. Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung. [Anleitung und Grenzen](BETA.md).
+
 ## Beta F3 · Profilwechsel und Begrenzung der Vorschau
 
 Profilwechsel unter Windows geprüft. Ein zusätzlicher Test deckt die Rangfolge der Chatverbindungen und die vollständige Nachrichtensumme bei begrenzter Vorschau ab. Die Prüfung der veröffentlichten Testpakete folgt.

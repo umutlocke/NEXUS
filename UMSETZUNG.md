@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F3 · Interne Beta 0.9.0-beta.4
+
+Lokal bestanden Build und 131 Tests in 21 Dateien. Unter Windows bestanden außerdem alle fünf bisherigen Desktop-Abläufe, der neue Dashboard-Test, der Pakettest und der Profilwechsel. Der [GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) prüfte am Paketstand 17fbcd7 jeweils 130 Tests, Lasttest, lokale Beta-Abläufe, Installation bzw. DMG, Neustart, Profilaustausch und Dashboard auf Windows x64, macOS arm64 und macOS x64. Der zusätzliche lokale Test prüft die Auswahl der stärksten Verbindungen. Keine Modellaufrufe. Die Prüfung umfasst keine Freigabe zur öffentlichen Verteilung.
+
 ## Beta F3 · Profilwechsel und Begrenzung der Vorschau
 
 Lokal unter Windows x64 bestanden Paketstart, Dashboard und Wechsel von Beta 3 auf Beta 4 im selben temporären Profil. Geprüft wurden Team, Räume, Aufgaben, alte und neue Notizversionen, Freigaben, Berichtsvergleich und Anzeige der übernommenen Karten-ID. Der Test verwendet entpackte Programme. Er prüft keine Aktualisierung einer bestehenden Installation per Setup. Acht Dashboard-Tests bestanden. Bei vier Paaren mit 15 Nachrichten liefert die Vorschau drei Verbindungen mit den Gewichten 6, 5 und 3. Der vollständige Raum blieb unverändert.
