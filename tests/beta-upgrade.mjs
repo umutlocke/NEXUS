@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const [old, current, previous = '0.8.2'] = process.argv.slice(2)
-if (!['0.8.2', '0.9.0-beta.1', '0.9.0-beta.2'].includes(previous))
+if (!['0.8.2', '0.9.0-beta.1', '0.9.0-beta.2', '0.9.0-beta.3'].includes(previous))
   throw Error('Ausgangsversion nicht unterstützt.')
 let previousReport
 if (!old || !current) throw Error('Pfade zur alten und neuen Programmdatei angeben.')
@@ -92,6 +92,13 @@ assert.equal(baseline.first.body, 'Vorher')
 assert.equal(baseline.latest.grants.length, 1)
 await run(current, version, async (page) => {
   assert.deepEqual(await snapshot(page), baseline)
+  await page.getByRole('button', { name: 'Dashboard', exact: true }).click()
+  await page.getByRole('region', { name: 'Dashboard' }).getByText('Testkarte').waitFor()
+  const summary = await page.evaluate(() => window.nexus.dashboard())
+  assert.equal(summary.cards.length, 1)
+  assert.equal(summary.cards[0].id, baseline.tasks[0].id)
+  assert.equal(summary.usage.plans, 0)
+  assert.equal(summary.activity.messages, 0)
   if (previousReport) {
     await page.getByRole('button', { name: 'Beta-Test', exact: true }).click()
     const beta = page.getByRole('dialog')

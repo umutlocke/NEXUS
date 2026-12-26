@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F3 · Paketkandidat 0.9.0-beta.4
+
+Beta 4 geht mit 130 lokal bestandenen Tests in die Paketprüfung. Für die Wiederholung sind Upgrade-Test und Dashboard-Befehl dokumentiert. Bisheriger Download bleibt bis zur Abnahme verlinkt.
+
 ## Beta F2 · Aktuelle Chats und Graphvorschau
 
 Dashboard um Chataktivität, Zustellprobleme und einen kompakten Graphen für 24 Stunden ergänzt. Sprünge zu Raum und Graph unter Windows geprüft. Die Übersicht enthält keine Nachrichtentexte.

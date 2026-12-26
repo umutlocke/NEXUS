@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F3 · Paketkandidat 0.9.0-beta.4
+
+Workflow und Upgrade-Test auf Syntax geprüft. Vor dem Hochladen wird das Dashboard mit dem installierten Windows-Programm und den beiden Apps aus den DMGs geprüft. Der lokale Test `npm run test:dashboard` verwendet temporäre Beispieldaten. Der Upgrade-Test prüft die alte Karten-ID in der neuen Übersicht.
+
 ## Beta F2 · Aktuelle Chats und Graphvorschau
 
 Windows-Desktop-Test mit künstlichen Daten bestanden. Das sichtbare Dashboard aktualisiert sich bei Änderungen und minütlich. Der Zeitfilter bezieht sich auf den Nachrichtenzeitpunkt. Gezeigt werden maximal vier Räume und die drei häufigsten Paare. Die Auswahl der Räume und das Öffnen des Graphen lösen keine Modellanfrage aus. Paketprüfung folgt.

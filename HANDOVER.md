@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F3 · Paketkandidat 0.9.0-beta.4
+
+Auf 7d109ec aufgebaut. Für den Umstieg wurde die Versionsangabe des separat entpackten Vorgängers direkt im App-Archiv als 0.9.0-beta.3 geprüft. Windows-Umstieg und GitHub-Jobs stehen aus.
+
 ## Beta F2 · Aktuelle Chats und Graphvorschau
 
 Auf af28108 aufgebaut. Die ursprüngliche Zählung erfasste auch eine gleich gestaltete Chatzeile. Der Test beschränkt sie jetzt auf die beschriftete Aufgabenliste. Die Wiederholung prüfte drei Nachrichten, drei Verbindungen, Raumwechsel, Filter, Aufgabenwechsel und Graphaufruf. Für F3 das entpackte Programm von Beta 3 vor dem Neubau separat bereithalten.
