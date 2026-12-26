@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import {
   chatInput,
+  manualInput,
   roomInput,
   type Member,
   type Room,
@@ -100,6 +101,40 @@ export class MessageBus {
       )
     const add = this.db.prepare('INSERT INTO deliveries(message,target) VALUES(?,?)')
     for (const id of input.targets) add.run(input.id, id)
+  }
+  manual(data: unknown) {
+    const input = manualInput.parse(data)
+    return this.atomic(() => {
+      this.room(input.room)
+      const id = randomUUID()
+      const reply = input.type === 'response' ? input.request : null
+      if (
+        reply &&
+        !this.db
+          .prepare(
+            `SELECT 1 FROM letters l WHERE l.room=? AND l.id=? AND l.kind='manual'
+        AND NOT EXISTS(SELECT 1 FROM letters WHERE reply=l.id AND kind='external')`,
+          )
+          .get(input.room, reply)
+      )
+        throw Error('Kein offener Freebuff-Auftrag in diesem Chat.')
+      this.db
+        .prepare(
+          `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task)
+        VALUES(?,?,'user',?,?,?,?,'','normal',?,?)`,
+        )
+        .run(
+          id,
+          input.room,
+          reply ? 'Freebuff · manuell eingefügt' : 'Du · Freebuff-Auftrag',
+          input.body,
+          Date.now(),
+          reply ? 'external' : 'manual',
+          reply,
+          reply ?? id,
+        )
+      return id
+    })
   }
   post(data: Post) {
     const input = chatInput.parse(data)

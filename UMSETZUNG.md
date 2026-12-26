@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
+
+Manuelle Einträge verwenden die vorhandenen Nachrichten und Threads ohne Empfänger. Eine Transaktion prüft den offenen Auftrag und seinen Raum. Typprüfung und beide neuen Tests bestanden. Die Oberfläche folgt.
+
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
 Planung und Abnahmekriterien für die Übergabe ergänzt. Der Ablauf soll mit künstlichen Chats ohne Live-Anfrage prüfbar sein. Noch keine Änderung am Programm oder am Terminal.

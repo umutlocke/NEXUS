@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
+
+Auf 3c9f69c aufgesetzt. G2a wird auf Wunsch vor G1 umgesetzt. Zwei Tests für getrennte Räume und ungültige Daten bestanden. Als Nächstes Auswahl, Vorschau und Rückgabe in der Chatansicht ergänzen.
+
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
 Auf df4993b aufgesetzt. [G2a im Arbeitsplan](BETA5.md) beschreibt den vereinbarten Austausch per Zwischenablage. Den ursprünglichen Auftrag beim Wechsel ins Terminal erhalten und die Herkunft der eingefügten Antwort sichtbar machen. Die Umsetzung beginnt wie geplant mit G1.

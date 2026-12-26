@@ -17,6 +17,20 @@ export const chatInput = z.strictObject({
     .strictObject({ maxCalls: z.int().min(2).max(8), seconds: z.int().min(30).max(900) })
     .optional(),
 })
+const manualText = z
+  .string()
+  .max(48000)
+  .refine((s) => !!s.trim() && !s.includes('\0'))
+export const manualInput = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('request'), room: z.uuid(), body: manualText }),
+  z.strictObject({
+    type: z.literal('response'),
+    room: z.uuid(),
+    request: z.uuid(),
+    body: manualText,
+  }),
+])
+export type ManualInput = z.infer<typeof manualInput>
 export type Post = z.infer<typeof chatInput>
 export type Member = Pick<Agent, 'id' | 'name' | 'position' | 'provider'>
 export type Room = { id: string; title: string; members: Member[]; created: number }
@@ -34,7 +48,7 @@ export type Letter = {
   name: string
   body: string
   created: number
-  kind: 'message' | 'answer' | 'handoff'
+  kind: 'message' | 'answer' | 'handoff' | 'manual' | 'external'
   model: string
   priority: Post['priority']
   reply: string | null

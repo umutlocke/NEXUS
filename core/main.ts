@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session, dialog } from 'electron'
+import { app, BrowserWindow, ipcMain, session, dialog, clipboard } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -10,7 +10,7 @@ import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
-import { chatInput, roomInput } from '../shared/chat'
+import { chatInput, roomInput, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
@@ -219,6 +219,19 @@ else
       return id
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
+    handle('manual-chat', manualInput, (input) => {
+      const id = history.bus.manual(input)
+      notify()
+      if (input.type === 'request') {
+        try {
+          clipboard.writeText(input.body)
+          return { id, copied: true }
+        } catch {
+          return { id, copied: false }
+        }
+      }
+      return { id, copied: false }
+    })
     handle('post', chatInput, (input) => {
       if (active()) throw Error('Auftrag läuft.')
       chat.start(input)

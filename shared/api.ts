@@ -175,6 +175,7 @@ export interface Bridge {
   saveTask(input: Save): Promise<Task>
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
+  manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>
   shells(): Promise<{ names: string[]; cwd: string }>

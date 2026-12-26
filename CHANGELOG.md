@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
+
+Manuelle Freebuff-Beiträge lassen sich mit einem Ursprungsauftrag verbinden. Noch keine Schaltfläche in der App.
+
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
 [Beta-5-Plan](BETA5.md) um den manuellen Austausch mit Freebuff ergänzt. Die Bedienelemente sind für G2a vorgesehen. Beta 4 bleibt unverändert.

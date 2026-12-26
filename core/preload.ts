@@ -15,6 +15,7 @@ const api: Bridge = {
   saveTask: (data) => ipcRenderer.invoke('save-task', data),
   createRoom: (input) => ipcRenderer.invoke('create-room', input),
   readRoom: (id) => ipcRenderer.invoke('read-room', id),
+  manualChat: (input) => ipcRenderer.invoke('manual-chat', input),
   post: (input) => ipcRenderer.invoke('post', input),
   saveTeam: (action) => ipcRenderer.invoke('save-team', action),
   shells: () => ipcRenderer.invoke('shells'),
