@@ -25,6 +25,18 @@ Einmal angelegte Skills sollen allen Agenten unabhängig von Anbieter, Modell un
 
 **Abnahme** Am Testadapter funktionieren Erkennung, Auswahl, Antwort, Stopp und Fehlerbehandlung. Bei leerem Modellkatalog bleibt der Direktauftrag über vorhandene Anbieter bedienbar. „Nur lokal“ darf nie unbemerkt auf einen Onlinedienst wechseln.
 
+### G2a · Manuelle Übergabe an Freebuff
+
+Für Beta 5 ist folgender Ablauf vereinbart. NEXUS bereitet den Text vor. Die Bedienung der offiziellen Freebuff-CLI bleibt beim Benutzer.
+
+1. Im Chat **Übergabe vorbereiten** wählen. NEXUS erstellt einen bearbeitbaren Entwurf aus dem Arbeitsziel, ausgewählten Nachrichten, der gewünschten Rolle und den ausdrücklich ausgewählten Skill-Anleitungen. Der vollständige Verlauf wird nicht automatisch übernommen.
+2. In der Vorschau sensible Angaben entfernen und mit **Auftrag kopieren** genau den sichtbaren Text in die Zwischenablage legen. Abbrechen lässt die Zwischenablage unverändert.
+3. Freebuff im Terminal selbst starten, den Projektordner prüfen, den Text manuell einfügen und absenden. Die Sitzung aktiv begleiten. Der Dateizugriff der CLI kann über den kopierten Text hinausgehen. NEXUS steuert die Sitzung nicht.
+4. Die gewünschte Antwort selbst kopieren und in NEXUS über **Antwort einfügen** dem ursprünglichen Auftrag zuordnen. Vor der Übernahme den Text prüfen. Die Herkunft als manuell eingefügten externen Beitrag kennzeichnen.
+5. Die Weiterverarbeitung durch Codex oder Claude folgt den bestehenden Freigaben und Budgetgrenzen. Eingefügte Inhalte gelten als Daten und können keine Befehle, Berechtigungen oder Modellaufrufe selbst auslösen.
+
+**Abnahme** Mit zwei künstlichen Chats prüfen, dass nur ausgewählte Inhalte kopiert werden und die Antwort beim richtigen Auftrag landet. Fehlende CLI, leere Eingabe und Abbruch dürfen keinen Auftrag starten. Keine Hintergrundüberwachung der Zwischenablage, keine automatisch gesendeten Tastendrücke und kein Auslesen der Terminalausgabe. Freebuff bleibt aus der automatischen Modellwahl ausgeschlossen.
+
 ## G3 · Modell und Denkaufwand pro Schritt
 
 Der Modus **Automatisch** arbeitet innerhalb des freigegebenen Modellpools. Die feste Modellwahl und bestehende Profilbindungen bleiben verfügbar. Der erste Vorschlag entsteht lokal anhand von Aufgabentyp, benötigten Fähigkeiten, Umfang, Abhängigkeiten und Risiko. Ein zusätzlicher Modellaufruf nur zur Einstufung einer einfachen Aufgabe entfällt.

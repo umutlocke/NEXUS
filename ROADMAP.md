@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G · Manuelle Freebuff-Übergabe für Beta 5
+
+G2a ergänzt die manuelle Übergabe an Freebuff mit Textvorschau und Rückgabe in den ursprünglichen Chat. Die automatische Modellwahl in G3 berücksichtigt Freebuff nicht.
+
 ## Beta G · Planung für Beta 5
 
 [Beta 5](BETA5.md) ist für die nächste Umsetzung vorgemerkt. G1 führt gemeinsame Skills ein. G2 erweitert die Anbieter und Modelle, zunächst um Ollama. G3 wählt Modell und Denkstufe pro Arbeitsschritt und berücksichtigt Vorschläge der Agenten. G4 prüft den Umstieg und die Pakete.

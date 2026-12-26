@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G · Manuelle Freebuff-Übergabe für Beta 5
+
+Auf df4993b aufgesetzt. [G2a im Arbeitsplan](BETA5.md) beschreibt den vereinbarten Austausch per Zwischenablage. Den ursprünglichen Auftrag beim Wechsel ins Terminal erhalten und die Herkunft der eingefügten Antwort sichtbar machen. Die Umsetzung beginnt wie geplant mit G1.
+
 ## Beta G · Planung für Beta 5
 
 Ausgangspunkt ae5d5e9. [Arbeitsplan für Beta 5](BETA5.md). Mit G1 beginnen. Im vorhandenen Aufgabenplaner werden Profile anhand von Schlüsselwörtern ausgewählt. Die Modellkennung ist bisher an das Profil gebunden. Für G2 und G3 Anbieterfähigkeiten getrennt von Rolle, Skill und Modellwahl behandeln. Die Angaben zu Freebuff wurden nach Prüfung der Anbieterbedingungen aktualisiert.

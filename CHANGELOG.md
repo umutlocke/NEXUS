@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G · Manuelle Freebuff-Übergabe für Beta 5
+
+[Beta-5-Plan](BETA5.md) um den manuellen Austausch mit Freebuff ergänzt. Die Bedienelemente sind für G2a vorgesehen. Beta 4 bleibt unverändert.
+
 ## Beta G · Planung für Beta 5
 
 [Plan für Beta 5](BETA5.md) mit gemeinsamem Skill-Katalog, zusätzlichen Anbietern und automatischer Modellwahl ergänzt. Nur Dokumentation. Beta 4 bleibt die aktuelle geprüfte Version.

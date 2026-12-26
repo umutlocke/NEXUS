@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G · Manuelle Freebuff-Übergabe für Beta 5
+
+Planung und Abnahmekriterien für die Übergabe ergänzt. Der Ablauf soll mit künstlichen Chats ohne Live-Anfrage prüfbar sein. Noch keine Änderung am Programm oder am Terminal.
+
 ## Beta G · Planung für Beta 5
 
 Planungsstand nach Beta 4. Bestehende Profilwahl, Aufgabenplaner und Anbieterübergabe geprüft. Offizielle Schnittstellen für Ollama und die Nutzungsbedingungen von Freebuff abgeglichen. Der [Arbeitsplan](BETA5.md) enthält Abnahmekriterien für jede Teilphase. Keine Änderung der laufenden App, keine Installation und keine Modellanfrage. Als Nächstes den gemeinsamen Skill-Katalog mit Tests umsetzen.
