@@ -10,6 +10,12 @@ Multi-Agent Operating Workspace
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
+## Dashboard
+
+Über die Seitenleiste **Dashboard** öffnen. Die fünf Zahlen filtern die Karten. **Entscheidungen** zeigt alle Karten, die auf dich warten, einschließlich Rückfragen und Pausen. Ein Klick öffnet die aktuelle Karte im Board. Der Systemstatus zeigt die letzte CLI-Prüfung. Bei Bedarf oben **Verbindungen prüfen** wählen.
+
+**Verbrauch** summiert je Karte den letzten gespeicherten Aufgabenlauf. Direkte Aufträge, Reviews außerhalb des Boards und Chats fehlen in dieser Summe. Teilweise bekannte Beträge und fehlende Messungen sind gekennzeichnet. Die Anzeige dient der Orientierung und ersetzt keine Abrechnung.
+
 ## Positionen und Rechte festlegen
 
 Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 bearbeitbare Vorlagen zur Auswahl. Alle vier Rechte beginnen mit **Vorher fragen**. Bei der Zuordnung zu einem Profil zeigt NEXUS die lokal geltenden Rechte an.

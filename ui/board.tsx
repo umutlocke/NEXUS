@@ -14,7 +14,16 @@ const columns = [
 const labels = ['Planung', 'Bearbeitung', 'Prüfung', 'Erledigt', 'Abgebrochen']
 const rank = { Hoch: 0, Normal: 1, Niedrig: 2 }
 const api = window.nexus
-export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
+export function Board({
+  data,
+  hidden,
+  initial,
+}: {
+  data: Snapshot
+  hidden: boolean
+  initial?: string
+}) {
+  const pending = useRef(initial)
   const [tasks, set] = useState<Task[]>([])
   const [id, choose] = useState('')
   const [query, filter] = useState('')
@@ -51,7 +60,14 @@ export function Board({ data, hidden }: { data: Snapshot; hidden: boolean }) {
       void api
         .tasks()
         .then((list) => {
-          if (key === seq) set(list)
+          if (key !== seq) return
+          set(list)
+          if (pending.current) {
+            const target = list.find((t) => t.id === pending.current)
+            pending.current = undefined
+            if (target) open(target)
+            else warn('Aufgabe nicht mehr verfügbar.')
+          }
         })
         .catch(fail)
     }

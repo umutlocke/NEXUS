@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Plus,
+  LayoutDashboard,
   ClipboardCheck,
   RefreshCw,
   ArrowRight,
@@ -37,6 +38,7 @@ import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
 import { Board } from './board'
+import { Dashboard } from './dashboard'
 import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
 import { Beta } from './beta'
@@ -111,11 +113,20 @@ function App() {
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
   const [knowledge, attach] = useState<Request['knowledge']>()
-  const [library, showLibrary] = useState(false)
-  const [graph, showGraph] = useState(false)
+  const [page, navigate] = useState<'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library'>(
+    'home',
+  )
   const [direct, goTo] = useState('')
-  const [board, showBoard] = useState(false)
-  const [chats, showChats] = useState(false)
+  function visit(next: typeof page, target = '') {
+    showTerminal(false)
+    goTo(target)
+    navigate(next)
+  }
+  const graph = page === 'graph',
+    chats = page === 'chats',
+    board = page === 'board',
+    library = page === 'library',
+    dash = page === 'dash'
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
@@ -215,16 +226,11 @@ function App() {
         r.members[0].provider === a.provider,
     )
     const key = room?.id ?? (await api.createRoom({ title: a.name, members: [id] }))
-    goTo(key)
-    showGraph(false)
-    showChats(true)
+    visit('chats', key)
   }
   function open(key: string) {
     attach(undefined)
-    showLibrary(false)
-    showGraph(false)
-    showBoard(false)
-    showChats(false)
+    visit('home')
     if (key !== id) resetContext()
     showTerminal(false)
     if (key !== id) setMessages([])
@@ -332,59 +338,20 @@ function App() {
             <Plus />
             Neuer Auftrag
           </button>
-          <button
-            className={chats ? 'selected' : ''}
-            onClick={() => {
-              showTerminal(false)
-              showBoard(false)
-              showLibrary(false)
-              goTo('')
-              showGraph(false)
-              showChats(true)
-            }}
-          >
-            <MessageSquare />
-            Chats
-          </button>
-          <button
-            className={board ? 'selected' : ''}
-            onClick={() => {
-              showChats(false)
-              showTerminal(false)
-              showGraph(false)
-              showLibrary(false)
-              showBoard(true)
-            }}
-          >
-            <Kanban />
-            Aufgaben
-          </button>
-          <button
-            className={graph ? 'selected' : ''}
-            onClick={() => {
-              showTerminal(false)
-              showBoard(false)
-              showChats(false)
-              showLibrary(false)
-              showGraph(true)
-            }}
-          >
-            <Network />
-            Graph
-          </button>
-          <button
-            className={library ? 'selected' : ''}
-            onClick={() => {
-              showTerminal(false)
-              showGraph(false)
-              showBoard(false)
-              showChats(false)
-              showLibrary(true)
-            }}
-          >
-            <BookOpen />
-            Wissen
-          </button>
+          {(
+            [
+              ['dash', LayoutDashboard, 'Dashboard'],
+              ['chats', MessageSquare, 'Chats'],
+              ['board', Kanban, 'Aufgaben'],
+              ['graph', Network, 'Graph'],
+              ['library', BookOpen, 'Wissen'],
+            ] as const
+          ).map(([key, Icon, label]) => (
+            <button key={key} className={page === key ? 'selected' : ''} onClick={() => visit(key)}>
+              <Icon />
+              {label}
+            </button>
+          ))}
           <button onClick={() => manage(true)}>
             <Users />
             Agenten verwalten
@@ -430,17 +397,19 @@ function App() {
           <b>
             {terminal
               ? 'Terminal'
-              : library
-                ? 'Wissen'
-                : graph
-                  ? 'Graph'
-                  : board
-                    ? 'Aufgaben'
-                    : chats
-                      ? 'Nachrichten'
-                      : run
-                        ? 'Auftrag'
-                        : 'Neuer Auftrag'}
+              : dash
+                ? 'Dashboard'
+                : library
+                  ? 'Wissen'
+                  : graph
+                    ? 'Graph'
+                    : board
+                      ? 'Aufgaben'
+                      : chats
+                        ? 'Nachrichten'
+                        : run
+                          ? 'Auftrag'
+                          : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button
@@ -452,15 +421,17 @@ function App() {
           >
             <Terminal />
             {terminal
-              ? library
-                ? 'Zum Wissen'
-                : graph
-                  ? 'Zum Graph'
-                  : board
-                    ? 'Zum Board'
-                    : chats
-                      ? 'Zum Chat'
-                      : 'Zum Auftrag'
+              ? dash
+                ? 'Zum Dashboard'
+                : library
+                  ? 'Zum Wissen'
+                  : graph
+                    ? 'Zum Graph'
+                    : board
+                      ? 'Zum Board'
+                      : chats
+                        ? 'Zum Chat'
+                        : 'Zum Auftrag'
               : 'Terminal'}
           </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
@@ -477,6 +448,7 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
+        {dash && !terminal && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}
         {graph && (
           <Suspense fallback={<p>Graph wird geladen …</p>}>
             <GraphView hidden={terminal} open={directChat} />
@@ -485,9 +457,9 @@ function App() {
         {chats && (
           <Chats initial={direct} data={data} hidden={terminal} manage={() => manage(true)} />
         )}
-        {board && <Board data={data} hidden={terminal} />}
+        {board && <Board initial={direct} data={data} hidden={terminal} />}
         {library && <Library hidden={terminal} data={data} />}
-        <section hidden={terminal || chats || board || graph || library}>
+        <section hidden={terminal || page !== 'home'}>
           <div className="bar">
             {run ? (
               <h3>

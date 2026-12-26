@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta F1 · Dashboard und Aufgabenwechsel
+
+F1 ist unter Windows geprüft. F2 ergänzt die aktuelle Kommunikation und den Sprung zum Chat und zum vollständigen Graphen.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 Ausgangspunkt 1b695a1. Keine offenen Issues oder Pull Requests und weiterhin keine Praxisberichte im Repository. Beta 4 ergänzt Abschnitt 16 der Spezifikation. F1 zeigt Aufgaben, Entscheidungen, Team und Verbrauch, F2 die Chataktivität und eine kompakte Graphvorschau. F3 prüft Paketbau und Umstieg von Beta 3.

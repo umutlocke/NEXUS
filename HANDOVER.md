@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F1 · Dashboard und Aufgabenwechsel
+
+Auf 2d6dc65 aufgebaut. Der erste Desktop-Test las den Titel des noch geschlossenen Dialogs. Der Test wartet nun auf das sichtbare Bearbeitungsfenster. Danach bestanden Filter, Übergang zur richtigen Karte, Live-Änderung und Entwurfserhalt unter Windows. Ausführen mit `node tests/dashboard-ui.mjs` nach dem Build.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 Auf 1b695a1 aufgebaut. Die neue Leseoperation ändert weder Tabellen noch bestehende Aufträge. Vier Tests für Status, Entscheidungen, Datenumfang und Zähler bestanden. Als Nächstes das Dashboard bei Bedarf in der Seitenleiste öffnen und direkt zur passenden Aufgabe springen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F1 · Dashboard und Aufgabenwechsel
+
+Dashboard mit fünf Aufgabenfiltern, direkten Kartenlinks, Anbieterstatus, aktiven Profilen und Messwerten. Windows-Desktop-Test bestanden. Die Summen sind auf die letzten gespeicherten Aufgabenläufe beschränkt.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 Die lokale Übersicht kann Aufgaben, ausstehende Entscheidungen und verfügbare Messwerte abrufen. Vier Tests bestanden. Die Oberfläche folgt im nächsten Schritt.

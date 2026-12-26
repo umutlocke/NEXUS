@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F1 · Dashboard und Aufgabenwechsel
+
+Ein gemeinsamer Navigationszustand verhindert, dass sich Dashboard und andere Ansichten überlagern. Im Board öffnet das Ziel einmalig nach dem Laden. Systemstatus, aktive Profile, Teilmessungen und Filter wurden in Electron geprüft, auch im hellen Modus bei 930 × 660. Kein Modellaufruf. Die Chatdaten folgen in F2.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 Strikte Typprüfung und vier Tests für die Datenbasis bestanden. Anbieterverträge bleiben unverändert. Ohne Messung darf die Oberfläche keinen Preis annehmen. Noch offen sind die Anzeige und die Desktop-Prüfung.
