@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta F3 · Profilwechsel und Begrenzung der Vorschau
+
+Lokal unter Windows x64 bestanden Paketstart, Dashboard und Wechsel von Beta 3 auf Beta 4 im selben temporären Profil. Geprüft wurden Team, Räume, Aufgaben, alte und neue Notizversionen, Freigaben, Berichtsvergleich und Anzeige der übernommenen Karten-ID. Der Test verwendet entpackte Programme. Er prüft keine Aktualisierung einer bestehenden Installation per Setup. Acht Dashboard-Tests bestanden. Bei vier Paaren mit 15 Nachrichten liefert die Vorschau drei Verbindungen mit den Gewichten 6, 5 und 3. Der vollständige Raum blieb unverändert.
+
 ## Beta F3 · Paketkandidat 0.9.0-beta.4
 
 Workflow und Upgrade-Test auf Syntax geprüft. Vor dem Hochladen wird das Dashboard mit dem installierten Windows-Programm und den beiden Apps aus den DMGs geprüft. Der lokale Test `npm run test:dashboard` verwendet temporäre Beispieldaten. Der Upgrade-Test prüft die alte Karten-ID in der neuen Übersicht.

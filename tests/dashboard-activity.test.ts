@@ -38,6 +38,26 @@ it('zählt eine Gruppenfrage einmal, trennt Zustellfehler und sendet keine Inhal
   expect(data.links).toEqual([{ a: a.id, b: 'user', weight: 2 }])
   expect(JSON.stringify(data)).not.toContain('PRIVAT')
 })
+it('zeigt nur die drei stärksten Paare und behält die Nachrichtensumme aller Kontakte', () => {
+  const members = team()
+  const [a, b] = members
+  const room = h.bus.create('Projekt', members)
+  for (const [index, member] of members.entries()) {
+    for (let i = 0; i <= index; i++) {
+      const id = post(room, member.id)
+      h.bus.complete(h.bus.claim(id)!, member, 'Antwort')
+    }
+  }
+  const id = post(room, a.id)
+  h.bus.complete(h.bus.claim(id)!, a, 'Weitergabe', [b.id])
+  h.bus.complete(h.bus.claim(id)!, b, 'Abschluss')
+  const before = h.bus.read(room)
+  const { links, messages } = h.dashboard().activity
+  expect(links.map((l) => l.weight)).toEqual([6, 5, 3])
+  expect(links.every((l) => l.b === 'user')).toBe(true)
+  expect(messages).toBe(15)
+  expect(h.bus.read(room)).toEqual(before)
+})
 it('zeichnet eine Übergabe erst nach erfolgreicher Zustellung', () => {
   const [a, b] = team()
   const room = h.bus.create('Gruppe', [a, b])

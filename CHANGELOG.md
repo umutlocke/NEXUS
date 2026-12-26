@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta F3 · Profilwechsel und Begrenzung der Vorschau
+
+Profilwechsel unter Windows geprüft. Ein zusätzlicher Test deckt die Rangfolge der Chatverbindungen und die vollständige Nachrichtensumme bei begrenzter Vorschau ab. Die Prüfung der veröffentlichten Testpakete folgt.
+
 ## Beta F3 · Paketkandidat 0.9.0-beta.4
 
 Beta 4 geht mit 130 lokal bestandenen Tests in die Paketprüfung. Für die Wiederholung sind Upgrade-Test und Dashboard-Befehl dokumentiert. Bisheriger Download bleibt bis zur Abnahme verlinkt.

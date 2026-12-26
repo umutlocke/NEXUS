@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta F3 · Profilwechsel und Begrenzung der Vorschau
+
+Geprüft mit dem Paketstand 17fbcd7. Windows-Umstieg, Neustart und Dashboard bestanden. Die temporäre Programmkopie wurde nach der Prüfung entfernt. Nach dem Paketbau kam ein Test für die Auswahl der drei stärksten Verbindungen hinzu. Die übrigen Plattformprüfungen stehen noch zur abschließenden Auswertung an.
+
 ## Beta F3 · Paketkandidat 0.9.0-beta.4
 
 Auf 7d109ec aufgebaut. Für den Umstieg wurde die Versionsangabe des separat entpackten Vorgängers direkt im App-Archiv als 0.9.0-beta.3 geprüft. Windows-Umstieg und GitHub-Jobs stehen aus.
