@@ -45,3 +45,4 @@ Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests
 - **S1** Ausgangsstand gemessen, offene Punkte und Plan angelegt.
 - **S2** Elf Dokumente nach `docs/` verschoben, 45 Links in Markdown-Dateien angepasst. Code, Tests, Skripte und Workflow verweisen auf keines dieser Dokumente.
 - **S3** Vorschaubild nach `assets/screenshots/` verschoben, ein Link in README.md angepasst. Weitere Bilder oder Icons enthält das Repository nicht. Der Paketbau nutzt das Standard-Icon von Electron.
+- **S4** [Projektübersicht](../README.md) und [CLAUDE.md](../../CLAUDE.md) angelegt. AGENTS.md nennt nun alle gemeinsamen Dokumente und FREEBUFF.md als einzige Aufgabenliste. Veraltete Verweise auf J01 korrigiert. Der Starttext enthält jetzt den Platzhalter `KENNUNG`.

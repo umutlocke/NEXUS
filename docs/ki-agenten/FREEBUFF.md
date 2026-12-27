@@ -1,11 +1,13 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler. Es gelten die Regeln in [AGENTS.md](../../AGENTS.md). Befunde aus Reviews, darunter R1 bis R7, stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+
 **Basis** [3827584](https://github.com/umutlocke/NEXUS/commit/3827584) · 0.9.0-beta.7 · Windows x64, macOS arm64 und x64. Das ist eine Lückenliste mit vorgeschlagener Reihenfolge. Die folgenden Betas sind Planung. Keine Freigabe für automatische Ausführung, Modellkosten oder Veröffentlichung.
 
 ## In einer Minute anfangen
 
 1. Freebuff selbst im lokalen NEXUS-Repository öffnen. Keine Profile, privaten Chats, Zugangsdaten oder Datenbanken hochladen. Für einen fremden Dienst nur dafür freigegebene Projektinhalte verwenden.
-2. Den Text aus [FREEBUFF-START.txt](FREEBUFF-START.txt) einfügen. Der erste Auftrag ist **J01**. Für spätere Aufträge nur die Kennung ersetzen. Für einen reinen Dokumentationsauftrag die gewünschte Kennung ausdrücklich nennen.
+2. Den Text aus [FREEBUFF-START.txt](FREEBUFF-START.txt) einfügen. Dort `KENNUNG` durch den gewünschten Auftrag ersetzen. J01 bis J05, M01 und M02 sind fertig. Für einen reinen Dokumentationsauftrag die gewünschte Kennung ausdrücklich nennen.
 3. Pro Sitzung eine Zeile bearbeiten. Nur diese Einleitung, die passende Tabelle und die betroffenen Dateien lesen. Lange historische Protokolle nach Stichwort oder Kennung durchsuchen. Wenn ein Punkt groß wird, den kleinsten testbaren Teil als z. B. J04a dokumentieren. Keinen kompletten Projektverlauf in den Chat kopieren.
 4. Eine Aufgabe erst nach geprüftem Ergebnis abhaken. Den Stand in der ersten Spalte durch `fertig`, `teilweise` oder `blockiert` ersetzen, die Kennung beibehalten und den Nachweis in HANDOVER.md eintragen. Kommt parallel ein Commit des anderen Entwicklers hinzu, dessen Arbeit erhalten und die betroffenen Tests erneut ausführen.
 
@@ -30,7 +32,7 @@
 
 ## Empfohlener Weg
 
-Mit **J01** starten. A01 bis A04 parallel als persönliche Prüfungen vorbereiten. Vor Git-Schreibzugriffen M01 und M02, vor Datenmigrationen M03, vor Bezahlzugängen M04 und K02 umsetzen. Zuerst Probleme mit Datenverlust, ungewollter Übertragung oder unerwarteten Kosten beheben. Die weiteren Zeilen sind unabhängig beauftragbar, soweit ihre Voraussetzungen erfüllt sind.
+Der nächste offene Punkt aus Beta 8 ist **J06**. Vorher klären, welche der Korrekturen R1 bis R7 Vorrang haben. A01 bis A04 parallel als persönliche Prüfungen vorbereiten. Vor Git-Schreibzugriffen M01 und M02, vor Datenmigrationen M03, vor Bezahlzugängen M04 und K02 umsetzen. Zuerst Probleme mit Datenverlust, ungewollter Übertragung oder unerwarteten Kosten beheben. Die weiteren Zeilen sind unabhängig beauftragbar, soweit ihre Voraussetzungen erfüllt sind.
 
 ## Nachprüfen ab Beta 7
 

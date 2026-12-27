@@ -6,7 +6,7 @@ Multi-Agent Operating Workspace
 
 **0.9.0-beta.7 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
-[Gemeinsame Entwicklung](docs/entwicklung/HANDOVER.md) · [Prüfprotokolle](docs/entwicklung/UMSETZUNG.md) · [Entwicklungsplan](docs/planung/ROADMAP.md) · [Änderungen](CHANGELOG.md)
+[Projektübersicht](docs/README.md) · [Gemeinsame Entwicklung](docs/entwicklung/HANDOVER.md) · [Prüfprotokolle](docs/entwicklung/UMSETZUNG.md) · [Entwicklungsplan](docs/planung/ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
 ![NEXUS mit Beispieldaten im Windows-Test](assets/screenshots/Vorschau.png)
 

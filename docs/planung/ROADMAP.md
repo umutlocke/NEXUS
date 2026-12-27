@@ -6,7 +6,7 @@ J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zei
 
 ## Übergabe nach Beta 7
 
-[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. Empfohlener Beginn ist J01 mit dem lokalen Git-Status.
+[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. J01 bis J05 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 

@@ -20,7 +20,7 @@ Codex hat zu Beta 8 bis J05 sieben Korrekturpunkte gemeldet. **Ihr Inhalt liegt 
 
 | Kennung | Befund |
 |---|---|
-| V1 | Arbeitsliste und Freebuff-Starttext verwiesen weiter auf J01, obwohl J01 bis J05, M01 und M02 als fertig eingetragen sind. |
+| V1 | Arbeitsliste, Entwicklungsplan und Freebuff-Starttext verwiesen weiter auf J01, obwohl J01 bis J05, M01 und M02 als fertig eingetragen sind. In S4 korrigiert. |
 | V2 | Die Bedienung von Beta 8 (Git, Klonen, Rechte, Branches) steht in der Anleitung zu Beta 7. Eine eigene Anleitung fehlt. |
 | V3 | `package.json` nennt noch 0.9.0-beta.7. Für Beta 8 gibt es weder Paketlauf noch Upgrade-Test. |
 | V4 | Vier Abhängigkeiten stehen auf `latest`: lucide-react, playwright, vite und vitest. Reproduzierbar ist nur `npm ci` mit der Sperrdatei. |
