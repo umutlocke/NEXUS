@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { routing } from './router'
 import { skillId } from './skills'
 export const stages = [
   'Backlog',
@@ -12,6 +13,7 @@ export const stages = [
   'Abgebrochen',
 ] as const
 export const taskForm = z.strictObject({
+  routing: routing.optional(),
   skillIds: z.array(skillId).max(5).optional(),
   suggest: z.boolean().optional(),
   title: z.string().trim().min(1).max(120),
@@ -60,6 +62,7 @@ export type Task = Form & {
   id: string
   version: number
   checkpoint?: { plan: string; active: boolean; inFlight?: number }
+  retryStep?: number
   meter?: Meter
   readyForApproval?: boolean
   question?: string
@@ -85,6 +88,7 @@ export function scope(t: Form) {
     t.depends,
     t.skillIds,
     t.suggest,
+    t.routing,
   ])
 }
 export function fields(t: Task): Form {

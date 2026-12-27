@@ -8,6 +8,7 @@ export type Invoke = (
   publish: (text: string) => void,
   model?: string,
   report?: (u: import('../shared/tasks').Usage) => void,
+  level?: import('../shared/models').Level,
 ) => Promise<string>
 
 export class Harness {

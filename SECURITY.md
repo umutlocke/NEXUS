@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
+
+Nur Modellstufen der festgelegten Auswahl werden als eigene CLI-Argumente übergeben. Anbieter und Berechtigungen lassen sich über die Antwort nicht ändern. Die Stufenfreigabe gilt pro Profil und Aufgabe.
+
 ## Beta G2 · Lokale Modelladapter und Streaming prüfen
 
 Feste Loopback-Ziele auf 11434 und 1234 ohne Redirects. Nur vertrauenswürdige lokale Dienste betreiben. Ein vorgeschalteter Proxy kann seinen tatsächlichen Ausführungsort verschleiern. Keine Schlüssel oder automatischen Online-Ersatzaufrufe.

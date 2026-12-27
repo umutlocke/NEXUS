@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
+
+Aufgaben können lokal oder über einen expliziten Pool geplant werden. Feste Profile bleiben vorrangig. Vorschau und Einstellungen folgen.
+
 ## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
 
 Ollama und LM Studio mit lokalem Direktauftrag und paarweisem Review. Ohne passende Modelle bleiben die bisherigen Anbieter verfügbar. Keine automatische Installation.

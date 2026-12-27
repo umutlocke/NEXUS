@@ -1,0 +1,118 @@
+import { it, expect, afterEach, vi } from 'vitest'
+import { History } from '../core/history'
+import { TaskRunner } from '../core/runner'
+import { catalog } from '../core/skills'
+import { plan } from '../shared/plan'
+import { calculation, proposal } from '../shared/router'
+import { taskForm, fields } from '../shared/tasks'
+import type { Invoke } from '../core/harness'
+
+const ok = { ready: true, effort: true, label: 'Test', version: '1' }
+const runtime = {
+  ...catalog('skills'),
+  providers: {
+    codex: ok,
+    claude: ok,
+    ollama: { ...ok, models: [{ name: 'mini', levels: [false, true] }] },
+    studio: ok,
+  },
+}
+let db: History
+afterEach(() => db?.close())
+function setup(invoke: Invoke = async () => 'OK') {
+  db = new History(':memory:')
+  const position = db.team.save({
+    type: 'position',
+    name: 'Test',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', contact: 'allow', context: 'allow' },
+  })
+  const pool = (['ollama', 'codex', 'claude'] as const).map((provider, i) => ({
+    id: db.team.save({
+      type: 'agent',
+      position,
+      name: provider,
+      provider,
+      model: i ? 'large' : 'mini',
+      instructions: '',
+    }) as string,
+    tier: ['low', 'medium', 'high'][i],
+    effort: true,
+  }))
+  const runner = new TaskRunner(
+    db,
+    invoke,
+    () => {},
+    () => true,
+    () => true,
+    runtime,
+  )
+  const create = (extra = {}) =>
+    db.tasks.save({
+      form: {
+        title: 'Projekt',
+        criteria: 'Abnahme',
+        routing: { localOnly: false, pool },
+        ...extra,
+      },
+    })
+  const steps = (task: ReturnType<typeof create>) => plan(task, db.team.list(), () => true, runtime)
+  const start = (task: ReturnType<typeof create>, type: 'start' | 'resume' = 'start') =>
+    runner.start({ id: task.id, type, version: task.version, plan: JSON.stringify(steps(task)) })
+  return { create, pool, start, steps }
+}
+it('berechnet reine Grundrechenarten ohne Modell oder Netz', async () => {
+  const invoke = vi.fn(async () => 'niemals')
+  const { create, start } = setup(invoke)
+  const task = create({ title: 'Was ist 17 × 24?', routing: { localOnly: true, pool: [] } })
+  await start(task)
+  expect(db.tasks.get(task.id)).toMatchObject({
+    result: '408',
+    meter: { calls: 0 },
+    readyForApproval: true,
+  })
+  expect(invoke).not.toHaveBeenCalled()
+  for (const title of ['1+2+3', '17*24 bitte erklären', '2+2; ls'])
+    expect(calculation(taskForm.parse({ title, routing: task.routing }), runtime)).toBeUndefined()
+  expect(() => calculation({ ...task, title: '2 / 0' }, runtime)).toThrow()
+})
+it('wechselt pro Schritt und respektiert feste Profile sowie lokale Grenzen', () => {
+  const { steps, create, pool } = setup()
+  const t = create({ subtasks: 'Code prüfen\nArchitektur prüfen\nKurz zusammenfassen' })
+  expect(steps(t).map((s) => [s.agent.provider, s.route?.level])).toEqual([
+    ['codex', 'medium'],
+    ['claude', 'high'],
+    ['ollama', false],
+  ])
+  expect(steps({ ...t, owner: pool[1].id }).every((s) => s.agent.id === pool[1].id)).toBe(true)
+  expect(() =>
+    steps({ ...t, routing: { ...t.routing!, localOnly: true }, reviewer: pool[1].id }),
+  ).toThrow()
+  expect(() => steps({ ...t, routing: { pool: [], localOnly: true } })).toThrow()
+  db.team.save({ type: 'state', id: pool[0].id, state: 'inactive' })
+  expect(() => steps({ ...t, routing: { ...t.routing!, localOnly: true } })).toThrow()
+})
+it('prüft Limits vor Eskalation und führt sie nach Fortsetzen höchstens einmal aus', async () => {
+  const levels: unknown[] = []
+  const { create, start } = setup(async (_p, _q, _s, _v, _m, report, level) => {
+    levels.push(level)
+    report?.({ tokens: 2 })
+    return JSON.stringify({ nexus: 'raise', reason: 'Konflikt' })
+  })
+  const t = create({ title: 'Code prüfen', calls: 1 })
+  await start(t)
+  const paused = db.tasks.get(t.id)
+  expect(paused.meter?.calls).toBe(1)
+  const next = db.tasks.save({
+    id: t.id,
+    version: paused.version,
+    form: { ...fields(paused), calls: 3 },
+  })
+  await start(next, 'resume')
+  expect(levels).toEqual(['medium', 'high'])
+  expect(db.tasks.get(t.id)).toMatchObject({
+    question: 'KLÄRUNG: Konflikt',
+    meter: { calls: 2, tokens: 4 },
+  })
+  expect(proposal('{"nexus":"raise","reason":"x","provider":"extern"}')).toBeUndefined()
+})

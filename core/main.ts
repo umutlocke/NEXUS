@@ -104,7 +104,12 @@ else
       approve,
       (p) => providers[p].ready,
     )
-    const runtime = catalog(join(app.getAppPath(), 'skills'))
+    const runtime = {
+      ...catalog(join(app.getAppPath(), 'skills')),
+      get providers() {
+        return providers
+      },
+    }
     const runner = new TaskRunner(
       history,
       provider.invoke.bind(provider),

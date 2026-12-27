@@ -160,6 +160,14 @@ export class Providers {
       const v = await command(file, ['--version'], this.cwd, '', signal)
       if (v.code !== 0) throw Error()
       version = v.out.match(/\d+\.\d+\.\d+/)?.[0] ?? ''
+      const help = await command(
+        file,
+        p === 'codex' ? ['exec', '--help'] : ['--help'],
+        this.cwd,
+        '',
+        signal,
+      ).catch(() => undefined)
+      const effort = !!help && help.code === 0 && /--effort\s/.test(help.out)
       const { code, out, err } = await command(
         file,
         p === 'codex' ? ['login', 'status'] : ['auth', 'status'],
@@ -169,7 +177,7 @@ export class Providers {
       )
       if (p === 'codex') {
         if (!code && /Logged in using ChatGPT/i.test(out + err))
-          return { version, ready: true, label: 'ChatGPT' }
+          return { version, effort, ready: true, label: 'ChatGPT' }
       } else {
         const status = JSON.parse(out)
         if (
@@ -178,7 +186,7 @@ export class Providers {
           status.authMethod === 'claude.ai' &&
           status.apiProvider === 'firstParty'
         )
-          return { version, ready: true, label: 'Claude.ai' }
+          return { version, effort, ready: true, label: 'Claude.ai' }
       }
       return { version, ready: false, label: code ? 'Anmeldung nötig' : 'Kontotyp prüfen' }
     } catch {
@@ -193,12 +201,18 @@ export class Providers {
     publish: (text: string) => void,
     model?: string,
     report?: (u: import('../shared/tasks').Usage) => void,
+    level?: import('../shared/models').Level,
   ) {
-    if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report)
+    if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const preview = new Preview(p, publish)
     const file = locate(p)
-    if (!file || !(await this.probe(p, signal)).ready)
-      throw Error('Anmeldung nicht mehr verfügbar.')
+    const status = await this.probe(p, signal)
+    if (
+      level !== undefined &&
+      (!status.effort || typeof level !== 'string' || !['low', 'medium', 'high'].includes(level))
+    )
+      throw Error('Denkstufe nicht verfügbar.')
+    if (!file || !status.ready) throw Error('Anmeldung nicht mehr verfügbar.')
     const args =
       p === 'codex'
         ? [
@@ -230,6 +244,7 @@ export class Providers {
             'dontAsk',
             '--no-session-persistence',
           ]
+    if (typeof level === 'string') args.splice(1, 0, '--effort', level)
     const { code, out } = await command(file, args, this.cwd, prompt, signal, 180000, (chunk) =>
       preview.push(chunk),
     )

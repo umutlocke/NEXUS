@@ -8,7 +8,10 @@ export const meta = z.strictObject({
   keywords: z.array(z.string().trim().min(2).max(40)).max(12),
 })
 export type Skill = z.infer<typeof meta> & { body: string; revision: string }
-export type Runtime = { skills?: Skill[] }
+export type Runtime = {
+  skills?: Skill[]
+  providers?: Record<import('./api').Provider, import('./api').Status>
+}
 export function applies(s: Skill, line: string) {
   return s.keywords.some((k) => line.toLowerCase().includes(k.toLowerCase()))
 }

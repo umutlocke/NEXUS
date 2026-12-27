@@ -1,3 +1,4 @@
+import { calculation, complexity, distance, eligible, routeStep } from './router'
 import { local } from './models'
 import { z } from 'zod'
 import type { Team, Provider } from './api'
@@ -12,6 +13,7 @@ export const taskAction = z.strictObject({
 export type Action = z.infer<typeof taskAction>
 const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))
 export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runtime: Runtime = {}) {
+  if (calculation(t, runtime) !== undefined) return []
   const lines = t.subtasks
     .split('\n')
     .map((s) => s.trim())
@@ -23,20 +25,25 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
     return role &&
       (local(agent.provider) ? !!agent.model : role.policy.online !== 'deny') &&
       agent.state === 'active' &&
+      eligible(t, agent, runtime) &&
       ready(agent.provider)
       ? [{ agent, role }]
       : []
   })
   const steps = lines.map((line) => {
     const terms = words(line + ' ' + t.title + ' ' + t.description)
+    const target = complexity(t, line)
     const ranked = pool
       .filter((x) => x.agent.id !== t.reviewer && (!t.owner || x.agent.id === t.owner))
       .map((x) => {
         const tokens = words([x.agent.name, x.role.name, x.agent.instructions].join(' '))
         return { ...x, score: [...tokens].filter((w) => terms.has(w)).length }
       })
-      .sort((a, b) => b.score - a.score)
-    if (!ranked.length) throw Error('Kein einsatzbereites Profil mit Online-Recht.')
+      .sort(
+        (a, b) => distance(t, a.agent, target) - distance(t, b.agent, target) || b.score - a.score,
+      )
+    if (!ranked.length)
+      throw Error('Kein zulässiges Profil. Auswahl, Rechte und Verfügbarkeit prüfen.')
     const { agent, role } = ranked[0]
     return { agent, role, line, review: false }
   })
@@ -51,7 +58,11 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
   }
   return steps.map((step) => {
     const selected = selectSkills(t.skillIds, t.suggest, step.line, runtime.skills)
-    return { ...step, ...(selected.length ? { skills: selected } : {}) }
+    return {
+      ...step,
+      ...(t.routing ? { route: routeStep(t, step.agent, step.line, step.review, runtime) } : {}),
+      ...(selected.length ? { skills: selected } : {}),
+    }
   })
 }
 export type Steps = ReturnType<typeof plan>

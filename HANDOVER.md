@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
+
+Auf d034422 aufgebaut. Laufzeit prüft Profilbereitschaft, Modellpool und Fähigkeiten vor Ausführung. 21 Router- und Runner-Tests bestanden. Es folgt die Bedienung im Board.
+
 ## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
 
 Auf 554cf72 aufgebaut. Unter Agenten verwalten Anbieter und lokale Modellkennung wählen. Lokale Reviews kombinieren Ollama und LM Studio. Bestehende Reviews behalten die CLI-Paarung. Modelle mit Schrägstrichen sind im aktuellen Kennungsformat ausgeschlossen.

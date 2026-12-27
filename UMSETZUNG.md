@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
+
+Bei aktivierter Automatik bestimmt eine lokale Regel pro Schritt die Zielstufe. Modellvorschläge für eine Erhöhung akzeptiert nur ein enges JSON-Format. Höchstens ein weiterer Aufruf desselben Profils ist zulässig. Tests decken Pause, Fortsetzen und Rückfrage ab. Der reine Rechenpfad verarbeitet zwei ganze Zahlen ohne Modell.
+
 ## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
 
 Anbieterauswahl, lokale Profile, Rollenprüfung, Chat, Board und Dashboard erweitert. Die Erkennung fragt nur lokale Metadaten ab. Tests mit simulierten Diensten und lokaler Review-Zuordnung. Kein Live-Modell gestartet. Für die nächste Stufe dient die erkannte Modellliste als Eingang.
