@@ -5,9 +5,11 @@ import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { Proposals } from './proposals'
 import { Git } from './git'
+import { Clones } from './clone'
 import {
   proposeFile,
   changeFile,
+  cloneRepo,
   file,
   gitDiffRequest,
   projectRight,
@@ -216,7 +218,23 @@ else
     })
     const projects = history.projects
     const git = new Git(projects)
+    const clones = new Clones(projects)
     const rights = history.rights
+    handle('pick-clone-target', z.undefined(), () => {
+      const choice = dialog.showOpenDialogSync(win, {
+        title: 'Leeren Zielordner für den Klon wählen',
+        properties: ['openDirectory', 'createDirectory'],
+      })
+      return choice?.[0] ?? null
+    })
+    handle('clone-repo', cloneRepo, async (input) => {
+      if (clones.active) throw Error('Es läuft bereits ein Klon.')
+      if (active()) throw Error('Vor dem Klonen den laufenden Auftrag abschließen oder stoppen.')
+      const list = await clones.run(input)
+      notify()
+      return list
+    })
+    handle('cancel-clone', z.undefined(), () => clones.cancel())
     handle('git-status', projectId, (id) => git.status(id))
     handle('git-diff', gitDiffRequest, (input) => git.diff(input))
     handle('project-rights', z.undefined(), () => rights.list())
@@ -330,6 +348,7 @@ else
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
     win.on('close', (e) => {
+      if (clones.active) clones.cancel()
       if (active()) {
         e.preventDefault()
         quitting = true
@@ -338,6 +357,7 @@ else
       }
     })
     win.on('closed', () => {
+      clones.cancel()
       terminals.dispose()
       history.close()
       app.quit()

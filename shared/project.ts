@@ -48,6 +48,11 @@ export const gitDiffRequest = z.strictObject({
   side: z.enum(['worktree', 'index', 'new']),
 })
 export type GitDiffRequest = z.infer<typeof gitDiffRequest>
+export const cloneRepo = z.strictObject({
+  source: z.string().min(1).max(2048),
+  target: z.string().min(1).max(2048),
+})
+export type CloneRequest = z.infer<typeof cloneRepo>
 export type ProjectRight = { project: string; role: string; action: Right; policy: Permission }
 export const projectRight = z.strictObject({
   project: id,
@@ -57,6 +62,9 @@ export const projectRight = z.strictObject({
 })
 export type ProjectRightInput = z.infer<typeof projectRight>
 export interface ProjectApi {
+  cloneRepo(input: CloneRequest): Promise<Project[]>
+  cancelClone(): Promise<void>
+  pickCloneTarget(): Promise<string | null>
   gitStatus(id: string): Promise<GitStatus>
   gitDiff(input: GitDiffRequest): Promise<GitDiff>
   projectRights(): Promise<ProjectRight[]>

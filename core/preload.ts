@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  cloneRepo: (input) => ipcRenderer.invoke('clone-repo', input),
+  cancelClone: () => ipcRenderer.invoke('cancel-clone'),
+  pickCloneTarget: () => ipcRenderer.invoke('pick-clone-target'),
   gitStatus: (id) => ipcRenderer.invoke('git-status', id),
   gitDiff: (input) => ipcRenderer.invoke('git-diff', input),
   projectRights: () => ipcRenderer.invoke('project-rights'),
