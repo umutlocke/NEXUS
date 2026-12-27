@@ -3,11 +3,41 @@ import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 const profile = await mkdtemp(join(tmpdir(), 'nexus-project-ui-'))
 const root = join(profile, 'sample')
 await mkdir(join(root, 'src'), { recursive: true })
 const file = join(root, 'src', 'demo.ts')
 await writeFile(file, 'alt\r\n')
+const git = (...args) =>
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'core.autocrlf=false',
+      '-c',
+      'commit.gpgsign=false',
+      ...args,
+    ],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+      },
+    },
+  )
+git('init', '-q', '-b', 'main')
+await writeFile(join(root, 'plan.txt'), 'alt\n')
+await writeFile(join(root, 'alt-name.txt'), 'Inhalt\n')
+git('add', '-A')
+git('commit', '-q', '-m', 'Basis')
 const executablePath = process.argv[2] ? resolve(process.argv[2]) : undefined
 if (!executablePath) {
   const { History } = await import('../dist/core/history.js')
@@ -49,6 +79,35 @@ try {
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await click('Projekte')
   await click('Ordner öffnen')
+  const gitPane = page.locator('.workspace .git')
+  const gitRow = (name) => page.getByRole('button', { name, exact: true })
+  await click('Git')
+  await gitPane.getByText('main', { exact: true }).waitFor()
+  await gitPane.getByText('Keine Änderungen').waitFor()
+  await writeFile(join(root, 'plan.txt'), 'geändert\n')
+  await writeFile(join(root, 'frisch.txt'), 'frisch\n')
+  await writeFile(join(root, 'bild.bin'), Buffer.from([0, 1, 2, 3]))
+  await writeFile(join(root, 'notiz.txt'), 'vorgemerkt\n')
+  git('add', 'notiz.txt')
+  git('mv', 'alt-name.txt', 'neu-name.txt')
+  await gitPane.getByRole('button', { name: 'Git-Status aktualisieren' }).click()
+  await gitRow('Index: notiz.txt').waitFor()
+  await gitRow('Index: alt-name.txt → neu-name.txt').waitFor()
+  await gitRow('Arbeitsbaum: plan.txt').waitFor()
+  await gitRow('Neu: frisch.txt').waitFor()
+  await gitRow('Neu: bild.bin').waitFor()
+  await gitRow('Arbeitsbaum: plan.txt').click()
+  const patch = page.getByLabel('Diff')
+  await patch.waitFor()
+  assert.match(await patch.textContent(), /-alt/)
+  assert.match(await patch.textContent(), /\+geändert/)
+  await gitRow('Index: alt-name.txt → neu-name.txt').click()
+  await patch.getByText(/rename to neu-name.txt/).waitFor()
+  assert.match(await patch.textContent(), /rename from alt-name.txt/)
+  await gitRow('Neu: bild.bin').click()
+  await page.locator('.workspace .editor').getByText('Binärdatei', { exact: true }).waitFor()
+  await click('Diff schließen')
+  await click('Dateien')
   await click('src')
   await click('demo.ts')
   const editor = page.getByLabel('Dateiinhalt')
