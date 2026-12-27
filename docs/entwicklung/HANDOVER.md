@@ -1,8 +1,12 @@
 # Übergabe für die gemeinsame Entwicklung
 
-## Struktur S1 bis S6 · Repository neu geordnet
+## Struktur S1 bis S8 · Repository neu geordnet
 
-Ausgangspunkt a87c844. Dokumente liegen unter `docs/`, das Vorschaubild unter `assets/`. Code, Tests, Skripte und Workflow sind unverändert. [Plan, Protokoll und Bericht](../planung/UMSTRUKTURIERUNG.md) nennen alle Pfade. Einstieg für alle Agenten ist AGENTS.md. Nächster Schritt: den Text zu R1 bis R7 in die [offenen Punkte](../reviews/BETA8-OFFENE-PUNKTE.md) eintragen, danach Korrekturen beauftragen. J06 bleibt offen.
+Ausgangspunkt a87c844. Dokumente liegen unter `docs/`, das Vorschaubild unter `assets/`. Code, Tests, Skripte und Workflow sind unverändert. [Plan, Protokoll und Bericht](../planung/UMSTRUKTURIERUNG.md) nennen alle Pfade. Einstieg für alle Agenten ist AGENTS.md. Anschließend mit Freebuffs R1-Korrektur `675ff5e` zusammengeführt, dabei blieben beide Stände vollständig erhalten. Nächster Schritt ist R2, danach R3 bis R7 und J06. [Weitere Befunde](../reviews/BETA8-OFFENE-PUNKTE.md)
+
+## R1 · Ignorierte Dateien beim Branchwechsel schützen
+
+Ausgangspunkt a87c844 und Prüfbericht zur Gegenprüfung J01 bis J05. Regressionstest zuerst: Auf main lag eine ignorierte lokale privat.txt, während der Zielbranch dieselbe Datei versioniert enthielt; der bisherige Wechsel ersetzte den lokalen Inhalt ohne Warnung. core/git.ts übergibt git switch jetzt --no-overwrite-ignore. Kollisionen werden vor jeder Änderung mit klarer Meldung abgebrochen; eine Git-Version ohne diese Option bricht ebenfalls sicher ab. Lokale Datei, HEAD, Branch und Index bleiben erhalten, es gibt keine Ablage. Zwei neue Tests in tests/git.test.ts prüfen Kollision und fehlende Option mit einer Git-Attrappe, außerdem einen sauberen Wechsel ohne Kollision. Build und 209 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R2.
 
 ## J05 · Branches
 

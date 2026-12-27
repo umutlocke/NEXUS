@@ -2,19 +2,9 @@
 
 Stand `a87c844` (Beta J5), erfasst am 27.12.2026, bevor Dateien verschoben wurden. Alles hier bestand schon vorher. Neue Fehler durch die Umstrukturierung stehen getrennt im [Bericht](../planung/UMSTRUKTURIERUNG.md).
 
-## Korrekturpunkte R1 bis R7 aus dem Codex-Review
+## Korrekturpunkte R1 bis R7 aus der Gegenprüfung
 
-Codex hat zu Beta 8 bis J05 sieben Korrekturpunkte gemeldet. **Ihr Inhalt liegt nicht im Repository.** Weder Dokumente noch Commit-Texte nennen sie. Bitte den Reviewtext hier eintragen, damit alle Agenten mit derselben Fassung arbeiten. Die Umstrukturierung bearbeitet keinen dieser Punkte.
-
-| Kennung | Stand | Befund | Betroffene Dateien |
-|---|---|---|---|
-| R1 | offen | Text aus dem Codex-Review fehlt | |
-| R2 | offen | Text aus dem Codex-Review fehlt | |
-| R3 | offen | Text aus dem Codex-Review fehlt | |
-| R4 | offen | Text aus dem Codex-Review fehlt | |
-| R5 | offen | Text aus dem Codex-Review fehlt | |
-| R6 | offen | Text aus dem Codex-Review fehlt | |
-| R7 | offen | Text aus dem Codex-Review fehlt | |
+Befunde und Stand stehen ausschließlich in der [gemeinsamen Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Freebuff hat sie mit `675ff5e` ergänzt und R1 dort behoben. Zum Zeitpunkt der Ausgangsmessung waren alle sieben Punkte offen.
 
 ## Weitere Befunde
 

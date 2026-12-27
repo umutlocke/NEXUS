@@ -49,6 +49,7 @@ Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests
 - **S5** `.gitignore` um Schlüsseldateien, `.npmrc`, weitere Datenbanken, Installationspakete, lokale Agenteneinstellungen, Editor- und Temporärdateien ergänzt. Alle bisherigen Einträge bleiben. Keine versionierte Datei wird dadurch ignoriert. In allen Ständen der Historie fanden sich keine Datenbanken, Protokolle, Pakete oder `.env`-Dateien und keine Treffer für gängige Schlüsselformate. Diese Mustersuche ersetzt keine vollständige Sicherheitsprüfung.
 - **S6** Gesamtprüfung und Bericht, siehe unten.
 - **S7** Alte lokale Installationspakete nach Zustimmung des Nutzers gelöscht, Bericht aktualisiert.
+- **S8** Freebuffs Commit `675ff5e` (R1) per Merge übernommen. Vier Textkonflikte in README.md, CHANGELOG.md, HANDOVER.md und UMSETZUNG.md gelöst, beide Seiten blieben erhalten. Code und Tests stammen unverändert aus `675ff5e`. Build und 209 Tests in 29 Dateien bestanden.
 
 ## Bericht
 
@@ -106,7 +107,7 @@ Doppelte oder ungenutzte Quelldateien wurden nicht gefunden.
 
 ### Verbleibende Punkte
 
-- R1 bis R7 sind offen, ihr Text fehlt im Repository. Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+- R2 bis R7 sind offen, siehe [Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Windows und macOS wurden nach der Umstrukturierung nicht getestet. Der Paketlauf auf GitHub startet durch diese Änderungen nicht von selbst und lässt sich über **Run workflow** auslösen.
 - Offene Branches mit Änderungen an den verschobenen Dokumenten vor der Weiterarbeit auf den neuen Stand bringen. Git ordnet die Umbenennungen in der Regel zu.
 - Alte Aufträge, die etwa `FREEBUFF.md` im Hauptverzeichnis nennen, finden den neuen Ort über die Tabelle in AGENTS.md.

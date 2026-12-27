@@ -1,6 +1,6 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
-Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler. Es gelten die Regeln in [AGENTS.md](../../AGENTS.md). Befunde aus Reviews, darunter R1 bis R7, stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler. Es gelten die Regeln in [AGENTS.md](../../AGENTS.md). Die Korrekturen R1 bis R7 stehen unten in der [Gegenprüfung](#gegenprüfung-j01-bis-j05), weitere Befunde in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 
 **Basis** [3827584](https://github.com/umutlocke/NEXUS/commit/3827584) · 0.9.0-beta.7 · Windows x64, macOS arm64 und x64. Das ist eine Lückenliste mit vorgeschlagener Reihenfolge. Die folgenden Betas sind Planung. Keine Freigabe für automatische Ausführung, Modellkosten oder Veröffentlichung.
 
@@ -30,9 +30,23 @@ Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler.
 - Nur zugehörige Dateien nach Sichtprüfung committen. Für freigegebene Repository-Arbeiten wie bisher jeden geprüften Zwischenstand inklusive Doku auf GitHub sichern. Vor dem Push erneut fetch und `git merge-base --is-ancestor origin/main HEAD` prüfen. Bei Abweichung beide Arbeiten erhalten und neu testen. Auf dem vereinbarten main-Branch `git push origin main`, danach `git rev-parse HEAD` mit `git ls-remote origin refs/heads/main` vergleichen. Blockierte Pushes offen melden. Dies gilt für die Entwicklung von NEXUS. In der App selbst braucht jeder externe Git-Schreibvorgang eine eigene ausdrückliche Nutzeraktion.
 - Bei einer neuen Paketversion Version und Lockdatei zusammen ändern, Upgrade-Test für den Vorgänger erweitern, temporäres Altprofil prüfen, alle Jobs aus .github/workflows/packages.yml und Downloads kontrollieren. Erst erfolgreiche Pakete in BETA.md verlinken. Keine Binärdateien ins Git legen.
 
+## Gegenprüfung J01 bis J05
+
+Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und werden vor J06 behoben; danach folgen R3 bis R7.
+
+| Kennung und Stand | Ziel | Umsetzung und Nachweis |
+|---|---|---|
+| R1 · fertig · P0 | J05 · Ignorierte Dateien schützen | git switch nutzt --no-overwrite-ignore; Kollision und fehlende Option brechen ohne Änderung ab. Regressionstest prüft Datei, HEAD, Index und leere Ablage. |
+| R2 · offen · P0 | J04 · Bestätigten Inhalt binden | Vorschau an Projekt, Referenz, HEAD und exakten Indexstand binden; fremde Teilvormerkungen schützen; Schreiboperationen je Repository koordinieren. |
+| R3 · offen · P1 | J01/J03 · Abweichende Git-Konfiguration | Zeilenendenregeln für Klon, Status und Diff mit LF, CRLF und .gitattributes abgleichen. |
+| R4 · offen · P1 | J04 · Sensible Namen | .env, .env.production, .npmrc und weitere Schlüsselnamen in Unterordnern und bei Umbenennung melden. |
+| R5 · offen · P1 | J03–J05 · Freigabegrenzen klären | Git-Schreiben an die Benutzerfreigabe binden und im UI benennen; Klonziel an die native Auswahl binden und vor dem Start prüfen. |
+| R6 · offen · P2 | J05 · Branch und Tag mit identischem Namen | refs/heads/ gezielt auswerten statt mehrdeutiger Kurzform; Anzeige, Markierung und Wechsel testen. |
+| R7 · offen · P2 | J02 · Windows-Test stabilisieren | Prozessende nach Ausgabelimit abwarten; temporären Ordner nur mit begrenzten Wiederholungen und klarer Fehlermeldung entfernen. |
+
 ## Empfohlener Weg
 
-Der nächste offene Punkt aus Beta 8 ist **J06**. Vorher klären, welche der Korrekturen R1 bis R7 Vorrang haben. A01 bis A04 parallel als persönliche Prüfungen vorbereiten. Vor Git-Schreibzugriffen M01 und M02, vor Datenmigrationen M03, vor Bezahlzugängen M04 und K02 umsetzen. Zuerst Probleme mit Datenverlust, ungewollter Übertragung oder unerwarteten Kosten beheben. Die weiteren Zeilen sind unabhängig beauftragbar, soweit ihre Voraussetzungen erfüllt sind.
+Als Nächstes **R2** beheben, es hat Vorrang vor **J06**. Danach folgen R3 bis R7. A01 bis A04 parallel als persönliche Prüfungen vorbereiten. Vor Git-Schreibzugriffen M01 und M02, vor Datenmigrationen M03, vor Bezahlzugängen M04 und K02 umsetzen. Zuerst Probleme mit Datenverlust, ungewollter Übertragung oder unerwarteten Kosten beheben. Die weiteren Zeilen sind unabhängig beauftragbar, soweit ihre Voraussetzungen erfüllt sind.
 
 ## Nachprüfen ab Beta 7
 

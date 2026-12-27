@@ -1,8 +1,12 @@
 # Umsetzungsprotokoll
 
-## Struktur S1 bis S6 · Repository neu geordnet
+## Struktur S1 bis S8 · Repository neu geordnet
 
 Build, 207 Tests in 29 Dateien, zwölf Oberflächentests und der Lasttest bestanden vor und nach der Änderung unter Linux. Damit liefen auch die Oberflächentests zu J02 bis J05 erstmals vollständig. Windows und macOS stehen aus. Keine Modellaufrufe. [Bericht](../planung/UMSTRUKTURIERUNG.md)
+
+## R1 · Ignorierte Dateien beim Branchwechsel schützen
+
+git switch läuft mit --no-overwrite-ignore. Liegt im Zielbranch eine versionierte Datei dort, wo lokal eine ignorierte Datei liegt, bricht der Wechsel ohne Änderung an Datei, HEAD, Index oder Branch ab. Fehlt die Option in der Git-Version, erscheint ebenfalls eine klare Meldung. Zwei Regressionstests in tests/git.test.ts decken Kollision, fehlende Option und sauberen Wechsel ab; der Kollisionstest schlug vor der Korrektur reproduzierbar fehl. Build und 209 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R2.
 
 ## J05 · Branches
 

@@ -898,6 +898,69 @@ it('verweigert Branchwechsel bei ungelösten Konflikten', async () => {
   expect(git(folder, 'stash', 'list')).toBe('')
 })
 
+it('schützt ignorierte lokale Dateien beim Branchwechsel', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, '.gitignore'), 'privat.txt\n')
+  writeFileSync(join(folder, 'basis.txt'), 'basis\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'checkout', '-q', '-b', 'privat')
+  writeFileSync(join(folder, 'privat.txt'), 'branch\n')
+  git(folder, 'add', '-f', 'privat.txt')
+  git(folder, 'commit', '-q', '-m', 'Privat')
+  git(folder, 'checkout', '-q', 'main')
+  writeFileSync(join(folder, 'privat.txt'), 'lokal\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const head = git(folder, 'rev-parse', 'HEAD').trim()
+  const index = readFileSync(join(folder, '.git', 'index'))
+  expect((await module.status(id)).changes).toEqual([])
+  await expect(module.switchBranch({ id, name: 'privat' })).rejects.toThrow(/überschreiben/)
+  expect((await module.status(id)).branch).toBe('main')
+  expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
+  expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
+  expect(readFileSync(join(folder, 'privat.txt'), 'utf8')).toBe('lokal\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+  expect(existsSync(join(folder, '.git', 'refs', 'stash'))).toBe(false)
+  rmSync(join(folder, 'privat.txt'))
+  const clean = await module.switchBranch({ id, name: 'privat' })
+  expect(clean.status.branch).toBe('privat')
+  expect(readFileSync(join(folder, 'privat.txt'), 'utf8')).toBe('branch\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
+it('bricht sicher ab, wenn Git --no-overwrite-ignore nicht kennt', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'a.txt'), 'a\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'branch', 'ziel')
+  const id = projects.add(folder)[0].id
+  const wrapper = join(temp(), 'alt-git.cjs')
+  writeFileSync(
+    wrapper,
+    `const { spawnSync } = require('node:child_process')\n` +
+      `const args = process.argv.slice(2)\n` +
+      `if (args.includes('--no-overwrite-ignore')) {\n` +
+      `  process.stderr.write("error: unknown option \\\`no-overwrite-ignore'\\n")\n` +
+      `  process.exit(129)\n` +
+      `}\n` +
+      `const run = spawnSync('git', args, { stdio: 'inherit', env: process.env })\n` +
+      `process.exit(run.status ?? 1)\n`,
+  )
+  const module = new Git(projects, { executable: process.execPath, prefix: [wrapper] })
+  const head = git(folder, 'rev-parse', 'HEAD').trim()
+  const index = readFileSync(join(folder, '.git', 'index'))
+  await expect(module.switchBranch({ id, name: 'ziel' })).rejects.toThrow(/nicht unterstützt/)
+  expect((await module.status(id)).branch).toBe('main')
+  expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
+  expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
+  expect(readFileSync(join(folder, 'a.txt'), 'utf8')).toBe('a\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
 it('führt keine Hooks beim Branch-Anlegen und -Wechseln aus', async () => {
   const projects = open()
   const folder = init()

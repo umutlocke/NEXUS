@@ -6,8 +6,8 @@ Diese Regeln gelten für alle Beteiligten, auch für Codex, Claude Code und Free
 
 | Zweck | Datei |
 |---|---|
-| Aufgabenliste mit Stand und Abnahme | [FREEBUFF.md](docs/ki-agenten/FREEBUFF.md) |
-| Offene Befunde aus Reviews, darunter R1 bis R7 | [BETA8-OFFENE-PUNKTE.md](docs/reviews/BETA8-OFFENE-PUNKTE.md) |
+| Aufgabenliste mit Stand und Abnahme, darunter R1 bis R7 | [FREEBUFF.md](docs/ki-agenten/FREEBUFF.md) |
+| Weitere offene Befunde aus Reviews | [BETA8-OFFENE-PUNKTE.md](docs/reviews/BETA8-OFFENE-PUNKTE.md) |
 | Übergabe zwischen den Beteiligten | [HANDOVER.md](docs/entwicklung/HANDOVER.md) |
 | Tatsächlicher Stand und Prüfergebnisse | [UMSETZUNG.md](docs/entwicklung/UMSETZUNG.md) |
 | Architektur | [ARCHITECTURE.md](docs/entwicklung/ARCHITECTURE.md) |
