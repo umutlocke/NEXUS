@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
+
+153 Tests in 25 Dateien bestanden. Unter Windows wurden test:desktop, die manuelle Freebuff-Übergabe mit Testdaten, das entpackte Programm, der Umstieg von Beta 5, Neustart und der neue Auswahldialog geprüft. GitHub prüfte Windows x64, macOS arm64 und macOS x64 einschließlich Paketstart, Profilaustausch, Dashboard, Skill-Katalog und Auswahl der Abstimmung. Die eigentliche Abstimmung wurde mit Testadaptern geprüft. Keine Live-Inferenz.
+
 ## Beta H4 · Wiederaufnahme und Verbrauchsgrenzen absichern
 
 12 Router-Tests bestanden. Nach deaktiviertem Ersatzprofil wird der alte Plan abgewiesen. Fehlende Tokenangaben bei gesetztem Limit pausieren vor der Stimme. Entfernen der Automatik löst die Bindung des Checkpoints. Lokal test:package, beta-upgrade und beta5-ui am entpackten Windows-Programm erfolgreich.

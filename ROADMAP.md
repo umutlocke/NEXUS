@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
+
+Die automatisierte Paketabnahme von Beta 6 ist abgeschlossen. Offen bleiben die persönliche Prüfung beider Rechner und echte Modellantworten mit separat freigegebenem Kontingent. Die Abstimmung ist optional und auf einen vorgeplanten Wechsel je Arbeitsschritt begrenzt.
+
 ## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
 
 H1 bis H3 sind im Entwicklungsstand umgesetzt und mit Testadaptern geprüft. Nächster Schritt ist der Pakettest einschließlich des Profilwechsels von Beta 5.

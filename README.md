@@ -4,7 +4,7 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](BETA.md)
 
-**0.9.0-beta.6 · Paketprüfung läuft** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
+**0.9.0-beta.6 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
@@ -50,7 +50,7 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 ## Testpakete bauen und prüfen
 
-Für 0.9.0-beta.5 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für 0.9.0-beta.6 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52141978636) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|

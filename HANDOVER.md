@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
+
+Auf 20a4a11 aufgebaut. H1 7fbfcfa, H2 9249a93, H3 0f0d927. Pakete aus 0eb1a49. Die späteren Änderungen betreffen nur Tests und Dokumentation. Nach einem 404 der Integration bestätigte die GitHub-API alle drei Jobs und Downloads in Lauf 52141978636. Die temporäre Beta-5-Referenz wurde nach dem Test entfernt. Als Nächstes getrennte persönliche Testberichte vergleichen.
+
 ## Beta H4 · Wiederaufnahme und Verbrauchsgrenzen absichern
 
 Auf 0eb1a49 aufgebaut. Der Paketstand bleibt identisch. Nur zusätzliche Tests und Dokumentation. Windows-Paket, Neustart und Umstieg von Beta 5 mit temporärem Profil bestanden. Die GitHub-Prüfung aller Plattformen läuft noch.

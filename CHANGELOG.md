@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
+
+Beta 6 ist für interne Tests auf drei Plattformen verfügbar. BETA.md enthält den gemeinsamen Test ohne Kontingent, BETA6.md den Ablauf mit Arbeitsprofil, Prüfprofil und optionaler Alternative. Persönliche Abnahme und Live-Tests stehen aus.
+
 ## Beta H4 · Wiederaufnahme und Verbrauchsgrenzen absichern
 
 Zusätzliche Tests für Profiländerungen zwischen Zustimmung und Fortsetzen, Abschalten der Automatik und fehlende Verbrauchswerte. Plattformübergreifende Abnahme folgt.

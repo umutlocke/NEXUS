@@ -2,27 +2,29 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
-## Beta 5 zu zweit prüfen
+## Beta 6 zu zweit prüfen
+
+Beide öffnen eine neue Aufgabe und aktivieren die Modellwahl. Unter **Abstimmung vor Erhöhung** muss zunächst **Ohne Abstimmung** stehen. Ohne Prüfprofil den Modellwechsel auswählen und den Hinweis auf das fehlende Profil prüfen. Danach auf **Ohne Abstimmung** zurückstellen. Das verbraucht kein Kontingent. [Test mit drei Profilen und Grenzen](BETA6.md)
 
 1. Beide öffnen **Skills** und vergleichen Namen, Version und Text von **Codeprüfung**. Einen privaten Testentwurf nur auf Rechner A speichern. Nach Neustart muss er dort sichtbar bleiben und auf Rechner B fehlen.
 2. Unter **Aufgaben → Neue Aufgabe** als Titel „Was ist 17 × 24?“ und als Akzeptanzkriterium „Richtiges Ergebnis“ eintragen. Beschreibung, Unteraufgaben, Verantwortliche und Prüfer leer lassen. **Automatische Modellwahl** einschalten, **Nur lokal** beibehalten, speichern und die Karte öffnen. Die Vorschau muss null Modellaufrufe melden. **Plan starten** muss 408 ergeben, auch nach erneutem Öffnen.
 3. [Weitere Profile und Skills einrichten](BETA5.md). Für die Vorschau zwei aktive Profile mit passender Position und unterschiedlichen Leistungsstufen auswählen. Einfache und komplexe Teilaufgaben vergleichen. Vor jedem echten Start Empfänger und Kontingent prüfen. Ergebnisse getrennt festhalten und nur bereinigte Berichte austauschen.
 
-## Download der internen Beta 0.9.0-beta.5
+## Download der internen Beta 0.9.0-beta.6
 
 Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus der Vorversion über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
-Mit GitHub anmelden und im [geprüften Lauf für 6ef7e91](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+Mit GitHub anmelden und im [geprüften Lauf für 0eb1a49](https://github.com/umutlocke/NEXUS/actions/runs/52141978636) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
 
 | Rechner | ZIP in GitHub Actions | Paketprüfung |
 |---|---|---|
-| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226740440) |
-| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226740397) |
-| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226739960) |
+| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816567) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816244) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816602) |
 
 ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
 
-Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 4](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) separat dokumentiert.
+Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 5](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) separat dokumentiert.
 
 ## Dashboard gemeinsam prüfen
 
