@@ -11,7 +11,7 @@ import {
   LockOpen,
   Undo2,
 } from 'lucide-react'
-import type { Snapshot } from '../shared/api'
+import { rightKeys, rules, type Permission, type Right, type Snapshot } from '../shared/api'
 import { labels, local } from '../shared/models'
 import type {
   Project,
@@ -21,6 +21,7 @@ import type {
   GitDiff,
   GitDiffSide,
   GitStatus,
+  ProjectRight,
 } from '../shared/project'
 import './workspace.css'
 const api = window.nexus
@@ -46,6 +47,11 @@ const lineClass = (line: string) =>
           : ''
 const changeTitle = (change: GitChange) =>
   change.original ? `${change.original} → ${change.path}` : change.path
+const levels: Record<Permission, string> = {
+  ask: 'Vorher fragen',
+  allow: 'Erlauben',
+  deny: 'Verbieten',
+}
 function Compare({ before, after }: { before: string; after: string }) {
   const a = before.split('\n'),
     b = after.split('\n')
@@ -87,7 +93,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
-  const [tab, setTab] = useState<'files' | 'git'>('files')
+  const [tab, setTab] = useState<'files' | 'git' | 'rights'>('files')
+  const [overrides, setOverrides] = useState<ProjectRight[]>([])
   const [status, setStatus] = useState<GitStatus>()
   const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
@@ -151,10 +158,20 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     const data = await api.gitDiff({ id, path: change.path, side })
     setDiff({ change, side, data })
   }
-  function switchTab(next: 'files' | 'git') {
+  function switchTab(next: 'files' | 'git' | 'rights') {
     if (next === tab) return
     setTab(next)
     if (next === 'git' && id) void run(() => refreshGit(id, undefined))
+    if (next === 'rights' && id) void run(async () => setOverrides(await api.projectRights()))
+  }
+  async function setRight(role: string, action: Right, value: string) {
+    const rows = await api.saveProjectRight({
+      project: id,
+      role,
+      action,
+      policy: value === 'default' ? null : (value as Permission),
+    })
+    setOverrides(rows)
   }
   async function change(all: Project[], key = all[0]?.id ?? '') {
     list(all)
@@ -167,6 +184,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setDiff(undefined)
     await browse('', key)
     if (tab === 'git' && key) await refreshGit(key, undefined)
+    if (tab === 'rights' && key) setOverrides(await api.projectRights())
   }
   useEffect(() => {
     dialog.current?.showModal()
@@ -297,6 +315,12 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                 <button className={tab === 'git' ? 'selected' : ''} onClick={() => switchTab('git')}>
                   Git
                 </button>
+                <button
+                  className={tab === 'rights' ? 'selected' : ''}
+                  onClick={() => switchTab('rights')}
+                >
+                  Rechte
+                </button>
               </div>
               {tab === 'files' ? (
                 <>
@@ -364,7 +388,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     {!rows.length && <small>Keine sichtbaren Einträge</small>}
                   </div>
                 </>
-              ) : (
+              ) : tab === 'git' ? (
                 <div className="git">
                   <div className="bar">
                     <GitBranch />
@@ -433,6 +457,53 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                           })}
                         </section>
                       ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="rights">
+                  <div className="bar">
+                    <b>Rechte je Rolle</b>
+                  </div>
+                  <div className="scroll">
+                    <small>
+                      Abweichende Regeln für dieses Projekt. Ohne Abweichung gilt die Position. Ohne
+                      Freigabe bleibt ein Recht verboten.
+                    </small>
+                    {data.team.positions.map((role) => (
+                      <section key={role.id}>
+                        <small>{role.name}</small>
+                        {rightKeys.map((action) => {
+                          const override = overrides.find(
+                            (r) => r.project === id && r.role === role.id && r.action === action,
+                          )
+                          return (
+                            <label key={action} className="rule">
+                              {rules[action]}
+                              <select
+                                aria-label={role.name + ': ' + rules[action]}
+                                disabled={busy}
+                                value={override ? override.policy : 'default'}
+                                onChange={(e) =>
+                                  void run(() => setRight(role.id, action, e.target.value))
+                                }
+                              >
+                                <option value="default">
+                                  Standard · {levels[role.policy[action]]}
+                                </option>
+                                <option value="ask">Vorher fragen</option>
+                                <option value="allow">Erlauben</option>
+                                <option value="deny">Verbieten</option>
+                              </select>
+                            </label>
+                          )
+                        })}
+                      </section>
+                    ))}
+                    {!data.team.positions.length && (
+                      <small>
+                        Keine Positionen. Zuerst unter „Agenten verwalten“ Positionen anlegen.
+                      </small>
+                    )}
                   </div>
                 </div>
               )}

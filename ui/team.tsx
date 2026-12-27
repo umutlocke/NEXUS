@@ -315,8 +315,8 @@ export function TeamEditor({
                     ))}
                   </select>
                   <small>
-                    Ein Wechsel ersetzt Name und Beschreibung und setzt alle Rechte auf „Vorher
-                    fragen“.
+                    Ein Wechsel ersetzt Name und Beschreibung. Die vier Grundrechte beginnen bei
+                    „Vorher fragen“, die übrigen bei „Verbieten“.
                   </small>
                 </label>
               )}
@@ -375,8 +375,9 @@ export function TeamEditor({
                 </label>
               ))}
               <small>
-                Freigaben gelten jeweils für einen Auftrag. Profile erhalten keinen Zugriff auf das
-                Benutzerterminal.
+                Freigaben gelten jeweils für einen Auftrag; die übrigen Rechte sind ohne Freigabe
+                verboten. Abweichende Regeln je Projekt stehen im Projektfenster unter „Rechte“.
+                Profile erhalten keinen Zugriff auf das Benutzerterminal.
               </small>
               <button className="primary" disabled={busy || !position.name.trim()}>
                 {position.id ? 'Position speichern' : 'Position anlegen'}
