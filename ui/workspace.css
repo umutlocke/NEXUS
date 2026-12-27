@@ -225,3 +225,24 @@
   gap: 4px;
   font-size: 12px;
 }
+.workspace .clone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  overflow: auto;
+  min-height: 0;
+}
+.workspace .clone label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.workspace .clone input {
+  flex: none;
+}

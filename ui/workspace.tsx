@@ -95,6 +95,10 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [proposing, send] = useState(false)
   const [tab, setTab] = useState<'files' | 'git' | 'rights'>('files')
   const [overrides, setOverrides] = useState<ProjectRight[]>([])
+  const [cloneOpen, setCloneOpen] = useState(false)
+  const [cloneSource, setCloneSource] = useState('')
+  const [cloneTarget, setCloneTarget] = useState('')
+  const [cloning, setCloning] = useState(false)
   const [status, setStatus] = useState<GitStatus>()
   const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
@@ -108,7 +112,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   }, [dirty])
   const discard = () => !dirty || window.confirm('Ungespeicherten Entwurf verwerfen?')
   const exit = () => {
-    if (!busy && discard()) close()
+    if (!busy && !cloning && discard()) close()
   }
   async function run(fn: () => Promise<void>) {
     if (busy) return
@@ -229,6 +233,22 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     })
     open(path, s)
   }
+  async function startClone() {
+    if (cloning || busy || !cloneSource.trim() || !cloneTarget) return
+    warn('')
+    setCloning(true)
+    try {
+      const all = await api.cloneRepo({ source: cloneSource, target: cloneTarget })
+      setCloneOpen(false)
+      setCloneSource('')
+      setCloneTarget('')
+      await change(all)
+    } catch (e) {
+      warn((e as Error).message)
+    } finally {
+      setCloning(false)
+    }
+  }
   return (
     <dialog
       ref={dialog}
@@ -245,17 +265,96 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
         <div className="spacer" />
         <button
           className="primary"
-          disabled={busy}
+          disabled={busy || cloning}
           onClick={() => discard() && void run(async () => change(await api.pickProject()))}
         >
           Ordner öffnen
         </button>
-        <button aria-label="Projekte schließen" disabled={busy} onClick={exit}>
+        <button
+          disabled={busy || cloning || dirty}
+          onClick={() => {
+            if (busy || cloning) return
+            setCloneOpen(!cloneOpen)
+            warn('')
+          }}
+        >
+          Klonen
+        </button>
+        <button aria-label="Projekte schließen" disabled={busy || cloning} onClick={exit}>
           <X />
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-      {!project ? (
+      {cloneOpen ? (
+        <div className="clone">
+          <h2>Repository klonen</h2>
+          <small>
+            Nur HTTPS-, SSH- oder lokale Quellen. Zugangsdaten bleiben beim System; Submodule werden
+            nicht automatisch geladen.
+          </small>
+          <label>
+            Repository-Adresse
+            <input
+              aria-label="Repository-Adresse"
+              value={cloneSource}
+              disabled={cloning || busy}
+              placeholder="https://…, git@… oder lokaler Pfad"
+              maxLength={2048}
+              spellCheck={false}
+              onChange={(e) => setCloneSource(e.target.value)}
+            />
+          </label>
+          <label>
+            Zielordner
+            <input
+              aria-label="Zielordner"
+              value={cloneTarget}
+              readOnly
+              placeholder="Leeren Ordner wählen"
+              title={cloneTarget}
+            />
+          </label>
+          <div className="bar">
+            <button
+              disabled={cloning || busy}
+              onClick={() =>
+                void run(async () => {
+                  const picked = await api.pickCloneTarget()
+                  if (picked) setCloneTarget(picked)
+                })
+              }
+            >
+              Ziel wählen
+            </button>
+            {cloning ? (
+              <button onClick={() => void api.cancelClone()}>Klonen abbrechen</button>
+            ) : (
+              <button
+                className="primary"
+                disabled={busy || !cloneSource.trim() || !cloneTarget}
+                onClick={() => void startClone()}
+              >
+                Klonen starten
+              </button>
+            )}
+            <button
+              disabled={cloning}
+              onClick={() => {
+                setCloneOpen(false)
+                setCloneTarget('')
+                warn('')
+              }}
+            >
+              Zurück
+            </button>
+          </div>
+          {cloning && (
+            <small>
+              Klonen läuft … Bei Abbruch bleibt der Zielordner möglicherweise unvollständig.
+            </small>
+          )}
+        </div>
+      ) : !project ? (
         <div className="blank">
           <FolderOpen size={42} />
           <h2>Lokales Projekt öffnen</h2>
