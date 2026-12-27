@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G4 · Paketkandidat 0.9.0-beta.5 prüfen
+
+Der Paketbau übernimmt skills/*/SKILL.md. Ergänzter Pakettest lädt den Katalog und prüft das lokale Rechnen mit privatem Entwurf. YAML geprüft. Umstieg und Paketabnahme stehen aus.
+
 ## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
 
 Der Windows-Test mit temporärem Profil prüft Skill-Einfügung, privaten Entwurf, 17 × 24 mit null Aufrufen und die Anzeige nach Neuladen. Vorschau nennt Profil, Modell, angeforderte Stufe und mögliche Erhöhung. CLI-Unterstützung ist modellabhängig. Keine selbstständige Weitergabe an ein anderes Profil.

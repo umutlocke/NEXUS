@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const [old, current, previous = '0.8.2'] = process.argv.slice(2)
-if (!['0.8.2', '0.9.0-beta.1', '0.9.0-beta.2', '0.9.0-beta.3'].includes(previous))
+if (!['0.8.2', '0.9.0-beta.1', '0.9.0-beta.2', '0.9.0-beta.3', '0.9.0-beta.4'].includes(previous))
   throw Error('Ausgangsversion nicht unterstützt.')
 let previousReport
 if (!old || !current) throw Error('Pfade zur alten und neuen Programmdatei angeben.')
@@ -105,13 +105,11 @@ await run(current, version, async (page) => {
     await beta.getByText('0 von 11 bewertet').waitFor()
     await beta.getByRole('button', { name: 'Berichte vergleichen' }).click()
     const load = (side) =>
-      beta
-        .locator('input[aria-label="Datei ' + side + '"]')
-        .setInputFiles({
-          name: 'Vorversion.md',
-          mimeType: 'text/markdown',
-          buffer: Buffer.from(previousReport),
-        })
+      beta.locator('input[aria-label="Datei ' + side + '"]').setInputFiles({
+        name: 'Vorversion.md',
+        mimeType: 'text/markdown',
+        buffer: Buffer.from(previousReport),
+      })
     await load('B')
     await beta.getByText(/Unterschiedliche Versionen/).waitFor()
     await load('A')

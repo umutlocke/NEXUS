@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G4 · Paketkandidat 0.9.0-beta.5 prüfen
+
+Ausgangspunkt 47e18e6. Die separate Referenz für den Umstieg wurde aus dem entpackten Programm von Beta 4 erstellt. Alle drei GitHub-Jobs vor der Verlinkung prüfen.
+
 ## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
 
 Auf 82e803d aufgebaut. Unter Aufgaben die automatische Modellwahl aktivieren. Nur lokal ist anfangs an. Der erste Desktop-Test fand 408 in Absatz und Eingabefeld. Jetzt prüft er den Ergebnisabsatz. Die Wiederholung bestand. Alte Aufgaben erhalten keine ungesetzten optionalen Felder.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G4 · Paketkandidat 0.9.0-beta.5 prüfen
+
+Beta 5 geht in die Paketprüfung. Testen aus dem Repository mit npm run test:beta5. Der bisherige Download bleibt bis zur Abnahme verlinkt.
+
 ## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
 
 Aufgaben können über eine pro Karte definierte Profilauswahl laufen. Der Nutzer ordnet die Leistungsklassen zu und gibt eine Anpassung der Denkstufe gezielt frei. Die Automatik ist optional.
