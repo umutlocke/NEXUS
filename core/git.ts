@@ -1,12 +1,14 @@
 import { execFile } from 'node:child_process'
 import { lstatSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { GitStatus } from '../shared/project'
+import type { GitDiff, GitDiffRequest, GitDiffSide, GitStatus } from '../shared/project'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
+const maxDiff = 512 * 1024
 const timeout = 10000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
+const decoder = new TextDecoder('utf-8')
 
 /** Wertet `git status --porcelain=v2 --branch -z` aus. Pfade bleiben unverändert. */
 export function parseStatus(output: string): GitStatus {
@@ -74,6 +76,7 @@ export function parseStatus(output: string): GitStatus {
 }
 
 type Options = { executable?: string; env?: NodeJS.ProcessEnv }
+type Result = { out: Buffer; truncated: boolean }
 
 export class Git {
   constructor(
@@ -83,13 +86,108 @@ export class Git {
 
   async status(id: string): Promise<GitStatus> {
     const root = this.projects.root(id)
-    const marker = lstatSync(join(root, '.git'), { throwIfNoEntry: false })
-    if (!marker || marker.isSymbolicLink() || !(marker.isDirectory() || marker.isFile()))
-      throw Error('Kein Git-Repository in diesem Projekt.')
-    return parseStatus(new TextDecoder('utf-8').decode(await this.run(root)))
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    if (truncated) throw Error('Git-Status ist zu groß.')
+    return parseStatus(decoder.decode(out))
   }
 
-  private run(root: string): Promise<Buffer> {
+  /** Liefert den Textdiff einer gemeldeten Änderung, ohne externe Helfer oder Textkonverter. */
+  async diff(input: GitDiffRequest): Promise<GitDiff> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const status = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    if (status.truncated) throw Error('Git-Status ist zu groß.')
+    const change = parseStatus(decoder.decode(status.out)).changes.find(
+      (entry) => entry.path === input.path,
+    )
+    if (!change) throw Error('Datei ist nicht mehr geändert. Status aktualisieren.')
+    const allowed =
+      input.side === 'new'
+        ? change.kind === 'untracked'
+        : input.side === 'index'
+          ? (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
+          : change.kind !== 'untracked' && change.worktree !== '.'
+    if (!allowed) throw Error('Diese Änderungsart gibt es für die Datei nicht.')
+    const paths =
+      change.kind === 'renamed' && change.original ? [change.original, change.path] : [change.path]
+    const spec = input.side === 'new' ? ['/dev/null', ...paths] : paths
+    if (input.side !== 'new') {
+      const stat = await this.run(
+        root,
+        this.diffArgs(root, input.side, spec, true),
+        64 * 1024,
+        'Diff',
+        true,
+      )
+      if (stat.truncated) throw Error('Diff nicht lesbar.')
+      if (decoder.decode(stat.out).split('\0').some((record) => record.startsWith('-\t')))
+        return { path: input.path, side: input.side, text: '', binary: true, truncated: false }
+    }
+    const patch = await this.run(
+      root,
+      this.diffArgs(root, input.side, spec, false),
+      maxDiff,
+      'Diff',
+      true,
+    )
+    let text = decoder.decode(patch.out)
+    if (patch.out.includes(0) || /^Binary files .* differ$/m.test(text))
+      return { path: input.path, side: input.side, text: '', binary: true, truncated: false }
+    if (patch.truncated) text = text.slice(0, text.lastIndexOf('\n') + 1)
+    return { path: input.path, side: input.side, text, binary: false, truncated: patch.truncated }
+  }
+
+  private repository(root: string) {
+    const marker = lstatSync(join(root, '.git'), { throwIfNoEntry: false })
+    return !!marker && !marker.isSymbolicLink() && (marker.isDirectory() || marker.isFile())
+  }
+
+  private base(root: string) {
+    return [
+      '-C',
+      root,
+      '--no-optional-locks',
+      '--no-pager',
+      '-c',
+      'core.fsmonitor=false',
+      '-c',
+      'core.quotepath=false',
+      '-c',
+      'protocol.allow=never',
+    ]
+  }
+
+  private statusArgs(root: string) {
+    return [
+      ...this.base(root),
+      '-c',
+      'status.showUntrackedFiles=all',
+      'status',
+      '--porcelain=v2',
+      '--branch',
+      '--untracked-files=all',
+      '-z',
+    ]
+  }
+
+  private diffArgs(root: string, side: GitDiffSide, paths: string[], stat: boolean) {
+    const args = [...this.base(root), 'diff']
+    if (side === 'index') args.push('--cached')
+    if (side === 'new') args.push('--no-index')
+    args.push('--no-ext-diff', '--no-textconv', '--no-color', '--unified=3')
+    if (stat) args.push('--numstat', '-z')
+    args.push('--', ...paths)
+    return args
+  }
+
+  private run(
+    root: string,
+    args: string[],
+    max: number,
+    label: string,
+    difference = false,
+  ): Promise<Result> {
     const executable = this.options.executable ?? 'git'
     const env: NodeJS.ProcessEnv = {
       ...this.options.env,
@@ -99,29 +197,12 @@ export class Git {
       GIT_CONFIG_NOSYSTEM: '1',
       GIT_CONFIG_GLOBAL: nullDevice,
       GIT_CEILING_DIRECTORIES: dirname(root),
+      GIT_LITERAL_PATHSPECS: '1',
       ...(process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec }
         : {}),
     }
-    const args = [
-      '-C',
-      root,
-      '--no-optional-locks',
-      '-c',
-      'core.fsmonitor=false',
-      '-c',
-      'core.quotepath=false',
-      '-c',
-      'protocol.allow=never',
-      '-c',
-      'status.showUntrackedFiles=all',
-      'status',
-      '--porcelain=v2',
-      '--branch',
-      '--untracked-files=all',
-      '-z',
-    ]
-    return new Promise<Buffer>((resolve, reject) => {
+    return new Promise<Result>((resolve, reject) => {
       execFile(
         executable,
         args,
@@ -129,26 +210,28 @@ export class Git {
           cwd: root,
           env,
           timeout,
-          maxBuffer: maxOutput,
+          maxBuffer: max,
           windowsHide: true,
           encoding: 'buffer',
           shell: false,
         },
         (error, stdout, stderr) => {
-          if (!error) return resolve(stdout)
-          const code = (error as NodeJS.ErrnoException).code
-          const text = new TextDecoder('utf-8').decode(stderr)
+          if (!error) return resolve({ out: stdout, truncated: false })
+          const code: unknown = (error as NodeJS.ErrnoException).code
+          const message = decoder.decode(stderr)
+          if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
+            return resolve({ out: stdout, truncated: true })
+          if (difference && code === 1 && stdout.length)
+            return resolve({ out: stdout, truncated: false })
           if (code === 'ENOENT')
             return reject(Error('Git wurde nicht gefunden. Installation prüfen.'))
           if (error.killed || error.signal)
-            return reject(Error('Git-Status dauert zu lange.'))
-          if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
-            return reject(Error('Git-Status ist zu groß.'))
-          if (/not a git repository/i.test(text))
+            return reject(Error(label + ' dauert zu lange.'))
+          if (/not a git repository/i.test(message))
             return reject(Error('Kein Git-Repository in diesem Projekt.'))
-          if (/dubious ownership|safe\.directory/i.test(text))
+          if (/dubious ownership|safe\.directory/i.test(message))
             return reject(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
-          return reject(Error('Git-Status nicht lesbar.'))
+          return reject(Error(label + ' nicht lesbar.'))
         },
       )
     })
