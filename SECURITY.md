@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta I3c · Dateianlage und Neustart separat absichern
+
+Bei der Dateianlage sind leere Segmente einschließlich führender Schrägstriche verboten. Der Test prüft die ausbleibende Anlage unabhängig von der Editorprüfung.
+
 ## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
 
 Der neue Kanal propose-file benötigt eine native Einzelfreigabe. Die Anwendung übermittelt Dateinamen, ganzen Dateitext, Auftrag und Rollenhinweise. Die Projektwurzel wird nicht als Arbeitsverzeichnis der CLI gesetzt. Das Modell bekommt über diesen Kanal keine Schreibfunktion. Nur JSON mit einem Textfeld kann in die Vorschau gelangen. Externe Dienste können übermittelte Inhalte nach eigenen Regeln verarbeiten. Keine Geheimnisse senden.

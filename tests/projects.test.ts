@@ -55,6 +55,8 @@ it('bindet Schreibrechte an Projekt und Sitzung und verhindert Überschreiben', 
   p.permit(id, () => true)
   expect(() => p.create(ref)).toThrow()
   expect(() => p.create({ id, path: '../test' })).toThrow()
+  expect(() => p.create({ id, path: '/neu.md' })).toThrow()
+  expect(p.entries({ id, path: '' }).map((r) => r.name)).not.toContain('neu.md')
   expect(p.create({ id, path: 'src/neu.md' }).text).toBe('')
   const edited = p.write({ ...ref, version, text: 'neu' })
   expect(edited.undo).toBe(true)
@@ -153,6 +155,19 @@ it('sperrt konkurrierende Agenten und stoppt Anfragen', async () => {
   service.stop()
   await expect(pending).rejects.toThrow(/Stopp/)
   expect(service.active).toBeNull()
+})
+it('behält registrierte Ordner und entzieht Schreibrechte beim Neustart', () => {
+  setup()
+  db.close()
+  const path = join(root, 'local.sqlite')
+  db = new History(path)
+  const { id } = db.projects.add(root)[0]
+  db.projects.permit(id, () => true)
+  db.close()
+  db = new History(path)
+  expect(db.projects.list()).toMatchObject([{ id, writable: false }])
+  expect(db.projects.source({ id, path: 'src/a.ts' }).text).toBe('Ä\r\n')
+  expect(() => db.projects.create({ id, path: 'neu.md' })).toThrow()
 })
 it('begrenzt Größe und Kodierung', () => {
   const { p, id } = setup()

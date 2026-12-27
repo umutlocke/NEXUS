@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I3c · Dateianlage und Neustart separat absichern
+
+Ungültige Eingaben werden bereits vor dem Anlegen abgewiesen. Ordnerverweise und Schreibschutz beim Neustart sind separat getestet.
+
 ## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
 
 Der Editor zeigt den Empfänger und weist auf die Übertragung des gesamten Dateitextes hin. Vorschläge lassen sich abbrechen, bearbeiten, verwerfen oder ausdrücklich speichern.

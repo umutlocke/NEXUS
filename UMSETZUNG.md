@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I3c · Dateianlage und Neustart separat absichern
+
+Bei der Durchsicht fiel auf, dass ein führender Schrägstrich beim Zerlegen eines Eingabepfads eine leere Elternangabe erzeugte. Nun prüft der Hauptprozess sämtliche Segmente vor der Anlage. Test bestätigt, dass keine Datei im Projekt entsteht. Der Neustarttest prüft Lesbarkeit und erloschene Schreibfreigabe.
+
 ## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
 
 Der Entwicklungsmodus des Projekttests erzeugt ein Testprofil in einer temporären Datenbank. Der Testanbieter prüft Dateiname und Auftrag. Erst nach geprüfter Vorschau kann ein Entwurf gespeichert werden. Bei Abbruch und Verwerfen erfolgt kein automatischer Schreibzugriff.

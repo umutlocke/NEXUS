@@ -114,9 +114,9 @@ export class Projects {
   }
   create(ref: Ref) {
     this.check(ref.id)
+    if (!ref.path.split('/').every(valid)) throw Error('Pfad nicht zugelassen.')
     const parts = ref.path.split('/')
     const name = parts.pop()!
-    if (!valid(name)) throw Error('Dateiname nicht erlaubt.')
     const parent = this.resolve({ id: ref.id, path: parts.join('/') })
     writeFileSync(join(parent, name), '', { flag: 'wx', mode: 0o600 })
     return this.source(ref)

@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I3c · Dateianlage und Neustart separat absichern
+
+Auf 4832458 aufgebaut. Vor dem Paketbau wurde die IPC-Anlage unabhängig vom Formular geprüft. Persistenztest startet die Datenbank zweimal. Nächster Schritt I4.
+
 ## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
 
 Auf dab5cf8 aufgebaut. Agentenprofil im geöffneten Editor auswählen. Windows-Test einschließlich Vorschau und Verwerfen mit reinem Testanbieter bestanden. Nutzungsgrenzen in BETA7.md. Paketabnahme steht aus.
