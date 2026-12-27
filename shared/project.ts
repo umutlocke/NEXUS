@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { permission, right, type Permission, type Right } from './api'
 export const id = z.uuid()
 export const path = z.string().max(2048)
 export const file = z.strictObject({ id, path })
@@ -47,9 +48,19 @@ export const gitDiffRequest = z.strictObject({
   side: z.enum(['worktree', 'index', 'new']),
 })
 export type GitDiffRequest = z.infer<typeof gitDiffRequest>
+export type ProjectRight = { project: string; role: string; action: Right; policy: Permission }
+export const projectRight = z.strictObject({
+  project: id,
+  role: z.uuid(),
+  action: right,
+  policy: permission.nullable(),
+})
+export type ProjectRightInput = z.infer<typeof projectRight>
 export interface ProjectApi {
   gitStatus(id: string): Promise<GitStatus>
   gitDiff(input: GitDiffRequest): Promise<GitDiff>
+  projectRights(): Promise<ProjectRight[]>
+  saveProjectRight(input: ProjectRightInput): Promise<ProjectRight[]>
   proposeFile(input: Proposal): Promise<string>
   permitProject(id: string): Promise<Project[]>
   writeSource(input: Change): Promise<Source>

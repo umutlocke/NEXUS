@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import { Projects } from './projects'
+import { Rights } from './rights'
 import { Roster } from './roster'
 import { MessageBus } from './bus'
 import { Tasks } from './tasks'
@@ -13,6 +14,7 @@ import { Memory } from './memory'
 export class History {
   private db: DatabaseSync
   readonly projects: Projects
+  readonly rights: Rights
   readonly team: Roster
   readonly bus: MessageBus
   readonly tasks: Tasks
@@ -42,6 +44,7 @@ export class History {
     `)
     this.projects = new Projects(this.db)
     this.team = new Roster(this.db)
+    this.rights = new Rights(this.db)
     this.memory = new Memory(this.db, this.team)
     this.bus = new MessageBus(this.db)
     this.tasks = new Tasks(this.db)

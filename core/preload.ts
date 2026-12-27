@@ -3,6 +3,8 @@ import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
   gitStatus: (id) => ipcRenderer.invoke('git-status', id),
   gitDiff: (input) => ipcRenderer.invoke('git-diff', input),
+  projectRights: () => ipcRenderer.invoke('project-rights'),
+  saveProjectRight: (input) => ipcRenderer.invoke('save-project-right', input),
   proposeFile: (input) => ipcRenderer.invoke('propose-file', input),
   permitProject: (id) => ipcRenderer.invoke('permit-project', id),
   writeSource: (input) => ipcRenderer.invoke('write-source', input),

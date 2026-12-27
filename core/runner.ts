@@ -82,8 +82,9 @@ export class TaskRunner {
     const questions = new Set<string>()
     for (const { agent, role } of participants) {
       const requireRight = (key: keyof Policy) => {
-        if (role.policy[key] === 'deny') throw Error(agent.name + ' · gesperrt · ' + rules[key])
-        if (role.policy[key] === 'ask') questions.add(agent.name + ' · ' + rules[key])
+        const value = this.db.rights.level(role, null, key)
+        if (value === 'deny') throw Error(agent.name + ' · gesperrt · ' + rules[key])
+        if (value === 'ask') questions.add(agent.name + ' · ' + rules[key])
       }
       if (!local(agent.provider)) requireRight('online')
       if (task.reviewer) {

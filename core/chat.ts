@@ -76,9 +76,10 @@ export class Chat {
       if (quote || input.chain) checks.push('context')
       if (input.chain && receives) checks.push('review')
       for (const key of checks) {
-        if (role.policy[key] === 'deny')
+        const value = this.history.rights.level(role, null, key)
+        if (value === 'deny')
           throw Error(agent.name + ' darf diese Aktion nicht ausführen: ' + rules[key])
-        if (role.policy[key] === 'ask')
+        if (value === 'ask')
           asks.push(
             agent.name +
               ' · ' +

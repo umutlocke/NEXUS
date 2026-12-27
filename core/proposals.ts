@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { rules, type Right } from '../shared/api'
 import type { Snapshot, Provider } from '../shared/api'
 import { local, labels } from '../shared/models'
 import type { Proposal } from '../shared/project'
@@ -30,13 +31,17 @@ export class Proposals {
     const roster = team.list()
     const a = roster.agents.find((x) => x.id === input.agent && x.state === 'active')
     const role = roster.positions.find((x) => x.id === a?.position)
-    if (
-      !a ||
-      !role ||
-      role.policy.context === 'deny' ||
-      (!local(a.provider) && role.policy.online === 'deny')
-    )
-      throw Error('Profil oder Kontext gesperrt.')
+    if (!a || !role) throw Error('Profil oder Kontext gesperrt.')
+    const rights = this.history.rights
+    const checks: Right[] = ['filesRead', 'filesEdit', 'context']
+    if (!local(a.provider)) checks.push('online')
+    const asked: string[] = []
+    for (const action of checks) {
+      const value = rights.level(role, project.id, action)
+      if (value === 'deny')
+        throw Error(a.name + ' · ' + role.name + ' verbietet die Aktion „' + rules[action] + '“.')
+      if (value === 'ask') asked.push(rules[action])
+    }
     const status = providers[a.provider]
     if (!status.ready || (local(a.provider) && !status.models?.some((m) => m.name === a.model)))
       throw Error('Modell nicht verfügbar.')
@@ -54,6 +59,7 @@ export class Proposals {
         input.path,
         a.name + ' · ' + labels[a.provider] + ' · ' + (a.model || 'Standard'),
         local(a.provider) ? 'Lokaler Dienst' : 'Online · Inhalt verlässt diesen Rechner',
+        ...(asked.length ? ['Vorher fragen: ' + asked.join(', ')] : []),
         input.instruction,
       ])
     )

@@ -1,5 +1,6 @@
 import { local } from '../shared/models'
 import { other } from '../shared/api'
+import { Rights } from './rights'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { validateNames } from '../shared/profiles'
@@ -17,6 +18,7 @@ import {
 } from '../shared/api'
 
 export class Roster {
+  private rights: Rights
   constructor(private db: DatabaseSync) {
     db.exec(`
    CREATE TABLE IF NOT EXISTS positions(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE);
@@ -48,6 +50,7 @@ export class Roster {
       db.exec('ROLLBACK')
       throw error
     }
+    this.rights = new Rights(db)
   }
   list(): Team {
     return {
@@ -223,9 +226,10 @@ export class Roster {
       if (input.mode === 'review') checks.push('review')
       if (input.context || input.knowledge?.length) checks.push('context')
       for (const check of checks) {
-        if (role.policy[check] === 'deny')
+        const value = this.rights.level(role, null, check)
+        if (value === 'deny')
           throw Error(role.name + ' verbietet die Aktion „' + rules[check] + '“.')
-        if (role.policy[check] === 'ask')
+        if (value === 'ask')
           asks.push(
             agent.name +
               ' · ' +

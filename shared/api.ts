@@ -15,12 +15,43 @@ export const modelId = z
   .trim()
   .max(100)
   .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\[1m\])?)?$/)
-const permission = z.enum(['allow', 'ask', 'deny'])
+export const permission = z.enum(['allow', 'ask', 'deny'])
+export type Permission = z.infer<typeof permission>
+export const rightKeys = [
+  'online',
+  'review',
+  'context',
+  'contact',
+  'filesRead',
+  'filesCreate',
+  'filesEdit',
+  'filesDelete',
+  'terminal',
+  'processes',
+  'git',
+  'installation',
+  'delegation',
+  'knowledge',
+  'paidModels',
+] as const
+export const right = z.enum(rightKeys)
+export type Right = (typeof rightKeys)[number]
 export const policy = z.strictObject({
   online: permission,
   review: permission,
   context: permission,
   contact: permission.default('ask'),
+  filesRead: permission.default('deny'),
+  filesCreate: permission.default('deny'),
+  filesEdit: permission.default('deny'),
+  filesDelete: permission.default('deny'),
+  terminal: permission.default('deny'),
+  processes: permission.default('deny'),
+  git: permission.default('deny'),
+  installation: permission.default('deny'),
+  delegation: permission.default('deny'),
+  knowledge: permission.default('deny'),
+  paidModels: permission.default('deny'),
 })
 export type Policy = z.infer<typeof policy>
 export const initialPolicy: Policy = {
@@ -28,12 +59,34 @@ export const initialPolicy: Policy = {
   review: 'ask',
   context: 'ask',
   contact: 'ask',
+  filesRead: 'deny',
+  filesCreate: 'deny',
+  filesEdit: 'deny',
+  filesDelete: 'deny',
+  terminal: 'deny',
+  processes: 'deny',
+  git: 'deny',
+  installation: 'deny',
+  delegation: 'deny',
+  knowledge: 'deny',
+  paidModels: 'deny',
 }
-export const rules = {
-  online: 'Online-Modell aufrufen',
+export const rules: Record<Right, string> = {
+  online: 'Internetzugriff für Online-Modelle',
   review: 'Am Review teilnehmen',
   context: 'Frühere Nachrichten übertragen',
-  contact: 'Mit anderen Profilen kommunizieren',
+  contact: 'Andere Agenten kontaktieren',
+  filesRead: 'Dateien lesen',
+  filesCreate: 'Dateien anlegen',
+  filesEdit: 'Dateien bearbeiten',
+  filesDelete: 'Dateien löschen',
+  terminal: 'Terminal verwenden',
+  processes: 'Programme starten',
+  git: 'Git verwenden',
+  installation: 'Abhängigkeiten installieren',
+  delegation: 'Aufgaben delegieren',
+  knowledge: 'Wissen bearbeiten',
+  paidModels: 'Kostenpflichtige Modelle verwenden',
 }
 export const lifecycle = z.enum(['active', 'inactive', 'archived'])
 export type Unit = { id: string; name: string; parent: string | null }

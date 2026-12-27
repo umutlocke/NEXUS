@@ -10,6 +10,7 @@ import {
   changeFile,
   file,
   gitDiffRequest,
+  projectRight,
   id as projectId,
 } from '../shared/project'
 import { History } from './history'
@@ -215,8 +216,14 @@ else
     })
     const projects = history.projects
     const git = new Git(projects)
+    const rights = history.rights
     handle('git-status', projectId, (id) => git.status(id))
     handle('git-diff', gitDiffRequest, (input) => git.diff(input))
+    handle('project-rights', z.undefined(), () => rights.list())
+    handle('save-project-right', projectRight, (input) => {
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
+      return rights.set(input.project, input.role, input.action, input.policy)
+    })
     handle('projects', z.undefined(), () => projects.list())
     handle('pick-project', z.undefined(), () => {
       const choice = dialog.showOpenDialogSync(win, {
@@ -225,7 +232,10 @@ else
       })
       return choice?.[0] ? projects.add(choice[0]) : projects.list()
     })
-    handle('forget-project', projectId, (id) => projects.forget(id))
+    handle('forget-project', projectId, (id) => {
+      rights.forget(id)
+      return projects.forget(id)
+    })
     handle('permit-project', projectId, (id) =>
       projects.permit(
         id,

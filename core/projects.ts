@@ -21,7 +21,7 @@ const valid = (part: string) =>
   part.length > 0 &&
   part.length <= 255 &&
   !/^[.]|[. ]$|[\\/:*?"<>|\x00-\x1f]|[\u202a-\u202e\u2066-\u2069]/u.test(part) &&
-  !/^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db)$/i.test(
+  !/^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db|ppk|kdbx)$/i.test(
     part,
   )
 export class Projects {
@@ -139,7 +139,9 @@ export class Projects {
     )
       throw Error('Kein gültiger Text oder kein vorheriger Stand.')
     if (text === original.text) return original
-    const mode = lstatSync(target).mode & 0o777
+    const stat = lstatSync(target)
+    if (stat.mode & 0o7000) throw Error('Datei hat besondere Rechte und bleibt gesperrt.')
+    const mode = stat.mode & 0o777
     if (!(mode & 0o222)) throw Error('Datei ist schreibgeschützt.')
     const tmp = join(target, '..', '.nexus-' + randomUUID())
     const fd = openSync(tmp, 'wx', 0o600)

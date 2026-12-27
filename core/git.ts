@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
-import { lstatSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
 import type { GitDiff, GitDiffRequest, GitDiffSide, GitStatus } from '../shared/project'
 import type { Projects } from './projects'
 
@@ -88,6 +88,7 @@ export class Git {
     const root = this.projects.root(id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
     const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    this.projects.root(id)
     if (truncated) throw Error('Git-Status ist zu groß.')
     return parseStatus(decoder.decode(out))
   }
@@ -97,6 +98,7 @@ export class Git {
     const root = this.projects.root(input.id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
     const status = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    this.projects.root(input.id)
     if (status.truncated) throw Error('Git-Status ist zu groß.')
     const change = parseStatus(decoder.decode(status.out)).changes.find(
       (entry) => entry.path === input.path,
@@ -121,8 +123,15 @@ export class Git {
         true,
       )
       if (stat.truncated) throw Error('Diff nicht lesbar.')
-      if (decoder.decode(stat.out).split('\0').some((record) => record.startsWith('-\t')))
+      if (
+        decoder
+          .decode(stat.out)
+          .split('\0')
+          .some((record) => record.startsWith('-\t'))
+      ) {
+        this.projects.root(input.id)
         return { path: input.path, side: input.side, text: '', binary: true, truncated: false }
+      }
     }
     const patch = await this.run(
       root,
@@ -131,6 +140,7 @@ export class Git {
       'Diff',
       true,
     )
+    this.projects.root(input.id)
     let text = decoder.decode(patch.out)
     if (patch.out.includes(0) || /^Binary files .* differ$/m.test(text))
       return { path: input.path, side: input.side, text: '', binary: true, truncated: false }
@@ -138,9 +148,27 @@ export class Git {
     return { path: input.path, side: input.side, text, binary: false, truncated: patch.truncated }
   }
 
+  /** Eigenes Repository im Projektstamm; eine .git-Datei muss im Projekt bleiben. */
   private repository(root: string) {
     const marker = lstatSync(join(root, '.git'), { throwIfNoEntry: false })
-    return !!marker && !marker.isSymbolicLink() && (marker.isDirectory() || marker.isFile())
+    if (!marker || marker.isSymbolicLink()) return false
+    if (marker.isDirectory()) return realpathSync.native(join(root, '.git')) === join(root, '.git')
+    if (!marker.isFile()) return false
+    const invalid = () =>
+      Error('Git-Verweis in .git ist ungültig oder zeigt aus dem Projekt heraus.')
+    if (marker.size > 8192) throw invalid()
+    try {
+      const match = /^gitdir: ([^\r\n]{1,4096})\r?\n?$/.exec(
+        readFileSync(join(root, '.git'), 'utf8'),
+      )
+      if (!match) throw invalid()
+      const target = resolve(root, match[1])
+      if (target === root || !target.startsWith(root + sep)) throw invalid()
+      if (realpathSync.native(target) !== target || !lstatSync(target).isDirectory()) throw invalid()
+    } catch {
+      throw invalid()
+    }
+    return true
   }
 
   private base(root: string) {
