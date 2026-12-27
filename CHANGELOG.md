@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
+
+Interne Beta 7 für Windows und macOS verlinkt. Die gemeinsame Checkliste enthält nun einen Projekttest ohne Kontingent. Details in BETA7.md. Externe Modellaufrufe und persönliche Abnahme stehen aus.
+
 ## Beta I4 · Windows und Apple Silicon zur internen Prüfung bereitstellen
 
 Die ersten beiden geprüften Beta-7-Downloads sind in BETA.md verlinkt. Die bisherige gemeinsame Downloadtabelle bleibt bis zum Intel-Ergebnis verfügbar.

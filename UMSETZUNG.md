@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
+
+167 lokale Tests in 26 Dateien bestanden. Windows mit separatem Profil von Beta 6 auf 7 aktualisiert und neu gestartet. Paketprüfung auf Windows x64, macOS arm64 und Intel x64 einschließlich Projektexplorer, Vorschau, Konflikt und Rücknahme bestanden. Dialoge im automatischen Projektlauf simuliert. Kein Modellkontingent verbraucht. Echte Freigabedialoge und Live-Vorschläge persönlich prüfen.
+
 ## Beta I4 · Windows und Apple Silicon zur internen Prüfung bereitstellen
 
 Windows und Apple Silicon bestanden die Paketprüfung einschließlich Explorer. Unter Windows liefen zusätzlich test:desktop, manual-ui und beta5-ui durch. Die bestehende Freigabe und das neue Speichern blieben getrennt. Intel macOS ist noch ausstehend.

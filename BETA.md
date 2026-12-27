@@ -2,11 +2,11 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
-## Beta 7 · Vorabdownloads für Windows und Apple Silicon
+## Beta 7 zu zweit prüfen
 
-Im [Paketlauf zu 9a802fb](https://github.com/umutlocke/NEXUS/actions/runs/52145068403) sind die geprüften Archive für [Windows x64](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/artifacts/17990297776) und [Apple Silicon](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/artifacts/17990745170) sieben Tage verfügbar. Der Intel-Mac wartet auf einen Runner. Die bisherige plattformübergreifende Version bleibt weiter unten verlinkt. [Projektanleitung](BETA7.md)
+Jeweils einen lokalen Testordner mit einer kleinen UTF-8-Datei anlegen. Unter **Projekte** öffnen, Schreibschutz prüfen, freischalten, eine Zeile ändern, vergleichen, speichern und zurücknehmen. Nach dem Neustart muss der Ordner wieder schreibgeschützt sein. **Vergessen** darf keine Dateien löschen. [Grenzen und Agentenvorschläge](BETA7.md)
 
-## Beta 6 zu zweit prüfen
+### Modellwahl und Skills weiterhin prüfen
 
 Beide öffnen eine neue Aufgabe und aktivieren die Modellwahl. Unter **Abstimmung vor Erhöhung** muss zunächst **Ohne Abstimmung** stehen. Ohne Prüfprofil den Modellwechsel auswählen und den Hinweis auf das fehlende Profil prüfen. Danach auf **Ohne Abstimmung** zurückstellen. Das verbraucht kein Kontingent. [Test mit drei Profilen und Grenzen](BETA6.md)
 
@@ -14,21 +14,21 @@ Beide öffnen eine neue Aufgabe und aktivieren die Modellwahl. Unter **Abstimmun
 2. Unter **Aufgaben → Neue Aufgabe** als Titel „Was ist 17 × 24?“ und als Akzeptanzkriterium „Richtiges Ergebnis“ eintragen. Beschreibung, Unteraufgaben, Verantwortliche und Prüfer leer lassen. **Automatische Modellwahl** einschalten, **Nur lokal** beibehalten, speichern und die Karte öffnen. Die Vorschau muss null Modellaufrufe melden. **Plan starten** muss 408 ergeben, auch nach erneutem Öffnen.
 3. [Weitere Profile und Skills einrichten](BETA5.md). Für die Vorschau zwei aktive Profile mit passender Position und unterschiedlichen Leistungsstufen auswählen. Einfache und komplexe Teilaufgaben vergleichen. Vor jedem echten Start Empfänger und Kontingent prüfen. Ergebnisse getrennt festhalten und nur bereinigte Berichte austauschen.
 
-## Download der internen Beta 0.9.0-beta.6
+## Download der internen Beta 0.9.0-beta.7
 
 Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus der Vorversion über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
-Mit GitHub anmelden und im [geprüften Lauf für 0eb1a49](https://github.com/umutlocke/NEXUS/actions/runs/52141978636) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+Mit GitHub anmelden und im [geprüften Lauf für 9a802fb](https://github.com/umutlocke/NEXUS/actions/runs/52145068403) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
 
 | Rechner | ZIP in GitHub Actions | Paketprüfung |
 |---|---|---|
-| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816567) |
-| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816244) |
-| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52141978636/job/161232816602) |
+| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch, Dashboard und Editor bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/job/161242667902) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch, Dashboard und Editor bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/job/161242668134) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch, Dashboard und Editor bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/job/161249953813) |
 
 ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
 
-Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 5](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) separat dokumentiert.
+Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 6](https://github.com/umutlocke/NEXUS/actions/runs/52141978636) separat dokumentiert.
 
 ## Dashboard gemeinsam prüfen
 

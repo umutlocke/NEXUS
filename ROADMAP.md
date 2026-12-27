@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
+
+Die automatisierte Abnahme von Beta 7 ist abgeschlossen. Lokale Ordner sind über das gemeinsame App-Profil zugänglich. Vor einem Ausbau der Zusammenarbeit mit Git sind die persönlichen Tests auf beiden Rechnern sinnvoll. Echte Agentenvorschläge bleiben separat zu prüfen.
+
 ## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
 
 I1 bis I3b sind mit Testdaten geprüft. I4 prüft den Paketbau und Umstieg von Beta 6. Offene Punkte bleiben persönliche Tests und echte Modellantworten.
