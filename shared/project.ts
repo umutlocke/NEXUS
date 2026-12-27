@@ -33,8 +33,23 @@ export type GitStatus = {
   behind: number
   changes: GitChange[]
 }
+export type GitDiffSide = 'worktree' | 'index' | 'new'
+export type GitDiff = {
+  path: string
+  side: GitDiffSide
+  text: string
+  binary: boolean
+  truncated: boolean
+}
+export const gitDiffRequest = z.strictObject({
+  id,
+  path: z.string().min(1).max(4096),
+  side: z.enum(['worktree', 'index', 'new']),
+})
+export type GitDiffRequest = z.infer<typeof gitDiffRequest>
 export interface ProjectApi {
   gitStatus(id: string): Promise<GitStatus>
+  gitDiff(input: GitDiffRequest): Promise<GitDiff>
   proposeFile(input: Proposal): Promise<string>
   permitProject(id: string): Promise<Project[]>
   writeSource(input: Change): Promise<Source>
