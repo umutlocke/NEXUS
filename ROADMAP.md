@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta 8 · Git und Zusammenarbeit
+
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess und ist mit acht Tests abgesichert. Als Nächstes folgt J02 mit Git-Ansicht und Diff im Projektfenster. Schreibende Git-Aktionen bleiben bis J04 sowie M01/M02 gesperrt.
+
 ## Übergabe nach Beta 7
 
 [Arbeitsliste mit Prioritäten und Abnahme](FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. Empfohlener Beginn ist J01 mit dem lokalen Git-Status.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J1 · Git-Status registrierter Projekte lesen
+
+Der Hauptprozess kann den lokalen Git-Status eines registrierten Projekts abfragen: Branch, Commit, Upstream-Abstand und Einträge in Index und Arbeitsbaum einschließlich Umbenennungen, Konflikten, Leerzeichen und Unicode. Nur lesende Abfrage ohne Shell, ohne Netzwerk und ohne Änderungen an Dateien oder Index. Die Oberfläche folgt in J02.
+
 ## Übergabe · 63 offene Punkte mit Umsetzung und Abnahmekriterien dokumentieren
 
 Arbeitsliste für einzelne, manuell betreute Sitzungen mit Freebuff und kurzer Starttext ergänzt. Keine Änderung an der Anwendung.

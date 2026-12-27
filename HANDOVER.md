@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## J01 · Git-Status lesen
+
+Ausgangspunkt 427f21e. Neues Hauptprozessmodul core/git.ts liest den Status mit fester Git-Argumentliste ohne Shell. Der IPC-Kanal git-status nimmt nur eine registrierte Projekt-ID an; Projects.root prüft Registrierung und Ordneridentität. Im Projektstamm muss .git als Ordner oder Datei liegen, damit auch ein Unterordner eines anderen Repositories abgewiesen wird. GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL auf das Nullgerät, GIT_CEILING_DIRECTORIES, GIT_OPTIONAL_LOCKS=0 und --no-optional-locks halten fremde Konfiguration, Netzzugriffe und Indexschreibzugriffe fern; protocol.allow=never und core.fsmonitor=false sperren Transporte und Monitor-Hooks. Porcelain v2 wird mit NUL-Trennung ausgewertet: Branch, Commit, Upstream, Abstand sowie geänderte, umbenannte, ungelöste und neue Einträge. J01 enthält keine Oberfläche und keine Schreibaktionen. Acht neue Tests in tests/git.test.ts decken fehlendes Git, unbekannte IDs, Nicht-Repository, leeres Repository, lokale Änderungen, Umbenennung, Konflikt, Leerzeichen, Unicode und unveränderten Index ab. Build und 175 Tests in 27 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Die Arbeitskopie war ohne Git-Zugang; der Stand wurde über die GitHub-Schnittstelle auf main gesichert. Nächster Schritt ist J02 mit der Git-Ansicht.
+
 ## Arbeitsliste nach Beta 7
 
 Ausgangsstand 3827584. [FREEBUFF.md](FREEBUFF.md) ordnet die bekannten offenen Punkte aus Spezifikation, Code und Abnahmeprotokollen. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Die Reihenfolge ist ein Vorschlag. Das Repository bleibt die gemeinsame Quelle. Freebuff wird von Hand gestartet und begleitet. Noch keine Implementierung von Beta 8.

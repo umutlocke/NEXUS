@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta J1 · Git-Status lesen
+
+Die Git-Logik liegt in einem eigenen Hauptprozessmodul core/git.ts. Projects.root liefert den geprüften Projektstamm zu einer registrierten ID. Der Status wird mit `git status --porcelain=v2 --branch -z --untracked-files=all` gelesen und in shared/project.ts typisiert. Branch, Upstream und Einträge gelangen als Daten über den Kanal git-status zum Renderer. Die Oberfläche nutzt den Kanal ab J02; Prozessaufrufe bleiben allein im Hauptprozess.
+
 ## Beta F1 · Datenbasis für das Dashboard
 
 SQLite projiziert nur die benötigten Felder aus den aktuellen Karten. Pro Karte zählt der letzte gespeicherte Planlauf. Ereignisse enthalten kumulierte Zwischenstände und dürfen nicht addiert werden. Laufende Aufrufe liefern bis zum Abschluss keine vollständigen Token- und Kostensummen.

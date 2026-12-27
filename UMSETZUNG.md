@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## J01 · Git-Status lesen
+
+core/git.ts ergänzt den lesenden Statusabruf für registrierte Projekte. Git wird ohne Shell mit fester Argumentliste in einem bereinigten Umgebungsprofil aufgerufen; Porcelain v2 mit NUL-Trennung liefert Branch, Commit, Upstream, Abstand und Einträge (geändert, umbenannt, Konflikt, neu). Fehlende Git-Installation, Ordner ohne eigenes Repository, Besitzerkonflikte, Zeitüberschreitung und zu große Ausgaben liefern klare Fehlermeldungen. Die Projekt-ID wird über Projects.root gegen die registrierte Identität geprüft. Keine Änderung an Dateien, Index oder Netzwerk. Build und 175 Tests in 27 Dateien bestanden, davon 8 neue in tests/git.test.ts. Noch keine Oberfläche; J02 zeigt Branch und Status an.
+
 ## Übergabe · 63 offene Punkte mit Umsetzung und Abnahmekriterien dokumentieren
 
 Nach 3827584 die Spezifikation und die dokumentierten Grenzen der Beta mit dem Projektstand abgeglichen. 63 eindeutige Kennungen und die Spalten der Arbeitsliste geprüft. Nur Dokumentation ergänzt. Der erste vorgeschlagene Auftrag J01 ist noch offen.

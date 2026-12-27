@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta J1 · Git-Status lesen
+
+Der neue IPC-Kanal git-status akzeptiert nur eine Projekt-ID. Der Hauptprozess löst sie gegen die registrierte Projektliste mit Identitätsprüfung auf und startet Git mit fester Argumentliste ohne Shell (execFile, shell:false). Nur Projekte mit eigenem .git im Stamm werden gelesen; Unterordner eines anderen Repositories werden abgewiesen. Die Umgebung setzt GIT_TERMINAL_PROMPT=0, GIT_OPTIONAL_LOCKS=0, GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL auf das Nullgerät und GIT_CEILING_DIRECTORIES auf das Elternverzeichnis; -c core.fsmonitor=false, -c protocol.allow=never und --no-optional-locks verhindern Monitor-Hooks, Transporte und Indexschreibzugriffe. Die Ausgabe ist auf 8 MiB und 10 Sekunden begrenzt. Dateien und Index bleiben unverändert; Schreibbefehle folgen erst in J04.
+
 ## Beta I3c · Dateianlage und Neustart separat absichern
 
 Bei der Dateianlage sind leere Segmente einschließlich führender Schrägstriche verboten. Der Test prüft die ausbleibende Anlage unabhängig von der Editorprüfung.
