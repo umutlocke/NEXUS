@@ -48,6 +48,7 @@ Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests
 - **S4** [Projektübersicht](../README.md) und [CLAUDE.md](../../CLAUDE.md) angelegt. AGENTS.md nennt nun alle gemeinsamen Dokumente und FREEBUFF.md als einzige Aufgabenliste. Veraltete Verweise auf J01 korrigiert. Der Starttext enthält jetzt den Platzhalter `KENNUNG`.
 - **S5** `.gitignore` um Schlüsseldateien, `.npmrc`, weitere Datenbanken, Installationspakete, lokale Agenteneinstellungen, Editor- und Temporärdateien ergänzt. Alle bisherigen Einträge bleiben. Keine versionierte Datei wird dadurch ignoriert. In allen Ständen der Historie fanden sich keine Datenbanken, Protokolle, Pakete oder `.env`-Dateien und keine Treffer für gängige Schlüsselformate. Diese Mustersuche ersetzt keine vollständige Sicherheitsprüfung.
 - **S6** Gesamtprüfung und Bericht, siehe unten.
+- **S7** Alte lokale Installationspakete nach Zustimmung des Nutzers gelöscht, Bericht aktualisiert.
 
 ## Bericht
 
@@ -68,7 +69,7 @@ Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests
 | `FREEBUFF-START.txt` | `docs/ki-agenten/FREEBUFF-START.txt` |
 | `Vorschau.png` | `assets/screenshots/Vorschau.png` |
 
-Neu sind `CLAUDE.md`, `docs/README.md`, `docs/planung/UMSTRUKTURIERUNG.md` und `docs/reviews/BETA8-OFFENE-PUNKTE.md`. Gelöscht wurde nichts.
+Neu sind `CLAUDE.md`, `docs/README.md`, `docs/planung/UMSTRUKTURIERUNG.md` und `docs/reviews/BETA8-OFFENE-PUNKTE.md`. Versionierte Dateien wurden nicht gelöscht.
 
 ### Angepasste Pfade
 
@@ -88,13 +89,16 @@ Neu sind `CLAUDE.md`, `docs/README.md`, `docs/planung/UMSTRUKTURIERUNG.md` und `
 
 Alle Läufe fanden unter Linux statt. Es gab keine Modellaufrufe. Neue Fehler durch die Umstrukturierung wurden nicht gefunden.
 
-### Löschkandidaten
+### Gelöschte lokale Dateien
+
+Am 27.12.2026 mit Zustimmung des Nutzers aus `release/` entfernt: die Windows-Installer 0.8.1, 0.8.2 und 0.9.0-beta.1 bis 0.9.0-beta.5 mit ihren `.blockmap`-Dateien. Das sind 14 Dateien mit zusammen 898 MB. Sie waren nie versioniert, die Git-Historie ist nicht betroffen. Beta 6 und Beta 7 bleiben mit ihren `.blockmap`-Dateien erhalten.
+
+### Verbleibende Löschkandidaten
 
 Nur Vorschläge. Vor dem Löschen ist die Zustimmung des Nutzers nötig.
 
 | Kandidat | Grund |
 |---|---|
-| Lokal `release/NEXUS-0.8.1` bis `0.9.0-beta.6` mit `.blockmap` | Acht ältere Installationspakete, zusammen rund 1 GB, nicht versioniert. Beta 6 eventuell für Upgrade-Tests behalten. |
 | Lokal `release/builder-debug.yml` | Diagnoseausgabe des Paketbaus |
 | `assets/screenshots/Vorschau.png` | Zeigt Version 0.6.3 und sollte durch ein aktuelles Bild ersetzt werden. Die README verwendet es noch. |
 
