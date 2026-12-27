@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Struktur S1 bis S6 · Repository neu geordnet
+
+Build, 207 Tests in 29 Dateien, zwölf Oberflächentests und der Lasttest bestanden vor und nach der Änderung unter Linux. Damit liefen auch die Oberflächentests zu J02 bis J05 erstmals vollständig. Windows und macOS stehen aus. Keine Modellaufrufe. [Bericht](../planung/UMSTRUKTURIERUNG.md)
+
 ## J05 · Branches
 
 Lokale Branches werden per for-each-ref gelesen und im Reiter Git als Liste mit Markierung aktiv angezeigt. Branch anlegen prüft den Namen (shared/project.ts validBranchName und gitBranchRequest) und einen vorhandenen Commit und legt den Branch ohne Wechsel am aktuellen HEAD an. Wechseln akzeptiert nur vorhandene lokale Branches und nur, wenn Arbeitsbaum und Index sauber sind; Konflikte, vorgemerkte, geänderte oder neue Dateien verhindern den Wechsel, ohne den Stand zu verändern. git switch nutzt --no-guess, kein autostash und keine Ablage; Hooks sind über core.hooksPath auf dem Nullgerät deaktiviert. Die Kanäle git-branches, git-create-branch und git-switch-branch sind strikt validiert; Schreibkanäle während Klon oder Agentenauftrag gesperrt. Die Oberfläche verweigert den Wechsel bei ungespeichertem Editorentwurf und setzt nach erfolgreichem Wechsel Editor, Diff und Bestätigung zurück. Build und 207 Tests in 29 Dateien bestanden, davon 5 neue in tests/git.test.ts. tests/project-ui.mjs wurde erweitert und lief lokal unter Xvfb durch. Keine Modell- oder Live-Aufrufe. Nächster Schritt: J06.

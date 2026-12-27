@@ -1,5 +1,9 @@
 # Änderungen
 
+## Struktur · Repository neu geordnet
+
+Die Dokumentation liegt jetzt unter `docs/`, Bilder liegen unter `assets/`. Neu sind eine [Projektübersicht](docs/README.md) und CLAUDE.md. Die Funktionen der App sind unverändert. [Alle Verschiebungen](docs/planung/UMSTRUKTURIERUNG.md)
+
 ## Beta J5 · Lokale Branches anzeigen, erstellen und wechseln
 
 Im Reiter Git listet der Bereich **Branches** alle lokalen Branches und markiert den aktiven. Mit **Branch anlegen** entsteht ein neuer Branch am aktuellen Stand, ohne zu wechseln. **Wechseln** ist nur bei sauberem Arbeitsbaum und Index erlaubt und verweigert bei ungesicherten Änderungen, Konflikten oder ungespeichertem Editorentwurf; der aktive Stand bleibt erhalten. Es gibt keine versteckte Ablage und keine automatische Bereinigung; ungültige Namen werden mit Hinweis abgewiesen.
