@@ -1,0 +1,30 @@
+name: NEXUS J01 docs
+on:
+  push:
+    branches: [j01-docs]
+permissions:
+  contents: write
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Doku-Update auf main übernehmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --branch j01-docs "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          node .github/j01-docs.mjs
+          git rm -q .github/workflows/j01-docs.yml .github/j01-docs.mjs
+          git add -A
+          git commit -q \
+            -m "Beta J1 · Dokumentation, Sicherheitsgrenzen und Arbeitsliste aktualisieren" \
+            -m "UMSETZUNG, CHANGELOG, HANDOVER, ROADMAP, SECURITY und ARCHITECTURE beschreiben den lesenden Git-Status. FREEBUFF.md führt J01 als fertig." \
+            -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push --quiet origin HEAD:main
+          git push --quiet origin --delete j01-docs
