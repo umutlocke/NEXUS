@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R6 · Branch und Tag mit identischem Namen
+
+Die Branchliste nutzt %(refname) statt der mehrdeutigen Kurzform %(refname:short) und parseBranches entfernt refs/heads/ gezielt; %(upstream) wird entsprechend auf Kurzformen abgebildet. Der Regressionstest in tests/git.test.ts prüft Branch other mit Tag other, aktive Markierung, Wechsel hin und zurück sowie volle Referenzen. Build und 224 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R7.
+
 ## R5 · Freigabegrenzen und Klonziel
 
 Git-Schreibaktionen (Vormerken, Commit, Branch anlegen/wechseln) sind im Hauptprozess über Projects.requireWrite an die Sitzungsfreigabe gebunden. Die Freigabe „Bearbeiten erlauben“ umfasst Editor und Git-Schreiben und ist in Dialog, UI-Hinweis und Tooltip benannt; Agenten liefern nur Vorschläge. Klonziel: pick-clone-target bindet die native Auswahl an Pfad und Verzeichnisidentität (bindCloneTarget), clone-repo weist freie oder nicht ausgewählte Pfade ab, Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut. Neue Regressionstests in tests/projects.test.ts und tests/clone.test.ts sowie erweiterte IPC-/UI-/Klonprüfungen in tests/project-ui.mjs. Build und 223 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R6.

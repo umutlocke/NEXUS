@@ -1406,3 +1406,48 @@ it('R4: warnt bei sensiblen Namen auf beiden Seiten einer Umbenennung', async ()
   expect(done.paths).toEqual(['.env.production', 'neu/offen.txt', 'offen.txt'])
   expect(done.status.changes).toEqual([])
 })
+
+it('R6: zeigt Branch und Tag mit gleichem Namen korrekt an und wechselt', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'basis.txt'), 'basis\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  const head = git(folder, 'rev-parse', 'HEAD').trim()
+  git(folder, 'branch', 'other')
+  git(folder, 'tag', 'other')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const listed = await module.branches(id)
+  expect(listed.current).toBe('main')
+  expect(listed.branches).toEqual([
+    { name: 'main', commit: head, current: true, upstream: null },
+    { name: 'other', commit: head, current: false, upstream: null },
+  ])
+  expect(listed.branches.map((branch) => branch.name)).not.toContain('heads/other')
+  expect(
+    parseBranches(
+      'refs/heads/main\0' + head + '\0\nrefs/heads/other\0' + head + '\0\n',
+      'other',
+    ),
+  ).toEqual([
+    { name: 'main', commit: head, current: false, upstream: null },
+    { name: 'other', commit: head, current: true, upstream: null },
+  ])
+  const switched = await module.switchBranch({ id, name: 'other' })
+  expect(switched.status.branch).toBe('other')
+  expect(switched.branches.current).toBe('other')
+  expect(switched.branches.branches).toEqual([
+    { name: 'main', commit: head, current: false, upstream: null },
+    { name: 'other', commit: head, current: true, upstream: null },
+  ])
+  const active = await module.branches(id)
+  expect(active.current).toBe('other')
+  expect(active.branches.find((branch) => branch.name === 'other')?.current).toBe(true)
+  expect(active.branches.find((branch) => branch.name === 'main')?.current).toBe(false)
+  const back = await module.switchBranch({ id, name: 'main' })
+  expect(back.status.branch).toBe('main')
+  expect(back.branches.current).toBe('main')
+  expect(back.branches.branches.find((branch) => branch.name === 'main')?.current).toBe(true)
+  expect(back.branches.branches.find((branch) => branch.name === 'other')?.current).toBe(false)
+})

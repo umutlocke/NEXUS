@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R6 · Branch und Tag mit identischem Namen
+
+Die Branchliste verwendet volle Referenzen und entfernt refs/heads/ gezielt. Auch bei einem Tag mit gleichem Namen erscheinen Branchname, aktive Markierung und Wechsel korrekt.
+
 ## Beta J5 · R5 · Freigabegrenzen und Klonziel
 
 Vormerken, Commit, Branch anlegen und Branchwechsel verlangen jetzt die ausdrückliche Sitzungsfreigabe im Hauptprozess; die Freigabe umfasst Editor und Git-Schreiben und ist im UI benannt. Klonziele werden an die native Auswahl mit Pfad und Verzeichnisidentität gebunden und vor dem Start erneut auf Identität und Leerstand geprüft; freie oder ausgewechselte Ziele werden abgewiesen.

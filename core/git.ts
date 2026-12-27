@@ -39,7 +39,16 @@ export function parseBranches(output: string, current: string | null): GitBranch
     const parts = record.split('\0')
     if (parts.length !== 3 || !parts[0] || !/^[0-9a-f]{40,64}$/.test(parts[1]))
       throw Error('Git-Ausgabe unverständlich.')
-    const [name, commit, upstream] = parts
+    const [reference, commit, rawUpstream] = parts
+    const name = reference.startsWith('refs/heads/')
+      ? reference.slice('refs/heads/'.length)
+      : reference
+    const upstream = rawUpstream.startsWith('refs/remotes/')
+      ? rawUpstream.slice('refs/remotes/'.length)
+      : rawUpstream.startsWith('refs/heads/')
+        ? rawUpstream.slice('refs/heads/'.length)
+        : rawUpstream
+    if (!name) throw Error('Git-Ausgabe unverständlich.')
     branches.push({ name, commit, current: name === current, upstream: upstream || null })
   }
   return branches
@@ -546,7 +555,7 @@ export class Git {
       [
         ...this.base(root),
         'for-each-ref',
-        '--format=%(refname:short)%00%(objectname)%00%(upstream:short)',
+        '--format=%(refname)%00%(objectname)%00%(upstream)',
         'refs/heads',
       ],
       maxOutput,

@@ -30,7 +30,7 @@
 
 ## Gegenprüfung J01 bis J05
 
-Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und behoben; vor J06 folgen R6 und R7.
+Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und behoben; vor J06 folgt R7.
 
 | Kennung und Stand | Ziel | Umsetzung und Nachweis |
 |---|---|---|
@@ -39,7 +39,7 @@ Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Reposito
 | R3 · fertig · P1 | J01/J03 · Abweichende Git-Konfiguration | git clone setzt nur für den Checkout -c core.autocrlf=false -c core.eol=native; Benutzereinstellungen bleiben unverändert. Tests mit simulierter globaler autocrlf-Konfiguration prüfen LF, CRLF, .gitattributes, sauberen Status, echte Änderungen, Diff und Vormerken. |
 | R4 · fertig · P1 | J04 · Sensible Namen | sensitiveName erkennt .env/.env.*/.envrc, .npmrc, weitere Schlüssel- und Konfigurationsnamen; Pfadabschnitte und beide Umbenennungsseiten werden geprüft. UI warnt vor Vormerken und Commit, Meldungen enthalten keine Inhalte. Tests für Unterordner, .env.production, .npmrc, Schlüssel, Umbenennung und Bestätigung. |
 | R5 · fertig · P1 | J03–J05 · Freigabegrenzen klären | Projects.requireWrite gated git-stage, git-commit, git-create-branch und git-switch-branch im Hauptprozess; Freigabe umfasst Editor und Git-Schreiben und ist in Dialog, UI und Tooltip benannt, Agenten bleiben getrennt. Klonziel über bindCloneTarget an native Auswahl mit Pfad und Identität gebunden; Clones.run prüft Identität und Leerstand vor dem Start erneut. Tests für Schreibfreigabe, IPC-Ablehnung, freies/ausgewechseltes/belegtes Klonziel. |
-| R6 · offen · P2 | J05 · Branch und Tag mit identischem Namen | refs/heads/ gezielt auswerten statt mehrdeutiger Kurzform; Anzeige, Markierung und Wechsel testen. |
+| R6 · fertig · P2 | J05 · Branch und Tag mit identischem Namen | Branchliste nutzt %(refname) und entfernt refs/heads/ gezielt; Upstreams aus %(upstream). Test mit Branch other und Tag other prüft Anzeige, aktive Markierung und Wechsel hin und zurück. |
 | R7 · offen · P2 | J02 · Windows-Test stabilisieren | Prozessende nach Ausgabelimit abwarten; temporären Ordner nur mit begrenzten Wiederholungen und klarer Fehlermeldung entfernen. |
 
 ## Empfohlener Weg
