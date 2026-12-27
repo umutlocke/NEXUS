@@ -1,0 +1,254 @@
+import { it, expect, afterEach } from 'vitest'
+import { execFileSync } from 'node:child_process'
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  readdirSync,
+  existsSync,
+  symlinkSync,
+  realpathSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { History } from '../core/history'
+import { Clones, cloneSource } from '../core/clone'
+import { Git } from '../core/git'
+
+const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
+const roots: string[] = []
+let db: History | undefined
+
+function temp(prefix = 'nexus-clone-') {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  roots.push(dir)
+  return dir
+}
+function git(cwd: string, ...args: string[]) {
+  return execFileSync(
+    'git',
+    [
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'core.autocrlf=false',
+      '-c',
+      'commit.gpgsign=false',
+      '-c',
+      'protocol.file.allow=always',
+      ...args,
+    ],
+    {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_CONFIG_GLOBAL: nullDevice,
+        GIT_TERMINAL_PROMPT: '0',
+      },
+    },
+  )
+}
+function sourceRepo() {
+  const repo = temp('nexus-clone-src-')
+  git(repo, 'init', '-q', '-b', 'main')
+  writeFileSync(join(repo, 'hallo.txt'), 'Inhalt\n')
+  mkdirSync(join(repo, 'ordner'))
+  writeFileSync(join(repo, 'ordner', 'teil.txt'), 'Teil\n')
+  git(repo, 'add', '-A')
+  git(repo, 'commit', '-q', '-m', 'Basis')
+  return repo
+}
+function emptyTarget() {
+  const target = join(temp(), 'ziel')
+  mkdirSync(target)
+  return target
+}
+function open() {
+  db = new History(':memory:')
+  return db.projects
+}
+const text = (file: string) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+afterEach(() => {
+  db?.close()
+  db = undefined
+  while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true })
+})
+
+it('prüft Quellen streng', () => {
+  expect(cloneSource('https://example.org/team/repo.git')).toEqual({
+    kind: 'https',
+    address: 'https://example.org/team/repo.git',
+  })
+  expect(cloneSource('ssh://git@example.org/team/repo.git')).toEqual({
+    kind: 'ssh',
+    address: 'ssh://git@example.org/team/repo.git',
+  })
+  expect(cloneSource('git@example.org:team/repo.git')).toEqual({
+    kind: 'ssh',
+    address: 'git@example.org:team/repo.git',
+  })
+  const local = join(temp(), 'repo')
+  expect(cloneSource(local)).toEqual({ kind: 'local', address: local })
+  for (const bad of [
+    '',
+    'repo',
+    '  https://example.org/repo.git',
+    'https://example.org/repo.git\n',
+    '--upload-pack=evil',
+    'ext::sh -c whoami',
+    'https://example.org/',
+    'git@example.org:../repo.git',
+    'git@example.org:-repo.git',
+    '/',
+  ])
+    expect(() => cloneSource(bad), bad).toThrow(/Adresse|zugelassen|Repo/)
+  expect(() => cloneSource('http://example.org/repo.git')).toThrow(/Nur HTTPS/)
+  expect(() => cloneSource('file:///tmp/repo')).toThrow(/Nur HTTPS/)
+  expect(() => cloneSource('git://example.org/repo.git')).toThrow(/Nur HTTPS/)
+  expect(() => cloneSource('https://user:geheim@example.org/repo.git')).toThrow(/Zugangsdaten/)
+  expect(() => cloneSource('https://ghp_geheim@example.org/repo.git')).toThrow(/Zugangsdaten/)
+  expect(() => cloneSource('ssh://git:geheim@example.org/repo.git')).toThrow(/Zugangsdaten/)
+  expect(() => cloneSource('https://example.org/repo.git?token=1')).toThrow(/Abfrage/)
+  expect(() => cloneSource('https://example.org/repo.git#frag')).toThrow(/Abfrage/)
+  expect(() => cloneSource('git@example.org:team/repo.git')).not.toThrow()
+})
+
+it('klont eine lokale Quelle in einen leeren Zielordner', async () => {
+  const projects = open()
+  const source = sourceRepo()
+  const target = emptyTarget()
+  const clones = new Clones(projects)
+  const list = await clones.run({ source: realpathSync(source), target })
+  expect(text(join(target, 'hallo.txt'))).toBe('Inhalt\n')
+  expect(text(join(target, 'ordner', 'teil.txt'))).toBe('Teil\n')
+  const real = realpathSync(target)
+  expect(list[0].root).toBe(real)
+  expect(list[0].writable).toBe(false)
+  expect(projects.list()[0].root).toBe(real)
+  const status = await new Git(projects).status(list[0].id)
+  expect(status.branch).toBe('main')
+  expect(status.changes).toEqual([])
+  expect(clones.active).toBe(false)
+  expect(text(join(source, 'hallo.txt'))).toBe('Inhalt\n')
+})
+
+it('lässt belegte Ziele und fremde Daten unangetastet', async () => {
+  const projects = open()
+  const source = realpathSync(sourceRepo())
+  const clones = new Clones(projects)
+  const occupied = temp()
+  writeFileSync(join(occupied, 'fremd.txt'), 'bleibt\n')
+  await expect(clones.run({ source, target: occupied })).rejects.toThrow(/nicht leer/)
+  expect(readFileSync(join(occupied, 'fremd.txt'), 'utf8')).toBe('bleibt\n')
+  expect(readdirSync(occupied)).toEqual(['fremd.txt'])
+  expect(existsSync(join(occupied, '.git'))).toBe(false)
+  const parent = temp()
+  const file = join(parent, 'datei')
+  writeFileSync(file, 'x')
+  await expect(clones.run({ source, target: file })).rejects.toThrow(/Zielordner/)
+  await expect(clones.run({ source, target: join(parent, 'fehlt') })).rejects.toThrow(/Zielordner/)
+  await expect(clones.run({ source, target: 'ziel' })).rejects.toThrow(/Zielordner/)
+  if (process.platform !== 'win32') {
+    const realEmpty = join(parent, 'leer')
+    mkdirSync(realEmpty)
+    const link = join(parent, 'link')
+    symlinkSync(realEmpty, link)
+    await expect(clones.run({ source, target: link })).rejects.toThrow(/Zielordner/)
+    expect(readdirSync(realEmpty)).toEqual([])
+  }
+  expect(projects.list()).toEqual([])
+  expect(clones.active).toBe(false)
+})
+
+it('weist falsche Quellen und Nicht-Repositories ab', async () => {
+  const projects = open()
+  const target = emptyTarget()
+  const clones = new Clones(projects)
+  await expect(clones.run({ source: 'http://example.invalid/a.git', target })).rejects.toThrow(
+    /Nur HTTPS/,
+  )
+  expect(readdirSync(target)).toEqual([])
+  const plain = temp()
+  writeFileSync(join(plain, 'x.txt'), 'x')
+  await expect(clones.run({ source: realpathSync(plain), target })).rejects.toThrow(
+    /kein Git-Repository/,
+  )
+  expect(readdirSync(target)).toEqual([])
+  expect(projects.list()).toEqual([])
+  expect(clones.active).toBe(false)
+})
+
+it('lädt keine Submodule und umgeht die Systemkonfiguration nicht', async () => {
+  const projects = open()
+  const sub = sourceRepo()
+  const source = sourceRepo()
+  git(source, 'submodule', 'add', '-q', realpathSync(sub), 'mod')
+  git(source, 'commit', '-q', '-m', 'Modul')
+  const config = join(temp(), 'gitconfig')
+  writeFileSync(
+    config,
+    '[submodule]\n\trecurse = true\n[protocol]\n\tallow = always\n[protocol "file"]\n\tallow = always\n',
+  )
+  const target = emptyTarget()
+  const clones = new Clones(projects, {
+    env: { ...process.env, GIT_CONFIG_GLOBAL: config },
+  })
+  const list = await clones.run({ source: realpathSync(source), target })
+  expect(text(join(target, 'hallo.txt'))).toBe('Inhalt\n')
+  expect(existsSync(join(target, '.gitmodules'))).toBe(true)
+  expect(readdirSync(join(target, 'mod'))).toEqual([])
+  expect(existsSync(join(target, '.git', 'modules'))).toBe(false)
+  expect(list[0].root).toBe(realpathSync(target))
+})
+
+it('meldet fehlendes Git', async () => {
+  const projects = open()
+  const target = emptyTarget()
+  const clones = new Clones(projects, { executable: 'nexus-git-fehlt' })
+  await expect(clones.run({ source: realpathSync(sourceRepo()), target })).rejects.toThrow(
+    /nicht gefunden/,
+  )
+  expect(readdirSync(target)).toEqual([])
+  expect(clones.active).toBe(false)
+})
+
+it('bricht einen laufenden Klon ab', async () => {
+  const projects = open()
+  const script = join(temp(), 'langsam.cjs')
+  writeFileSync(script, 'setTimeout(() => {}, 30000)\n')
+  const clones = new Clones(projects, { executable: process.execPath, prefix: [script] })
+  const target = emptyTarget()
+  const pending = clones.run({ source: 'https://example.invalid/org/repo.git', target })
+  expect(clones.active).toBe(true)
+  await expect(
+    clones.run({ source: 'https://example.invalid/org/zwei.git', target: emptyTarget() }),
+  ).rejects.toThrow(/bereits ein Klon/)
+  await new Promise((done) => setTimeout(done, 150))
+  clones.cancel()
+  await expect(pending).rejects.toThrow(/abgebrochen/)
+  expect(clones.active).toBe(false)
+  expect(readdirSync(target)).toEqual([])
+})
+
+it('beendet einen hängenden Klon nach Zeitlimit', async () => {
+  const projects = open()
+  const script = join(temp(), 'langsam.cjs')
+  writeFileSync(script, 'setTimeout(() => {}, 30000)\n')
+  const clones = new Clones(projects, {
+    executable: process.execPath,
+    prefix: [script],
+    timeout: 250,
+  })
+  const target = emptyTarget()
+  await expect(
+    clones.run({ source: 'https://example.invalid/org/repo.git', target }),
+  ).rejects.toThrow(/dauert zu lange/)
+  expect(clones.active).toBe(false)
+  expect(readdirSync(target)).toEqual([])
+})

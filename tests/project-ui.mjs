@@ -9,7 +9,7 @@ const root = join(profile, 'sample')
 await mkdir(join(root, 'src'), { recursive: true })
 const file = join(root, 'src', 'demo.ts')
 await writeFile(file, 'alt\r\n')
-const git = (...args) =>
+const runGit = (cwd, ...args) =>
   execFileSync(
     'git',
     [
@@ -24,7 +24,7 @@ const git = (...args) =>
       ...args,
     ],
     {
-      cwd: root,
+      cwd,
       encoding: 'utf8',
       env: {
         ...process.env,
@@ -33,6 +33,7 @@ const git = (...args) =>
       },
     },
   )
+const git = (...args) => runGit(root, ...args)
 git('init', '-q', '-b', 'main')
 await writeFile(join(root, 'plan.txt'), 'alt\n')
 await writeFile(join(root, 'alt-name.txt'), 'Inhalt\n')
@@ -177,7 +178,52 @@ try {
   await click('Vergessen')
   await page.getByText('Lokales Projekt öffnen').waitFor()
   assert.equal(await readFile(file, 'utf8'), 'extern')
-  console.log('Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt und Anlage OK')
+  const quelle = join(profile, 'quelle')
+  await mkdir(quelle)
+  runGit(quelle, 'init', '-q', '-b', 'main')
+  await writeFile(join(quelle, 'quelle.txt'), 'aus dem Klon\n')
+  runGit(quelle, 'add', '-A')
+  runGit(quelle, 'commit', '-q', '-m', 'Basis')
+  const ziel = join(profile, 'ziel')
+  await mkdir(ziel)
+  await app.evaluate(({ dialog }, dir) => {
+    dialog.showOpenDialogSync = () => [dir]
+  }, ziel)
+  await click('Klonen')
+  await page.getByLabel('Repository-Adresse').fill(quelle)
+  await click('Ziel wählen')
+  await page.waitForFunction(
+    (dir) => document.querySelector('.workspace input[aria-label="Zielordner"]')?.value === dir,
+    ziel,
+  )
+  assert.equal(await page.getByLabel('Zielordner').inputValue(), ziel)
+  await click('Klonen starten')
+  await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
+  assert.equal(await readFile(join(ziel, 'quelle.txt'), 'utf8'), 'aus dem Klon\n')
+  assert.match(
+    await page
+      .locator('.workspace select[aria-label="Projektordner"]')
+      .evaluate((node) => node.selectedOptions[0].textContent),
+    /ziel/,
+  )
+  await click('Klonen')
+  await page.getByLabel('Repository-Adresse').fill(quelle)
+  await app.evaluate(({ dialog }, dir) => {
+    dialog.showOpenDialogSync = () => [dir]
+  }, root)
+  await click('Ziel wählen')
+  await page.waitForFunction(
+    (dir) => document.querySelector('.workspace input[aria-label="Zielordner"]')?.value === dir,
+    root,
+  )
+  await click('Klonen starten')
+  await page.getByText(/Zielordner ist nicht leer/).waitFor()
+  assert.equal(await readFile(file, 'utf8'), 'extern')
+  await click('Zurück')
+  await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
+  console.log(
+    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage und Klonen OK',
+  )
 } finally {
   await app.close()
 }
