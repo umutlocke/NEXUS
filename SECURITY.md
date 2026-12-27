@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R3 · Abweichende Git-Konfiguration
+
+git clone erhält nur für den Checkout die Kommandozeilenoptionen -c core.autocrlf=false -c core.eol=native. Dadurch überschreiben geerbte System- oder globale Zeilenendeneinstellungen den Klon-Worktree nicht gegen den isolierten NEXUS-Status. Die Optionen werden nicht in die Repository-Konfiguration geschrieben und ändern keine Benutzereinstellungen. .gitattributes und gespeicherte CRLF-Inhalte bleiben wirksam; externe Diff- oder Textkonverter werden nicht aktiviert.
+
 ## Gegenprüfung J05 · R2 · Bestätigten Inhalt binden
 
 git-commit-preview (nur Projekt-ID) erstellt im Hauptprozess eine einmalige Referenz. Sie bindet Projekt-ID, Projektstamm, HEAD-Ref, Branch bzw. losgelösten Stand, Commit-ID, exakte Indexeinträge (Pfad, Modus, Objekt-ID, Stufe) und einen isolierten Baum aus einer Kopie des echten Index. git-commit (Projekt-ID, Nachricht, Referenz, Bestätigungen) prüft die Referenz, HEAD und Indexstand erneut; Pfade, fremde und sensible Einträge kommen aus der Servervorschau. Der Commit entsteht über commit-tree mit deaktivierten Hooks und Signaturprogrammen; die Referenz wird per update-ref mit altem Wert (CAS) aktualisiert. Der echte Index wird nie zurückgesetzt und bei Abweichung nicht verändert. Bei Abweichung wird die Referenz verworfen; die Oberfläche verlangt eine neue Vorschau. Eigene Vormerkungen werden als exakte Indexeinträge geführt; fremde oder teilvorgemerkte Einträge werden vor git add abgewiesen. Git-Schreiboperationen je Repository sind im Hauptprozess serialisiert. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.

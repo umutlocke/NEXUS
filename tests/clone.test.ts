@@ -252,3 +252,84 @@ it('beendet einen hängenden Klon nach Zeitlimit', async () => {
   expect(clones.active).toBe(false)
   expect(readdirSync(target)).toEqual([])
 })
+
+it('R3: klont trotz globalem autocrlf mit passenden Zeilenenden und sauberem Status', async () => {
+  const projects = open()
+  const source = realpathSync(sourceRepo())
+  const config = join(temp(), 'gitconfig-global')
+  const settings = '[core]\n  autocrlf = true\n  eol = crlf\n'
+  writeFileSync(config, settings)
+  const target = emptyTarget()
+  const clones = new Clones(projects, {
+    env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: config },
+  })
+  const list = await clones.run({ source, target })
+  expect(readFileSync(join(target, 'hallo.txt')).equals(Buffer.from('Inhalt\n'))).toBe(true)
+  expect(readFileSync(join(target, 'ordner', 'teil.txt')).equals(Buffer.from('Teil\n'))).toBe(true)
+  expect(readFileSync(config, 'utf8')).toBe(settings)
+  expect(readFileSync(join(target, '.git', 'config'), 'utf8')).not.toMatch(/autocrlf|^\s*eol\s*=/m)
+  const gitModule = new Git(projects)
+  const id = list[0].id
+  expect(await gitModule.status(id)).toMatchObject({ branch: 'main', changes: [] })
+  writeFileSync(join(target, 'hallo.txt'), 'geändert\n')
+  const changed = await gitModule.status(id)
+  expect(changed.changes).toEqual([
+    { kind: 'changed', path: 'hallo.txt', index: '.', worktree: 'M' },
+  ])
+  const diff = await gitModule.diff({ id, path: 'hallo.txt', side: 'worktree' })
+  expect(diff.text).toContain('-Inhalt')
+  expect(diff.text).toContain('+geändert')
+  expect(diff.text).not.toContain('\r')
+  // Die geänderte Datei bleibt normal vormerkbar und wird ohne CRLF gespeichert.
+  const staged = await gitModule.stage({ id, paths: ['hallo.txt'] })
+  expect(staged.index.after).toEqual(['hallo.txt'])
+  expect(readFileSync(join(target, 'hallo.txt')).equals(Buffer.from('geändert\n'))).toBe(true)
+})
+
+it('R3: beachtet LF, CRLF und .gitattributes beim Klon und bei echten Änderungen', async () => {
+  const projects = open()
+  const source = temp('nexus-clone-src-')
+  git(source, 'init', '-q', '-b', 'main')
+  writeFileSync(
+    join(source, '.gitattributes'),
+    '*.crlf text eol=crlf\n*.lf text eol=lf\n*.raw -text\n',
+  )
+  writeFileSync(join(source, 'windows.crlf'), 'a\nb\n')
+  writeFileSync(join(source, 'unix.lf'), 'a\nb\n')
+  writeFileSync(join(source, 'roh.raw'), Buffer.from('a\r\nb\r\n'))
+  writeFileSync(join(source, 'offen.txt'), 'a\nb\n')
+  git(source, 'add', '-A')
+  git(source, 'commit', '-q', '-m', 'Basis')
+  const config = join(temp(), 'gitconfig-global')
+  writeFileSync(config, '[core]\n  autocrlf = true\n  eol = crlf\n')
+  const target = emptyTarget()
+  const clones = new Clones(projects, {
+    env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: config },
+  })
+  const list = await clones.run({ source: realpathSync(source), target })
+  expect(readFileSync(join(target, 'windows.crlf')).equals(Buffer.from('a\r\nb\r\n'))).toBe(true)
+  expect(readFileSync(join(target, 'unix.lf')).equals(Buffer.from('a\nb\n'))).toBe(true)
+  expect(readFileSync(join(target, 'roh.raw')).equals(Buffer.from('a\r\nb\r\n'))).toBe(true)
+  expect(readFileSync(join(target, 'offen.txt')).equals(Buffer.from('a\nb\n'))).toBe(true)
+  expect(readFileSync(join(target, '.gitattributes')).equals(Buffer.from(
+    '*.crlf text eol=crlf\n*.lf text eol=lf\n*.raw -text\n',
+  ))).toBe(true)
+  const gitModule = new Git(projects)
+  const id = list[0].id
+  expect(await gitModule.status(id)).toMatchObject({ branch: 'main', changes: [] })
+  writeFileSync(join(target, 'windows.crlf'), 'a\r\nc\r\n')
+  writeFileSync(join(target, 'unix.lf'), 'a\nc\n')
+  const changed = await gitModule.status(id)
+  expect(changed.changes).toEqual([
+    { kind: 'changed', path: 'unix.lf', index: '.', worktree: 'M' },
+    { kind: 'changed', path: 'windows.crlf', index: '.', worktree: 'M' },
+  ])
+  const crlfDiff = await gitModule.diff({ id, path: 'windows.crlf', side: 'worktree' })
+  expect(crlfDiff.text).toContain('-b')
+  expect(crlfDiff.text).toContain('+c')
+  const lfDiff = await gitModule.diff({ id, path: 'unix.lf', side: 'worktree' })
+  expect(lfDiff.text).toContain('-b')
+  expect(lfDiff.text).toContain('+c')
+  const staged = await gitModule.stage({ id, paths: ['windows.crlf', 'unix.lf'] })
+  expect(staged.index.after).toEqual(['unix.lf', 'windows.crlf'])
+})

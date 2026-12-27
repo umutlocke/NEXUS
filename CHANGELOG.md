@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R3 · Abweichende Git-Konfiguration beim Klonen
+
+Ein frischer Klon ist auch bei globalem core.autocrlf=true sofort sauber: git clone nutzt für den Checkout core.autocrlf=false und core.eol=native, ohne Benutzereinstellungen zu ändern. LF, CRLF und .gitattributes bleiben wirksam; echte Änderungen werden weiter angezeigt.
+
 ## Beta J5 · R2 · Bestätigten Inhalt binden
 
 Die Commit-Vorschau ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand mit Inhalt, Dateimodus und beiden Seiten von Umbenennungen gebunden. Committet wird genau der bestätigte Baum per commit-tree und CAS-Referenzupdate ohne Zurücksetzen des echten Index. Fremde Teilvormerkungen werden nicht überschrieben; Schreiboperationen je Repository laufen nacheinander. Bei Abweichung wird die Bestätigung verworfen.

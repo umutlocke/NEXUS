@@ -16,7 +16,7 @@ Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, 
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
 
-Im Projektfenster lädt **Klonen** ein Repository aus einer freigegebenen Quelle (HTTPS, SSH oder lokaler Pfad) in einen leeren Zielordner und öffnet es schreibgeschützt als Projekt. Zugangsdaten bleiben beim System, Submodule werden nicht geladen, laufende Klone lassen sich abbrechen. [Klonen und Grenzen](BETA7.md)
+Im Projektfenster lädt **Klonen** ein Repository aus einer freigegebenen Quelle (HTTPS, SSH oder lokaler Pfad) in einen leeren Zielordner und öffnet es schreibgeschützt als Projekt. Zugangsdaten bleiben beim System, Submodule werden nicht geladen, laufende Klone lassen sich abbrechen. Der Checkout nutzt unabhängig von globalem `core.autocrlf` konsistente Zeilenenden nach LF, CRLF und `.gitattributes`, ohne Benutzereinstellungen zu ändern. [Klonen und Grenzen](BETA7.md)
 
 ## Neu in Beta 7
 
