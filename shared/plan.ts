@@ -1,4 +1,4 @@
-import { calculation, complexity, distance, eligible, routeStep } from './router'
+import { tiers, calculation, complexity, distance, eligible, routeStep } from './router'
 import { local } from './models'
 import { z } from 'zod'
 import type { Team, Provider } from './api'
@@ -13,6 +13,7 @@ export const taskAction = z.strictObject({
 export type Action = z.infer<typeof taskAction>
 const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))
 export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runtime: Runtime = {}) {
+  if (t.routing?.vote && !t.reviewer) throw Error('Für die Abstimmung ein Prüfprofil wählen.')
   if (calculation(t, runtime) !== undefined) return []
   const lines = t.subtasks
     .split('\n')
@@ -58,8 +59,33 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
   }
   return steps.map((step) => {
     const selected = selectSkills(t.skillIds, t.suggest, step.line, runtime.skills)
+    const config = t.routing
+    const rank = (id: string) =>
+      tiers.indexOf(config?.pool.find((p) => p.id === id)?.tier ?? 'medium')
+    const next =
+      config?.vote === 'switch' && !step.review && !t.owner
+        ? pool
+            .filter(
+              (x) =>
+                x.agent.id !== t.reviewer &&
+                rank(x.agent.id) > rank(step.agent.id) &&
+                (x.agent.provider !== step.agent.provider || x.agent.model !== step.agent.model) &&
+                (['context', 'contact', 'review'] as const).every(
+                  (k) => x.role.policy[k] !== 'deny',
+                ),
+            )
+            .sort((a, b) => rank(a.agent.id) - rank(b.agent.id))[0]
+        : undefined
     return {
       ...step,
+      ...(next
+        ? {
+            alternative: {
+              ...next,
+              level: routeStep(t, next.agent, step.line, false, runtime).level,
+            },
+          }
+        : {}),
       ...(t.routing ? { route: routeStep(t, step.agent, step.line, step.review, runtime) } : {}),
       ...(selected.length ? { skills: selected } : {}),
     }

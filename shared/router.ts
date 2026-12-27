@@ -7,6 +7,7 @@ import type { Form } from './tasks'
 export const tiers = ['low', 'medium', 'high'] as const
 export const routing = z.strictObject({
   localOnly: z.boolean(),
+  vote: z.enum(['level', 'switch']).optional(),
   pool: z
     .array(z.strictObject({ id: z.uuid(), tier: z.enum(tiers), effort: z.boolean() }))
     .max(32)
@@ -101,6 +102,17 @@ const request = z.strictObject({
   nexus: z.literal('raise'),
   reason: z.string().trim().min(1).max(180),
 })
+const ballot = z.strictObject({
+  nexus: z.enum(['approve', 'decline']),
+  reason: z.string().trim().min(1).max(180),
+})
+export function decision(text: string) {
+  try {
+    return ballot.parse(JSON.parse(text))
+  } catch {
+    return undefined
+  }
+}
 export function proposal(text: string) {
   try {
     return request.parse(JSON.parse(text))

@@ -35,6 +35,7 @@ export class TaskRunner {
       throw Error('Karte erneut öffnen oder neu planen.')
     if (!task.criteria.trim()) throw Error('Vor dem Start Akzeptanzkriterien festlegen.')
     this.db.tasks.check(task)
+    if (task.routing?.vote) throw Error('Abstimmung noch nicht ausführbar.')
     const steps = plan(task, this.db.team.list(), this.ready, this.runtime)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
     const answer = calculation(task, this.runtime)

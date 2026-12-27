@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
+
+Der Plan berücksichtigt nur verfügbare, erlaubte Alternativen aus dem Pool mit höherer Leistungseinstufung. Ein fester Verantwortlicher schließt Ersatz aus. Tests prüfen feste Bindung, lokale Grenze und strenge Antwortform. Keine Modellaufrufe.
+
 ## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
 
 Build und 144 Tests in 25 Dateien bestanden. Windows lokal mit test:desktop, test:package und beta5-ui am entpackten Programm geprüft. beta-upgrade bestätigte Team, Aufgaben, Räume und Notizhistorie nach dem Umstieg von Beta 4 und erneutem Start. GitHub prüfte Last, Beta-Ablauf und Pakete einschließlich Skills und 408 ohne Modellaufruf auf Windows x64, macOS arm64 und x64. Keine Live-Inferenz. Die lokalen Anbieter wurden mit simulierten Antworten geprüft.

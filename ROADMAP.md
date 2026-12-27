@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
+
+Beta 6 vertieft die Modellwahl im Board. H1 plant die zulässigen Empfänger. H2 ergänzt die Abstimmung mit Limits und Wiederaufnahme. H3 ergänzt Bedienung und Vorschau. H4 prüft Pakete und Profilwechsel. Die persönliche Abnahme bleibt separat.
+
 ## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
 
 Die automatisierte Paketabnahme von Beta 5 ist abgeschlossen. Offen bleiben die persönliche Prüfung auf beiden Rechnern, echte lokale Inferenz und bei Bedarf separat freigegebene Online-Tests. Die aktuelle Automatik wählt pro Board-Schritt und erlaubt eine Erhöhung im selben Profil. Freie Modellverhandlungen sind nicht Bestandteil dieser Beta.

@@ -3,7 +3,7 @@ import { History } from '../core/history'
 import { TaskRunner } from '../core/runner'
 import { catalog } from '../core/skills'
 import { plan } from '../shared/plan'
-import { calculation, proposal } from '../shared/router'
+import { calculation, decision, proposal } from '../shared/router'
 import { taskForm, fields } from '../shared/tasks'
 import type { Invoke } from '../core/harness'
 
@@ -61,6 +61,27 @@ function setup(invoke: Invoke = async () => 'OK') {
     runner.start({ id: task.id, type, version: task.version, plan: JSON.stringify(steps(task)) })
   return { create, pool, start, steps }
 }
+it('bindet Abstimmung und Ersatzmodell an Vorschau, lokale Grenze und feste Zuständigkeit', () => {
+  const { create, pool, steps } = setup()
+  const routing = { localOnly: false, pool, vote: 'switch' }
+  const t = create({ routing, reviewer: pool[2].id })
+  expect(steps(t).map((s) => s.alternative?.agent.id)).toEqual([pool[1].id, undefined])
+  expect(steps({ ...t, owner: pool[0].id })[0].alternative).toBeUndefined()
+  expect(steps({ ...t, routing: { ...t.routing!, vote: 'level' } })[0].alternative).toBeUndefined()
+  expect(() => steps({ ...t, reviewer: '' })).toThrow(/Prüfprofil/)
+  expect(() => steps({ ...t, routing: { ...t.routing!, localOnly: true } })).toThrow()
+  db.team.save({ type: 'state', id: pool[1].id, state: 'inactive' })
+  expect(steps(t)[0].alternative).toBeUndefined()
+})
+it('verlangt eine begründete Stimme ohne zusätzliche Felder', () => {
+  expect(decision('{"nexus":"approve","reason":"zu komplex"}')?.nexus).toBe('approve')
+  for (const text of [
+    'ja',
+    '{"nexus":"approve","reason":" "}',
+    '{"nexus":"approve","reason":"x","id":"y"}',
+  ])
+    expect(decision(text)).toBeUndefined()
+})
 it('berechnet reine Grundrechenarten ohne Modell oder Netz', async () => {
   const invoke = vi.fn(async () => 'niemals')
   const { create, start } = setup(invoke)

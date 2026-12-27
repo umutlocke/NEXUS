@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
+
+Optionale Prüfentscheidung und vorgeplantes stärkeres Modell im Board vorbereitet. Die Bedienung folgt in H3.
+
 ## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
 
 Interne Beta 5 für drei Plattformen geprüft. BETA.md verlinkt die Pakete und erklärt den Vergleich der Skill-Versionen und lokalen Entwürfe. Persönliche Testberichte und echte Modellläufe stehen aus.

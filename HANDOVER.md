@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
+
+Ausgangspunkt bd13bd9. Für Beta 6 ist die begrenzte Abstimmung aus BETA5.md gewählt. Die Beta-5-Referenz für den Umstieg liegt außerhalb des Repositorys. Die Ausführung mit Abstimmung bleibt bis H2 gesperrt.
+
 ## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
 
 Auf 6ef7e91 aufgebaut. G1 8ee21a2 und 876e6b6, G2 554cf72 und d034422, G3 82e803d und 47e18e6. Die GitHub-Integration meldete 404. Der Abgleich über die GitHub-API bestätigte die drei Jobs und Archive in Lauf 52140080116. Die temporäre Beta-4-Kopie wurde nach erfolgreichem Umstieg entfernt. Nächster Schritt ist der Vergleich beider Rechner gemäß BETA.md.
