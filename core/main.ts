@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { Proposals } from './proposals'
+import { Git } from './git'
 import { proposeFile, changeFile, file, id as projectId } from '../shared/project'
 import { History } from './history'
 import { Harness } from './harness'
@@ -207,6 +208,8 @@ else
       return result
     })
     const projects = history.projects
+    const git = new Git(projects)
+    handle('git-status', projectId, (id) => git.status(id))
     handle('projects', z.undefined(), () => projects.list())
     handle('pick-project', z.undefined(), () => {
       const choice = dialog.showOpenDialogSync(win, {
