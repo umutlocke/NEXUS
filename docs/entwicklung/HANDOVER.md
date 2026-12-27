@@ -28,7 +28,7 @@ Ausgangspunkt 427f21e. Neues Hauptprozessmodul core/git.ts liest den Status mit 
 
 ## Arbeitsliste nach Beta 7
 
-Ausgangsstand 3827584. [FREEBUFF.md](FREEBUFF.md) ordnet die bekannten offenen Punkte aus Spezifikation, Code und Abnahmeprotokollen. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Die Reihenfolge ist ein Vorschlag. Das Repository bleibt die gemeinsame Quelle. Freebuff wird von Hand gestartet und begleitet. Noch keine Implementierung von Beta 8.
+Ausgangsstand 3827584. [FREEBUFF.md](../ki-agenten/FREEBUFF.md) ordnet die bekannten offenen Punkte aus Spezifikation, Code und Abnahmeprotokollen. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Die Reihenfolge ist ein Vorschlag. Das Repository bleibt die gemeinsame Quelle. Freebuff wird von Hand gestartet und begleitet. Noch keine Implementierung von Beta 8.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
@@ -136,15 +136,15 @@ Auf 3c9f69c aufgesetzt. G2a wird auf Wunsch vor G1 umgesetzt. Zwei Tests für ge
 
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
-Auf df4993b aufgesetzt. [G2a im Arbeitsplan](BETA5.md) beschreibt den vereinbarten Austausch per Zwischenablage. Den ursprünglichen Auftrag beim Wechsel ins Terminal erhalten und die Herkunft der eingefügten Antwort sichtbar machen. Die Umsetzung beginnt wie geplant mit G1.
+Auf df4993b aufgesetzt. [G2a im Arbeitsplan](../beta/BETA5.md) beschreibt den vereinbarten Austausch per Zwischenablage. Den ursprünglichen Auftrag beim Wechsel ins Terminal erhalten und die Herkunft der eingefügten Antwort sichtbar machen. Die Umsetzung beginnt wie geplant mit G1.
 
 ## Beta G · Planung für Beta 5
 
-Ausgangspunkt ae5d5e9. [Arbeitsplan für Beta 5](BETA5.md). Mit G1 beginnen. Im vorhandenen Aufgabenplaner werden Profile anhand von Schlüsselwörtern ausgewählt. Die Modellkennung ist bisher an das Profil gebunden. Für G2 und G3 Anbieterfähigkeiten getrennt von Rolle, Skill und Modellwahl behandeln. Die Angaben zu Freebuff wurden nach Prüfung der Anbieterbedingungen aktualisiert.
+Ausgangspunkt ae5d5e9. [Arbeitsplan für Beta 5](../beta/BETA5.md). Mit G1 beginnen. Im vorhandenen Aufgabenplaner werden Profile anhand von Schlüsselwörtern ausgewählt. Die Modellkennung ist bisher an das Profil gebunden. Für G2 und G3 Anbieterfähigkeiten getrennt von Rolle, Skill und Modellwahl behandeln. Die Angaben zu Freebuff wurden nach Prüfung der Anbieterbedingungen aktualisiert.
 
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
-Ausgangspunkt 1b695a1. Die [Anleitung für zwei Rechner](BETA.md) enthält den Dashboard-Test. Alle drei Pakete stammen aus [Lauf 51869514959](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) zum Stand 17fbcd7. Seitdem kamen ein zusätzlicher Test und Dokumentation hinzu.
+Ausgangspunkt 1b695a1. Die [Anleitung für zwei Rechner](../beta/BETA.md) enthält den Dashboard-Test. Alle drei Pakete stammen aus [Lauf 51869514959](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) zum Stand 17fbcd7. Seitdem kamen ein zusätzlicher Test und Dokumentation hinzu.
 
 | Schritt | Zwischenstand | Ergebnis |
 |---|---|---|
@@ -180,7 +180,7 @@ Auf 1b695a1 aufgebaut. Die neue Leseoperation ändert weder Tabellen noch besteh
 
 ## Beta E3 · Interne Beta 0.9.0-beta.3
 
-Ausgangspunkt 46e1b70. Für beide Entwickler stehen die [Beta-Anleitung](BETA.md) und die [Beispieldatei](tests/fixtures/beta/Beispiel-Profile.json) bereit. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) verwendet f537b07. Danach änderten sich nur Beispiele, Tests und Dokumentation.
+Ausgangspunkt 46e1b70. Für beide Entwickler stehen die [Beta-Anleitung](../beta/BETA.md) und die [Beispieldatei](../../tests/fixtures/beta/Beispiel-Profile.json) bereit. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) verwendet f537b07. Danach änderten sich nur Beispiele, Tests und Dokumentation.
 
 | Schritt | Zwischenstand | Ergebnis |
 |---|---|---|
@@ -192,7 +192,7 @@ Beide Tester sollten zuerst den alten Bericht exportieren und bei geschlossener 
 
 ## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
 
-Auf Paketstand f537b07 erfolgten der Windows-Pakettest, der Profilwechsel und der Profilaustausch mit den gepackten Programmen. Die temporäre Kopie des entpackten Vorgängers wurde nach dem Test entfernt. Für eine Wiederholung zwei entpackte Programmordner verwenden. Die Beispieldatei in [BETA.md](BETA.md) ermöglicht dieselbe Ausgangslage auf beiden Rechnern. Die Ergebnisse der drei GitHub-Jobs stehen noch zur abschließenden Prüfung an.
+Auf Paketstand f537b07 erfolgten der Windows-Pakettest, der Profilwechsel und der Profilaustausch mit den gepackten Programmen. Die temporäre Kopie des entpackten Vorgängers wurde nach dem Test entfernt. Für eine Wiederholung zwei entpackte Programmordner verwenden. Die Beispieldatei in [BETA.md](../beta/BETA.md) ermöglicht dieselbe Ausgangslage auf beiden Rechnern. Die Ergebnisse der drei GitHub-Jobs stehen noch zur abschließenden Prüfung an.
 
 ## Beta E3 · Paketkandidat 0.9.0-beta.3
 
@@ -208,7 +208,7 @@ Auf 46e1b70 aufgesetzt, Datenformat und Transaktion in 0525564. Der erste Dateit
 
 ## Beta D3 · Interne Beta 0.9.0-beta.2
 
-Ausgangspunkt c5e70d2. Für den Einstieg die [Beta-Anleitung](BETA.md) und die [künstlichen Beispiele](tests/fixtures/beta/README.md) verwenden. Der [geprüfte Paketstand](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) ist bfdc324. Danach kamen ausschließlich Tests, Beispiele und Dokumentation hinzu.
+Ausgangspunkt c5e70d2. Für den Einstieg die [Beta-Anleitung](../beta/BETA.md) und die [künstlichen Beispiele](../../tests/fixtures/beta/README.md) verwenden. Der [geprüfte Paketstand](https://github.com/umutlocke/NEXUS/actions/runs/51857770025) ist bfdc324. Danach kamen ausschließlich Tests, Beispiele und Dokumentation hinzu.
 
 | Schritt | Zwischenstand | Ergebnis |
 |---|---|---|
@@ -232,7 +232,7 @@ Ausgehend von c5e70d2, Vergleichslogik in 8872817. Die Oberfläche erlaubt den V
 
 ## Beta C · Interne Beta 0.9.0-beta.1
 
-Beide Tester können mit der [Beta-Anleitung](BETA.md) beginnen. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) gehört zu 1816917. Die späteren Änderungen ergänzen nur Test und Dokumentation.
+Beide Tester können mit der [Beta-Anleitung](../beta/BETA.md) beginnen. Der [Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) gehört zu 1816917. Die späteren Änderungen ergänzen nur Test und Dokumentation.
 
 | Schritt | Zwischenstand | Ergebnis |
 |---|---|---|
@@ -244,11 +244,11 @@ Beide Berichte mit derselben Version vergleichen. Für offene Fehler die Gegenpr
 
 ## Beta C · Wechsel von 0.8.2 auf die Beta
 
-Grundlage 1816917. Die lokal gebaute 0.8.2 wurde nach Prüfsummenabgleich in einen eigenen Testordner entpackt. Der Versionswechsel verwendet zwei Programmdateien mit einem neuen temporären Profil. Keine Installation oder Änderung bestehender Benutzerprofile. Anleitung in [BETA.md](BETA.md).
+Grundlage 1816917. Die lokal gebaute 0.8.2 wurde nach Prüfsummenabgleich in einen eigenen Testordner entpackt. Der Versionswechsel verwendet zwei Programmdateien mit einem neuen temporären Profil. Keine Installation oder Änderung bestehender Benutzerprofile. Anleitung in [BETA.md](../beta/BETA.md).
 
 ## Beta B · Lokale Testliste für zwei Rechner
 
-Auf 08a415c aufgebaut, Berichtsformat und Versionsanzeige in 84f8ed5. Über die Fußzeile den Beta-Test öffnen. Der Test `node tests/beta-ui.mjs` arbeitet im temporären Profil mit absichtlich unterschiedlichen Bewertungen. Bei einem beschädigten Eintrag warnt die Liste und lässt einen neuen Durchlauf zu. Für die gemeinsame Gegenprobe die [Anleitung](BETA.md) verwenden.
+Auf 08a415c aufgebaut, Berichtsformat und Versionsanzeige in 84f8ed5. Über die Fußzeile den Beta-Test öffnen. Der Test `node tests/beta-ui.mjs` arbeitet im temporären Profil mit absichtlich unterschiedlichen Bewertungen. Bei einem beschädigten Eintrag warnt die Liste und lässt einen neuen Durchlauf zu. Für die gemeinsame Gegenprobe die [Anleitung](../beta/BETA.md) verwenden.
 
 ## Beta A · Live-Abnahme unter Windows
 
@@ -256,7 +256,7 @@ Der getrennte Durchlauf auf 112cd4b war unter Windows erfolgreich. Die vier erla
 
 ## Beta A · Windows-Durchlauf und Fehlerbehandlung
 
-Ausgehend von 8887a36, Zwischenstand 8496eb0. Die Suche nach „Neuer Auftrag“ erfasste nach Abschluss zwei Schaltflächen. Der Test verwendet jetzt die Seitenleiste. Die Wiederholung prüfte auch den Wiederanlauf nach einem simulierten Anbieterfehler. [Beta-Anleitung](BETA.md) beachten. Als Nächstes sollen beide Tester ihre Ergebnisse unabhängig erfassen können.
+Ausgehend von 8887a36, Zwischenstand 8496eb0. Die Suche nach „Neuer Auftrag“ erfasste nach Abschluss zwei Schaltflächen. Der Test verwendet jetzt die Seitenleiste. Die Wiederholung prüfte auch den Wiederanlauf nach einem simulierten Anbieterfehler. [Beta-Anleitung](../beta/BETA.md) beachten. Als Nächstes sollen beide Tester ihre Ergebnisse unabhängig erfassen können.
 
 ## Phasen 7 und 8 gemeinsam nachvollziehen
 

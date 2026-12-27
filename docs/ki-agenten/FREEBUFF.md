@@ -9,14 +9,14 @@
 3. Pro Sitzung eine Zeile bearbeiten. Nur diese Einleitung, die passende Tabelle und die betroffenen Dateien lesen. Lange historische Protokolle nach Stichwort oder Kennung durchsuchen. Wenn ein Punkt groß wird, den kleinsten testbaren Teil als z. B. J04a dokumentieren. Keinen kompletten Projektverlauf in den Chat kopieren.
 4. Eine Aufgabe erst nach geprüftem Ergebnis abhaken. Den Stand in der ersten Spalte durch `fertig`, `teilweise` oder `blockiert` ersetzen, die Kennung beibehalten und den Nachweis in HANDOVER.md eintragen. Kommt parallel ein Commit des anderen Entwicklers hinzu, dessen Arbeit erhalten und die betroffenen Tests erneut ausführen.
 
-**Leseschlüssel** · P0 ist eine Voraussetzung oder Freigabeprüfung. P1 gehört zum angestrebten Funktionsumfang. P2 ist ein späterer Ausbau. „Prüfen“ bedeutet, dass es bereits eine Grundlage gibt. Nur die belegte Lücke ergänzen. Einträge mit „Mensch“ brauchen eine persönliche Entscheidung, Zugang oder einen echten Rechner. Für die erste produktive Version gilt [PROJECT_SPEC.md §19](PROJECT_SPEC.md), nicht die Zahl der erledigten Zeilen.
+**Leseschlüssel** · P0 ist eine Voraussetzung oder Freigabeprüfung. P1 gehört zum angestrebten Funktionsumfang. P2 ist ein späterer Ausbau. „Prüfen“ bedeutet, dass es bereits eine Grundlage gibt. Nur die belegte Lücke ergänzen. Einträge mit „Mensch“ brauchen eine persönliche Entscheidung, Zugang oder einen echten Rechner. Für die erste produktive Version gilt [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md), nicht die Zahl der erledigten Zeilen.
 
 ## Was bereits vorhanden ist
 
 - Electron, React, TypeScript, SQLite, Zod, abgesicherte IPC-Brücke, Teams, bearbeitbare Positionen, Profilaustausch, Direkt- und Gruppenchat, Threads und begrenzte Übergaben.
 - Kanban, Abhängigkeiten, Review, Freigaben, Rückfragen, Checkpoints, Verbrauchsgrenzen, Graph mit sieben Ansichten und PNG-Export, Wissen mit Versionen, Dashboard, Benutzerterminal und Beta-Berichte.
 - Codex CLI und Claude Code haben frühere Windows-Livetests. Ollama und LM Studio sind angebunden. Skills, lokale Grundrechenarten, automatische Board-Modellwahl und eine begrenzte Abstimmung sind vorhanden. Freebuff wird manuell bedient. Keine automatische Terminaleingabe oder Auswertung seiner Sitzung.
-- [Beta 7](BETA7.md) speichert mehrere Ordnerverweise, bietet Explorer, UTF-8-Editor, Vergleich, eine Rücknahme und Vorschläge für eine Datei. Ein Projektwechsel isoliert bisher weder Aufgaben noch Wissen oder Chats. Schreibfreigaben gelten pro Sitzung. Keine automatische gemeinsame Datenbank.
+- [Beta 7](../beta/BETA7.md) speichert mehrere Ordnerverweise, bietet Explorer, UTF-8-Editor, Vergleich, eine Rücknahme und Vorschläge für eine Datei. Ein Projektwechsel isoliert bisher weder Aufgaben noch Wissen oder Chats. Schreibfreigaben gelten pro Sitzung. Keine automatische gemeinsame Datenbank.
 - [Paketlauf Beta 7](https://github.com/umutlocke/NEXUS/actions/runs/52145068403) auf drei Plattformen bestanden. Am Basisstand 167 lokale Tests in 26 Dateien. Die Paketdialoge waren simuliert. Ein erfolgreicher Adaptertest zählt nicht als Live-Abnahme. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Persönliche Berichte und unbekannte Fehler können weitere Punkte ergeben.
 
 ## Regeln für jeden Auftrag

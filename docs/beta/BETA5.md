@@ -2,12 +2,12 @@
 
 ## Was in Beta 5 funktioniert
 
-- **G1** Unter **Skills** die Anleitung aufklappen und in einen Auftrag einfügen. Im Board lassen sich bis zu fünf Skills fest wählen. Die automatische Auswahl nutzt Schlüsselwörter. Ein privater Entwurf bleibt im lokalen App-Profil. Zum Teilen [skills/review/SKILL.md](skills/review/SKILL.md) als Vorlage kopieren, Ordner und Kennung passend benennen, die JSON-Kopfzeile samt Version anpassen und darunter die Anleitung schreiben. Änderungen gemeinsam prüfen und über Git teilen. Nach dem Git-Abgleich die Entwicklungsversion neu starten. Installierte Apps erhalten Änderungen erst mit einem neuen Paket.
+- **G1** Unter **Skills** die Anleitung aufklappen und in einen Auftrag einfügen. Im Board lassen sich bis zu fünf Skills fest wählen. Die automatische Auswahl nutzt Schlüsselwörter. Ein privater Entwurf bleibt im lokalen App-Profil. Zum Teilen [skills/review/SKILL.md](../../skills/review/SKILL.md) als Vorlage kopieren, Ordner und Kennung passend benennen, die JSON-Kopfzeile samt Version anpassen und darunter die Anleitung schreiben. Änderungen gemeinsam prüfen und über Git teilen. Nach dem Git-Abgleich die Entwicklungsversion neu starten. Installierte Apps erhalten Änderungen erst mit einem neuen Paket.
 - **G2** Einen lokalen Dienst selbst starten und ein Modell bereitstellen. Unter **Verbindungen prüfen** die Erkennung aktualisieren, unter **Agenten verwalten → Profile** Anbieter und Modellkennung wählen. Unterstützt sind lokale Ollama-GGUF-Modelle auf Port 11434 und geladene LM-Studio-Modelle mit kompatibler API auf Port 1234 am eigenen Rechner. Kennungen mit Schrägstrich und frei konfigurierbare Server sind ausgenommen. Keine automatischen Downloads. Lokale Reviews kombinieren Ollama mit LM Studio. Freebuff bleibt manuell.
 - **G3** Unter **Aufgaben** pro Karte **Automatische Modellwahl** einschalten. **Nur lokal** ist voreingestellt. Erlaubte Profile nach Leistung einordnen und bei Bedarf **Denkstufe anpassen** aktivieren. Feste Zuweisungen haben Vorrang. Die lokale Regel berücksichtigt Text, Abhängigkeiten und Prüfschritte. Die Vorschau zeigt die angeforderte Stufe. Ob das konkrete CLI-Modell sie unterstützt, vorher prüfen. Ein begründeter Vorschlag kann höchstens einen weiteren Aufruf desselben Profils pro Schritt auslösen. Eine freie Verhandlung zwischen Modellen oder ein selbstständiger Empfängerwechsel ist nicht umgesetzt.
 - **G4** [Pakete und gemeinsame Prüfung](BETA.md). Die automatisierten Tests ersetzen eure beiden persönlichen Testberichte nicht.
 
-Die folgenden Abschnitte beschreiben das Zielbild und die Prüfkriterien. Der umgesetzte Umfang steht oben und im [Protokoll](UMSETZUNG.md).
+Die folgenden Abschnitte beschreiben das Zielbild und die Prüfkriterien. Der umgesetzte Umfang steht oben und im [Protokoll](../entwicklung/UMSETZUNG.md).
 
 ## Ziel für beide Entwickler
 

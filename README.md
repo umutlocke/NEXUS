@@ -2,33 +2,33 @@
 
 Multi-Agent Operating Workspace
 
-[Gemeinsame Beta und Prüfschritte](BETA.md)
+[Gemeinsame Beta und Prüfschritte](docs/beta/BETA.md)
 
 **0.9.0-beta.7 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
-[Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
+[Gemeinsame Entwicklung](docs/entwicklung/HANDOVER.md) · [Prüfprotokolle](docs/entwicklung/UMSETZUNG.md) · [Entwicklungsplan](docs/planung/ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
 ## Neu in Beta 8
 
-Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe und Änderungen blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe und Änderungen blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. [Git-Ansicht, Explorer und Grenzen](docs/beta/BETA7.md)
 
-Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
+Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](docs/beta/BETA7.md)
 
-Im Projektfenster lädt **Klonen** ein Repository aus einer freigegebenen Quelle (HTTPS, SSH oder lokaler Pfad) in einen leeren Zielordner und öffnet es schreibgeschützt als Projekt. Zugangsdaten bleiben beim System, Submodule werden nicht geladen, laufende Klone lassen sich abbrechen. [Klonen und Grenzen](BETA7.md)
+Im Projektfenster lädt **Klonen** ein Repository aus einer freigegebenen Quelle (HTTPS, SSH oder lokaler Pfad) in einen leeren Zielordner und öffnet es schreibgeschützt als Projekt. Zugangsdaten bleiben beim System, Submodule werden nicht geladen, laufende Klone lassen sich abbrechen. [Klonen und Grenzen](docs/beta/BETA7.md)
 
 ## Neu in Beta 7
 
-Unter **Projekte → Ordner öffnen** lokale Dateien lesen, oder im Projektfenster **Klonen** für ein Repository aus HTTPS-, SSH- oder lokaler Quelle in einen leeren Zielordner. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](BETA7.md)
+Unter **Projekte → Ordner öffnen** lokale Dateien lesen, oder im Projektfenster **Klonen** für ein Repository aus HTTPS-, SSH- oder lokaler Quelle in einen leeren Zielordner. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](docs/beta/BETA7.md)
 
 ## Neu in Beta 6
 
-Unter **Aufgaben → Automatische Modellwahl** kann ein Prüfprofil über eine angefragte Erhöhung entscheiden. Ein Wechsel zu einem anderen Modell benötigt die entsprechende Auswahl. [Einrichtung, Beispiel und Grenzen](BETA6.md)
+Unter **Aufgaben → Automatische Modellwahl** kann ein Prüfprofil über eine angefragte Erhöhung entscheiden. Ein Wechsel zu einem anderen Modell benötigt die entsprechende Auswahl. [Einrichtung, Beispiel und Grenzen](docs/beta/BETA6.md)
 
 ## Neu in Beta 5
 
-Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automatische Modellwahl** pro Karte einschalten und erlaubte Profile festlegen. **Nur lokal** ist voreingestellt. [Eigene Skills, Ollama, LM Studio und Denkstufen einrichten](BETA5.md).
+Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automatische Modellwahl** pro Karte einschalten und erlaubte Profile festlegen. **Nur lokal** ist voreingestellt. [Eigene Skills, Ollama, LM Studio und Denkstufen einrichten](docs/beta/BETA5.md).
 
 ## Freebuff manuell verwenden
 
@@ -38,7 +38,7 @@ Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automa
 4. Bei separat installierter Freebuff-CLI über **Terminal → Neues Terminal** den Projektordner prüfen, `freebuff` selbst starten, Text einfügen, absenden und die Sitzung begleiten. Die CLI hat eigene Zugriffsrechte. Ohne Installation bleibt der Auftrag lokal verfügbar.
 5. Die Antwort kopieren und über **Zum Chat** zurückkehren. Direkt beim Auftrag **Antwort einfügen** wählen, mit Strg+V oder ⌘V einfügen, prüfen und **Antwort übernehmen** wählen. Über **Antworten** kann der Beitrag später bewusst als Zitat mitgesendet werden.
 
-[Grenzen und Abnahme](BETA5.md) · Der lokale Oberflächentest `node tests/manual-ui.mjs` läuft nach dem Build mit einer simulierten Zwischenablage.
+[Grenzen und Abnahme](docs/beta/BETA5.md) · Der lokale Oberflächentest `node tests/manual-ui.mjs` läuft nach dem Build mit einer simulierten Zwischenablage.
 
 ## Dashboard
 
@@ -54,11 +54,11 @@ Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 
 
 ## Agentenprofile teilen
 
-Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](BETA.md) · [Beispieldatei mit zwei Testprofilen](tests/fixtures/beta/Beispiel-Profile.json)
+Unter **Agenten verwalten → Austausch** ausgewählte Profile als JSON speichern oder eine Datei vor dem Import prüfen. Neue Profile sind inaktiv und haben keine Position. [Schritte für beide Rechner](docs/beta/BETA.md) · [Beispieldatei mit zwei Testprofilen](tests/fixtures/beta/Beispiel-Profile.json)
 
 ## Berichte aus zwei Betatests vergleichen
 
-Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B laden** den NEXUS-Export vom zweiten Rechner einlesen. Über **Prüfplan ansehen** alle elf Ergebnisse und nächste Schritte prüfen. Für ein einzelnes Problem **Entwurf** wählen. [Anleitung und Grenzen](BETA.md)
+Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B laden** den NEXUS-Export vom zweiten Rechner einlesen. Über **Prüfplan ansehen** alle elf Ergebnisse und nächste Schritte prüfen. Für ein einzelnes Problem **Entwurf** wählen. [Anleitung und Grenzen](docs/beta/BETA.md)
 
 ## Testpakete bauen und prüfen
 
@@ -116,7 +116,7 @@ GitHub enthält den Quellcode, Tests und die Dokumentation. Jede Installation ha
 
 Unter **Chats → Neuer Chat** ein aktives Profil für einen Direktchat oder mehrere für eine Gruppe auswählen. **Antworten** sendet die gewählte Nachricht vollständig als Zitat mit. Pro Empfänger kann Kontingent anfallen.
 
-Weitere Informationen stehen im [Zielbild](PROJECT_SPEC.md), in der [Architektur](ARCHITECTURE.md) und unter [Sicherheitsgrenzen](SECURITY.md).
+Weitere Informationen stehen im [Zielbild](docs/planung/PROJECT_SPEC.md), in der [Architektur](docs/entwicklung/ARCHITECTURE.md) und unter [Sicherheitsgrenzen](SECURITY.md).
 
 ## So öffnest du NEXUS unter Windows
 

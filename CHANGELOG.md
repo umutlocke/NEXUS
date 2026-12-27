@@ -134,15 +134,15 @@ Manuelle Freebuff-Beiträge lassen sich mit einem Ursprungsauftrag verbinden. No
 
 ## Beta G · Manuelle Freebuff-Übergabe für Beta 5
 
-[Beta-5-Plan](BETA5.md) um den manuellen Austausch mit Freebuff ergänzt. Die Bedienelemente sind für G2a vorgesehen. Beta 4 bleibt unverändert.
+[Beta-5-Plan](docs/beta/BETA5.md) um den manuellen Austausch mit Freebuff ergänzt. Die Bedienelemente sind für G2a vorgesehen. Beta 4 bleibt unverändert.
 
 ## Beta G · Planung für Beta 5
 
-[Plan für Beta 5](BETA5.md) mit gemeinsamem Skill-Katalog, zusätzlichen Anbietern und automatischer Modellwahl ergänzt. Nur Dokumentation. Beta 4 bleibt die aktuelle geprüfte Version.
+[Plan für Beta 5](docs/beta/BETA5.md) mit gemeinsamem Skill-Katalog, zusätzlichen Anbietern und automatischer Modellwahl ergänzt. Nur Dokumentation. Beta 4 bleibt die aktuelle geprüfte Version.
 
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
-[Beta 4 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51869514959). Das Dashboard zeigt Aufgaben, offene Entscheidungen, verfügbare Messwerte, aktive Profile, Anbieterstatus, aktuelle Chats und eine Graphvorschau. Alle drei Paketprüfungen bestanden. Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung. [Anleitung und Grenzen](BETA.md).
+[Beta 4 herunterladen](https://github.com/umutlocke/NEXUS/actions/runs/51869514959). Das Dashboard zeigt Aufgaben, offene Entscheidungen, verfügbare Messwerte, aktive Profile, Anbieterstatus, aktuelle Chats und eine Graphvorschau. Alle drei Paketprüfungen bestanden. Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung. [Anleitung und Grenzen](docs/beta/BETA.md).
 
 ## Beta F3 · Profilwechsel und Begrenzung der Vorschau
 
@@ -170,7 +170,7 @@ Die lokale Übersicht kann Aufgaben, ausstehende Entscheidungen und verfügbare 
 
 ## Beta E3 · Interne Beta 0.9.0-beta.3
 
-[Interne Beta 3 für Windows x64 und beide Mac-Architekturen](https://github.com/umutlocke/NEXUS/actions/runs/51866820981). Neu sind der lokale Profilaustausch und 17 bearbeitbare Positionsvorlagen. Die Anmeldung und Rechtevergabe bleiben auf dem jeweiligen Rechner. [Anleitung mit Testprofilen](BETA.md). Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung.
+[Interne Beta 3 für Windows x64 und beide Mac-Architekturen](https://github.com/umutlocke/NEXUS/actions/runs/51866820981). Neu sind der lokale Profilaustausch und 17 bearbeitbare Positionsvorlagen. Die Anmeldung und Rechtevergabe bleiben auf dem jeweiligen Rechner. [Anleitung mit Testprofilen](docs/beta/BETA.md). Windows ist unsigniert, macOS ad hoc signiert und ohne Notarisierung.
 
 ## Beta E3 · Gemeinsame Testprofile und Windows-Umstieg
 
@@ -190,7 +190,7 @@ Optionale Aufgabenbeschreibungen werden zusammen mit der Position gespeichert. B
 
 ## Beta E1 · Agentenprofile austauschen
 
-Der Reiter Austausch zeigt eine JSON-Vorschau, schlägt lokale Namen vor und übernimmt Hinweise nur nach Auswahl. Der Standarddateiname ist in .gitignore erfasst. Näheres in [BETA.md](BETA.md).
+Der Reiter Austausch zeigt eine JSON-Vorschau, schlägt lokale Namen vor und übernimmt Hinweise nur nach Auswahl. Der Standarddateiname ist in .gitignore erfasst. Näheres in [BETA.md](docs/beta/BETA.md).
 
 ## Beta E1 · Zwischenstand zum Profilaustausch
 
@@ -226,7 +226,7 @@ Der lokale Vergleich erkennt Fehler, Blockaden und offene Prüfungen. Beide Seit
 
 ## Beta C · Interne Beta 0.9.0-beta.1
 
-[Drei geprüfte Testpakete](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) für Windows x64 und beide Mac-Architekturen verfügbar. Die [Anleitung](BETA.md) enthält den Einstieg für beide Tester. Vor einer öffentlichen Ausgabe fehlen die gemeinsame Praxiserprobung, die Live-Prüfung unter macOS und die Signierung für die Verteilung.
+[Drei geprüfte Testpakete](https://github.com/umutlocke/NEXUS/actions/runs/51855668660) für Windows x64 und beide Mac-Architekturen verfügbar. Die [Anleitung](docs/beta/BETA.md) enthält den Einstieg für beide Tester. Vor einer öffentlichen Ausgabe fehlen die gemeinsame Praxiserprobung, die Live-Prüfung unter macOS und die Signierung für die Verteilung.
 
 ## Beta C · Wechsel von 0.8.2 auf die Beta
 

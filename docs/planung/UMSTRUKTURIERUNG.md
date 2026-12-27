@@ -37,3 +37,10 @@ NEXUS/
 - `NEXUS.cmd` wechselt beim Start in den eigenen Ordner und muss neben `package.json` liegen.
 - Dateinamen bleiben gleich, damit bisherige Aufträge und Protokolle verständlich bleiben.
 - Historische Einträge in Protokollen werden inhaltlich nicht umgeschrieben. Nur ihre Links werden angepasst.
+
+## Protokoll
+
+Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests in 29 Dateien bestanden, kein defekter relativer Link.
+
+- **S1** Ausgangsstand gemessen, offene Punkte und Plan angelegt.
+- **S2** Elf Dokumente nach `docs/` verschoben, 45 Links in Markdown-Dateien angepasst. Code, Tests, Skripte und Workflow verweisen auf keines dieser Dokumente.

@@ -6,7 +6,7 @@ J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zei
 
 ## Übergabe nach Beta 7
 
-[Arbeitsliste mit Prioritäten und Abnahme](FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. Empfohlener Beginn ist J01 mit dem lokalen Git-Status.
+[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. Empfohlener Beginn ist J01 mit dem lokalen Git-Status.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
@@ -58,7 +58,7 @@ G2a ergänzt die manuelle Übergabe an Freebuff mit Textvorschau und Rückgabe i
 
 ## Beta G · Planung für Beta 5
 
-[Beta 5](BETA5.md) ist für die nächste Umsetzung vorgemerkt. G1 führt gemeinsame Skills ein. G2 erweitert die Anbieter und Modelle, zunächst um Ollama. G3 wählt Modell und Denkstufe pro Arbeitsschritt und berücksichtigt Vorschläge der Agenten. G4 prüft den Umstieg und die Pakete.
+[Beta 5](../beta/BETA5.md) ist für die nächste Umsetzung vorgemerkt. G1 führt gemeinsame Skills ein. G2 erweitert die Anbieter und Modelle, zunächst um Ollama. G3 wählt Modell und Denkstufe pro Arbeitsschritt und berücksichtigt Vorschläge der Agenten. G4 prüft den Umstieg und die Pakete.
 
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 

@@ -41,7 +41,7 @@ Ab Beta 4 lässt sich die Übersicht ohne Modellaufrufe prüfen. Die folgenden S
 
 ## Den Austausch ohne eigene Profildaten ausprobieren
 
-Ladet die [Beispieldatei mit Atlas und Nova](tests/fixtures/beta/Beispiel-Profile.json) über **Download raw file** als JSON herunter. Beide Profile enthalten künstliche Rollenhinweise. Die Datei enthält keine Modellvorgabe.
+Ladet die [Beispieldatei mit Atlas und Nova](../../tests/fixtures/beta/Beispiel-Profile.json) über **Download raw file** als JSON herunter. Beide Profile enthalten künstliche Rollenhinweise. Die Datei enthält keine Modellvorgabe.
 
 1. Unter **Agenten verwalten → Austausch → Importieren** die Datei wählen. Die Vorschau zeigt beide Profile. Bei bereits belegten Namen schlägt NEXUS Kopien vor.
 2. Nur bei Nova die Rollenhinweise übernehmen und beide Profile inaktiv importieren. Unter **Profile** prüfen, dass Atlas leere Rollenhinweise hat und Nova die Abnahmekriterien prüfen soll.
@@ -78,7 +78,7 @@ Der Austausch überträgt keine Chats, Aufgaben, Wissensfreigaben, Anmeldungen, 
 
 ## Berichte in NEXUS vergleichen
 
-Zum Ausprobieren ohne eigene Berichte gibt es [zwei Beispieldateien und die erwarteten Ergebnisse](tests/fixtures/beta/README.md). Diese Daten sind künstlich. Für das Beispiel beide Seiten aus den Dateien laden.
+Zum Ausprobieren ohne eigene Berichte gibt es [zwei Beispieldateien und die erwarteten Ergebnisse](../../tests/fixtures/beta/README.md). Diese Daten sind künstlich. Für das Beispiel beide Seiten aus den Dateien laden.
 
 Ab Beta 2 im Dialog **Beta-Test → Berichte vergleichen** öffnen. A zeigt zunächst die lokale Liste. Über **Bericht B laden** den unveränderten Markdown-Export des zweiten Rechners auswählen. Um zwei ältere Berichte miteinander zu vergleichen, auch **Bericht A laden** verwenden. Das funktioniert bereits für zwei unveränderte Exporte aus Beta 1.
 

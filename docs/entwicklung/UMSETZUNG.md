@@ -138,7 +138,7 @@ Planung und Abnahmekriterien für die Übergabe ergänzt. Der Ablauf soll mit k�
 
 ## Beta G · Planung für Beta 5
 
-Planungsstand nach Beta 4. Bestehende Profilwahl, Aufgabenplaner und Anbieterübergabe geprüft. Offizielle Schnittstellen für Ollama und die Nutzungsbedingungen von Freebuff abgeglichen. Der [Arbeitsplan](BETA5.md) enthält Abnahmekriterien für jede Teilphase. Keine Änderung der laufenden App, keine Installation und keine Modellanfrage. Als Nächstes den gemeinsamen Skill-Katalog mit Tests umsetzen.
+Planungsstand nach Beta 4. Bestehende Profilwahl, Aufgabenplaner und Anbieterübergabe geprüft. Offizielle Schnittstellen für Ollama und die Nutzungsbedingungen von Freebuff abgeglichen. Der [Arbeitsplan](../beta/BETA5.md) enthält Abnahmekriterien für jede Teilphase. Keine Änderung der laufenden App, keine Installation und keine Modellanfrage. Als Nächstes den gemeinsamen Skill-Katalog mit Tests umsetzen.
 
 ## Beta F3 · Interne Beta 0.9.0-beta.4
 
@@ -518,7 +518,7 @@ Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anm
 
 ### Erster Auftrag
 
-1. Im vorbereiteten Ordner unter Windows **NEXUS.cmd** starten. Bei frischem Checkout zuerst die [Installation](README.md) durchführen. Electron lädt beim ersten Start ggf. seine Binärdatei.
+1. Im vorbereiteten Ordner unter Windows **NEXUS.cmd** starten. Bei frischem Checkout zuerst die [Installation](../../README.md) durchführen. Electron lädt beim ersten Start ggf. seine Binärdatei.
 2. Für einen einzelnen Anbieter **Direkt** wählen. Über **Anbieter wechseln** das gewünschte Konto auswählen. Einen kurzen, unkritischen Testauftrag eingeben, etwa „Nenne drei Kriterien für eine gute technische Dokumentation“. Mit **Senden** oder Strg+Enter absenden.
 3. Für **Review** beide Konten in den offiziellen CLIs anmelden. Falls Claude Code eine neue Anmeldung benötigt, auf diesem Rechner in PowerShell ausführen und dem Anmeldedialog folgen.
 
