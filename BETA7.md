@@ -10,6 +10,12 @@ Ein Projekt ist hier ein gespeicherter Ordner. Chats, Wissen, Profile und Aufgab
 
 Im Projektfenster zwischen **Dateien** und **Git** wechseln. Der Reiter **Git** zeigt den Branch und die Änderungen, getrennt nach **Konflikte**, **Index**, **Arbeitsbaum** und **Neu**. Der Kreis neben dem Branch liest den Status neu. Ein Klick auf eine Änderung öffnet rechts den Textdiff; **Diff schließen** führt zurück. Umbenennungen erscheinen als alter → neuer Name und im Diff als `rename from` und `rename to`. Binärdateien zeigen keinen Text, sehr große Diffs enden nach 512 KiB mit dem Hinweis „gekürzt“. Nur lokale Repositorys mit eigenem `.git` im Projektstamm; Netzabfragen, externe Diff-Programme und Textkonverter bleiben aus. Vorgemerkte Dateien ändern sich nicht, Schreibbefehle folgen später.
 
+## Rechte je Position und Projekt
+
+Unter **Agenten verwalten → Positionen & Rechte** hat jede Position 15 Einzelrechte: Internetzugriff für Online-Modelle, Review-Teilnahme, frühere Nachrichten, Kontakt zu anderen Agenten sowie Dateien lesen, anlegen, bearbeiten und löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Aufgaben delegieren, Wissen bearbeiten und kostenpflichtige Modelle. Jedes Recht steht auf **Erlauben**, **Vorher fragen** oder **Verbieten**. Die vier Grundrechte beginnen bei „Vorher fragen“, die übrigen elf bei „Verbieten“. Alte Positionen behalten ihre bisherigen Einstellungen und erhalten keine neuen Freigaben. Rechte gelten für Agenten; die Benutzer-Shell bleibt getrennt.
+
+Im Projektfenster zeigt der Reiter **Rechte** jede Position mit ihrer Regel für dieses Projekt. **Standard** übernimmt die Position; eine andere Auswahl speichert eine Abweichung nur für dieses Projekt und diese Rolle. Ohne Freigabe bleibt ein Recht verboten. Wird ein Projekt vergessen, entfallen seine Abweichungen. Ein Verbot wirkt auch dann, wenn ein Aufruf nicht über die Oberfläche kommt.
+
 ## Dateien bearbeiten
 
 1. Im Explorer einen Unterordner öffnen und eine Datei auswählen. Der Pfeil führt eine Ebene nach oben. Der Kreis im Explorer aktualisiert die Liste, der am Editor lädt die Datei neu.
@@ -22,14 +28,14 @@ Wenn die Datei inzwischen geändert wurde, bleibt der Entwurf im Editor. Den Ent
 
 ## Einen Vorschlag anfordern
 
-Eine gespeicherte Datei im freigeschalteten Projekt öffnen. Unter **Agentenvorschlag** ein aktives Profil mit Position auswählen und eine konkrete Änderung beschreiben. Bei gesperrtem Kontext oder fehlender Onlineberechtigung bleibt die Anfrage gesperrt. Die einmalige Bestätigung prüfen. Dateiname, gesamter gespeicherter Inhalt, Rollenhinweise und Auftrag gehen an den Anbieter. Keine Geheimnisse senden. Onlineaufrufe können Kontingent verbrauchen.
+Eine gespeicherte Datei im freigeschalteten Projekt öffnen. Unter **Agentenvorschlag** ein aktives Profil mit Position auswählen und eine konkrete Änderung beschreiben. Voraussetzung sind die Rechte **Dateien lesen** und **Dateien bearbeiten** (nicht auf **Verbieten**); die Position beginnt bei beiden mit **Verbieten**, der Reiter **Rechte** kann sie je Projekt erlauben oder nachfragen lassen. Bei gesperrtem Kontext oder fehlender Onlineberechtigung bleibt die Anfrage gesperrt. Die einmalige Bestätigung prüfen. Dateiname, gesamter gespeicherter Inhalt, Rollenhinweise und Auftrag gehen an den Anbieter. Keine Geheimnisse senden. Onlineaufrufe können Kontingent verbrauchen.
 
 Ein Vorschlag umfasst eine Datei und einen Aufruf. Währenddessen ist kein paralleler Modellauftrag möglich. Über **Vorschlag stoppen** abbrechen. Die Antwort muss ein JSON-Objekt mit genau einem Textfeld namens `text` sein. Nur die Vorschau wird aktualisiert. Vor dem Speichern auf ausgelassene Zeilen und unbeabsichtigte Änderungen prüfen.
 
 ## Grenzen und Tests
 
 - UTF-8-Text bis 256 KiB, Agenteneingabe bis 24.000 Zeichen, Vorschlag bis 48.000 Zeichen. Gemischte Zeilenenden können vereinheitlicht werden.
-- Pro Ordner maximal 2.000 sichtbare Einträge. Versteckte Dateien, einige sensible Namen und Verknüpfungen sind gesperrt. Das ist keine umfassende Erkennung vertraulicher Daten.
+- Pro Ordner maximal 2.000 sichtbare Einträge. Versteckte Dateien, einige sensible Namen, Schlüsselnamen wie `id_ecdsa` und `.ppk`, besondere Dateirechte und Verknüpfungen sind gesperrt. Eine `.git`-Datei wird nur gelesen, wenn ihr Ziel im Projekt bleibt. Das ist keine umfassende Erkennung vertraulicher Daten.
 - Der Texteditor bietet keine vollständige Entwicklungsumgebung. Ordner anlegen, Löschen, Umbenennen und Mehrdateiänderungen sind ausgenommen; Git ist nur lesend sichtbar, ohne Vormerken, Committen oder Push. Keine isolierte Projektumgebung für fremden Code.
 - Unter Windows und macOS jeweils mit einem eigenen Testordner und künstlichen Daten prüfen. Nach Neustart muss der Ordner sichtbar und wieder schreibgeschützt sein. Das Vergessen darf keine Projektdateien löschen.
-- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen. Der Git-Reiter wird an einem temporären Repository ohne Remote geprüft.
+- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen. Der Git-Reiter und der Reiter Rechte werden an einem temporären Repository und einer Testposition ohne Remote geprüft.

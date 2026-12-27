@@ -2,7 +2,7 @@
 
 ## Beta 8 · Git und Zusammenarbeit
 
-J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff; zwölf Tests sichern Status und Diff ab. Als Nächstes folgen J03 und J04, beide erst nach M01/M02. Schreibende Git-Aktionen bleiben bis dahin gesperrt.
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. Für J03 und J04 vorgezogen umgesetzt: M01 prüft 15 Einzelrechte zentral je Rolle und Projekt (Standard verboten, Abweichungen im Projektfenster unter Rechte), M02 sichert Datei- und Prozessgrenzen einschließlich Git-Verweisen und besonderen Dateirechten. 188 Tests in 28 Dateien sichern den Stand. Als Nächstes folgen J03 und J04. Schreibende Git-Aktionen bleiben bis dahin gesperrt.
 
 ## Übergabe nach Beta 7
 

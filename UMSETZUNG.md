@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## M01/M02 · Zentrale Rechteprüfung und Datei- und Prozessgrenzen
+
+shared/api.ts erweitert die Positionsrichtlinie auf 15 Einzelrechte; die elf neuen (Dateien lesen, anlegen, bearbeiten, löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Aufgaben delegieren, Wissen bearbeiten, kostenpflichtige Modelle) stehen standardmäßig auf „verboten“, bestehende Positionen erhalten keine neuen Freigaben. core/rights.ts entscheidet zentral: Abweichung im Projekt vor Richtlinie der Position. Roster, Chat, TaskRunner und Proposals nutzen dieselbe Prüfung; ein Verbot wirkt auch beim direkten Aufruf. Abweichende Regeln je Rolle und Projekt liegen in project_rights (Kanäle project-rights, save-project-right) und werden im Projektfenster unter Rechte bearbeitet. M02: Git liest .git-Dateien nur mit Ziel innerhalb des Projekts und prüft die Projektidentität vor und nach dem Aufruf; der Editor sperrt Dateien mit besonderen Rechten sowie weitere Schlüsselnamen. Build und 188 Tests in 28 Dateien bestanden, davon fünf Rechte-Tests. Die Electron-UI-Tests wurden angepasst, liefen lokal mangels Display aber nicht. Nächste Schritte: J03 und J04 auf dieser Grundlage.
+
 ## J02 · Git-Ansicht und Diff
 
 core/git.ts ergänzt gitDiff: Index, Arbeitsbaum und neue Dateien werden getrennt gelesen; Umbenennungen zeigen rename from und rename to. Externe Diff-Helfer und Textkonverter sind deaktiviert, Pfade gelten wörtlich, Binärdateien liefern keinen Text, große Diffs werden bei 512 KiB gekürzt. Der Projektbereich hat die Reiter Dateien und Git; der Git-Reiter zeigt Branch, Upstream-Abstand, Konflikte, Index, Arbeitsbaum und neue Dateien sowie einen Aktualisieren-Knopf, der Diff erscheint rechts mit farbigen Zeilen. Build und 179 Tests in 27 Dateien bestanden, davon 12 Git-Tests. Der Electron-UI-Test tests/project-ui.mjs enthält Git-Prüfungen, lief lokal mangels Display jedoch nicht. Nächste Schritte: M01/M02 vor J03 und J04.

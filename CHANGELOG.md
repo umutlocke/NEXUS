@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta M1/M2 · Zentrale Rechteprüfung und Dateigrenzen
+
+Die Positionsrechte umfassen jetzt 15 Einzelrechte. Neu sind Dateien lesen, anlegen, bearbeiten und löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Aufgaben delegieren, Wissen bearbeiten und kostenpflichtige Modelle; sie sind ohne Freigabe verboten. Bestehende Positionen behalten ihre bisherigen Einstellungen und erhalten keine neuen Freigaben. Der Vorschlagsablauf prüft Lesen und Bearbeiten der Datei sowie Kontext und Internetzugriff über die zentrale Rechteprüfung. Im Projektfenster zeigt der Reiter Rechte alle Rollen mit ihrer Regel je Projekt; ohne Abweichung gilt die Position. Dateien mit besonderen Rechten, Git-Verweise aus dem Projekt heraus sowie zusätzliche Schlüsselnamen sind gesperrt.
+
 ## Beta J2 · Git-Ansicht und Diff im Projektfenster
 
 Der Projektbereich hat einen Reiter Git. Er zeigt Branch, Abstand zum Upstream und Änderungen getrennt nach Konflikten, Index, Arbeitsbaum und neuen Dateien. Aktualisieren liest den Status neu. Ein Klick auf eine Änderung zeigt den Textdiff mit farbigen Zeilen; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs werden gekennzeichnet. Externe Diff-Helfer und Textkonverter bleiben aus, Schreibbefehle fehlen weiterhin.

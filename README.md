@@ -14,6 +14,8 @@ Multi-Agent Operating Workspace
 
 Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Nur lesend, ohne Schreibbefehle. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
 
+Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
+
 ## Neu in Beta 7
 
 Unter **Projekte → Ordner öffnen** lokale Dateien lesen. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](BETA7.md)
@@ -46,7 +48,7 @@ Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automa
 
 ## Positionen und Rechte festlegen
 
-Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 bearbeitbare Vorlagen zur Auswahl. Alle vier Rechte beginnen mit **Vorher fragen**. Bei der Zuordnung zu einem Profil zeigt NEXUS die lokal geltenden Rechte an.
+Unter **Agenten verwalten → Positionen & Rechte → Neue Position** stehen 17 bearbeitbare Vorlagen zur Auswahl. Die vier Grundrechte beginnen mit **Vorher fragen**, die übrigen elf mit **Verbieten**. Bei der Zuordnung zu einem Profil zeigt NEXUS die lokal geltenden Rechte an.
 
 ## Agentenprofile teilen
 
@@ -133,7 +135,7 @@ Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlau
 
 ### Rechte und Lebenszyklus
 
-Unter **Positionen & Rechte** legst du für Online-Aufrufe, Review-Teilnahme und das Weitergeben früherer Nachrichten jeweils **Vorher fragen**, **Erlauben** oder **Verbieten** fest. Standardmäßig fragt NEXUS. Bei einem Review prüft es beide gewählten Profile vor dem ersten Aufruf. Ein Verbot stoppt den ganzen Auftrag. Die Auswahl **Standard** führt einen Auftrag ohne Positionsprofil aus.
+Unter **Positionen & Rechte** legst du für Online-Aufrufe, Review-Teilnahme und das Weitergeben früherer Nachrichten jeweils **Vorher fragen**, **Erlauben** oder **Verbieten** fest. Standardmäßig fragt NEXUS. Weitere elf Rechte (Dateien lesen, anlegen, bearbeiten und löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Aufgaben delegieren, Wissen bearbeiten und kostenpflichtige Modelle) sind ohne Freigabe verboten. Bei einem Review prüft NEXUS beide gewählten Profile vor dem ersten Aufruf. Ein Verbot stoppt den ganzen Auftrag. Im Projektfenster unter **Rechte** kannst du je Rolle und Projekt eine abweichende Regel wählen. Die Auswahl **Standard** führt einen Auftrag ohne Positionsprofil aus.
 
 **Duplizieren** kopiert die gespeicherten Profileinstellungen unter neuem Namen. Die Kopie ist inaktiv. **Deaktivieren** pausiert die Verwendung eines Profils. **Archivieren** verschiebt es ins Archiv. Nach **Wiederherstellen** findest du es unter **Profile** und kannst es dort aktivieren. Vor Änderungen einen laufenden Auftrag abschließen oder stoppen.
 
