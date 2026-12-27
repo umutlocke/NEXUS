@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R5 · Freigabegrenzen und Klonziel
+
+Git-Schreibaktionen (Vormerken, Commit, Branch anlegen/wechseln) sind im Hauptprozess über Projects.requireWrite an die Sitzungsfreigabe gebunden. Die Freigabe „Bearbeiten erlauben“ umfasst Editor und Git-Schreiben und ist in Dialog, UI-Hinweis und Tooltip benannt; Agenten liefern nur Vorschläge. Klonziel: pick-clone-target bindet die native Auswahl an Pfad und Verzeichnisidentität (bindCloneTarget), clone-repo weist freie oder nicht ausgewählte Pfade ab, Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut. Neue Regressionstests in tests/projects.test.ts und tests/clone.test.ts sowie erweiterte IPC-/UI-/Klonprüfungen in tests/project-ui.mjs. Build und 223 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R6.
+
 ## R4 · Sensible Namen
 
 sensitiveName erkennt jetzt .env/.env.*/.envrc, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien; sensitivePath prüft alle Pfadabschnitte, sensitiveStaged zusätzlich beide Seiten von Umbenennungen. Die UI warnt bei Auswahl, Vormerken und Commit, markiert sensible Umbenennungen und zeigt Inhalte nie in Meldungen. Zwei neue Regressionstests in tests/git.test.ts und eine erweiterte Prüfung in tests/project-ui.mjs decken Unterordner, .env.production, .npmrc, Schlüssel, Umbenennungen und Bestätigungspflicht ab. Build und 221 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R5.

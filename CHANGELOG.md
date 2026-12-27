@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R5 · Freigabegrenzen und Klonziel
+
+Vormerken, Commit, Branch anlegen und Branchwechsel verlangen jetzt die ausdrückliche Sitzungsfreigabe im Hauptprozess; die Freigabe umfasst Editor und Git-Schreiben und ist im UI benannt. Klonziele werden an die native Auswahl mit Pfad und Verzeichnisidentität gebunden und vor dem Start erneut auf Identität und Leerstand geprüft; freie oder ausgewechselte Ziele werden abgewiesen.
+
 ## Beta J5 · R4 · Sensible Namen
 
 Die Warnung vor dem Vormerken und Commit erkennt nun auch .env, .env.production und weitere .env-Varianten, .npmrc und private Schlüsseldateien in Unterordnern sowie auf beiden Seiten von Umbenennungen. Dateiinhalte werden nicht in Meldungen übernommen; der Namensfilter ist kein vollständiger Geheimnisschutz.

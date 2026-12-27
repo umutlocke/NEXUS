@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R5 · Freigabegrenzen und Klonziel
+
+Projects.requireWrite prüft die Sitzungsfreigabe im Hauptprozess vor git-stage, git-commit, git-create-branch und git-switch-branch sowie vor Editor-Schreibzugriffen. Ohne Freigabe werden diese Aufrufe als schreibgeschützt abgewiesen; die UI sperrt die Schaltflächen und benennt, dass die Freigabe Editor und Git-Schreiben umfasst. Agentenrechte sind davon getrennt; Agenten liefern weiterhin nur Vorschläge. Beim Klonen bindet die native Auswahl den Zielordner an Pfad und Verzeichnisidentität. clone-repo akzeptiert nur den ausgewählten Pfad; Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut und bricht bei einem ausgewechselten oder belegten Ziel ohne Git-Aufruf ab.
+
 ## Gegenprüfung J05 · R4 · Sensible Namen
 
 sensitiveName und sensitivePath melden .env, .env.production und weitere .env-Varianten, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien in allen Pfadabschnitten. Bei Umbenennungen werden alter und neuer Pfad geprüft; die Oberfläche warnt vor dem Vormerken und in der Commit-Bestätigung. Meldungen, Vorschauen und Fehlermeldungen enthalten nur Pfadnamen, keine Dateiinhalte. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.

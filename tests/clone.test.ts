@@ -10,11 +10,12 @@ import {
   existsSync,
   symlinkSync,
   realpathSync,
+  renameSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { History } from '../core/history'
-import { Clones, cloneSource } from '../core/clone'
+import { Clones, bindCloneTarget, cloneSource } from '../core/clone'
 import { Git } from '../core/git'
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
@@ -332,4 +333,36 @@ it('R3: beachtet LF, CRLF und .gitattributes beim Klon und bei echten Änderunge
   expect(lfDiff.text).toContain('+c')
   const staged = await gitModule.stage({ id, paths: ['windows.crlf', 'unix.lf'] })
   expect(staged.index.after).toEqual(['unix.lf', 'windows.crlf'])
+})
+
+it('R5: bindet das Klonziel an die Auswahl und prüft Identität und Leerstand erneut', async () => {
+  const projects = open()
+  const source = realpathSync(sourceRepo())
+  const target = emptyTarget()
+  const other = emptyTarget()
+  const bound = bindCloneTarget(target)
+  expect(bound.path).toBe(realpathSync(target))
+  await expect(
+    new Clones(projects).run({ source, target: other }, bound),
+  ).rejects.toThrow(/ausgewechselt|Auswahl|Zielordner/)
+  expect(readdirSync(other)).toEqual([])
+  expect(projects.list()).toEqual([])
+  renameSync(target, target + '-alt')
+  mkdirSync(target)
+  await expect(new Clones(projects).run({ source, target }, bound)).rejects.toThrow(/ausgewechselt/)
+  expect(readdirSync(target)).toEqual([])
+  expect(projects.list()).toEqual([])
+  const occupied = emptyTarget()
+  const boundOccupied = bindCloneTarget(occupied)
+  writeFileSync(join(occupied, 'fremd.txt'), 'bleibt\n')
+  await expect(
+    new Clones(projects).run({ source, target: occupied }, boundOccupied),
+  ).rejects.toThrow(/nicht leer/)
+  expect(readdirSync(occupied)).toEqual(['fremd.txt'])
+  expect(projects.list()).toEqual([])
+  const fresh = emptyTarget()
+  const boundFresh = bindCloneTarget(fresh)
+  const list = await new Clones(projects).run({ source, target: fresh }, boundFresh)
+  expect(list[0].root).toBe(realpathSync(fresh))
+  expect(text(join(fresh, 'hallo.txt'))).toBe('Inhalt\n')
 })

@@ -193,6 +193,18 @@ it('verhindert Schreibzugriff über einen verlinkten Unterordner', () => {
   expect(p.source(ref).text).toBe('Ä\r\n')
   expect(p.entries({ id, path: 'src' }).map((x) => x.name)).toEqual(['a.ts'])
 })
+it('R5: verweigert Git-Schreiben bis zur ausdrücklichen Freigabe und entzieht sie beim Sperren', () => {
+  const { p, id } = setup()
+  expect(() => p.requireWrite(id)).toThrow(/schreibgeschützt/)
+  p.permit(id, () => false)
+  expect(() => p.requireWrite(id)).toThrow(/schreibgeschützt/)
+  p.permit(id, () => true)
+  expect(() => p.requireWrite(id)).not.toThrow()
+  p.permit(id, () => true)
+  expect(() => p.requireWrite(id)).toThrow(/schreibgeschützt/)
+  p.forget(id)
+  expect(() => p.requireWrite(id)).toThrow(/entfernt oder ersetzt/)
+})
 it('vererbt Schreibrechte nicht an separat geöffnete Projekte', () => {
   const { p, id, ref } = setup()
   p.permit(id, () => true)

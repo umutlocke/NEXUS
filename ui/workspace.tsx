@@ -568,6 +568,11 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
             </select>
             <button
               disabled={busy || dirty}
+              title={
+                project.writable
+                  ? 'Editor und Git-Schreiben für diese Sitzung sperren'
+                  : 'Editor und Git-Schreiben für diese Sitzung erlauben'
+              }
               onClick={() => void run(async () => list(await api.permitProject(id)))}
             >
               {project.writable ? (
@@ -709,6 +714,18 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       <RefreshCw />
                     </button>
                   </div>
+                  {!project.writable ? (
+                    <small className="warnText">
+                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sind erst
+                      nach „Bearbeiten erlauben“ möglich. Die Freigabe gilt für Editor und
+                      Git-Schreiben in dieser Sitzung; Agenten liefern weiterhin nur Vorschläge.
+                    </small>
+                  ) : (
+                    <small>
+                      Freigegeben: Editor und Git-Schreiben (Vormerken, Commit, Branches) für diese
+                      Sitzung.
+                    </small>
+                  )}
                   <section className="branches" aria-label="Lokale Branches">
                     <div className="bar">
                       <GitBranch />
@@ -733,7 +750,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             ) : (
                               <button
                                 aria-label={'Zu ' + branch.name + ' wechseln'}
-                                disabled={busy}
+                                disabled={busy || !project.writable}
                                 onClick={() => void run(() => switchBranch(branch.name))}
                               >
                                 Wechseln
@@ -764,13 +781,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         placeholder="Neuer Branch"
                         maxLength={200}
                         spellCheck={false}
-                        disabled={busy || !status?.commit}
+                        disabled={busy || !status?.commit || !project.writable}
                         value={branchInput}
                         onChange={(e) => setBranchInput(e.target.value)}
                       />
                       <button
                         disabled={
                           busy ||
+                          !project.writable ||
                           !status?.commit ||
                           !branchInput.trim() ||
                           !validBranchName(branchInput.trim())
@@ -785,7 +803,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   </section>
                   <div className="stageBar">
                     <button
-                      disabled={busy || !chosen.length}
+                      disabled={busy || !chosen.length || !project.writable}
                       onClick={() => void run(stageSelected)}
                     >
                       Vormerken
@@ -922,7 +940,13 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     )}
                     {!commitOpen ? (
                       <button
-                        disabled={busy || unmerged || !staged.length || !commitMessage.trim()}
+                        disabled={
+                          busy ||
+                          !project.writable ||
+                          unmerged ||
+                          !staged.length ||
+                          !commitMessage.trim()
+                        }
                         onClick={prepareCommit}
                       >
                         Commit prüfen
@@ -976,6 +1000,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             className="primary"
                             disabled={
                               busy ||
+                              !project.writable ||
                               !commitPreview ||
                               (!!commitPreview.foreign.length && !ackForeign) ||
                               (!!commitPreview.sensitive.length && !ackSensitive)
