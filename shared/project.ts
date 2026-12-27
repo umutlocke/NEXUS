@@ -58,6 +58,39 @@ export type GitIndexDiff = {
 }
 export type GitStageResult = { status: GitStatus; index: GitIndexDiff }
 export type GitCommitResult = { status: GitStatus; commit: string; paths: string[] }
+export type GitBranch = {
+  name: string
+  commit: string
+  current: boolean
+  upstream: string | null
+}
+export type GitBranches = {
+  current: string | null
+  detached: boolean
+  commit: string | null
+  branches: GitBranch[]
+}
+export type GitBranchResult = { status: GitStatus; branches: GitBranches }
+export function validBranchName(name: string) {
+  if (name.length < 1 || name.length > 200) return false
+  if (name === '@' || name === 'HEAD') return false
+  if (name.startsWith('-') || name.startsWith('/') || name.endsWith('/') || name.endsWith('.'))
+    return false
+  if (/[\x00-\x20\x7f~^:?*\[\\]/.test(name)) return false
+  if (/[\u202a-\u202e\u2066-\u2069]/u.test(name) || /[\uD800-\uDFFF]/u.test(name)) return false
+  if (name.includes('..') || name.includes('//') || name.includes('@{')) return false
+  return name
+    .split('/')
+    .every((part) => part.length > 0 && !part.startsWith('.') && !part.endsWith('.lock'))
+}
+export const branchName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine(validBranchName, 'Ungültiger Branchname.')
+export const gitBranchRequest = z.strictObject({ id, name: branchName })
+export type GitBranchRequest = z.infer<typeof gitBranchRequest>
 const gitPaths = z
   .array(z.string().min(1).max(4096))
   .min(1)
@@ -99,6 +132,9 @@ export type ProjectRightInput = z.infer<typeof projectRight>
 export interface ProjectApi {
   gitStage(input: GitStageRequest): Promise<GitStageResult>
   gitCommit(input: GitCommitRequest): Promise<GitCommitResult>
+  gitBranches(id: string): Promise<GitBranches>
+  gitCreateBranch(input: GitBranchRequest): Promise<GitBranchResult>
+  gitSwitchBranch(input: GitBranchRequest): Promise<GitBranchResult>
   cloneRepo(input: CloneRequest): Promise<Project[]>
   cancelClone(): Promise<void>
   pickCloneTarget(): Promise<string | null>

@@ -14,6 +14,7 @@ import {
   gitDiffRequest,
   gitStageRequest,
   gitCommitRequest,
+  gitBranchRequest,
   projectRight,
   id as projectId,
 } from '../shared/project'
@@ -248,6 +249,17 @@ else
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return git.commit(input)
+    })
+    handle('git-branches', projectId, (id) => git.branches(id))
+    handle('git-create-branch', gitBranchRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.createBranch(input)
+    })
+    handle('git-switch-branch', gitBranchRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.switchBranch(input)
     })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {

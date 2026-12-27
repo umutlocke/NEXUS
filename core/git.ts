@@ -3,6 +3,11 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import {
   sensitivePath,
+  validBranchName,
+  type GitBranch,
+  type GitBranches,
+  type GitBranchRequest,
+  type GitBranchResult,
   type GitCommitRequest,
   type GitCommitResult,
   type GitDiff,
@@ -20,6 +25,22 @@ const maxDiff = 512 * 1024
 const timeout = 10000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
+
+/** Wertet `git status --porcelain=v2 --branch -z` aus. Pfade bleiben unverändert. */
+/** Wertet lokale Branches aus `git for-each-ref` mit NUL-Trennung aus. */
+export function parseBranches(output: string, current: string | null): GitBranch[] {
+  const branches: GitBranch[] = []
+  const records = output.split('\n')
+  if (records.at(-1) === '') records.pop()
+  for (const record of records) {
+    const parts = record.split('\0')
+    if (parts.length !== 3 || !parts[0] || !/^[0-9a-f]{40,64}$/.test(parts[1]))
+      throw Error('Git-Ausgabe unverständlich.')
+    const [name, commit, upstream] = parts
+    branches.push({ name, commit, current: name === current, upstream: upstream || null })
+  }
+  return branches
+}
 
 /** Wertet `git status --porcelain=v2 --branch -z` aus. Pfade bleiben unverändert. */
 export function parseStatus(output: string): GitStatus {
@@ -176,6 +197,128 @@ export class Git {
       sensitive: afterPaths.filter(sensitivePath),
     }
     return { status: after, index }
+  }
+
+  /** Listet lokale Branches ohne Änderungen an Dateien, Index oder Konfiguration. */
+  async branches(id: string): Promise<GitBranches> {
+    const root = this.projects.root(id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const status = await this.statusOf(root)
+    this.projects.root(id)
+    const list = await this.branchList(root, status)
+    this.projects.root(id)
+    return list
+  }
+
+  /** Legt einen lokalen Branch am aktuellen HEAD an, ohne zu wechseln oder Dateien zu ändern. */
+  async createBranch(input: GitBranchRequest): Promise<GitBranchResult> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    if (!validBranchName(input.name)) throw Error('Ungültiger Branchname.')
+    const current = await this.statusOf(root)
+    this.projects.root(input.id)
+    if (!current.commit) throw Error('Zuerst einen Commit anlegen, dann Branch erstellen.')
+    const list = await this.branchList(root, current)
+    this.projects.root(input.id)
+    if (list.branches.some((branch) => branch.name === input.name))
+      throw Error('Branch existiert bereits: ' + input.name)
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'core.hooksPath=' + nullDevice,
+        '-c',
+        'gc.auto=0',
+        'branch',
+        '--no-track',
+        '--',
+        input.name,
+        'HEAD',
+      ],
+      maxOutput,
+      'Branch anlegen',
+      false,
+      'Branch konnte nicht angelegt werden.',
+    )
+    this.projects.root(input.id)
+    const after = await this.statusOf(root)
+    this.projects.root(input.id)
+    const afterList = await this.branchList(root, after)
+    this.projects.root(input.id)
+    return { status: after, branches: afterList }
+  }
+
+  /** Wechselt nur auf einen vorhandenen lokalen Branch, wenn Arbeitsbaum und Index sauber sind. */
+  async switchBranch(input: GitBranchRequest): Promise<GitBranchResult> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    if (!validBranchName(input.name)) throw Error('Ungültiger Branchname.')
+    const current = await this.statusOf(root)
+    this.projects.root(input.id)
+    const list = await this.branchList(root, current)
+    this.projects.root(input.id)
+    if (!list.branches.some((branch) => branch.name === input.name))
+      throw Error('Branch nicht gefunden: ' + input.name)
+    if (!current.detached && current.branch === input.name) throw Error('Branch ist bereits aktiv.')
+    if (current.changes.some((change) => change.kind === 'unmerged'))
+      throw Error('Ungelöste Konflikte zuerst lösen. Branchwechsel nicht möglich.')
+    if (current.changes.length)
+      throw Error(
+        'Ungesicherte Änderungen (' +
+          current.changes.length +
+          '). Vor dem Branchwechsel Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
+      )
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'core.hooksPath=' + nullDevice,
+        '-c',
+        'submodule.recurse=false',
+        '-c',
+        'rebase.autoStash=false',
+        '-c',
+        'gc.auto=0',
+        'switch',
+        '--no-guess',
+        input.name,
+      ],
+      maxOutput,
+      'Branchwechsel',
+      false,
+      'Branchwechsel nicht möglich.',
+    )
+    this.projects.root(input.id)
+    const after = await this.statusOf(root)
+    this.projects.root(input.id)
+    if (after.detached || after.branch !== input.name) throw Error('Branchwechsel nicht bestätigt.')
+    this.own.delete(input.id)
+    const afterList = await this.branchList(root, after)
+    this.projects.root(input.id)
+    return { status: after, branches: afterList }
+  }
+
+  private async branchList(root: string, status: GitStatus): Promise<GitBranches> {
+    const { out, truncated } = await this.run(
+      root,
+      [
+        ...this.base(root),
+        'for-each-ref',
+        '--format=%(refname:short)%00%(objectname)%00%(upstream:short)',
+        'refs/heads',
+      ],
+      maxOutput,
+      'Branches',
+    )
+    if (truncated) throw Error('Branches-Liste ist zu groß.')
+    return {
+      current: status.branch,
+      detached: status.detached,
+      commit: status.commit,
+      branches: parseBranches(decoder.decode(out), status.branch),
+    }
   }
 
   /** Committet nur die exakt bestätigte Indexliste; Hooks und Signaturprogramme bleiben aus. */
@@ -437,6 +580,11 @@ export class Git {
           if (error.killed || error.signal) return reject(Error(label + ' dauert zu lange.'))
           if (/not a git repository/i.test(message))
             return reject(Error('Kein Git-Repository in diesem Projekt.'))
+          if (/already exists/i.test(message)) return reject(Error('Branch existiert bereits.'))
+          if (/already used by worktree|already checked out/i.test(message))
+            return reject(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
+          if (/not a valid branch name|not a valid ref name/i.test(message))
+            return reject(Error('Ungültiger Branchname.'))
           if (/dubious ownership|safe\.directory/i.test(message))
             return reject(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
           if (/nothing to commit|no changes added to commit/i.test(message))
