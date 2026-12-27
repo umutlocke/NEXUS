@@ -18,8 +18,13 @@ import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { History } from '../core/history'
-import { Git, parseStatus } from '../core/git'
-import { gitCommitRequest, gitStageRequest } from '../shared/project'
+import { Git, parseBranches, parseStatus } from '../core/git'
+import {
+  gitBranchRequest,
+  gitCommitRequest,
+  gitStageRequest,
+  validBranchName,
+} from '../shared/project'
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []
@@ -678,6 +683,257 @@ it('meldet fehlende Git-Identität beim Commit', async () => {
     sensitive: false,
   })
   expect(done.status.commit).toMatch(/^[0-9a-f]{40}$/)
+})
+
+it('listet lokale Branches und legt neue an, ohne zu wechseln', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'basis.txt'), 'basis\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'branch', 'fremd')
+  const head = git(folder, 'rev-parse', 'HEAD').trim()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const index = readFileSync(join(folder, '.git', 'index'))
+  const listed = await module.branches(id)
+  expect(listed).toEqual({
+    current: 'main',
+    detached: false,
+    commit: head,
+    branches: [
+      { name: 'fremd', commit: head, current: false, upstream: null },
+      { name: 'main', commit: head, current: true, upstream: null },
+    ],
+  })
+  expect(
+    parseBranches('a\0' + 'a'.repeat(40) + '\0origin/a\nb\0' + 'b'.repeat(40) + '\0\n', 'b'),
+  ).toEqual([
+    { name: 'a', commit: 'a'.repeat(40), current: false, upstream: 'origin/a' },
+    { name: 'b', commit: 'b'.repeat(40), current: true, upstream: null },
+  ])
+  expect(() => parseBranches('x\0y\0z\n', null)).toThrow(/unverständlich/)
+  expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
+  const created = await module.createBranch({ id, name: 'zweig/übung' })
+  expect(created.status.branch).toBe('main')
+  expect(created.branches.current).toBe('main')
+  expect(created.branches.branches.map((branch) => branch.name)).toEqual([
+    'fremd',
+    'main',
+    'zweig/übung',
+  ])
+  expect(created.branches.branches.find((branch) => branch.name === 'zweig/übung')).toEqual({
+    name: 'zweig/übung',
+    commit: head,
+    current: false,
+    upstream: null,
+  })
+  expect(git(folder, 'branch', '--show-current').trim()).toBe('main')
+  expect(git(folder, 'rev-parse', 'zweig/übung').trim()).toBe(head)
+  expect(git(folder, 'status', '--porcelain')).toBe('')
+  expect(readFileSync(join(folder, 'basis.txt'), 'utf8')).toBe('basis\n')
+  expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
+  await expect(module.createBranch({ id, name: 'fremd' })).rejects.toThrow(/existiert bereits/)
+  const empty = init()
+  const emptyId = projects.add(empty)[0].id
+  expect(await module.branches(emptyId)).toEqual({
+    current: 'main',
+    detached: false,
+    commit: null,
+    branches: [],
+  })
+  await expect(module.createBranch({ id: emptyId, name: 'neu' })).rejects.toThrow(
+    /Zuerst einen Commit/,
+  )
+  git(folder, 'checkout', '-q', '--detach')
+  const detached = await module.branches(id)
+  expect(detached).toMatchObject({ current: null, detached: true, commit: head })
+  expect(detached.branches.every((branch) => !branch.current)).toBe(true)
+})
+
+it('prüft Branchnamen vor Anlegen und Wechseln', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'a.txt'), 'a\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const invalid = [
+    '',
+    ' ',
+    '-neu',
+    '--force',
+    'a..b',
+    'a//b',
+    'a b',
+    'a~b',
+    'a^b',
+    'a:b',
+    'a?b',
+    'a*b',
+    'a[b',
+    'a\\b',
+    'a@{b',
+    '/a',
+    'a/',
+    '.a',
+    'a/.b',
+    'a.lock',
+    'a.lock/b',
+    'a.',
+    '@',
+    'HEAD',
+    'a\0b',
+    'a\nb',
+    'a\tb',
+    'a'.repeat(201),
+    'ü\u202e',
+  ]
+  for (const name of invalid) {
+    expect(validBranchName(name)).toBe(false)
+    expect(gitBranchRequest.safeParse({ id, name }).success).toBe(false)
+  }
+  for (const name of ['feature/x', 'zweig/übung', 'v1.2', 'a-b_c', '日本', '😀']) {
+    expect(validBranchName(name)).toBe(true)
+    expect(gitBranchRequest.safeParse({ id, name }).success).toBe(true)
+  }
+  expect(gitBranchRequest.safeParse({ id, name: ' neu ' }).data?.name).toBe('neu')
+  expect(gitBranchRequest.safeParse({ id, name: 'ok', extra: 1 }).success).toBe(false)
+  expect(gitBranchRequest.safeParse({ id: 'kein-uuid', name: 'ok' }).success).toBe(false)
+  await expect(module.createBranch({ id, name: '--orphan' })).rejects.toThrow(
+    /Ungültiger Branchname/,
+  )
+  await expect(module.switchBranch({ id, name: 'HEAD' })).rejects.toThrow(/Ungültiger Branchname/)
+  await expect(module.switchBranch({ id, name: 'fehlt' })).rejects.toThrow(/nicht gefunden/)
+  await expect(module.switchBranch({ id, name: 'main' })).rejects.toThrow(/bereits aktiv/)
+  await expect(module.createBranch({ id: randomUUID(), name: 'neu' })).rejects.toThrow(
+    /entfernt oder ersetzt/,
+  )
+})
+
+it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'checkout', '-q', '-b', 'zweig')
+  writeFileSync(join(folder, 'gemeinsam.txt'), 'zweig\n')
+  writeFileSync(join(folder, 'nur-zweig.txt'), 'zweig\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Zweig')
+  git(folder, 'checkout', '-q', 'main')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const switched = await module.switchBranch({ id, name: 'zweig' })
+  expect(switched.status.branch).toBe('zweig')
+  expect(switched.branches.current).toBe('zweig')
+  expect(switched.branches.branches.find((branch) => branch.name === 'zweig')?.current).toBe(true)
+  expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('zweig\n')
+  expect(readFileSync(join(folder, 'nur-zweig.txt'), 'utf8')).toBe('zweig\n')
+  const back = await module.switchBranch({ id, name: 'main' })
+  expect(back.status.branch).toBe('main')
+  expect(existsSync(join(folder, 'nur-zweig.txt'))).toBe(false)
+  expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('main\n')
+  writeFileSync(join(folder, 'gemeinsam.txt'), 'lokal\n')
+  const index = readFileSync(join(folder, '.git', 'index'))
+  await expect(module.switchBranch({ id, name: 'zweig' })).rejects.toThrow(
+    /Ungesicherte Änderungen/,
+  )
+  expect((await module.status(id)).branch).toBe('main')
+  expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('lokal\n')
+  expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
+  writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
+  writeFileSync(join(folder, 'frisch.txt'), 'untracked\n')
+  await expect(module.switchBranch({ id, name: 'zweig' })).rejects.toThrow(
+    /Ungesicherte Änderungen/,
+  )
+  expect((await module.status(id)).branch).toBe('main')
+  expect(readFileSync(join(folder, 'frisch.txt'), 'utf8')).toBe('untracked\n')
+  rmSync(join(folder, 'frisch.txt'))
+  writeFileSync(join(folder, 'gemeinsam.txt'), 'vorgemerkt\n')
+  git(folder, 'add', 'gemeinsam.txt')
+  await expect(module.switchBranch({ id, name: 'zweig' })).rejects.toThrow(
+    /Ungesicherte Änderungen/,
+  )
+  expect((await module.status(id)).branch).toBe('main')
+  expect(git(folder, 'show', ':gemeinsam.txt')).toBe('vorgemerkt\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+  expect(existsSync(join(folder, '.git', 'refs', 'stash'))).toBe(false)
+  git(folder, 'reset', '-q', '--hard')
+  const clean = await module.switchBranch({ id, name: 'zweig' })
+  expect(clean.status.branch).toBe('zweig')
+  expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('zweig\n')
+  git(folder, 'checkout', '-q', '--detach')
+  const detached = await module.branches(id)
+  expect(detached).toMatchObject({ current: null, detached: true })
+  const attached = await module.switchBranch({ id, name: 'main' })
+  expect(attached.status.branch).toBe('main')
+  expect(attached.status.detached).toBe(false)
+  expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('main\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
+it('verweigert Branchwechsel bei ungelösten Konflikten', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'streit.txt'), 'Basis\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'checkout', '-q', '-b', 'fremd')
+  writeFileSync(join(folder, 'streit.txt'), 'fremd\n')
+  git(folder, 'commit', '-q', '-am', 'Fremd')
+  git(folder, 'checkout', '-q', 'main')
+  writeFileSync(join(folder, 'streit.txt'), 'lokal\n')
+  git(folder, 'commit', '-q', '-am', 'Lokal')
+  try {
+    git(folder, 'merge', 'fremd', '--no-edit')
+  } catch {}
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  await expect(module.switchBranch({ id, name: 'fremd' })).rejects.toThrow(/Konflikte/)
+  expect((await module.status(id)).branch).toBe('main')
+  expect(readFileSync(join(folder, 'streit.txt'), 'utf8')).toContain('<<<<<<<')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
+it('führt keine Hooks beim Branch-Anlegen und -Wechseln aus', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'a.txt'), 'a\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const marker = join(temp(), 'hook-lief')
+  const script = '#!/bin/sh\nprintf x >> ' + JSON.stringify(marker.replace(/\\/g, '/')) + '\n'
+  const install = (dir: string) => {
+    mkdirSync(dir, { recursive: true })
+    for (const name of ['reference-transaction', 'post-checkout']) {
+      const file = join(dir, name)
+      writeFileSync(file, script)
+      try {
+        chmodSync(file, 0o755)
+      } catch {}
+    }
+  }
+  install(join(folder, '.git', 'hooks'))
+  const created = await module.createBranch({ id, name: 'ohne-hooks' })
+  expect(created.status.branch).toBe('main')
+  expect(existsSync(marker)).toBe(false)
+  const switched = await module.switchBranch({ id, name: 'ohne-hooks' })
+  expect(switched.status.branch).toBe('ohne-hooks')
+  expect(existsSync(marker)).toBe(false)
+  const custom = join(temp(), 'hooks-fremd')
+  install(custom)
+  git(folder, 'config', 'core.hooksPath', custom)
+  const again = await module.createBranch({ id, name: 'weiter-ohne' })
+  expect(again.status.branch).toBe('ohne-hooks')
+  const back = await module.switchBranch({ id, name: 'main' })
+  expect(back.status.branch).toBe('main')
+  expect(existsSync(marker)).toBe(false)
+  expect(git(folder, 'config', '--get', 'core.hooksPath').trim()).toBe(custom)
 })
 
 it('weist ungültige Auswahl, leere Commits und falsche Eingaben zurück', async () => {

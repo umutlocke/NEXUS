@@ -1,5 +1,5 @@
 import { _electron } from 'playwright'
-import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -90,9 +90,10 @@ try {
   await click('Projekte')
   await click('Ordner öffnen')
   const gitPane = page.locator('.workspace .git')
+  const branchTitle = page.locator('.workspace .git > .bar > b')
   const gitRow = (name) => page.getByRole('button', { name, exact: true })
   await click('Git')
-  await gitPane.getByText('main', { exact: true }).waitFor()
+  await branchTitle.getByText('main', { exact: true }).waitFor()
   await gitPane.getByText('Keine Änderungen').waitFor()
   await writeFile(join(root, 'plan.txt'), 'geändert\n')
   await writeFile(join(root, 'frisch.txt'), 'frisch\n')
@@ -180,6 +181,38 @@ try {
   assert.equal(git('log', '-1', '--format=%s').trim(), 'Schlüssel')
   assert.equal(git('show', 'HEAD:privat.key'), 'geheim\n')
   assert.match(git('status', '--porcelain').trim(), /^\?\? bild\.bin$/)
+  const branchPane = page.locator('.workspace .git .branches')
+  await branchPane.getByText('main', { exact: true }).waitFor()
+  const branchInput = page.getByLabel('Neuer Branchname')
+  await branchInput.fill('bad name')
+  await branchPane.getByText('Ungültiger Branchname.', { exact: true }).waitFor()
+  assert.ok(await page.getByRole('button', { name: 'Branch anlegen', exact: true }).isDisabled())
+  await branchInput.fill('nebenzweig')
+  await click('Branch anlegen')
+  await branchPane.getByText('nebenzweig', { exact: true }).waitFor()
+  assert.equal(git('branch', '--show-current').trim(), 'main')
+  assert.equal(git('rev-parse', 'nebenzweig').trim(), git('rev-parse', 'HEAD').trim())
+  await page.getByRole('button', { name: 'Zu nebenzweig wechseln', exact: true }).click()
+  await page.getByText(/Ungesicherte Änderungen/).waitFor()
+  assert.equal(git('branch', '--show-current').trim(), 'main')
+  assert.match(git('status', '--porcelain').trim(), /^\?\? bild\.bin$/)
+  assert.equal(git('stash', 'list').trim(), '')
+  await rm(join(root, 'bild.bin'))
+  await gitPane.getByRole('button', { name: 'Git-Status aktualisieren' }).click()
+  await gitPane.getByText('Keine Änderungen').waitFor()
+  await page.getByRole('button', { name: 'Zu nebenzweig wechseln', exact: true }).click()
+  await page.waitForFunction(
+    () => document.querySelector('.workspace .git > .bar > b')?.textContent === 'nebenzweig',
+  )
+  assert.equal(git('branch', '--show-current').trim(), 'nebenzweig')
+  assert.equal(git('status', '--porcelain').trim(), '')
+  await page.getByRole('button', { name: 'Zu main wechseln', exact: true }).click()
+  await page.waitForFunction(
+    () => document.querySelector('.workspace .git > .bar > b')?.textContent === 'main',
+  )
+  assert.equal(git('branch', '--show-current').trim(), 'main')
+  assert.equal(git('stash', 'list').trim(), '')
+  assert.equal((await branchTitle.textContent()).trim(), 'main')
   await click('Rechte')
   const rightSelect = page.getByLabel('Test: Dateien löschen')
   await rightSelect.waitFor()
@@ -205,6 +238,20 @@ try {
   await click('Sperren')
   await click('Bearbeiten erlauben')
   await page.getByText('Sperren', { exact: true }).waitFor()
+  const draftEditor = page.getByLabel('Dateiinhalt')
+  await draftEditor.fill('Ungespeicherter Entwurf')
+  await click('Git')
+  await branchPane.getByText('nebenzweig', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Zu nebenzweig wechseln', exact: true }).click()
+  await page
+    .getByRole('alert')
+    .getByText(/Ungespeicherter Entwurf/)
+    .waitFor()
+  assert.equal(git('branch', '--show-current').trim(), 'main')
+  assert.equal(git('status', '--porcelain').trim(), '')
+  await click('Dateien')
+  assert.equal(await draftEditor.inputValue(), 'Ungespeicherter Entwurf')
+  await click('Verwerfen')
   if (!executablePath) {
     await page.getByText('Agentenvorschlag', { exact: true }).click()
     await page.getByLabel('Dateiprofil').selectOption({ index: 1 })
@@ -287,7 +334,7 @@ try {
   await click('Zurück')
   await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
   console.log(
-    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit und Klonen OK',
+    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches und Klonen OK',
   )
 } finally {
   await app.close()
