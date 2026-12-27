@@ -141,11 +141,27 @@ await withApp('receiver', async ({ page, app, click, agents }) => {
   assert.match(await page.getByLabel('Aufgabenbeschreibung').inputValue(), /Abnahmekriterien/)
   assert.deepEqual(
     await page.locator('.rule select').evaluateAll((nodes) => nodes.map((n) => n.value)),
-    ['ask', 'ask', 'ask', 'ask'],
+    [
+      'ask',
+      'ask',
+      'ask',
+      'ask',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+      'deny',
+    ],
   )
   await page.getByLabel('Name der Position').fill('Qualitätsprüfung')
   await page.getByLabel('Aufgabenbeschreibung').fill('Nur lokal abnehmen')
-  await page.getByLabel('Online-Modell aufrufen').selectOption('deny')
+  await page.getByLabel('Internetzugriff für Online-Modelle').selectOption('deny')
   await click('Position anlegen')
   await page.locator('.teamRow').filter({ hasText: 'Qualitätsprüfung' }).waitFor()
   await click('Profile')
@@ -153,7 +169,7 @@ await withApp('receiver', async ({ page, app, click, agents }) => {
   await atlas.click()
   await page.getByLabel('Position', { exact: true }).selectOption({ label: 'Qualitätsprüfung' })
   assert.ok(await activate.isDisabled())
-  await page.getByText('Verboten', { exact: true }).waitFor()
+  await page.getByText('Verboten', { exact: true }).first().waitFor()
   await page.getByText('Nur lokal abnehmen', { exact: true }).waitFor()
   await click('Profil speichern')
   await atlas.filter({ hasText: 'Qualitätsprüfung' }).click()

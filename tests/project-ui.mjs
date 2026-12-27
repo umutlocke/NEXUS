@@ -46,7 +46,14 @@ if (!executablePath) {
     type: 'position',
     name: 'Test',
     unit: null,
-    policy: { online: 'ask', review: 'allow', context: 'ask', contact: 'allow' },
+    policy: {
+      online: 'ask',
+      review: 'allow',
+      context: 'ask',
+      contact: 'allow',
+      filesRead: 'allow',
+      filesEdit: 'allow',
+    },
   })
   db.team.save({
     type: 'agent',
@@ -107,6 +114,22 @@ try {
   await gitRow('Neu: bild.bin').click()
   await page.locator('.workspace .editor').getByText('Binärdatei', { exact: true }).waitFor()
   await click('Diff schließen')
+  await click('Rechte')
+  const rightSelect = page.getByLabel('Test: Dateien löschen')
+  await rightSelect.waitFor()
+  assert.equal(await page.getByLabel('Test: Dateien lesen').inputValue(), 'default')
+  await rightSelect.selectOption('allow')
+  await page.waitForFunction(async () => {
+    const rows = await window.nexus.projectRights()
+    return rows.length === 1 && rows[0].action === 'filesDelete' && rows[0].policy === 'allow'
+  })
+  await rightSelect.selectOption('deny')
+  await page.waitForFunction(async () => {
+    const rows = await window.nexus.projectRights()
+    return rows.length === 1 && rows[0].policy === 'deny'
+  })
+  await rightSelect.selectOption('default')
+  await page.waitForFunction(async () => (await window.nexus.projectRights()).length === 0)
   await click('Dateien')
   await click('src')
   await click('demo.ts')

@@ -1,5 +1,15 @@
 import { it, expect, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, linkSync, symlinkSync, rmSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  linkSync,
+  symlinkSync,
+  rmSync,
+  chmodSync,
+  lstatSync,
+  renameSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Proposals } from '../core/proposals'
@@ -80,7 +90,14 @@ function prepare(invoke: Invoke, approve = true, context = 'allow') {
     type: 'position',
     name: 'Test',
     unit: null,
-    policy: { online: 'allow', review: 'allow', context, contact: 'allow' },
+    policy: {
+      online: 'allow',
+      review: 'allow',
+      context,
+      contact: 'allow',
+      filesRead: 'allow',
+      filesEdit: 'allow',
+    },
   })
   const agent = String(
     db.team.save({
@@ -198,6 +215,40 @@ it('behält registrierte Ordner und entzieht Schreibrechte beim Neustart', () =>
   expect(db.projects.source({ id, path: 'src/a.ts' }).text).toBe('Ä\r\n')
   expect(() => db.projects.create({ id, path: 'neu.md' })).toThrow()
 })
+it('sperrt besondere Dateirechte und weitere sensible Namen', () => {
+  const { p, id, ref } = setup()
+  p.permit(id, () => true)
+  writeFileSync(join(root, 'id_ecdsa'), 'geheim')
+  writeFileSync(join(root, 'zugang.kdbx'), 'geheim')
+  expect(() => p.source({ id, path: 'id_ecdsa' })).toThrow()
+  expect(() => p.source({ id, path: 'zugang.kdbx' })).toThrow()
+  expect(p.entries({ id, path: '' }).map((x) => x.name)).not.toContain('id_ecdsa')
+  if (process.platform !== 'win32') {
+    const file = join(root, 'src', 'a.ts')
+    const version = p.source(ref).version
+    chmodSync(file, 0o4755)
+    if (lstatSync(file).mode & 0o4000) {
+      expect(() => p.write({ ...ref, version, text: 'x' })).toThrow(/besondere Rechte/)
+      expect(p.source(ref).text).toBe('Ä\r\n')
+    }
+    chmodSync(file, 0o644)
+    expect(p.write({ ...ref, version: p.source(ref).version, text: 'neu' }).text).toBe('neu')
+  }
+})
+
+it('prüft die Projektidentität vor jeder Operation', () => {
+  const { p, id, ref } = setup()
+  p.permit(id, () => true)
+  const version = p.source(ref).version
+  const replacement = mkdtempSync(join(tmpdir(), 'nexus-ersatz-'))
+  rmSync(root, { recursive: true, force: true })
+  renameSync(replacement, root)
+  expect(() => p.source(ref)).toThrow(/ersetzt/)
+  expect(() => p.entries({ id, path: '' })).toThrow(/ersetzt/)
+  expect(() => p.create({ id, path: 'neu.md' })).toThrow(/ersetzt/)
+  expect(() => p.write({ ...ref, version, text: 'x' })).toThrow(/ersetzt/)
+})
+
 it('begrenzt Größe und Kodierung', () => {
   const { p, id } = setup()
   for (const data of [Buffer.from([255]), Buffer.from([0]), Buffer.alloc(262145, 65)]) {

@@ -41,7 +41,7 @@ it('prüft Zielmenge und Kontaktrecht vor Weitergabe', () => {
   })
   expect(() =>
     chat.start({ ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta' }),
-  ).toThrow('kommunizieren')
+  ).toThrow('kontaktieren')
 })
 import type { Invoke } from '../core/harness'
 import type { Post } from '../shared/chat'

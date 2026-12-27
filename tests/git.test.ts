@@ -9,6 +9,9 @@ import {
   readdirSync,
   lstatSync,
   existsSync,
+  renameSync,
+  realpathSync,
+  symlinkSync,
 } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
@@ -376,6 +379,42 @@ it('startet keine externen Diff-Helfer und Textkonverter', async () => {
   expect(result.text).toContain('+neu')
   expect(result.text).not.toContain('HELFER')
   expect(existsSync(marker)).toBe(false)
+})
+
+it('weist Git-Verweise außerhalb des Projekts ab', async () => {
+  const projects = open()
+  const foreign = init()
+  const folder = temp()
+  writeFileSync(join(folder, '.git'), 'gitdir: ' + join(foreign, '.git') + '\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  await expect(module.status(id)).rejects.toThrow(/Git-Verweis/)
+  writeFileSync(join(folder, '.git'), 'kein Verweis\n')
+  await expect(module.status(id)).rejects.toThrow(/Git-Verweis/)
+  if (process.platform !== 'win32') {
+    rmSync(join(folder, '.git'))
+    symlinkSync(join(foreign, '.git'), join(folder, '.git'))
+    await expect(module.status(id)).rejects.toThrow(/Kein Git-Repository/)
+  }
+  const inside = temp()
+  const real = realpathSync(inside)
+  git(real, 'init', '-q', '-b', 'main', '--separate-git-dir', join(real, 'store'))
+  const inner = projects.add(inside)[0].id
+  expect((await module.status(inner)).branch).toBe('main')
+})
+
+it('erkennt ersetzte Projektordner', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'a.txt'), 'a\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  expect((await module.status(id)).branch).toBe('main')
+  const moved = folder + '-alt'
+  renameSync(folder, moved)
+  roots.push(moved)
+  mkdirSync(folder)
+  await expect(module.status(id)).rejects.toThrow(/ersetzt/)
 })
 
 it('begrenzt Binärdateien und große Diffs', async () => {
