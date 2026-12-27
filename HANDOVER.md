@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
+
+Auf 9a802fb aufgebaut. Windows-Paket und Profilwechsel aus Beta 6 bestanden. Temporäre Beta-6-Kopie entfernt. Paketinhalt unverändert. Drei zusätzliche Tests decken die Grenzen während laufender Anfragen ab. GitHub-Prüfung läuft noch.
+
 ## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
 
 Auf 853c314 aufgebaut. GitHub prüft den Explorer an allen drei Paketen mit temporären Projektdateien. Windows-Umstieg lokal aus der separaten Beta-6-Referenz prüfen. Bis dahin bleibt der bisherige Download verlinkt.

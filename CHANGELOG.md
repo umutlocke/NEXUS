@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
+
+Zusätzliche Prüfungen für veraltete Agentenantworten, gesperrte Pfade und projektbezogene Rechte. Die Plattformabnahme folgt.
+
 ## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
 
 Beta 7 geht in die Paketprüfung. Entwicklungstest mit npm run test:projects einschließlich eines simulierten Agentenvorschlags.

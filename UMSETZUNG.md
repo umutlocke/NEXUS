@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
+
+Der Windows-Pakettest prüfte den Editor und den Umstieg einschließlich Neustart. Weitere Tests simulieren eine externe Bearbeitung während der Modellantwort, Schreibversuche über einen Verzeichnislink und separat registrierte Unterordner. Die Schreibfreigabe gilt für den gewählten Projektverweis inklusive seiner Unterordner. Eine weitere Registrierung startet gesperrt.
+
 ## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
 
 Der Paketworkflow führt zusätzlich tests/project-ui.mjs mit dem konkreten Programm aus. Die native Auswahl und Einwilligung werden im Test simuliert. Der Umstieg akzeptiert jetzt Beta 6. YAML geprüft. Paket- und Upgrade-Ergebnisse folgen.

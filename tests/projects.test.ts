@@ -156,6 +156,35 @@ it('sperrt konkurrierende Agenten und stoppt Anfragen', async () => {
   await expect(pending).rejects.toThrow(/Stopp/)
   expect(service.active).toBeNull()
 })
+it('verwirft einen veralteten Agentenvorschlag bei externer Änderung', async () => {
+  const { p, id, start, ref, service } = prepare(async () => {
+    writeFileSync(join(root, 'src', 'a.ts'), 'anderer Stand')
+    return JSON.stringify({ text: 'Vorschlag' })
+  })
+  p.permit(id, () => true)
+  await expect(start()).rejects.toThrow(/geändert/)
+  expect(p.source(ref).text).toBe('anderer Stand')
+  expect(service.active).toBeNull()
+})
+it('verhindert Schreibzugriff über einen verlinkten Unterordner', () => {
+  const { p, id, ref } = setup()
+  p.permit(id, () => true)
+  symlinkSync(join(root, 'src'), join(root, 'link'), 'junction')
+  const version = p.source(ref).version
+  expect(() => p.create({ id, path: 'link/neu.md' })).toThrow()
+  expect(() => p.write({ id, path: 'link/a.ts', version, text: 'x' })).toThrow()
+  expect(p.source(ref).text).toBe('Ä\r\n')
+  expect(p.entries({ id, path: 'src' }).map((x) => x.name)).toEqual(['a.ts'])
+})
+it('vererbt Schreibrechte nicht an separat geöffnete Projekte', () => {
+  const { p, id, ref } = setup()
+  p.permit(id, () => true)
+  const second = p.add(join(root, 'src'))[0]
+  expect(second.writable).toBe(false)
+  expect(() =>
+    p.write({ id: second.id, path: 'a.ts', version: p.source(ref).version, text: 'x' }),
+  ).toThrow(/schreibgeschützt/)
+})
 it('behält registrierte Ordner und entzieht Schreibrechte beim Neustart', () => {
   setup()
   db.close()
