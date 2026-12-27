@@ -16,7 +16,7 @@ import {
 } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { History } from '../core/history'
 import { Git, parseBranches, parseStatus } from '../core/git'
 import {
@@ -86,10 +86,47 @@ function snapshot(folder: string) {
   walk(folder, '')
   return files
 }
-afterEach(() => {
+async function removeOwnTemp(dir: string) {
+  const target = resolve(dir)
+  const parent = realpathSync.native(dirname(target))
+  const base = realpathSync.native(tmpdir())
+  const same =
+    process.platform === 'win32' ? parent.toLowerCase() === base.toLowerCase() : parent === base
+  const entry = lstatSync(target, { throwIfNoEntry: false })
+  if (!same || !basename(target).startsWith('nexus-git-') || entry?.isSymbolicLink() || (entry && !entry.isDirectory()))
+    throw Error('Aufräumen nur im eigenen temporären Verzeichnis möglich: ' + target)
+  let last: unknown
+  for (let attempt = 1; attempt <= 8; attempt++) {
+    try {
+      rmSync(target, { recursive: true, force: true })
+      return
+    } catch (error) {
+      last = error
+      const code = (error as NodeJS.ErrnoException).code
+      if (!['EPERM', 'EACCES', 'EBUSY', 'ENOTEMPTY'].includes(code ?? '') || attempt === 8) break
+      await new Promise((done) => setTimeout(done, 50 * attempt))
+    }
+  }
+  throw Error(
+    'Temporärer Ordner konnte nicht entfernt werden: ' +
+      target +
+      ' (' +
+      (last instanceof Error ? last.message : String(last)) +
+      ')',
+  )
+}
+afterEach(async () => {
   db?.close()
   db = undefined
-  while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true })
+  const errors: string[] = []
+  while (roots.length) {
+    try {
+      await removeOwnTemp(roots.pop()!)
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error))
+    }
+  }
+  if (errors.length) throw Error(errors.join('\n'))
 })
 
 it('meldet fehlendes Git und unbekannte Projekt-IDs', async () => {
@@ -1451,3 +1488,29 @@ it('R6: zeigt Branch und Tag mit gleichem Namen korrekt an und wechselt', async 
   expect(back.branches.branches.find((branch) => branch.name === 'main')?.current).toBe(true)
   expect(back.branches.branches.find((branch) => branch.name === 'other')?.current).toBe(false)
 })
+
+it('R7: beendet den Git-Prozess nach dem Ausgabelimit und wartet auf sein Ende', async () => {
+  const projects = open()
+  const folder = init()
+  const id = projects.add(folder)[0].id
+  const work = temp()
+  const script = join(work, 'grosse-ausgabe.cjs')
+  const marker = join(work, 'lebt.txt')
+  writeFileSync(
+    script,
+    `const { writeFileSync } = require('node:fs')\n` +
+      `const marker = process.argv[2]\n` +
+      `process.on('SIGTERM', () => {})\n` +
+      `process.stdout.on('error', () => {})\n` +
+      `const block = Buffer.alloc(9 * 1024 * 1024, 0x78)\n` +
+      `process.stdout.end(block)\n` +
+      `setTimeout(() => { writeFileSync(marker, 'lebt'); setTimeout(() => process.exit(0), 4000) }, 500)\n`,
+  )
+  const started = Date.now()
+  await expect(
+    new Git(projects, { executable: process.execPath, prefix: [script, marker] }).status(id),
+  ).rejects.toThrow(/zu groß/)
+  expect(Date.now() - started).toBeLessThan(2500)
+  await new Promise((done) => setTimeout(done, 400))
+  expect(existsSync(marker)).toBe(false)
+}, 10000)

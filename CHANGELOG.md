@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R7 · Prozessende und Aufräumen nach Ausgabelimit
+
+Nach dem Ausgabelimit beendet NEXUS den Git-Prozess zuverlässig und wartet auf exit und close. Temporäre Git-Ordner werden nur im eigenen tmpdir-Bereich, mit begrenzten Wiederholungen und klarer Fehlermeldung entfernt; Aufräumfehler werden nicht verschluckt. Build und Tests bestanden; die Mehrfachprüfung unter Windows und macOS steht aus.
+
 ## Beta J5 · R6 · Branch und Tag mit identischem Namen
 
 Die Branchliste verwendet volle Referenzen und entfernt refs/heads/ gezielt. Auch bei einem Tag mit gleichem Namen erscheinen Branchname, aktive Markierung und Wechsel korrekt.

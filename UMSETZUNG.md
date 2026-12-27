@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R7 · Prozessende und Aufräumen nach Ausgabelimit
+
+Die Git-Ausführung in core/git.ts nutzt spawn statt execFile, begrenzt stdout auf das übergebene Maximum und stderr auf 64 KiB, beendet den Prozess bei Überschreitung mit SIGTERM und nach 200 ms mit SIGKILL und wartet auf exit und close. Auch der Timeout nutzt diesen Weg. Temporäre Verzeichnisse (nexus-index- in snapshotIndex, nexus-git- im Test-afterEach) werden nur direkt unter dem kanonischen tmpdir und ohne Links entfernt; bei EPERM/EACCES/EBUSY/ENOTEMPTY gibt es begrenzte Wiederholungen (8) und danach eine klare Fehlermeldung. Der Regressionstest in tests/git.test.ts scheiterte vorher (4539 ms, Markierung vorhanden) und besteht jetzt; keine Assertions wurden entfernt oder abgeschwächt. Build und 225 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden; der R7-Regressionstest lief fünfmal auf Linux durch. Windows und macOS waren in dieser Umgebung nicht verfügbar; die Mehrfachprüfung dort steht aus. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R7 unter Windows und macOS prüfen, danach J06 (nicht begonnen).
+
 ## R6 · Branch und Tag mit identischem Namen
 
 Die Branchliste nutzt %(refname) statt der mehrdeutigen Kurzform %(refname:short) und parseBranches entfernt refs/heads/ gezielt; %(upstream) wird entsprechend auf Kurzformen abgebildet. Der Regressionstest in tests/git.test.ts prüft Branch other mit Tag other, aktive Markierung, Wechsel hin und zurück sowie volle Referenzen. Build und 224 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R7.

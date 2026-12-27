@@ -1,8 +1,8 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
   sensitivePath,
   validBranchName,
@@ -28,6 +28,35 @@ const maxDiff = 512 * 1024
 const timeout = 10000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
+
+function samePath(a: string, b: string) {
+  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+}
+
+/** Entfernt nur ein eigenes temporäres Verzeichnis; begrenzte Wiederholungen, klare Fehlermeldung. */
+function removeOwnTemp(dir: string) {
+  const target = resolve(dir)
+  try {
+    const parent = realpathSync.native(dirname(target))
+    const root = realpathSync.native(tmpdir())
+    const entry = lstatSync(target, { throwIfNoEntry: false })
+    const own =
+      samePath(parent, root) &&
+      basename(target).startsWith('nexus-index-') &&
+      (!entry || (!entry.isSymbolicLink() && entry.isDirectory()))
+    if (!own) throw Error('Aufräumen nur im eigenen temporären Verzeichnis möglich: ' + target)
+    rmSync(target, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 })
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Aufräumen nur im eigenen')) throw error
+    throw Error(
+      'Temporärer Ordner konnte nicht entfernt werden: ' +
+        target +
+        ' (' +
+        (error instanceof Error ? error.message : String(error)) +
+        ')',
+    )
+  }
+}
 
 /** Wertet `git status --porcelain=v2 --branch -z` aus. Pfade bleiben unverändert. */
 /** Wertet lokale Branches aus `git for-each-ref` mit NUL-Trennung aus. */
@@ -328,7 +357,7 @@ export class Git {
         status,
       }
     } finally {
-      rmSync(temp, { recursive: true, force: true })
+      removeOwnTemp(temp)
     }
   }
 
@@ -934,61 +963,142 @@ export class Git {
         : {}),
       ...extraEnv,
     }
-    return new Promise<Result>((resolve, reject) => {
-      const child = execFile(
-        executable,
-        [...(this.options.prefix ?? []), ...args],
-        {
-          cwd: root,
-          env,
-          timeout,
-          maxBuffer: max,
-          windowsHide: true,
-          encoding: 'buffer',
-          shell: false,
-        },
-        (error, stdout, stderr) => {
-          if (!error) return resolve({ out: stdout, truncated: false })
-          const code: unknown = (error as NodeJS.ErrnoException).code
+    const maxError = 64 * 1024
+    return new Promise<Result>((resolveRun, rejectRun) => {
+      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
+        cwd: root,
+        env,
+        shell: false,
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+      const out: Buffer[] = []
+      const err: Buffer[] = []
+      let outLength = 0
+      let errLength = 0
+      let truncated = false
+      let timedOut = false
+      let done = false
+      let exited = false
+      let closed = false
+      let exitCode: number | null = null
+      let exitSignal: NodeJS.Signals | null = null
+      let killTimer: NodeJS.Timeout | undefined
+      const stop = () => {
+        if (child.exitCode !== null || child.signalCode !== null) return
+        try {
+          child.kill()
+        } catch {}
+        if (!killTimer) {
+          killTimer = setTimeout(() => {
+            if (child.exitCode === null && child.signalCode === null) {
+              try {
+                child.kill('SIGKILL')
+              } catch {}
+            }
+          }, 200)
+          killTimer.unref()
+        }
+      }
+      const finish = (action: () => void) => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        if (killTimer) clearTimeout(killTimer)
+        action()
+      }
+      const settle = () => {
+        if (done || !exited || !closed) return
+        finish(() => {
+          const stdout = Buffer.concat(out)
+          const stderr = Buffer.concat(err)
+          if (timedOut) return rejectRun(Error(label + ' dauert zu lange.'))
+          if (truncated) return resolveRun({ out: stdout, truncated: true })
+          if (exitCode === 0) return resolveRun({ out: stdout, truncated: false })
+          if (difference && exitCode === 1 && stdout.length)
+            return resolveRun({ out: stdout, truncated: false })
+          if (exitSignal) return rejectRun(Error(label + ' dauert zu lange.'))
           const message = decoder.decode(stderr)
-          if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
-            return resolve({ out: stdout, truncated: true })
-          if (difference && code === 1 && stdout.length)
-            return resolve({ out: stdout, truncated: false })
-          if (code === 'ENOENT')
-            return reject(Error('Git wurde nicht gefunden. Installation prüfen.'))
-          if (error.killed || error.signal) return reject(Error(label + ' dauert zu lange.'))
           if (/not a git repository/i.test(message))
-            return reject(Error('Kein Git-Repository in diesem Projekt.'))
+            return rejectRun(Error('Kein Git-Repository in diesem Projekt.'))
           if (/unknown option.*no-overwrite-ignore|unrecognized option.*no-overwrite-ignore/i.test(message))
-            return reject(
+            return rejectRun(
               Error(
                 'Branchwechsel nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.',
               ),
             )
           if (/would be overwritten by checkout|untracked working tree files would be overwritten/i.test(message))
-            return reject(
+            return rejectRun(
               Error(
                 'Branchwechsel würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
               ),
             )
-          if (/already exists/i.test(message)) return reject(Error('Branch existiert bereits.'))
+          if (/already exists/i.test(message)) return rejectRun(Error('Branch existiert bereits.'))
           if (/already used by worktree|already checked out/i.test(message))
-            return reject(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
+            return rejectRun(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
           if (/not a valid branch name|not a valid ref name/i.test(message))
-            return reject(Error('Ungültiger Branchname.'))
+            return rejectRun(Error('Ungültiger Branchname.'))
           if (/dubious ownership|safe\.directory/i.test(message))
-            return reject(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
+            return rejectRun(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
           if (/nothing to commit|no changes added to commit/i.test(message))
-            return reject(Error('Keine vorgemerkten Änderungen.'))
+            return rejectRun(Error('Keine vorgemerkten Änderungen.'))
           if (/please tell me who you are|unable to auto-detect email|empty ident/i.test(message))
-            return reject(
+            return rejectRun(
               Error('Git-Benutzername oder E-Mail fehlt. user.name und user.email einrichten.'),
             )
-          return reject(Error(failure))
-        },
-      )
+          return rejectRun(Error(failure))
+        })
+      }
+      const timer = setTimeout(() => {
+        timedOut = true
+        stop()
+      }, timeout)
+      child.stdout?.on('data', (chunk: Buffer) => {
+        if (truncated) return
+        const remaining = max - outLength
+        if (chunk.length > remaining) {
+          if (remaining > 0) {
+            out.push(chunk.subarray(0, remaining))
+            outLength += remaining
+          }
+          truncated = true
+          stop()
+          return
+        }
+        out.push(chunk)
+        outLength += chunk.length
+      })
+      child.stderr?.on('data', (chunk: Buffer) => {
+        if (errLength >= maxError) return
+        const remaining = maxError - errLength
+        const part = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk
+        err.push(part)
+        errLength += part.length
+      })
+      child.stdin?.on('error', () => {})
+      child.stdout?.on('error', () => {})
+      child.stderr?.on('error', () => {})
+      child.on('error', (error: NodeJS.ErrnoException) => {
+        finish(() => {
+          if (error.code === 'ENOENT')
+            rejectRun(Error('Git wurde nicht gefunden. Installation prüfen.'))
+          else rejectRun(Error(failure))
+        })
+      })
+      child.on('exit', (code, signal) => {
+        exited = true
+        exitCode = code
+        exitSignal = signal
+        settle()
+      })
+      child.on('close', (code, signal) => {
+        closed = true
+        exitCode = code
+        exitSignal = signal
+        settle()
+      })
       if (input !== undefined) child.stdin?.end(input)
+      else child.stdin?.end()
     })
   }
 }
