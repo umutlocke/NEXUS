@@ -8,7 +8,7 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Entwicklung](docs/entwicklung/HANDOVER.md) · [Prüfprotokolle](docs/entwicklung/UMSETZUNG.md) · [Entwicklungsplan](docs/planung/ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
-![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
+![NEXUS mit Beispieldaten im Windows-Test](assets/screenshots/Vorschau.png)
 
 ## Neu in Beta 8
 
