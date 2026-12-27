@@ -17,6 +17,25 @@
   min-height: 0;
   min-width: 0;
 }
+.workspace .suggestion {
+  background: var(--wash);
+  padding: 10px;
+  border-radius: 8px;
+}
+.workspace summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.workspace .suggestion small {
+  display: block;
+  margin: 10px 0;
+}
+.workspace .editor > .bar {
+  flex-wrap: wrap;
+}
+.workspace .editor > .bar b {
+  min-width: 80px;
+}
 .workspace::backdrop {
   background: #0009;
 }

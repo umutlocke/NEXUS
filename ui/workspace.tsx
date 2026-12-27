@@ -10,6 +10,8 @@ import {
   LockOpen,
   Undo2,
 } from 'lucide-react'
+import type { Snapshot } from '../shared/api'
+import { labels, local } from '../shared/models'
 import type { Project, Entry, Source } from '../shared/project'
 import './workspace.css'
 const api = window.nexus
@@ -37,7 +39,7 @@ function Compare({ before, after }: { before: string; after: string }) {
     </div>
   )
 }
-export function Workspace({ close }: { close: () => void }) {
+export function Workspace({ close, data }: { close: () => void; data: Snapshot }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [projects, list] = useState<Project[]>([])
   const [id, select] = useState('')
@@ -51,6 +53,11 @@ export function Workspace({ close }: { close: () => void }) {
   const [error, warn] = useState('')
   const [busy, wait] = useState(false)
   const [name, rename] = useState('')
+  const [instruction, instruct] = useState('')
+  const [agent, pick] = useState('')
+  const [proposing, send] = useState(false)
+  const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
+  const selected = profiles.find((a) => a.id === agent)
   const dirty = !!source && source.text !== draft
   useEffect(() => {
     if (!dirty) return
@@ -75,6 +82,10 @@ export function Workspace({ close }: { close: () => void }) {
     }
   }
   function open(file: string, s?: Source) {
+    if (file !== path) {
+      instruct('')
+      pick('')
+    }
     choose(file)
     read(s)
     edit(s?.text ?? '')
@@ -301,6 +312,79 @@ export function Workspace({ close }: { close: () => void }) {
                       </button>
                     )}
                   </div>
+                  {project.writable && !dirty && (
+                    <details className="suggestion" open={proposing || undefined}>
+                      <summary>Agentenvorschlag</summary>
+                      <small>
+                        Der gesamte gespeicherte Text (max. 24.000 Zeichen), Dateiname und Auftrag
+                        gehen einmal an das Profil. Vorher sensible Inhalte entfernen.{' '}
+                        {selected &&
+                          !local(selected.provider) &&
+                          'Online · kann Kontingent verbrauchen.'}
+                      </small>
+                      <div className="bar">
+                        <select
+                          disabled={busy}
+                          aria-label="Dateiprofil"
+                          value={agent}
+                          onChange={(e) => pick(e.target.value)}
+                        >
+                          <option value="">Profil wählen</option>
+                          {profiles.map((a) => (
+                            <option
+                              key={a.id}
+                              value={a.id}
+                              disabled={!data.providers[a.provider].ready}
+                            >
+                              {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
+                              {data.providers[a.provider].label}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          aria-label="Änderungsauftrag"
+                          disabled={busy}
+                          value={instruction}
+                          placeholder="Was soll sich ändern?"
+                          maxLength={2000}
+                          onChange={(e) => instruct(e.target.value)}
+                        />
+                        {proposing ? (
+                          <button onClick={() => void api.stop()}>Vorschlag stoppen</button>
+                        ) : (
+                          <button
+                            disabled={
+                              busy ||
+                              !selected ||
+                              !instruction.trim() ||
+                              !!data.active ||
+                              source.text.length > 24000
+                            }
+                            onClick={() =>
+                              void run(async () => {
+                                send(true)
+                                try {
+                                  const result = await api.proposeFile({
+                                    id,
+                                    path,
+                                    agent,
+                                    instruction,
+                                    version: source.version,
+                                  })
+                                  edit(result)
+                                  compare(true)
+                                } finally {
+                                  send(false)
+                                }
+                              })
+                            }
+                          >
+                            Vorschlag anfordern
+                          </button>
+                        )}
+                      </div>
+                    </details>
+                  )}
                   {preview ? (
                     <Compare before={source.text} after={draft} />
                   ) : (

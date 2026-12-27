@@ -340,7 +340,7 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
-      {workspace && <Workspace close={() => setWorkspace(false)} />}
+      {workspace && <Workspace data={data} close={() => setWorkspace(false)} />}
       {skillOpen && (
         <Skills
           data={data}

@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
+
+Auf dab5cf8 aufgebaut. Agentenprofil im geöffneten Editor auswählen. Windows-Test einschließlich Vorschau und Verwerfen mit reinem Testanbieter bestanden. Nutzungsgrenzen in BETA7.md. Paketabnahme steht aus.
+
 ## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
 
 Auf 8489163 aufgebaut. Zehn Projekttests mit temporären Dateien und simuliertem Anbieter bestanden. Die neue Anfrage nutzt die bestehenden Anbieteradapter und Sperre für parallele Aufträge. I3b verbindet sie mit dem Editor.

@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
+
+I1 bis I3b sind mit Testdaten geprüft. I4 prüft den Paketbau und Umstieg von Beta 6. Offene Punkte bleiben persönliche Tests und echte Modellantworten.
+
 ## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
 
 Beta 7 umfasst I1 Projektverweise und Zugriff, I2 Explorer und Editor mit Vergleich und Rücknahme, I3 Vorschläge einzelner Agenten mit Freigabe und I4 Paketprüfung. Git-Integration bleibt separat.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
+
+Der Editor zeigt den Empfänger und weist auf die Übertragung des gesamten Dateitextes hin. Vorschläge lassen sich abbrechen, bearbeiten, verwerfen oder ausdrücklich speichern.
+
 ## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
 
 Ein Agent kann nach einmaliger Freigabe einen vollständigen Textentwurf liefern. Ein weiterer Auftrag wartet bis zum Ende oder Abbruch des laufenden Auftrags. Editoranbindung folgt.

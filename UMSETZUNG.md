@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I3b · Agentenentwürfe im Editor prüfen und verwerfen
+
+Der Entwicklungsmodus des Projekttests erzeugt ein Testprofil in einer temporären Datenbank. Der Testanbieter prüft Dateiname und Auftrag. Erst nach geprüfter Vorschau kann ein Entwurf gespeichert werden. Bei Abbruch und Verwerfen erfolgt kein automatischer Schreibzugriff.
+
 ## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
 
 Der Dienst prüft Projektfreigabe, aktive Position, Kontext- und Onlinerecht, Modellbereitschaft und Inhaltsstand. Der Auftrag ist auf eine gespeicherte Datei bis 24.000 Zeichen begrenzt. Getestet wurden Ablehnung, gesperrter Kontext, Abbruch, konkurrierende Aufträge und ungültige Antworten. Keine Live-Inferenz.

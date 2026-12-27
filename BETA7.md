@@ -1,0 +1,31 @@
+# Beta 7 · Projekte und Dateien
+
+## Ein Projekt öffnen
+
+In der Seitenleiste **Projekte → Ordner öffnen** wählen. Nur einen vertrauenswürdigen lokalen Projektordner auswählen. Den Vorgang für weitere Projekte wiederholen und über die Ordnerliste wechseln. **Vergessen** entfernt den Verweis aus der lokalen Datenbank. Die Dateien bleiben erhalten.
+
+Ein Projekt ist hier ein gespeicherter Ordner. Chats, Wissen, Profile und Aufgaben gehören weiterhin zum lokalen NEXUS-Profil. Der Wechsel ändert weder das Terminalverzeichnis noch die CLI-Arbeitsordner. Es gibt keine automatische Synchronisierung mit GitHub.
+
+## Dateien bearbeiten
+
+1. Im Explorer einen Unterordner öffnen und eine Datei auswählen. Der Pfeil führt eine Ebene nach oben. Der Kreis im Explorer aktualisiert die Liste, der am Editor lädt die Datei neu.
+2. **Bearbeiten erlauben** im Systemdialog bestätigen. Die Freigabe endet mit **Sperren**, **Vergessen** oder beim Beenden der App. Das Schließen des Projektfensters allein beendet die Freigabe nicht.
+3. Für eine neue Datei im aktuellen Ordner einen Namen eingeben und **Anlegen** wählen. Dadurch entsteht sofort eine leere Datei. Eine bestehende Datei wird dabei nie überschrieben.
+4. Text ändern und **Vergleichen** wählen. Links steht das Original, rechts der Vorschlag. Markiert ist der gesamte Bereich von der ersten bis zur letzten abweichenden Zeile. **Weiter bearbeiten**, **Verwerfen** oder **Änderungen speichern** wählen.
+5. **Rückgängig** stellt die letzte Ersetzung der Sitzung wieder her, sofern sich die Datei nicht verändert hat. Das Anlegen einer leeren Datei lässt sich damit nicht rückgängig machen. Vor der Arbeit wichtige Dateien separat sichern.
+
+Wenn die Datei inzwischen geändert wurde, bleibt der Entwurf im Editor. Den Entwurf bei Bedarf separat sichern, die Datei neu laden und die Änderungen zusammenführen. Externe Editoren und Git-Prozesse während des Speicherns pausieren.
+
+## Einen Vorschlag anfordern
+
+Eine gespeicherte Datei im freigeschalteten Projekt öffnen. Unter **Agentenvorschlag** ein aktives Profil mit Position auswählen und eine konkrete Änderung beschreiben. Bei gesperrtem Kontext oder fehlender Onlineberechtigung bleibt die Anfrage gesperrt. Die einmalige Bestätigung prüfen. Dateiname, gesamter gespeicherter Inhalt, Rollenhinweise und Auftrag gehen an den Anbieter. Keine Geheimnisse senden. Onlineaufrufe können Kontingent verbrauchen.
+
+Ein Vorschlag umfasst eine Datei und einen Aufruf. Währenddessen ist kein paralleler Modellauftrag möglich. Über **Vorschlag stoppen** abbrechen. Die Antwort muss ein JSON-Objekt mit genau einem Textfeld namens `text` sein. Nur die Vorschau wird aktualisiert. Vor dem Speichern auf ausgelassene Zeilen und unbeabsichtigte Änderungen prüfen.
+
+## Grenzen und Tests
+
+- UTF-8-Text bis 256 KiB, Agenteneingabe bis 24.000 Zeichen, Vorschlag bis 48.000 Zeichen. Gemischte Zeilenenden können vereinheitlicht werden.
+- Pro Ordner maximal 2.000 sichtbare Einträge. Versteckte Dateien, einige sensible Namen und Verknüpfungen sind gesperrt. Das ist keine umfassende Erkennung vertraulicher Daten.
+- Der Texteditor bietet keine vollständige Entwicklungsumgebung. Ordner anlegen, Löschen, Umbenennen, Mehrdateiänderungen und Git-Integration sind ausgenommen. Keine isolierte Projektumgebung für fremden Code.
+- Unter Windows und macOS jeweils mit einem eigenen Testordner und künstlichen Daten prüfen. Nach Neustart muss der Ordner sichtbar und wieder schreibgeschützt sein. Das Vergessen darf keine Projektdateien löschen.
+- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen.

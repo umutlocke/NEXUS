@@ -9,10 +9,29 @@ await mkdir(join(root, 'src'), { recursive: true })
 const file = join(root, 'src', 'demo.ts')
 await writeFile(file, 'alt\r\n')
 const executablePath = process.argv[2] ? resolve(process.argv[2]) : undefined
+if (!executablePath) {
+  const { History } = await import('../dist/core/history.js')
+  const db = new History(join(profile, 'nexus.sqlite'))
+  const position = db.team.save({
+    type: 'position',
+    name: 'Test',
+    unit: null,
+    policy: { online: 'ask', review: 'allow', context: 'ask', contact: 'allow' },
+  })
+  db.team.save({
+    type: 'agent',
+    name: 'Ada',
+    provider: 'codex',
+    position,
+    model: 'mini',
+    instructions: '',
+  })
+  db.close()
+}
 const app = await _electron.launch({
   executablePath,
   args: [
-    ...(executablePath ? [] : ['.']),
+    ...(executablePath ? [] : ['tests/project-host.cjs']),
     '--smoke',
     '--user-data-dir=' + profile,
     '--disable-renderer-backgrounding',
@@ -38,6 +57,19 @@ try {
   await click('Sperren')
   await click('Bearbeiten erlauben')
   await page.getByText('Sperren', { exact: true }).waitFor()
+  if (!executablePath) {
+    await page.getByText('Agentenvorschlag', { exact: true }).click()
+    await page.getByLabel('Dateiprofil').selectOption({ index: 1 })
+    await page.getByLabel('Änderungsauftrag').fill('Kommentar ergänzen')
+    await click('Vorschlag anfordern')
+    await page
+      .locator('.changes')
+      .getByText(/Beispiel/)
+      .first()
+      .waitFor()
+    assert.equal(await readFile(file, 'utf8'), 'alt\r\n')
+    await click('Verwerfen')
+  }
   await editor.fill('neu\n')
   await click('Vergleichen')
   assert.equal(await readFile(file, 'utf8'), 'alt\r\n')
