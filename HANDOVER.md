@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
+
+Auf 8489163 aufgebaut. Zehn Projekttests mit temporären Dateien und simuliertem Anbieter bestanden. Die neue Anfrage nutzt die bestehenden Anbieteradapter und Sperre für parallele Aufträge. I3b verbindet sie mit dem Editor.
+
 ## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
 
 Auf 8db897e aufgebaut. In der Seitenleiste Projekte öffnen. tests/project-ui.mjs verwendet einen temporären Ordner und simuliert nur die nativen Dialogantworten. Windows-Test bestanden. Als Nächstes Vorschläge mit einem ausgewählten Profil.

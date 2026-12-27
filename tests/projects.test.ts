@@ -2,6 +2,8 @@ import { it, expect, afterEach } from 'vitest'
 import { mkdtempSync, mkdirSync, writeFileSync, linkSync, symlinkSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Proposals } from '../core/proposals'
+import type { Invoke } from '../core/harness'
 import { History } from '../core/history'
 let root: string, db: History
 function setup() {
@@ -69,6 +71,88 @@ it('verwirft Rücknahme nach externer Änderung', () => {
   expect(p.source(ref).undo).toBe(false)
   expect(() => p.write({ ...ref, version: edited.version })).toThrow()
   expect(p.source(ref).text).toBe('extern')
+})
+function prepare(invoke: Invoke, approve = true, context = 'allow') {
+  const { p, id, ref } = setup()
+  const position = db.team.save({
+    type: 'position',
+    name: 'Test',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context, contact: 'allow' },
+  })
+  const agent = String(
+    db.team.save({
+      type: 'agent',
+      position,
+      name: 'Ada',
+      model: 'mini',
+      provider: 'codex',
+      instructions: '',
+    }),
+  )
+  const input = { ...ref, agent, instruction: 'Ändern', version: p.source(ref).version }
+  const service = new Proposals(
+    db,
+    invoke,
+    () => {},
+    () => approve,
+  )
+  const ok = { ready: true, version: '1', label: 'Test' }
+  return {
+    p,
+    id,
+    ref,
+    service,
+    start: () => service.start(input, { codex: ok, claude: ok, ollama: ok, studio: ok }),
+  }
+}
+it('schickt erst nach Freigabe den Dateiinhalt ohne Projektpfad und schreibt nie selbst', async () => {
+  const { p, id, ref, start } = prepare(async (_provider, prompt) => {
+    expect(prompt).not.toContain(root)
+    expect(JSON.parse(prompt).inhalt).toBe('Ä\r\n')
+    return JSON.stringify({ text: 'neu\n' })
+  })
+  await expect(start()).rejects.toThrow(/freischalten/)
+  p.permit(id, () => true)
+  expect(await start()).toBe('neu\r\n')
+  expect(p.source(ref).text).toBe('Ä\r\n')
+})
+it.each([
+  [false, 'allow'],
+  [true, 'deny'],
+] as const)('prüft Einwilligung %s und Kontext %s', async (approve, context) => {
+  let called = false
+  const { p, id, start } = prepare(
+    async () => {
+      called = true
+      return ''
+    },
+    approve,
+    context,
+  )
+  p.permit(id, () => true)
+  await expect(start()).rejects.toThrow()
+  expect(called).toBe(false)
+})
+it('verwirft Antworten mit Zielpfad und beendet die Sperre', async () => {
+  const { p, id, start, service } = prepare(async () =>
+    JSON.stringify({ text: 'x', path: 'neu.ts' }),
+  )
+  p.permit(id, () => true)
+  await expect(start()).rejects.toThrow(/Ungültiger/)
+  expect(service.active).toBeNull()
+})
+it('sperrt konkurrierende Agenten und stoppt Anfragen', async () => {
+  const { p, id, start, service } = prepare(
+    async (_p, _q, s) =>
+      new Promise((_, reject) => s.addEventListener('abort', () => reject(Error('Stopp')))),
+  )
+  p.permit(id, () => true)
+  const pending = start()
+  await expect(start()).rejects.toThrow(/läuft/)
+  service.stop()
+  await expect(pending).rejects.toThrow(/Stopp/)
+  expect(service.active).toBeNull()
 })
 it('begrenzt Größe und Kodierung', () => {
   const { p, id } = setup()

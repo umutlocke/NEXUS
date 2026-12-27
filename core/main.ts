@@ -3,7 +3,8 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
-import { changeFile, file, id as projectId } from '../shared/project'
+import { Proposals } from './proposals'
+import { proposeFile, changeFile, file, id as projectId } from '../shared/project'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -87,7 +88,8 @@ else
     let quitting = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')
-      if (quitting && !harness.active && !chat.active && !runner.active) win.close()
+      if (quitting && !harness.active && !chat.active && !runner.active && !proposals.active)
+        win.close()
     }
     const approve = (details: string[]) =>
       dialog.showMessageBoxSync(win, {
@@ -131,8 +133,14 @@ else
       (p) => providers[p].ready,
       runtime,
     )
-    const active = () => harness.active ?? chat.active ?? runner.active
+    const proposals = new Proposals(history, provider.invoke.bind(provider), notify, approve)
+    const active = () => harness.active ?? chat.active ?? runner.active ?? proposals.active
+    handle('propose-file', proposeFile, (input) => {
+      if (active()) throw Error('Auftrag läuft.')
+      return proposals.start(input, providers)
+    })
     const stop = () => {
+      proposals.stop()
       harness.stop()
       chat.stop()
       runner.stop()

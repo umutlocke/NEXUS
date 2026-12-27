@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
+
+Ein Agent kann nach einmaliger Freigabe einen vollständigen Textentwurf liefern. Ein weiterer Auftrag wartet bis zum Ende oder Abbruch des laufenden Auftrags. Editoranbindung folgt.
+
 ## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
 
 Projektwechsel, Ordnernavigation, neue Dateien und Texteditor mit Vergleich unter Projekte. Bei Konflikten bleibt der Entwurf im Editor. Rücknahme für die letzte Ersetzung der Sitzung.

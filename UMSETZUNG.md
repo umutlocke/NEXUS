@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
+
+Der Dienst prüft Projektfreigabe, aktive Position, Kontext- und Onlinerecht, Modellbereitschaft und Inhaltsstand. Der Auftrag ist auf eine gespeicherte Datei bis 24.000 Zeichen begrenzt. Getestet wurden Ablehnung, gesperrter Kontext, Abbruch, konkurrierende Aufträge und ungültige Antworten. Keine Live-Inferenz.
+
 ## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
 
 Der Windows-Oberflächentest prüft Lesemodus, Entsperren, Sperren, CRLF, Vorschau, Speicherung, Rücknahme, externe Änderung, Neuanlage und Vergessen. Vergleich zeigt den zusammenhängenden Bereich von der ersten bis zur letzten abweichenden Zeile. Schutz beim Schließen ergänzt. Kein automatisches Speichern.

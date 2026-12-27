@@ -11,7 +11,14 @@ export const changeFile = file.extend({
   text: z.string().max(262144).optional(),
 })
 export type Change = z.infer<typeof changeFile>
+export const proposeFile = file.extend({
+  version: changeFile.shape.version,
+  agent: z.uuid(),
+  instruction: z.string().trim().min(1).max(2000),
+})
+export type Proposal = z.infer<typeof proposeFile>
 export interface ProjectApi {
+  proposeFile(input: Proposal): Promise<string>
   permitProject(id: string): Promise<Project[]>
   writeSource(input: Change): Promise<Source>
   createSource(input: Ref): Promise<Source>

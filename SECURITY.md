@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta I3a · Agentenvorschläge pro Datei autorisieren und prüfen
+
+Der neue Kanal propose-file benötigt eine native Einzelfreigabe. Die Anwendung übermittelt Dateinamen, ganzen Dateitext, Auftrag und Rollenhinweise. Die Projektwurzel wird nicht als Arbeitsverzeichnis der CLI gesetzt. Das Modell bekommt über diesen Kanal keine Schreibfunktion. Nur JSON mit einem Textfeld kann in die Vorschau gelangen. Externe Dienste können übermittelte Inhalte nach eigenen Regeln verarbeiten. Keine Geheimnisse senden.
+
 ## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
 
 Die Freigabe endet beim Sperren, Vergessen oder Beenden. Schreibzugriff erfordert eine Bestätigung im Hauptprozess. Die letzte Ersetzung kann bei unveränderter Datei während der Sitzung zurückgenommen werden. Umbenennung erhält die einfachen Modusbits, spezielle Metadaten und ACLs können sich ändern. Die Prüfung ist keine Sperre gegenüber externen Programmen.
