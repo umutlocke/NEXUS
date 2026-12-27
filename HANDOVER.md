@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
+
+Auf 9249a93 aufgebaut. Der erweiterte Board-Test sucht die Aufrufnummer innerhalb des neuen Protokolltexts. Windows-Test einschließlich Pause, Wiederaufnahme und Modellwechsel bestanden. H4 prüft den Paketbau.
+
 ## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
 
 Auf 7fbfcfa aufgebaut. Die Ausführung unterstützt jetzt die vorbereiteten Planvarianten. H3 ergänzt die bewusste Auswahl und Empfängervorschau. Am Testadapter führten zwei Limitpausen zu genau vier Aufrufen inklusive Abschlussprüfung.

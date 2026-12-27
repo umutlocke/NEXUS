@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
+
+Simulierter Durchlauf in Electron mit drei Profilen. Atlas beantragte den Wechsel, Beta stimmte zu und Delta lieferte das Ergebnis. Mit dem Abschlussreview wurden genau vier Aufrufe gezählt. Der Test überprüft auch die angezeigte Alternative vor dem Start.
+
 ## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
 
 27 gezielte Tests bestanden. Bei aktivierter Abstimmung gehen Titel, Schritt, Kriterien, Kurzgrund und Ziel an das Prüfprofil. Ein gültiges Ja erlaubt genau einen neuen Versuch, Ablehnung oder ungültige Stimme führt zur Rückfrage. Ersatz erhält den ursprünglichen Schritt. Antrag und Zustimmung bleiben bei Limitpausen erhalten. Die reguläre Abschlussprüfung bleibt separat. Keine Live-Aufrufe.

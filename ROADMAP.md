@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
+
+H1 bis H3 sind im Entwicklungsstand umgesetzt und mit Testadaptern geprüft. Nächster Schritt ist der Pakettest einschließlich des Profilwechsels von Beta 5.
+
 ## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
 
 Beta 6 vertieft die Modellwahl im Board. H1 plant die zulässigen Empfänger. H2 ergänzt die Abstimmung mit Limits und Wiederaufnahme. H3 ergänzt Bedienung und Vorschau. H4 prüft Pakete und Profilwechsel. Die persönliche Abnahme bleibt separat.

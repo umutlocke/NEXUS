@@ -44,6 +44,39 @@ export function Routing({
             />
             Nur lokal
           </label>
+          <label>
+            Abstimmung vor Erhöhung
+            <select
+              aria-label="Abstimmung vor Erhöhung"
+              value={config.vote ?? ''}
+              onChange={(e) =>
+                change({
+                  ...form,
+                  routing: {
+                    ...config,
+                    vote:
+                      e.target.value === 'switch'
+                        ? 'switch'
+                        : e.target.value === 'level'
+                          ? 'level'
+                          : undefined,
+                  },
+                })
+              }
+            >
+              <option value="">Ohne Abstimmung · gleiches Profil</option>
+              <option value="level">Prüfprofil fragen · nur Denkstufe</option>
+              <option value="switch">Prüfprofil fragen · Modellwechsel erlauben</option>
+            </select>
+          </label>
+          {config.vote && (
+            <small>
+              {!form.reviewer ? 'Bitte oben ein Prüfprofil wählen. ' : ''}
+              Das Prüfprofil erhält den Kurzgrund. Bei Ablehnung hält der Plan an.{' '}
+              {config.vote === 'switch' &&
+                'Ein stärker eingestuftes Ersatzmodell erhält bei Zustimmung den Schritt samt Beschreibung, Kriterien und Skills. Feste Zuständigkeit verhindert den Wechsel.'}
+            </small>
+          )}
           {agents.map((a) => {
             const entry = config.pool.find((x) => x.id === a.id)
             const others = config.pool.filter((x) => x.id !== a.id)
@@ -121,7 +154,9 @@ export function Routing({
             )
           })}
           <p>
-            Eine höhere Stufe kann je Schritt einen weiteren Aufruf auslösen.
+            {config.vote
+              ? 'Abstimmung und neuer Versuch kosten zusammen bis zu zwei zusätzliche Aufrufe je Arbeitsschritt.'
+              : 'Eine höhere Stufe kann je Schritt einen weiteren Aufruf auslösen.'}
             CLI-Modellunterstützung vorab prüfen. Ohne Profile funktioniert eine einzelne Rechnung
             im Titel wie „17 × 24“ mit leeren Feldern für Beschreibung und Unteraufgaben.
           </p>

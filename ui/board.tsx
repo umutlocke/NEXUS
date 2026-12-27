@@ -282,9 +282,19 @@ export function Board({
                                     s.route.reason +
                                     ' · Stufe ' +
                                     (s.route.level ?? 'Standard') +
-                                    (s.route.higher !== undefined
-                                      ? ' → optional ' + s.route.higher
-                                      : '')
+                                    (s.alternative
+                                      ? ' → nach Zustimmung an ' +
+                                        s.alternative.agent.name +
+                                        ' · ' +
+                                        s.alternative.agent.provider +
+                                        ' ' +
+                                        (s.alternative.agent.model || 'Standard') +
+                                        ' · Stufe ' +
+                                        (s.alternative.level ?? 'Standard')
+                                      : s.route.higher !== undefined &&
+                                          !(form.routing?.vote && s.review)
+                                        ? ' → optional ' + s.route.higher
+                                        : '')
                                   : '') +
                                 ' · ' +
                                 s.line +
@@ -300,6 +310,17 @@ export function Board({
                         ? 'Die Berechnung bleibt auf diesem Rechner.'
                         : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
+                  {form.routing?.vote && !reason && (
+                    <small>
+                      {steps.length} reguläre Aufrufe inklusive Review · bis zu{' '}
+                      {2 *
+                        steps.filter(
+                          (s) => !s.review && (s.alternative || s.route?.higher !== undefined),
+                        ).length}{' '}
+                      weitere für Abstimmung und Wechsel · Limit {form.calls}.
+                      {current.pendingVote && ' Prüfentscheidung ausstehend.'}
+                    </small>
+                  )}
                   {current.checkpoint && (
                     <>
                       <small>

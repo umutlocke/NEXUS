@@ -8,6 +8,11 @@ Providers.prototype.invoke = async function (provider, prompt, signal, publish, 
       ? 'Kurzfassung erfolgreich'
       : 'Falsche Auswahl'
   const { schritt, beitraege } = JSON.parse(prompt)
+  if (JSON.parse(prompt).auftrag === 'Kurztext') {
+    if (JSON.parse(prompt).antrag) return '{"nexus":"approve","reason":"Fachfrage"}'
+    if (beitraege) return 'Wechsel geprüft'
+    return model === 'plus' ? 'Lösung Plus' : '{"nexus":"raise","reason":"Komplex"}'
+  }
   ++calls
   if (calls === 2)
     return new Promise((resolve, reject) => {

@@ -55,6 +55,14 @@ db.tasks.save({
     subtasks: 'Entwurf\nPrüfplan',
   },
 })
+db.team.save({
+  type: 'agent',
+  name: 'Delta',
+  position,
+  model: 'plus',
+  instructions: '',
+  provider: 'codex',
+})
 db.close()
 const app = await _electron.launch({
   args: [
@@ -102,7 +110,10 @@ try {
   const trial = page.locator('.taskCard').filter({ hasText: 'Testlauf prüfen' })
   await trial.click()
   await click('Plan starten')
-  await page.getByText('Aufruf 2 von 9', { exact: true }).first().waitFor()
+  await page
+    .getByText(/Aufruf 2 von 9/)
+    .first()
+    .waitFor()
   await click('Pausieren')
   await page.getByRole('button', { name: 'Fortsetzen', exact: true }).waitFor()
   await page.reload()
@@ -116,6 +127,33 @@ try {
   await page.getByLabel('Entscheidungsgrund').fill('Ergänzen')
   await click('Überarbeiten')
   await trial.filter({ hasText: 'Geplant' }).waitFor()
+  await click('Neue Aufgabe')
+  await page.getByLabel('Titel', { exact: true }).fill('Kurztext')
+  await page.getByLabel('Akzeptanzkriterien', { exact: true }).fill('Korrekt')
+  await page.getByLabel('Prüfprofil', { exact: true }).selectOption(reviewer)
+  await page.getByLabel('Automatische Modellwahl').check()
+  await page.getByLabel('Nur lokal').uncheck()
+  await page.getByLabel('Abstimmung vor Erhöhung').selectOption('switch')
+  for (const name of ['Atlas', 'Delta']) {
+    await page
+      .locator('.routeOptions')
+      .getByRole('checkbox', { name: new RegExp(name) })
+      .check()
+    await page.getByLabel('Leistung von ' + name).selectOption(name === 'Atlas' ? 'low' : 'high')
+  }
+  await click('Aufgabe speichern')
+  await page.locator('.taskCard').filter({ hasText: 'Kurztext' }).click()
+  await page
+    .getByText(/nach Zustimmung an Delta/)
+    .first()
+    .waitFor()
+  await click('Plan starten')
+  await page.locator('.execution > p').filter({ hasText: 'Wechsel geprüft' }).waitFor()
+  const done = await page.evaluate(async () =>
+    (await window.nexus.tasks()).find((t) => t.title === 'Kurztext'),
+  )
+  assert.equal(done.meter.calls, 4)
+  assert.equal(done.outputs[0].name, 'Delta')
   console.log('Board UI OK')
 } finally {
   await app.close()

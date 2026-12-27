@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
+
+Neues Auswahlfeld für die Abstimmung, Vorschau des Ersatzmodells und Aufrufzahlen im Aufgabenboard. Anleitung in BETA6.md. Echte Modellantworten stehen aus.
+
 ## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
 
 Aufgaben können vor einer Erhöhung das Prüfprofil befragen. Alle Versuche zählen zum Verbrauch. Abschalten der Modellwahl entfernt auch die gespeicherte Konfiguration. Die Oberfläche folgt in H3.
