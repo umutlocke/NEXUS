@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Team, Provider } from './api'
+import { selectSkills, type Runtime } from './skills'
 import type { Form } from './tasks'
 export const taskAction = z.strictObject({
   id: z.uuid(),
@@ -9,7 +10,7 @@ export const taskAction = z.strictObject({
 })
 export type Action = z.infer<typeof taskAction>
 const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))
-export function plan(t: Form, team: Team, ready: (p: Provider) => boolean) {
+export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runtime: Runtime = {}) {
   const lines = t.subtasks
     .split('\n')
     .map((s) => s.trim())
@@ -47,6 +48,9 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean) {
       review: true,
     })
   }
-  return steps
+  return steps.map((step) => {
+    const selected = selectSkills(t.skillIds, t.suggest, step.line, runtime.skills)
+    return { ...step, ...(selected.length ? { skills: selected } : {}) }
+  })
 }
 export type Steps = ReturnType<typeof plan>

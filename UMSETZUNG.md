@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
+
+Der Hauptprozess prüft den Katalog beim Start und vergleicht den Plan einschließlich Skill-Version und Inhaltskennung vor dem Lauf. Tests prüfen fehlerhafte Dateien und Auswahl. UI und Paketaufnahme folgen.
+
 ## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
 
 Unter Windows bestanden der neue Electron-Test mit zwei Räumen und Neustart sowie der bestehende Chat-Test. Geprüft wurden Abbruch, Auswahl, bearbeitete Vorschau, leere Antwort, Zuordnung und Speicherung ohne Zustellung. Die echte Systemzwischenablage, Freebuff-Sitzung und macOS wurden in G2a nicht live geprüft.

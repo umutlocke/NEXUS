@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { History } from './history'
 import { Harness } from './harness'
+import { catalog } from './skills'
 import { Providers } from './providers'
 import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
@@ -98,12 +99,14 @@ else
       approve,
       (p) => providers[p].ready,
     )
+    const runtime = catalog(join(app.getAppPath(), 'skills'))
     const runner = new TaskRunner(
       history,
       provider.invoke.bind(provider),
       notify,
       approve,
       (p) => providers[p].ready,
+      runtime,
     )
     const active = () => harness.active ?? chat.active ?? runner.active
     const stop = () => {
@@ -198,6 +201,7 @@ else
       notify()
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
+      ...runtime,
       build: {
         version: app.getVersion(),
         platform: process.platform,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { skillId } from './skills'
 export const stages = [
   'Backlog',
   'Geplant',
@@ -11,6 +12,8 @@ export const stages = [
   'Abgebrochen',
 ] as const
 export const taskForm = z.strictObject({
+  skillIds: z.array(skillId).max(5).optional(),
+  suggest: z.boolean().optional(),
   title: z.string().trim().min(1).max(120),
   description: z.string().max(8000).default(''),
   state: z.enum(stages).default('Backlog'),
@@ -80,6 +83,8 @@ export function scope(t: Form) {
     t.criteria,
     t.reviewer,
     t.depends,
+    t.skillIds,
+    t.suggest,
   ])
 }
 export function fields(t: Task): Form {

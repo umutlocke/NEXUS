@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
+
+Der Snapshot liefert geprüfte Skill-Texte. Nur direkte Ordner und reguläre Dateien bis 8 KiB in skills werden geladen. Die Anleitungen bleiben Daten ohne eigene Tools oder Berechtigungen. Der Hauptprozess ermittelt die Texte selbst.
+
 ## Beta G2a · Manuelle Aufträge und Antworten lokal zuordnen
 
 Der Aufruf `manual-chat` erlaubt nur einen Auftrag oder eine Antwort in einem bestehenden Raum mit bis zu 48.000 Zeichen. Aufträge schreiben den bestätigten Text in die Systemzwischenablage. Es gibt keinen Lesezugriff auf die Zwischenablage. Antworten tragen eine Herkunftsangabe. Beide Einträge bleiben ohne Zustellung und ohne Terminalsteuerung.

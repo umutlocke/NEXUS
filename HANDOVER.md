@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
+
+Ausgangspunkt d475a76. G2a bleibt erhalten. Der erste Test deckte zu kurze Stichwörter im Rechen-Skill auf. Nach Korrektur den Katalog in Board und Übergabe einbinden.
+
 ## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
 
 Auf b3c35d1 aufgebaut. Die Anleitung steht in README.md. G1 sollte die drei festen Anleitungen in ui/manual.tsx durch den gemeinsamen Katalog ersetzen. Der Desktop-Test simuliert die Zwischenablage. Freebuff wurde weder installiert noch aufgerufen.

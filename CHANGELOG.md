@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
+
+Drei gemeinsame Skills und optierende Auswahl pro Arbeitsschritt vorbereitet.
+
 ## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
 
 Manuelle Übergabe unter Chats mit Ziel, optionalem Positionsnamen, ausgewählten Nachrichten, drei Anleitungen und Freitext. Antwort am ursprünglichen Auftrag einfügen und bestätigen. Die Beta-4-Pakete bleiben unverändert.

@@ -133,7 +133,8 @@ export type Run = Pick<Request, 'author' | 'mode'> & {
   error: string
 }
 export type Message = { sender: Provider | 'user'; body: string; created: number }
-export type Snapshot = {
+export type Snapshot = import('./skills').Runtime & {
+  rejected?: string[]
   build: import('./beta').Build
   rooms: Room[]
   team: Team
