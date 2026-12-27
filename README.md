@@ -4,11 +4,15 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](BETA.md)
 
-**0.9.0-beta.5 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
+**0.9.0-beta.6 · Paketprüfung läuft** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
+
+## Neu in Beta 6
+
+Unter **Aufgaben → Automatische Modellwahl** kann ein Prüfprofil über eine angefragte Erhöhung entscheiden. Ein Wechsel zu einem anderen Modell benötigt die entsprechende Auswahl. [Einrichtung, Beispiel und Grenzen](BETA6.md)
 
 ## Neu in Beta 5
 

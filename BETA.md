@@ -103,10 +103,10 @@ Der letzte Befehl baut NEXUS, prüft den Auftragsablauf mit Testadaptern und öf
 
 ## Versionswechsel mit einem Testprofil prüfen
 
-Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2, Beta 1, Beta 2, Beta 3 oder Beta 4, der zweite auf die Version dieses Repository-Stands. Für die Beta-Versionen zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
+Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2, Beta 1, Beta 2, Beta 3, Beta 4 oder Beta 5, der zweite auf die Version dieses Repository-Stands. Für die Beta-Versionen zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
 
 ```powershell
-node tests/beta-upgrade.mjs "C:\Test\Beta4\NEXUS.exe" "C:\Test\Beta5\NEXUS.exe" 0.9.0-beta.4
+node tests/beta-upgrade.mjs "C:\Test\Beta5\NEXUS.exe" "C:\Test\Beta6\NEXUS.exe" 0.9.0-beta.5
 ```
 
 Der Test erstellt ein eigenes temporäres Profil, legt in der älteren App Beispieldaten an und startet die neue App zweimal. Er prüft die gespeicherten Inhalte und das Weiterschreiben einer Notiz. Der Test installiert keine Software. Die EXE-Dateien müssen die entpackten Programme sein. Ein Aufruf mit Installationsassistenten wäre ungeeignet.

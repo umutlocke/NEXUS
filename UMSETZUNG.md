@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H4 · Paketkandidat 0.9.0-beta.6 bereitstellen
+
+Der plattformübergreifende Pakettest prüft zusätzlich die Voreinstellung, die Auswahl beider Abstimmungsvarianten und die Rückkehr zur lokalen Rechnung. Der Umstiegstest akzeptiert jetzt auch Beta 5. Paket- und Umstiegsergebnisse folgen.
+
 ## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
 
 Simulierter Durchlauf in Electron mit drei Profilen. Atlas beantragte den Wechsel, Beta stimmte zu und Delta lieferte das Ergebnis. Mit dem Abschlussreview wurden genau vier Aufrufe gezählt. Der Test überprüft auch die angezeigte Alternative vor dem Start.

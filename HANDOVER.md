@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta H4 · Paketkandidat 0.9.0-beta.6 bereitstellen
+
+Auf 0f0d927 aufgebaut. Nach dem Push den Paketlauf für alle drei Plattformen prüfen. Die lokale Referenz für Beta 5 dient dem erneuten Windows-Profiltest.
+
 ## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
 
 Auf 9249a93 aufgebaut. Der erweiterte Board-Test sucht die Aufrufnummer innerhalb des neuen Protokolltexts. Windows-Test einschließlich Pause, Wiederaufnahme und Modellwechsel bestanden. H4 prüft den Paketbau.

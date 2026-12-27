@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H4 · Paketkandidat 0.9.0-beta.6 bereitstellen
+
+Paketkandidat für Beta 6. npm run test:beta6 prüft die Abstimmung in der Entwicklungsfassung. Die Downloads bleiben bis zur Paketprüfung bei Beta 5.
+
 ## Beta H3 · Abstimmung im Board auswählen und Empfänger prüfen
 
 Neues Auswahlfeld für die Abstimmung, Vorschau des Ersatzmodells und Aufrufzahlen im Aufgabenboard. Anleitung in BETA6.md. Echte Modellantworten stehen aus.
