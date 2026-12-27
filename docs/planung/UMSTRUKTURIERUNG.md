@@ -1,0 +1,39 @@
+# Umstrukturierung des Repositorys
+
+Ausgangspunkt `a87c844`. Ziel ist eine übersichtliche Ablage ohne Änderung am Verhalten der App. Vorher bekannte Fehler stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+
+## Plan
+
+| Teilphase | Inhalt | Prüfung |
+|---|---|---|
+| S1 | Ausgangsstand messen, offene Punkte und Plan festhalten | Build, Tests, Oberflächentests |
+| S2 | Dokumentation mit `git mv` nach `docs/`, Links anpassen | Build, Tests, Linkprüfung |
+| S3 | Vorschaubild nach `assets/screenshots/` | Build, Tests, Linkprüfung |
+| S4 | Projektübersicht, CLAUDE.md, gemeinsame Regeln und Aufgabenliste | Build, Tests, Linkprüfung |
+| S5 | `.gitignore` ergänzen, Repository auf private Daten prüfen | Build, Tests, Abgleich mit versionierten Dateien |
+| S6 | Gesamtprüfung und Bericht | Build, Tests, Oberflächentests |
+
+## Zielstruktur
+
+```text
+NEXUS/
+├── AGENTS.md  CLAUDE.md  README.md  CHANGELOG.md  SECURITY.md
+├── NEXUS.cmd  package.json  electron-builder.yml  tsconfig.json  index.html
+├── core/  shared/  ui/  skills/  tests/
+├── assets/
+│   └── screenshots/
+└── docs/
+    ├── README.md          Projektübersicht
+    ├── planung/           Zielbild, Entwicklungsplan, Umstrukturierung
+    ├── entwicklung/       Architektur, Protokoll, Übergabe
+    ├── beta/              Anleitungen je Beta
+    ├── reviews/           offene Befunde aus Prüfungen
+    └── ki-agenten/        gemeinsame Aufgabenliste, Starttext
+```
+
+## Bewusst unverändert
+
+- `core/`, `shared/`, `ui/`, `skills/` und `tests/` bleiben im Hauptverzeichnis. TypeScript-Build, Electron-Einstieg, Paketbau und GitHub-Workflow hängen an diesen Pfaden. Ein Umzug brächte keinen Nutzen und würde die offenen Korrekturen R1 bis R7 mit Konflikten belasten.
+- `NEXUS.cmd` wechselt beim Start in den eigenen Ordner und muss neben `package.json` liegen.
+- Dateinamen bleiben gleich, damit bisherige Aufträge und Protokolle verständlich bleiben.
+- Historische Einträge in Protokollen werden inhaltlich nicht umgeschrieben. Nur ihre Links werden angepasst.
