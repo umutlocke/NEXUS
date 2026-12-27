@@ -5,7 +5,13 @@ import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { Proposals } from './proposals'
 import { Git } from './git'
-import { proposeFile, changeFile, file, id as projectId } from '../shared/project'
+import {
+  proposeFile,
+  changeFile,
+  file,
+  gitDiffRequest,
+  id as projectId,
+} from '../shared/project'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -210,6 +216,7 @@ else
     const projects = history.projects
     const git = new Git(projects)
     handle('git-status', projectId, (id) => git.status(id))
+    handle('git-diff', gitDiffRequest, (input) => git.diff(input))
     handle('projects', z.undefined(), () => projects.list())
     handle('pick-project', z.undefined(), () => {
       const choice = dialog.showOpenDialogSync(win, {
