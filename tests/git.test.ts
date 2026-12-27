@@ -12,12 +12,14 @@ import {
   renameSync,
   realpathSync,
   symlinkSync,
+  chmodSync,
 } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { History } from '../core/history'
 import { Git, parseStatus } from '../core/git'
+import { gitCommitRequest, gitStageRequest } from '../shared/project'
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []
@@ -61,6 +63,8 @@ function open() {
 function init() {
   const folder = temp()
   git(folder, 'init', '-q', '-b', 'main')
+  git(folder, 'config', 'user.name', 'Test')
+  git(folder, 'config', 'user.email', 'test@example.invalid')
   return folder
 }
 function snapshot(folder: string) {
@@ -288,7 +292,12 @@ it('trennt Diffs für Index, Arbeitsbaum und neue Dateien', async () => {
   const id = projects.add(folder)[0].id
   const module = new Git(projects)
   const index = await module.diff({ id, path: 'beides.txt', side: 'index' })
-  expect(index).toMatchObject({ path: 'beides.txt', side: 'index', binary: false, truncated: false })
+  expect(index).toMatchObject({
+    path: 'beides.txt',
+    side: 'index',
+    binary: false,
+    truncated: false,
+  })
   expect(index.text).toContain('-alt')
   expect(index.text).toContain('+stufe eins')
   expect(index.text).not.toContain('stufe zwei')
@@ -310,9 +319,9 @@ it('trennt Diffs für Index, Arbeitsbaum und neue Dateien', async () => {
   await expect(module.diff({ id, path: '../aussen.txt', side: 'new' })).rejects.toThrow(
     /nicht mehr geändert/,
   )
-  await expect(module.diff({ id: randomUUID(), path: 'beides.txt', side: 'index' })).rejects.toThrow(
-    /entfernt oder ersetzt/,
-  )
+  await expect(
+    module.diff({ id: randomUUID(), path: 'beides.txt', side: 'index' }),
+  ).rejects.toThrow(/entfernt oder ersetzt/)
 })
 
 it('zeigt Umbenennungen und Konflikte verständlich im Diff', async () => {
@@ -426,8 +435,9 @@ it('begrenzt Binärdateien und große Diffs', async () => {
   writeFileSync(join(folder, 'daten.bin'), Buffer.from([0, 9, 9, 0]))
   writeFileSync(
     join(folder, 'riesig.txt'),
-    Array.from({ length: 30000 }, (_, i) => `Zeile ${i} ------------------------------------`).join('\n') +
+    Array.from({ length: 30000 }, (_, i) => `Zeile ${i} ------------------------------------`).join(
       '\n',
+    ) + '\n',
   )
   const id = projects.add(folder)[0].id
   const module = new Git(projects)
@@ -444,4 +454,275 @@ it('begrenzt Binärdateien und große Diffs', async () => {
   expect(Buffer.byteLength(large.text)).toBeLessThanOrEqual(512 * 1024)
   expect(large.text.endsWith('\n')).toBe(true)
   expect(large.text).toContain('+Zeile 0')
+})
+
+it('vormerkt nur ausgewählte Pfade und vergleicht den Index', async () => {
+  const projects = open()
+  const folder = init()
+  for (const name of ['a.txt', 'b.txt', 'c.txt', 'd.txt'])
+    writeFileSync(join(folder, name), 'alt\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  writeFileSync(join(folder, 'a.txt'), 'a neu\n')
+  writeFileSync(join(folder, 'b.txt'), 'b fremd\n')
+  git(folder, 'add', 'b.txt')
+  rmSync(join(folder, 'c.txt'))
+  writeFileSync(join(folder, 'd.txt'), 'd neu\n')
+  writeFileSync(join(folder, 'neu.txt'), 'neu\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const result = await module.stage({ id, paths: ['a.txt', 'c.txt', 'neu.txt'] })
+  expect(result.index).toEqual({
+    before: ['b.txt'],
+    after: ['a.txt', 'b.txt', 'c.txt', 'neu.txt'],
+    added: ['a.txt', 'c.txt', 'neu.txt'],
+    removed: [],
+    foreign: ['b.txt'],
+    sensitive: [],
+  })
+  expect(result.status.changes).toEqual([
+    { kind: 'changed', path: 'a.txt', index: 'M', worktree: '.' },
+    { kind: 'changed', path: 'b.txt', index: 'M', worktree: '.' },
+    { kind: 'changed', path: 'c.txt', index: 'D', worktree: '.' },
+    { kind: 'changed', path: 'd.txt', index: '.', worktree: 'M' },
+    { kind: 'changed', path: 'neu.txt', index: 'A', worktree: '.' },
+  ])
+  expect(git(folder, 'diff', '--cached', '--name-only').trim().split('\n').sort()).toEqual([
+    'a.txt',
+    'b.txt',
+    'c.txt',
+    'neu.txt',
+  ])
+  expect(git(folder, 'show', ':a.txt')).toBe('a neu\n')
+  expect(readFileSync(join(folder, 'd.txt'), 'utf8')).toBe('d neu\n')
+})
+
+it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'fremd.txt'), 'fremd\n')
+  git(folder, 'add', 'fremd.txt')
+  writeFileSync(join(folder, 'eigen.txt'), 'eigen\n')
+  writeFileSync(join(folder, 'privat.key'), 'geheim\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const staged = await module.stage({ id, paths: ['eigen.txt', 'privat.key'] })
+  expect(staged.index.before).toEqual(['fremd.txt'])
+  expect(staged.index.foreign).toEqual(['fremd.txt'])
+  expect(staged.index.sensitive).toEqual(['privat.key'])
+  const paths = staged.index.after
+  expect(paths).toEqual(['eigen.txt', 'fremd.txt', 'privat.key'])
+  await expect(
+    module.commit({ id, message: 'Test', paths, foreign: false, sensitive: true }),
+  ).rejects.toThrow(/Fremde vorgemerkte Dateien/)
+  await expect(
+    module.commit({ id, message: 'Test', paths, foreign: true, sensitive: false }),
+  ).rejects.toThrow(/Sensible Namen/)
+  await expect(
+    module.commit({ id, message: 'Test', paths: ['eigen.txt'], foreign: true, sensitive: true }),
+  ).rejects.toThrow(/Index hat sich geändert/)
+  expect((await module.status(id)).commit).toBeNull()
+  const done = await module.commit({
+    id,
+    message: 'Gemeinsam',
+    paths,
+    foreign: true,
+    sensitive: true,
+  })
+  expect(done.commit).toMatch(/^[0-9a-f]{40}$/)
+  expect(done.paths).toEqual(['eigen.txt', 'fremd.txt', 'privat.key'])
+  expect(done.status.changes).toEqual([])
+  expect(git(folder, 'log', '-1', '--format=%s').trim()).toBe('Gemeinsam')
+})
+
+it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'basis.txt'), 'basis\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  writeFileSync(join(folder, 'alt.txt'), 'alt\n')
+  writeFileSync(join(folder, 'eigen.txt'), 'eigen\n')
+  git(folder, 'add', 'alt.txt')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const base = git(folder, 'rev-parse', 'HEAD').trim()
+  const staged = await module.stage({ id, paths: ['eigen.txt'] })
+  expect(staged.index.foreign).toEqual(['alt.txt'])
+  // Zweiter Entwickler merkt während der Bestätigung eine weitere Datei vor.
+  writeFileSync(join(folder, 'dazu.txt'), 'dazu\n')
+  git(folder, 'add', 'dazu.txt')
+  const indexChanged = readFileSync(join(folder, '.git', 'index'))
+  await expect(
+    module.commit({
+      id,
+      message: 'Nur eigen',
+      paths: ['eigen.txt', 'alt.txt'],
+      foreign: true,
+      sensitive: false,
+    }),
+  ).rejects.toThrow(/Index hat sich geändert/)
+  expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(base)
+  expect(readFileSync(join(folder, '.git', 'index')).equals(indexChanged)).toBe(true)
+  expect(git(folder, 'diff', '--cached', '--name-only').trim().split('\n').sort()).toEqual([
+    'alt.txt',
+    'dazu.txt',
+    'eigen.txt',
+  ])
+  // Ein Abbruch im Bestätigungsdialog ruft kein Git auf und lässt den Index unverändert.
+  expect(readFileSync(join(folder, '.git', 'index')).equals(indexChanged)).toBe(true)
+  const current = await module.status(id)
+  const all = ['alt.txt', 'dazu.txt', 'eigen.txt']
+  expect(
+    current.changes
+      .filter((change) => change.index !== '.')
+      .map((change) => change.path)
+      .sort(),
+  ).toEqual(all)
+  const done = await module.commit({
+    id,
+    message: 'Alle bestätigt',
+    paths: all,
+    foreign: true,
+    sensitive: false,
+  })
+  expect(done.paths).toEqual(all)
+  expect(done.status.changes).toEqual([])
+  expect(git(folder, 'log', '-2', '--format=%s').trim().split('\n')).toEqual([
+    'Alle bestätigt',
+    'Basis',
+  ])
+})
+
+it('führt keine Hooks beim Vormerken und Committen aus', async () => {
+  const projects = open()
+  const folder = init()
+  const marker = join(temp(), 'hook-lief')
+  const script = '#!/bin/sh\nprintf x >> ' + JSON.stringify(marker.replace(/\\/g, '/')) + '\n'
+  const names = [
+    'pre-commit',
+    'prepare-commit-msg',
+    'commit-msg',
+    'post-commit',
+    'reference-transaction',
+    'post-index-change',
+  ]
+  const install = (dir: string) => {
+    mkdirSync(dir, { recursive: true })
+    for (const name of names) {
+      const file = join(dir, name)
+      writeFileSync(file, script)
+      try {
+        chmodSync(file, 0o755)
+      } catch {}
+    }
+  }
+  install(join(folder, '.git', 'hooks'))
+  writeFileSync(join(folder, 'eins.txt'), 'eins\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const first = await module.stage({ id, paths: ['eins.txt'] })
+  const done = await module.commit({
+    id,
+    message: 'Ohne Hooks',
+    paths: first.index.after,
+    foreign: false,
+    sensitive: false,
+  })
+  expect(done.status.changes).toEqual([])
+  expect(existsSync(marker)).toBe(false)
+  const custom = join(temp(), 'hooks-fremd')
+  install(custom)
+  git(folder, 'config', 'core.hooksPath', custom)
+  writeFileSync(join(folder, 'zwei.txt'), 'zwei\n')
+  const second = await module.stage({ id, paths: ['zwei.txt'] })
+  await module.commit({
+    id,
+    message: 'Weiter ohne Hooks',
+    paths: second.index.after,
+    foreign: false,
+    sensitive: false,
+  })
+  expect(existsSync(marker)).toBe(false)
+  expect(git(folder, 'log', '-1', '--format=%s').trim()).toBe('Weiter ohne Hooks')
+})
+
+it('meldet fehlende Git-Identität beim Commit', async () => {
+  const projects = open()
+  const folder = init()
+  git(folder, 'config', '--unset', 'user.name')
+  git(folder, 'config', '--unset', 'user.email')
+  writeFileSync(join(folder, 'datei.txt'), 'x\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects, {
+    env: { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: nullDevice, HOME: temp() },
+  })
+  const staged = await module.stage({ id, paths: ['datei.txt'] })
+  await expect(
+    module.commit({
+      id,
+      message: 'Test',
+      paths: staged.index.after,
+      foreign: false,
+      sensitive: false,
+    }),
+  ).rejects.toThrow(/Git-Benutzername oder E-Mail fehlt/)
+  expect((await module.status(id)).commit).toBeNull()
+  git(folder, 'config', 'user.name', 'Test')
+  git(folder, 'config', 'user.email', 'test@example.invalid')
+  const done = await module.commit({
+    id,
+    message: 'Test',
+    paths: staged.index.after,
+    foreign: false,
+    sensitive: false,
+  })
+  expect(done.status.commit).toMatch(/^[0-9a-f]{40}$/)
+})
+
+it('weist ungültige Auswahl, leere Commits und falsche Eingaben zurück', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'a.txt'), 'a\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  await expect(module.stage({ id, paths: ['fehlt.txt'] })).rejects.toThrow(/nicht mehr geändert/)
+  await expect(module.stage({ id, paths: ['../aussen.txt'] })).rejects.toThrow(
+    /nicht mehr geändert/,
+  )
+  const staged = await module.stage({ id, paths: ['a.txt'] })
+  expect(staged.index.added).toEqual(['a.txt'])
+  const empty = init()
+  const emptyId = projects.add(empty)[0].id
+  await expect(
+    module.commit({
+      id: emptyId,
+      message: 'Leer',
+      paths: ['x.txt'],
+      foreign: false,
+      sensitive: false,
+    }),
+  ).rejects.toThrow(/Keine vorgemerkten Änderungen/)
+  expect(gitStageRequest.safeParse({ id, paths: ['a.txt', 'a.txt'] }).success).toBe(false)
+  expect(gitStageRequest.safeParse({ id, paths: [] }).success).toBe(false)
+  expect(gitStageRequest.safeParse({ id: 'kein-uuid', paths: ['a.txt'] }).success).toBe(false)
+  expect(
+    gitCommitRequest.safeParse({
+      id,
+      message: '  ',
+      paths: ['a.txt'],
+      foreign: false,
+      sensitive: false,
+    }).success,
+  ).toBe(false)
+  expect(
+    gitCommitRequest.safeParse({
+      id,
+      message: 'ok',
+      paths: ['a.txt'],
+      foreign: false,
+      sensitive: false,
+      extra: 1,
+    }).success,
+  ).toBe(false)
 })
