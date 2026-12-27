@@ -2,23 +2,27 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
-## Download des Vorgängers 0.9.0-beta.4
+## Beta 5 zu zweit prüfen
 
-Beta 5 ist in der Paketprüfung.
+1. Beide öffnen **Skills** und vergleichen Namen, Version und Text von **Codeprüfung**. Einen privaten Testentwurf nur auf Rechner A speichern. Nach Neustart muss er dort sichtbar bleiben und auf Rechner B fehlen.
+2. Unter **Aufgaben → Neue Aufgabe** als Titel „Was ist 17 × 24?“ und als Akzeptanzkriterium „Richtiges Ergebnis“ eintragen. Beschreibung, Unteraufgaben, Verantwortliche und Prüfer leer lassen. **Automatische Modellwahl** einschalten, **Nur lokal** beibehalten, speichern und die Karte öffnen. Die Vorschau muss null Modellaufrufe melden. **Plan starten** muss 408 ergeben, auch nach erneutem Öffnen.
+3. [Weitere Profile und Skills einrichten](BETA5.md). Für die Vorschau zwei aktive Profile mit passender Position und unterschiedlichen Leistungsstufen auswählen. Einfache und komplexe Teilaufgaben vergleichen. Vor jedem echten Start Empfänger und Kontingent prüfen. Ergebnisse getrennt festhalten und nur bereinigte Berichte austauschen.
+
+## Download der internen Beta 0.9.0-beta.5
 
 Die Testliste beginnt pro Version neu. Vor einem Update den vorhandenen Einzelbericht aus der Vorversion über **Bericht ansehen → Bericht speichern** sichern, falls ihr ihn noch vergleichen möchtet.
 
-Mit GitHub anmelden und im [geprüften Lauf für 17fbcd7](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
+Mit GitHub anmelden und im [geprüften Lauf für 6ef7e91](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) unter **Artifacts** das passende ZIP herunterladen. GitHub hält diese drei Archive sieben Tage ab Erstellung vor. Danach lässt sich über [Run workflow](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) ein neuer Lauf für den gewählten Branch starten. Dabei die Versionsnummer erneut prüfen.
 
 | Rechner | ZIP in GitHub Actions | Paketprüfung |
 |---|---|---|
-| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51869514959/job/160363056564) |
-| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51869514959/job/160363056210) |
-| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/51869514959/job/160363056618) |
+| Windows x64 | `NEXUS-win-x64` | [Setup, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226740440) |
+| Mac mit Apple Silicon | `NEXUS-mac-arm64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226740397) |
+| Mac mit Intel-Prozessor | `NEXUS-mac-x64` | [DMG, Neustart, Profilaustausch und Dashboard bestanden](https://github.com/umutlocke/NEXUS/actions/runs/52140080116/job/161226739960) |
 
 ZIP entpacken. Unter Windows die enthaltene EXE starten. Unter macOS die DMG öffnen und NEXUS nach Programme kopieren. Die Pakete sind für interne Tests vorgesehen. Windows ist unsigniert, macOS hat eine Ad-hoc-Signatur ohne Notarisierung. Wenn das System den Start verhindert, Schutzfunktionen eingeschaltet lassen und die Blockade mit System und Version dokumentieren.
 
-Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 3](https://github.com/umutlocke/NEXUS/actions/runs/51866820981) separat dokumentiert.
+Für den Vergleich mit dem Vorgänger ist der [Lauf von Beta 4](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) separat dokumentiert.
 
 ## Dashboard gemeinsam prüfen
 

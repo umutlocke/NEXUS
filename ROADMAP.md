@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
+
+Die automatisierte Paketabnahme von Beta 5 ist abgeschlossen. Offen bleiben die persönliche Prüfung auf beiden Rechnern, echte lokale Inferenz und bei Bedarf separat freigegebene Online-Tests. Die aktuelle Automatik wählt pro Board-Schritt und erlaubt eine Erhöhung im selben Profil. Freie Modellverhandlungen sind nicht Bestandteil dieser Beta.
+
 ## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
 
 G3 ist lokal geprüft. G4 prüft den Umstieg von Beta 4 und die Pakete. Die Regelwahl gilt für Board-Aufgaben. Im Direktchat bleibt die explizite Modellwahl erhalten.

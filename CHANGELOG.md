@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G4 · Geprüfte Pakete und Umstieg für Beta 5 dokumentieren
+
+Interne Beta 5 für drei Plattformen geprüft. BETA.md verlinkt die Pakete und erklärt den Vergleich der Skill-Versionen und lokalen Entwürfe. Persönliche Testberichte und echte Modellläufe stehen aus.
+
 ## Beta G4 · Paketkandidat 0.9.0-beta.5 prüfen
 
 Beta 5 geht in die Paketprüfung. Testen aus dem Repository mit npm run test:beta5. Der bisherige Download bleibt bis zur Abnahme verlinkt.

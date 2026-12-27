@@ -4,15 +4,19 @@ Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](BETA.md)
 
-**0.9.0-beta.5 · Paketprüfung läuft** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
+**0.9.0-beta.5 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
 [Gemeinsame Entwicklung](HANDOVER.md) · [Prüfprotokolle](UMSETZUNG.md) · [Entwicklungsplan](ROADMAP.md) · [Änderungen](CHANGELOG.md)
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
-## Freebuff manuell verwenden (Entwicklungsstand G2a)
+## Neu in Beta 5
 
-1. Im Projektordner `npm.cmd start` unter Windows oder `npm start` unter macOS ausführen. Die Beta-4-Pakete enthalten diese Funktion noch nicht.
+Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automatische Modellwahl** pro Karte einschalten und erlaubte Profile festlegen. **Nur lokal** ist voreingestellt. [Eigene Skills, Ollama, LM Studio und Denkstufen einrichten](BETA5.md).
+
+## Freebuff manuell verwenden
+
+1. NEXUS ab Beta 5 starten.
 2. Unter **Chats** einen Raum öffnen. **Freebuff · Übergabe vorbereiten** wählen und das Ziel eintragen. Bei Bedarf Rolle, Anleitungen und einzelne Nachrichten auswählen. Die Vorschau enthält den vollständigen Text ausgewählter Nachrichten. Vertrauliches vor dem Kopieren entfernen.
 3. **Auftrag kopieren** speichert die bearbeitete Vorschau im lokalen Chat und schreibt sie in die Systemzwischenablage. Beides kann sensible Daten enthalten. Bei einem Kopierfehler den gespeicherten Beitrag selbst kopieren.
 4. Bei separat installierter Freebuff-CLI über **Terminal → Neues Terminal** den Projektordner prüfen, `freebuff` selbst starten, Text einfügen, absenden und die Sitzung begleiten. Die CLI hat eigene Zugriffsrechte. Ohne Installation bleibt der Auftrag lokal verfügbar.
@@ -42,7 +46,7 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 ## Testpakete bauen und prüfen
 
-Für den Vorgänger 0.9.0-beta.4 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/51869514959) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
+Für 0.9.0-beta.5 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52140080116) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
 | System | Befehl nach `npm ci` | Ergebnis unter `release` |
 |---|---|---|

@@ -1,6 +1,13 @@
 # Beta 5 · Gemeinsame Skills und automatische Modellwahl
 
-G2a ist im Entwicklungsstand umgesetzt und unter Windows mit Testdaten geprüft. Die übrigen Teilphasen sind geplant. Die installierbare App ist weiterhin Beta 4.
+## Was in Beta 5 funktioniert
+
+- **G1** Unter **Skills** die Anleitung aufklappen und in einen Auftrag einfügen. Im Board lassen sich bis zu fünf Skills fest wählen. Die automatische Auswahl nutzt Schlüsselwörter. Ein privater Entwurf bleibt im lokalen App-Profil. Zum Teilen [skills/review/SKILL.md](skills/review/SKILL.md) als Vorlage kopieren, Ordner und Kennung passend benennen, die JSON-Kopfzeile samt Version anpassen und darunter die Anleitung schreiben. Änderungen gemeinsam prüfen und über Git teilen. Nach dem Git-Abgleich die Entwicklungsversion neu starten. Installierte Apps erhalten Änderungen erst mit einem neuen Paket.
+- **G2** Einen lokalen Dienst selbst starten und ein Modell bereitstellen. Unter **Verbindungen prüfen** die Erkennung aktualisieren, unter **Agenten verwalten → Profile** Anbieter und Modellkennung wählen. Unterstützt sind lokale Ollama-GGUF-Modelle auf Port 11434 und geladene LM-Studio-Modelle mit kompatibler API auf Port 1234 am eigenen Rechner. Kennungen mit Schrägstrich und frei konfigurierbare Server sind ausgenommen. Keine automatischen Downloads. Lokale Reviews kombinieren Ollama mit LM Studio. Freebuff bleibt manuell.
+- **G3** Unter **Aufgaben** pro Karte **Automatische Modellwahl** einschalten. **Nur lokal** ist voreingestellt. Erlaubte Profile nach Leistung einordnen und bei Bedarf **Denkstufe anpassen** aktivieren. Feste Zuweisungen haben Vorrang. Die lokale Regel berücksichtigt Text, Abhängigkeiten und Prüfschritte. Die Vorschau zeigt die angeforderte Stufe. Ob das konkrete CLI-Modell sie unterstützt, vorher prüfen. Ein begründeter Vorschlag kann höchstens einen weiteren Aufruf desselben Profils pro Schritt auslösen. Eine freie Verhandlung zwischen Modellen oder ein selbstständiger Empfängerwechsel ist nicht umgesetzt.
+- **G4** [Pakete und gemeinsame Prüfung](BETA.md). Die automatisierten Tests ersetzen eure beiden persönlichen Testberichte nicht.
+
+Die folgenden Abschnitte beschreiben das Zielbild und die Prüfkriterien. Der umgesetzte Umfang steht oben und im [Protokoll](UMSETZUNG.md).
 
 ## Ziel für beide Entwickler
 
@@ -27,7 +34,7 @@ Einmal angelegte Skills sollen allen Agenten unabhängig von Anbieter, Modell un
 
 ### G2a · Manuelle Übergabe an Freebuff
 
-Im Entwicklungsstand unter **Chats** einen Raum wählen und **Freebuff · Übergabe vorbereiten** öffnen. NEXUS bereitet den Text vor. Die Bedienung der offiziellen Freebuff-CLI bleibt beim Benutzer. Bis G1 stehen drei feste Anleitungen und ein Freitextfeld bereit. Als Rolle wird nur der Positionsname übernommen.
+Im Entwicklungsstand unter **Chats** einen Raum wählen und **Freebuff · Übergabe vorbereiten** öffnen. NEXUS bereitet den Text vor. Die Bedienung der offiziellen Freebuff-CLI bleibt beim Benutzer. Die Anleitungen stammen aus dem gemeinsamen Skill-Katalog. Als Rolle wird nur der Positionsname übernommen.
 
 1. Im Chat **Übergabe vorbereiten** wählen. NEXUS erstellt einen bearbeitbaren Entwurf aus dem Arbeitsziel, ausgewählten Nachrichten, der gewünschten Rolle und den ausdrücklich ausgewählten Skill-Anleitungen. Der vollständige Verlauf wird nicht automatisch übernommen.
 2. In der Vorschau sensible Angaben entfernen und mit **Auftrag kopieren** genau den sichtbaren Text in die Zwischenablage legen. Abbrechen lässt die Zwischenablage unverändert.
