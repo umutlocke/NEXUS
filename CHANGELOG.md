@@ -1,8 +1,12 @@
 # Änderungen
 
-## Beta J4 · Gezielt vormerken und committen
+## [Workbench · Lokaler Entwicklungsstand](WORKBENCH.md)
 
-Im Reiter Git lassen sich einzelne Änderungen im Arbeitsbaum oder neue Dateien auswählen und mit **Vormerken** in den Index übernehmen. NEXUS vergleicht den Index vorher und nachher, meldet fremd vorgemerkte Dateien und sensible Namen und markiert sie. Eine Commit-Nachricht und **Commit prüfen** zeigen die vollständige Liste; fremde oder sensible Einträge müssen ausdrücklich bestätigt werden. Erst **Commit ausführen** schreibt den Commit; **Abbrechen** lässt alle Vormerkungen unverändert. Hooks, Signaturprogramme und Wartungsjobs laufen nicht.
+Gruppierte Navigation, Leitstand, Auftrag mit Rollenwechsel und Startprüfung, Review-Vergleich, kompakte Aufgabenliste, Verlaufssuche und unteres Terminalpanel. Graphit und Papier als Farbschemata. Isolierte Kernprüfungen bestanden. Electron-Abnahme offen.
+
+## Lokale Arbeitskopie · Arbeitsspeicher
+
+NEXUS lädt Aufgabendetails beim Öffnen einer Karte, liest Zitate gezielt und verarbeitet Graphdaten und CLI-Antworten schrittweise. Zu große Wissensexporte brechen früher ab. Zwölf neue Node-Tests und der bestehende Lasttest bestanden im isolierten Kernbuild. Die vollständige Desktop-Abnahme mit den Projektversionen steht aus. [Messwerte und Prüfablauf](RAM.md)
 
 ## Beta J3 · Repository öffnen und klonen
 

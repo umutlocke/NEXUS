@@ -1,8 +1,12 @@
 # Umsetzungsprotokoll
 
-## J04 · Gezielt vormerken und committen
+## [Workbench · Lokaler Entwicklungsstand](WORKBENCH.md)
 
-core/git.ts ergänzt stage und commit für registrierte Projekte. Vormerken akzeptiert nur einzelne Pfade aus Arbeitsbaum oder neuen Dateien (keine Konflikte), führt git add ohne Shell und mit wörtlichen Pfaden aus und vergleicht den Index vorher und nachher (neu, entfernt, fremd vorgemerkt, sensibel). shared/project.ts hält die strikten Schemas gitStageRequest und gitCommitRequest sowie die gemeinsame Namensprüfung sensitiveName und sensitivePath. Commit verlangt die exakt bestätigte Indexliste; unbestätigte oder nachträglich vorgemerkte Dateien führen zur Ablehnung ohne Indexänderung. Fremde Vormerkungen und sensible Namen benötigen eine eigene Bestätigung. Hooks sind deaktiviert (core.hooksPath auf Nullgerät), ebenso Signatur und Wartung; Name und E-Mail kommen aus der Git-Konfiguration des Benutzers. Die Kanäle git-stage und git-commit sind während Klon oder Agentenauftrag gesperrt. Der Reiter Git zeigt Auswahlkästchen, Vormerken, Indexvergleich und Marken; das Commitformular bestätigt die Dateiliste in zwei Schritten, Abbrechen verändert den Index nicht. Build und 202 Tests in 29 Dateien bestanden, davon 6 neue in tests/git.test.ts. tests/project-ui.mjs wurde erweitert und lief lokal unter Xvfb (virtuelles Display) durch. Keine Modell- oder Live-Aufrufe. Nächster Schritt: J05.
+Die React-Oberfläche nutzt die bestehenden Schnittstellen der RAM-Version. Zwölf RAM-Tests und der Lasttest bestanden isoliert. Fünf Ansichten mit Testdaten in zwei Farbschemata gerendert. Vollständiger Build, Vitest und Desktop-Tests mit den Projektabhängigkeiten stehen aus.
+
+## Arbeitsspeicher · Lokaler Stand nach J03
+
+Die neuen Lesekanäle task-cards und read-task trennen Liste und Detailansicht. Die Startprüfung liest nur unterbrochene Aufgaben vollständig. SQLite-Iteratoren reduzieren Zwischenlisten, die CLI liest JSONL fortlaufend und Wissensexporte prüfen das Bytebudget vor jedem weiteren Abruf. Keine Änderung des Datenbankschemas. Der isolierte Kernbuild, tests/load.mjs und zwölf Prüfungen in tests/ram-checks.mjs bestanden. Der Grenztest verteilte die Nutzlast nach einem ersten Versuch über der Eintragsgrenze auf gültige Einträge. [RAM.md](RAM.md) enthält Messwerte, Werkzeugversionen und Einschränkungen. Nächster Schritt ist der vollständige Build mit Vitest und Desktop-Tests unter Node 26.
 
 ## J03 · Repository öffnen und klonen
 

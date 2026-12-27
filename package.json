@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:beta": "npm run build && node tests/beta-run.mjs && node tests/beta-ui.mjs",
     "test:desktop": "npm run build && node tests/memory-ui.mjs && node tests/board-ui.mjs && node tests/chat-ui.mjs && node tests/graph-ui.mjs && node tests/smoke.mjs",
+    "test:ram": "npm run build && node --test tests/ram-checks.mjs && node tests/ram.mjs",
     "test:load": "npm run build && node tests/load.mjs",
     "start": "npm run build && electron .",
     "smoke": "npm run build && node tests/smoke.mjs"

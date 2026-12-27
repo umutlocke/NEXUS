@@ -1,9 +1,5 @@
 # Architekturentscheidungen
 
-## Beta J04 · Gezielt vormerken und committen
-
-core/git.ts erweitert Git um stage und commit. stage vergleicht den Index vor und nach git add, merkt sich die in dieser Sitzung vorgemerkten Pfade je Projekt und liefert GitIndexDiff (before, after, added, removed, foreign, sensitive) zurück. commit prüft die bestätigte Liste gegen den frischen Index, liest die Git-Identität nur lesend und führt commit mit abgeschalteten Hooks aus. shared/project.ts beschreibt GitStageResult, GitCommitResult, gitStageRequest und gitCommitRequest und enthält die gemeinsame sensible Namensprüfung sensitiveName und sensitivePath, die auch core/projects.ts nutzt. core/preload.ts und core/main.ts verbinden git-stage und git-commit; ui/workspace.tsx zeigt Auswahlkästchen, Indexvergleich, Marken und das zweistufige Commitformular.
-
 ## Beta J3 · Repository öffnen und klonen
 
 core/clone.ts (Klasse Clones) kapselt Quellenprüfung, Zielprüfung und den Git-Aufruf zum Klonen. shared/project.ts beschreibt cloneRepo und erweitert ProjectApi um cloneRepo, cancelClone und pickCloneTarget; core/preload.ts und core/main.ts verbinden die Kanäle clone-repo, cancel-clone und pick-clone-target. Nach erfolgreichem Klon meldet Clones den Zielordner über Projects.add als Projekt an, sodass Identitätsprüfung und Schreibschutz greifen. core/main.ts bricht einen laufenden Klon beim Schließen des Fensters ab. ui/workspace.tsx zeigt im Projektfenster das Klonformular; die Git-Leselogik in core/git.ts bleibt unverändert.

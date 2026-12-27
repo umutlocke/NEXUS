@@ -1,8 +1,12 @@
 # NEXUS
 
+## [Workbench · Lokaler Entwicklungsstand](WORKBENCH.md)
+
+Diese lokale Arbeitskopie enthält die RAM-Optimierungen und die neue Oberfläche. Sie ist noch kein abgenommenes Desktop-Paket.
+
 Multi-Agent Operating Workspace
 
-[Gemeinsame Beta und Prüfschritte](BETA.md)
+[Gemeinsame Beta und Prüfschritte](BETA.md) · [RAM-Messung und Optimierungen](RAM.md)
 
 **0.9.0-beta.7 · Interne Beta für Windows und macOS** · Für eine frische Kopie von GitHub Node.js 26 und Git installieren. Im Projektordner `npm ci` ausführen und danach `npm start`. Unter Windows bei gesperrten Skripten jeweils `npm.cmd` verwenden. Im vorbereiteten Ordner startet [NEXUS.cmd](NEXUS.cmd) die zuletzt gebaute Fassung.
 
@@ -12,7 +16,7 @@ Multi-Agent Operating Workspace
 
 ## Neu in Beta 8
 
-Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen; beide brauchen vor dem Commit eine eigene Bestätigung. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Nur lesend, ohne Schreibbefehle. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
 
