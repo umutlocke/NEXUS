@@ -225,6 +225,92 @@
   gap: 4px;
   font-size: 12px;
 }
+.workspace .git .stageBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workspace .git .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.workspace .git .row button {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.workspace .git input[type='checkbox'],
+.workspace .commit input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  accent-color: var(--accent);
+}
+.workspace .flag {
+  flex: none;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--warn);
+}
+.workspace .stageInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.workspace .warnText {
+  color: var(--warn);
+}
+.workspace .commit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.workspace .commit label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.workspace .commit label.check {
+  flex-direction: row;
+  align-items: center;
+  color: var(--ink);
+}
+.workspace .commit textarea {
+  flex: none;
+  min-height: 52px;
+  font: inherit;
+  padding: 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  resize: vertical;
+}
+.workspace .commit ul {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 12px;
+}
+.workspace .confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .workspace .clone {
   display: flex;
   flex-direction: column;

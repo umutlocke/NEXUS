@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { rightKeys, rules, type Permission, type Right, type Snapshot } from '../shared/api'
 import { labels, local } from '../shared/models'
+import { sensitivePath } from '../shared/project'
 import type {
   Project,
   Entry,
@@ -20,6 +21,7 @@ import type {
   GitChange,
   GitDiff,
   GitDiffSide,
+  GitIndexDiff,
   GitStatus,
   ProjectRight,
 } from '../shared/project'
@@ -99,6 +101,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [cloneSource, setCloneSource] = useState('')
   const [cloneTarget, setCloneTarget] = useState('')
   const [cloning, setCloning] = useState(false)
+  const [chosen, setChosen] = useState<string[]>([])
+  const [indexInfo, setIndexInfo] = useState<GitIndexDiff>()
+  const [ownStaged, setOwnStaged] = useState<string[]>([])
+  const [commitMessage, setCommitMessage] = useState('')
+  const [commitOpen, setCommitOpen] = useState(false)
+  const [ackForeign, setAckForeign] = useState(false)
+  const [ackSensitive, setAckSensitive] = useState(false)
+  const [lastCommit, setLastCommit] = useState<{ commit: string; paths: string[] }>()
   const [status, setStatus] = useState<GitStatus>()
   const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
@@ -165,7 +175,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   function switchTab(next: 'files' | 'git' | 'rights') {
     if (next === tab) return
     setTab(next)
-    if (next === 'git' && id) void run(() => refreshGit(id, undefined))
+    if (next === 'git' && id) {
+      setChosen([])
+      setIndexInfo(undefined)
+      setCommitOpen(false)
+      setAckForeign(false)
+      setAckSensitive(false)
+      void run(() => refreshGit(id, undefined))
+    }
     if (next === 'rights' && id) void run(async () => setOverrides(await api.projectRights()))
   }
   async function setRight(role: string, action: Right, value: string) {
@@ -186,6 +203,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     rename('')
     setStatus(undefined)
     setDiff(undefined)
+    setChosen([])
+    setIndexInfo(undefined)
+    setOwnStaged([])
+    setCommitMessage('')
+    setCommitOpen(false)
+    setAckForeign(false)
+    setAckSensitive(false)
+    setLastCommit(undefined)
     await browse('', key)
     if (tab === 'git' && key) await refreshGit(key, undefined)
     if (tab === 'rights' && key) setOverrides(await api.projectRights())
@@ -232,6 +257,87 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
       text: undo ? undefined : draft,
     })
     open(path, s)
+  }
+  const staged = status
+    ? Array.from(
+        new Set(
+          status.changes
+            .filter(
+              (change) =>
+                (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.',
+            )
+            .map((change) => change.path),
+        ),
+      ).sort()
+    : []
+  const unmerged = !!status?.changes.some((change) => change.kind === 'unmerged')
+  const foreignStaged = staged.filter((item) => !ownStaged.includes(item))
+  const sensitiveStaged = staged.filter(sensitivePath)
+  const toggleChoice = (item: string) =>
+    setChosen((list) =>
+      list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item],
+    )
+  async function stageSelected() {
+    if (!chosen.length || busy) return
+    const picked = chosen
+    const result = await api.gitStage({ id, paths: picked })
+    setStatus(result.status)
+    setIndexInfo(result.index)
+    setOwnStaged((list) => {
+      const own = new Set([...list, ...picked])
+      return [...own].filter((item) => result.index.after.includes(item))
+    })
+    setChosen([])
+    setDiff(undefined)
+    setCommitOpen(false)
+    setAckForeign(false)
+    setAckSensitive(false)
+    setLastCommit(undefined)
+  }
+  function prepareCommit() {
+    if (busy || !staged.length || !commitMessage.trim() || unmerged) return
+    warn('')
+    setCommitOpen(true)
+    setAckForeign(false)
+    setAckSensitive(false)
+  }
+  async function commitStaged() {
+    if (busy || !commitOpen || unmerged) return
+    if (foreignStaged.length && !ackForeign) return
+    if (sensitiveStaged.length && !ackSensitive) return
+    wait(true)
+    warn('')
+    try {
+      const result = await api.gitCommit({
+        id,
+        message: commitMessage,
+        paths: staged,
+        foreign: ackForeign,
+        sensitive: ackSensitive,
+      })
+      setStatus(result.status)
+      setCommitOpen(false)
+      setCommitMessage('')
+      setChosen([])
+      setOwnStaged([])
+      setIndexInfo(undefined)
+      setAckForeign(false)
+      setAckSensitive(false)
+      setLastCommit({ commit: result.commit, paths: result.paths })
+      setDiff(undefined)
+    } catch (e) {
+      const message = (e as Error).message
+      warn(message)
+      if (/Index hat sich geändert/.test(message)) {
+        setCommitOpen(false)
+        try {
+          setStatus(await api.gitStatus(id))
+          setDiff(undefined)
+        } catch {}
+      }
+    } finally {
+      wait(false)
+    }
   }
   async function startClone() {
     if (cloning || busy || !cloneSource.trim() || !cloneTarget) return
@@ -508,11 +614,57 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       title="Git-Status aktualisieren"
                       aria-label="Git-Status aktualisieren"
                       disabled={busy}
-                      onClick={() => void run(() => refreshGit(id, diff))}
+                      onClick={() => {
+                        setChosen([])
+                        setIndexInfo(undefined)
+                        setCommitOpen(false)
+                        setAckForeign(false)
+                        setAckSensitive(false)
+                        void run(() => refreshGit(id, diff))
+                      }}
                     >
                       <RefreshCw />
                     </button>
                   </div>
+                  <div className="stageBar">
+                    <button
+                      disabled={busy || !chosen.length}
+                      onClick={() => void run(stageSelected)}
+                    >
+                      Vormerken
+                    </button>
+                    <small>{chosen.length} ausgewählt</small>
+                  </div>
+                  {indexInfo && (
+                    <div className="stageInfo" role="status">
+                      <small>
+                        Index verglichen: vorher {indexInfo.before.length} · nachher{' '}
+                        {indexInfo.after.length}
+                      </small>
+                      {!!indexInfo.added.length && (
+                        <small>Neu vorgemerkt: {indexInfo.added.join(', ')}</small>
+                      )}
+                      {!!indexInfo.removed.length && (
+                        <small>Aus Index entfernt: {indexInfo.removed.join(', ')}</small>
+                      )}
+                      {!!indexInfo.foreign.length && (
+                        <small className="warnText">
+                          Fremd vorgemerkt: {indexInfo.foreign.join(', ')}
+                        </small>
+                      )}
+                      {!!indexInfo.sensitive.length && (
+                        <small className="warnText">
+                          Sensible Namen: {indexInfo.sensitive.join(', ')}
+                        </small>
+                      )}
+                    </div>
+                  )}
+                  {lastCommit && (
+                    <small role="status">
+                      Commit {lastCommit.commit.slice(0, 7)} · {lastCommit.paths.length}{' '}
+                      {lastCommit.paths.length === 1 ? 'Datei' : 'Dateien'}
+                    </small>
+                  )}
                   <div className="scroll">
                     {!status && <small>Git-Status wird geladen …</small>}
                     {status && !status.changes.length && (
@@ -528,34 +680,148 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                           </small>
                           {group.items.map((change) => {
                             const label = changeTitle(change)
+                            const selectable =
+                              group.side !== 'index' &&
+                              change.kind !== 'unmerged' &&
+                              change.worktree !== '.'
                             return (
-                              <button
-                                key={group.title + ':' + change.path}
-                                title={label}
-                                aria-label={group.title + ': ' + label}
-                                className={
-                                  diff?.side === group.side && diff.change.path === change.path
-                                    ? 'selected'
-                                    : ''
-                                }
-                                disabled={busy}
-                                onClick={() => void run(() => openDiff(change, group.side))}
-                              >
-                                <i className="badge" title={group.title}>
-                                  {change.kind === 'untracked'
-                                    ? '?'
-                                    : group.side === 'index'
-                                      ? change.index
-                                      : group.side === 'worktree' && change.kind === 'unmerged'
-                                        ? change.index + change.worktree
-                                        : change.worktree}
-                                </i>
-                                <span>{label}</span>
-                              </button>
+                              <div className="row" key={group.title + ':' + change.path}>
+                                {selectable && (
+                                  <input
+                                    type="checkbox"
+                                    aria-label={'Vormerken: ' + change.path}
+                                    checked={chosen.includes(change.path)}
+                                    disabled={busy}
+                                    onChange={() => toggleChoice(change.path)}
+                                  />
+                                )}
+                                <button
+                                  title={label}
+                                  aria-label={group.title + ': ' + label}
+                                  className={
+                                    diff?.side === group.side && diff.change.path === change.path
+                                      ? 'selected'
+                                      : ''
+                                  }
+                                  disabled={busy}
+                                  onClick={() => void run(() => openDiff(change, group.side))}
+                                >
+                                  <i className="badge" title={group.title}>
+                                    {change.kind === 'untracked'
+                                      ? '?'
+                                      : group.side === 'index'
+                                        ? change.index
+                                        : group.side === 'worktree' && change.kind === 'unmerged'
+                                          ? change.index + change.worktree
+                                          : change.worktree}
+                                  </i>
+                                  <span>{label}</span>
+                                  {group.side === 'index' && !ownStaged.includes(change.path) && (
+                                    <em className="flag">fremd</em>
+                                  )}
+                                  {sensitivePath(change.path) && <em className="flag">sensibel</em>}
+                                </button>
+                              </div>
                             )
                           })}
                         </section>
                       ))}
+                  </div>
+                  <div className="commit">
+                    <label>
+                      Commit-Nachricht
+                      <textarea
+                        aria-label="Commit-Nachricht"
+                        rows={2}
+                        maxLength={4000}
+                        value={commitMessage}
+                        disabled={busy}
+                        placeholder="Was ändert dieser Commit?"
+                        onChange={(e) => {
+                          setCommitMessage(e.target.value)
+                          setCommitOpen(false)
+                        }}
+                      />
+                    </label>
+                    <small>
+                      {staged.length} vorgemerkt
+                      {foreignStaged.length
+                        ? ' · fremd vorgemerkt: ' + foreignStaged.join(', ')
+                        : ''}
+                      {sensitiveStaged.length
+                        ? ' · sensible Namen: ' + sensitiveStaged.join(', ')
+                        : ''}
+                    </small>
+                    {unmerged && (
+                      <small className="warnText">Ungelöste Konflikte zuerst lösen.</small>
+                    )}
+                    {!commitOpen ? (
+                      <button
+                        disabled={busy || unmerged || !staged.length || !commitMessage.trim()}
+                        onClick={prepareCommit}
+                      >
+                        Commit prüfen
+                      </button>
+                    ) : (
+                      <div className="confirm" role="group" aria-label="Commit bestätigen">
+                        <small>Vorgemerkte Dateien im Commit:</small>
+                        <ul>
+                          {staged.map((item) => (
+                            <li key={item}>
+                              {item}
+                              {!ownStaged.includes(item) && ' · fremd vorgemerkt'}
+                              {sensitivePath(item) && ' · sensibler Name'}
+                            </li>
+                          ))}
+                        </ul>
+                        {!!foreignStaged.length && (
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={ackForeign}
+                              disabled={busy}
+                              onChange={(e) => setAckForeign(e.target.checked)}
+                            />
+                            Fremd vorgemerkte Dateien mit committen
+                          </label>
+                        )}
+                        {!!sensitiveStaged.length && (
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={ackSensitive}
+                              disabled={busy}
+                              onChange={(e) => setAckSensitive(e.target.checked)}
+                            />
+                            Sensible Namen mit committen
+                          </label>
+                        )}
+                        <div className="bar">
+                          <button
+                            className="primary"
+                            disabled={
+                              busy ||
+                              (!!foreignStaged.length && !ackForeign) ||
+                              (!!sensitiveStaged.length && !ackSensitive)
+                            }
+                            onClick={() => void commitStaged()}
+                          >
+                            Commit ausführen
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => {
+                              setCommitOpen(false)
+                              setAckForeign(false)
+                              setAckSensitive(false)
+                              warn('')
+                            }}
+                          >
+                            Abbrechen
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
