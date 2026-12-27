@@ -1,5 +1,9 @@
 # Änderungen
 
+## Übergabe · 63 offene Punkte mit Umsetzung und Abnahmekriterien dokumentieren
+
+Arbeitsliste für einzelne, manuell betreute Sitzungen mit Freebuff und kurzer Starttext ergänzt. Keine Änderung an der Anwendung.
+
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
 Interne Beta 7 für Windows und macOS verlinkt. Die gemeinsame Checkliste enthält nun einen Projekttest ohne Kontingent. Details in BETA7.md. Externe Modellaufrufe und persönliche Abnahme stehen aus.

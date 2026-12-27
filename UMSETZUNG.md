@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Übergabe · 63 offene Punkte mit Umsetzung und Abnahmekriterien dokumentieren
+
+Nach 3827584 die Spezifikation und die dokumentierten Grenzen der Beta mit dem Projektstand abgeglichen. 63 eindeutige Kennungen und die Spalten der Arbeitsliste geprüft. Nur Dokumentation ergänzt. Der erste vorgeschlagene Auftrag J01 ist noch offen.
+
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
 167 lokale Tests in 26 Dateien bestanden. Windows mit separatem Profil von Beta 6 auf 7 aktualisiert und neu gestartet. Paketprüfung auf Windows x64, macOS arm64 und Intel x64 einschließlich Projektexplorer, Vorschau, Konflikt und Rücknahme bestanden. Dialoge im automatischen Projektlauf simuliert. Kein Modellkontingent verbraucht. Echte Freigabedialoge und Live-Vorschläge persönlich prüfen.

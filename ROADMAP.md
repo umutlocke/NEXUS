@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Übergabe nach Beta 7
+
+[Arbeitsliste mit Prioritäten und Abnahme](FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. Empfohlener Beginn ist J01 mit dem lokalen Git-Status.
+
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
 Die automatisierte Abnahme von Beta 7 ist abgeschlossen. Lokale Ordner sind über das gemeinsame App-Profil zugänglich. Vor einem Ausbau der Zusammenarbeit mit Git sind die persönlichen Tests auf beiden Rechnern sinnvoll. Echte Agentenvorschläge bleiben separat zu prüfen.

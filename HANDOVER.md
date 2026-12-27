@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Arbeitsliste nach Beta 7
+
+Ausgangsstand 3827584. [FREEBUFF.md](FREEBUFF.md) ordnet die bekannten offenen Punkte aus Spezifikation, Code und Abnahmeprotokollen. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Die Reihenfolge ist ein Vorschlag. Das Repository bleibt die gemeinsame Quelle. Freebuff wird von Hand gestartet und begleitet. Noch keine Implementierung von Beta 8.
+
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
 Auf f5aef6b aufgebaut. I1 04982b9, I2a 8db897e, I2b 8489163, I3a dab5cf8, I3b 4832458, I3c 853c314. Alle Pakete stammen aus 9a802fb. Danach änderten sich ausschließlich Tests und Dokumentation. Der erste Intel-Job 161242668087 bekam keinen Runner und wurde von GitHub abgebrochen. Der gezielte zweite Versuch 161249953813 lief mit unverändertem Code. Nach einem 404 der Integration bestätigte die GitHub-API die Jobs und drei Archive in Lauf 52145068403. Nächster Schritt ist der Vergleich beider persönlichen Berichte.
