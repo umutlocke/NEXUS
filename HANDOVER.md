@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
+
+Auf 853c314 aufgebaut. GitHub prüft den Explorer an allen drei Paketen mit temporären Projektdateien. Windows-Umstieg lokal aus der separaten Beta-6-Referenz prüfen. Bis dahin bleibt der bisherige Download verlinkt.
+
 ## Beta I3c · Dateianlage und Neustart separat absichern
 
 Auf 4832458 aufgebaut. Vor dem Paketbau wurde die IPC-Anlage unabhängig vom Formular geprüft. Persistenztest startet die Datenbank zweimal. Nächster Schritt I4.

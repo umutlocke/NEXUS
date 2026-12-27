@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
+
+Der Paketworkflow führt zusätzlich tests/project-ui.mjs mit dem konkreten Programm aus. Die native Auswahl und Einwilligung werden im Test simuliert. Der Umstieg akzeptiert jetzt Beta 6. YAML geprüft. Paket- und Upgrade-Ergebnisse folgen.
+
 ## Beta I3c · Dateianlage und Neustart separat absichern
 
 Bei der Durchsicht fiel auf, dass ein führender Schrägstrich beim Zerlegen eines Eingabepfads eine leere Elternangabe erzeugte. Nun prüft der Hauptprozess sämtliche Segmente vor der Anlage. Test bestätigt, dass keine Datei im Projekt entsteht. Der Neustarttest prüft Lesbarkeit und erloschene Schreibfreigabe.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I4 · Paketkandidat 0.9.0-beta.7 mit Projekttest bauen
+
+Beta 7 geht in die Paketprüfung. Entwicklungstest mit npm run test:projects einschließlich eines simulierten Agentenvorschlags.
+
 ## Beta I3c · Dateianlage und Neustart separat absichern
 
 Ungültige Eingaben werden bereits vor dem Anlegen abgewiesen. Ordnerverweise und Schreibschutz beim Neustart sind separat getestet.

@@ -13,6 +13,7 @@ if (
     '0.9.0-beta.3',
     '0.9.0-beta.4',
     '0.9.0-beta.5',
+    '0.9.0-beta.6',
   ].includes(previous)
 )
   throw Error('Ausgangsversion nicht unterstützt.')
