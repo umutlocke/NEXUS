@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
+
+Der Windows-Oberflächentest prüft Lesemodus, Entsperren, Sperren, CRLF, Vorschau, Speicherung, Rücknahme, externe Änderung, Neuanlage und Vergessen. Vergleich zeigt den zusammenhängenden Bereich von der ersten bis zur letzten abweichenden Zeile. Schutz beim Schließen ergänzt. Kein automatisches Speichern.
+
 ## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
 
 Der Hauptprozess vergleicht den Inhaltsstand vor der Ersetzung erneut. Ein temporärer Nachbar wird umbenannt. Die letzte Originalfassung bleibt nur im Hauptspeicher. Tests prüfen doppelte Anlage, verweigerte Rechte, konkurrierende Entwürfe und externe Änderungen.

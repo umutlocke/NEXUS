@@ -72,6 +72,18 @@ else
       win.restore()
       win.focus()
     })
+    win.webContents.on('will-prevent-unload', (event) => {
+      if (
+        dialog.showMessageBoxSync(win, {
+          message: 'Ungespeicherten Dateientwurf verwerfen?',
+          buttons: ['Zurück', 'Verwerfen'],
+          defaultId: 0,
+          cancelId: 0,
+        }) === 1
+      )
+        event.preventDefault()
+      else quitting = false
+    })
     let quitting = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')

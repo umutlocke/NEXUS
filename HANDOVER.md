@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
+
+Auf 8db897e aufgebaut. In der Seitenleiste Projekte öffnen. tests/project-ui.mjs verwendet einen temporären Ordner und simuliert nur die nativen Dialogantworten. Windows-Test bestanden. Als Nächstes Vorschläge mit einem ausgewählten Profil.
+
 ## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
 
 Auf 04982b9 aufgebaut. Schreibfreigabe über einen nativen Dialog pro Projekt und Sitzung. Fünf Dateitests außerhalb der Windows-Sandbox bestanden. Die Bedienoberfläche folgt in I2b.

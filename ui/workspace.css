@@ -1,0 +1,129 @@
+.workspace {
+  width: min(1420px, 96vw);
+  height: 92vh;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--side);
+  color: var(--ink);
+}
+.workspace[open],
+.workspace .editor,
+.workspace .tree,
+.workspace .blank {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+.workspace::backdrop {
+  background: #0009;
+}
+.workspace .blank {
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  flex: 1;
+}
+.workspace h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.workspace select,
+.workspace input {
+  flex: 1;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  color: inherit;
+}
+.workspace .workGrid {
+  display: grid;
+  grid-template-columns: clamp(210px, 23vw, 324px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 14px;
+}
+.workspace .tree,
+.workspace .editor {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px;
+}
+.workspace .tree form {
+  display: flex;
+}
+.workspace .tree .scroll button {
+  justify-content: flex-start;
+  width: 100%;
+}
+.workspace b,
+.workspace .tree span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  text-align: left;
+}
+.workspace .tree svg,
+.workspace > .bar > svg {
+  color: var(--accent);
+}
+.workspace .selected {
+  background: var(--wash);
+  color: var(--accent);
+}
+.workspace textarea,
+.workspace pre {
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  tab-size: 2;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.workspace textarea {
+  resize: none;
+  flex: 1;
+  background: var(--panel);
+  border-radius: 6px;
+  outline-color: var(--accent);
+}
+.workspace small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.workspace [role='alert'] {
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+.workspace .changes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+  flex: 1;
+  gap: 10px;
+}
+.workspace .changes > div {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.workspace strong {
+  padding: 10px;
+}
+.workspace mark {
+  background: #ed546338;
+  color: inherit;
+}
+.workspace .changes > div + div mark {
+  background: #32c68c38;
+}

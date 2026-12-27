@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Plus,
+  FolderOpen,
   LayoutDashboard,
   ClipboardCheck,
   RefreshCw,
@@ -39,6 +40,7 @@ import { contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
+import { Workspace } from './workspace'
 import { Skills } from './skills'
 import { Board } from './board'
 import { Dashboard } from './dashboard'
@@ -118,6 +120,7 @@ function App() {
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
   const [managing, manage] = useState(false)
+  const [workspace, setWorkspace] = useState(false)
   const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
@@ -337,6 +340,7 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
+      {workspace && <Workspace close={() => setWorkspace(false)} />}
       {skillOpen && (
         <Skills
           data={data}
@@ -389,6 +393,10 @@ function App() {
               {label}
             </button>
           ))}
+          <button onClick={() => setWorkspace(true)}>
+            <FolderOpen />
+            Projekte
+          </button>
           <button onClick={() => openSkills(true)}>
             <BookOpen />
             Skills

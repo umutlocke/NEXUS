@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I2b · Explorer, Texteditor und Änderungsvergleich bedienen
+
+Projektwechsel, Ordnernavigation, neue Dateien und Texteditor mit Vergleich unter Projekte. Bei Konflikten bleibt der Entwurf im Editor. Rücknahme für die letzte Ersetzung der Sitzung.
+
 ## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
 
 Dateien exklusiv anlegen, Änderungen bei abweichendem Stand zurückweisen und die letzte Ersetzung zurücknehmen. Kein Löschen von Projektdateien.
