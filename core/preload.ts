@@ -1,6 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  projects: () => ipcRenderer.invoke('projects'),
+  pickProject: () => ipcRenderer.invoke('pick-project'),
+  forgetProject: (id) => ipcRenderer.invoke('forget-project', id),
+  entries: (ref) => ipcRenderer.invoke('entries', ref),
+  source: (ref) => ipcRenderer.invoke('source', ref),
   importNotes: (text) => ipcRenderer.invoke('import-notes', text),
   exportNotes: (refs) => ipcRenderer.invoke('export-notes', refs),
   notes: (input) => ipcRenderer.invoke('notes', input),

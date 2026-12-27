@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
+import { Projects } from './projects'
 import { Roster } from './roster'
 import { MessageBus } from './bus'
 import { Tasks } from './tasks'
@@ -11,6 +12,7 @@ import { dashboard } from './dashboard'
 import { Memory } from './memory'
 export class History {
   private db: DatabaseSync
+  readonly projects: Projects
   readonly team: Roster
   readonly bus: MessageBus
   readonly tasks: Tasks
@@ -38,6 +40,7 @@ export class History {
       UPDATE runs SET state='stopped', error='Beim letzten Beenden unterbrochen.'
         WHERE state='running';
     `)
+    this.projects = new Projects(this.db)
     this.team = new Roster(this.db)
     this.memory = new Memory(this.db, this.team)
     this.bus = new MessageBus(this.db)

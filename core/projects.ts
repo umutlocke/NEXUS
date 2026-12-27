@@ -1,0 +1,129 @@
+import type { DatabaseSync } from 'node:sqlite'
+import { randomUUID, createHash } from 'node:crypto'
+import {
+  lstatSync,
+  realpathSync,
+  openSync,
+  closeSync,
+  readSync,
+  fstatSync,
+  opendirSync,
+} from 'node:fs'
+import { join, parse, resolve } from 'node:path'
+import type { Project, Entry, Ref, Source } from '../shared/project'
+
+const limit = 256 * 1024
+const valid = (part: string) =>
+  part.length > 0 &&
+  part.length <= 255 &&
+  !/^[.]|[. ]$|[\\/:*?"<>|\x00-\x1f]|[\u202a-\u202e\u2066-\u2069]/u.test(part) &&
+  !/^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db)$/i.test(
+    part,
+  )
+export class Projects {
+  constructor(private db: DatabaseSync) {
+    db.exec(
+      'CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,root TEXT UNIQUE NOT NULL,identity TEXT NOT NULL)',
+    )
+  }
+  private grants = new Set<string>()
+  list(): Project[] {
+    return this.db
+      .prepare('SELECT id,root FROM projects ORDER BY rowid DESC')
+      .all()
+      .map((row) => ({
+        id: String(row.id),
+        root: String(row.root),
+        writable: this.grants.has(String(row.id)),
+      }))
+  }
+  private identity(root: string) {
+    const s = lstatSync(root, { bigint: true })
+    if (!s.isDirectory() || s.isSymbolicLink() || realpathSync.native(root) !== root)
+      throw Error('Projektordner erneut auswählen.')
+    return s.dev + '-' + s.ino
+  }
+  add(input: string) {
+    if (lstatSync(input).isSymbolicLink()) throw Error('Bitte den Originalordner auswählen.')
+    const root = realpathSync.native(resolve(input))
+    if (parse(root).root === root || root.startsWith('\\\\'))
+      throw Error('Lokalen Projektunterordner wählen.')
+    const identity = this.identity(root)
+    this.db
+      .prepare('INSERT OR IGNORE INTO projects(id,root,identity) VALUES(?,?,?)')
+      .run(randomUUID(), root, identity)
+    const list = this.list()
+    const selected = list.find((p) => p.root === root)!
+    this.resolve({ id: selected.id, path: '' })
+    return [selected, ...list.filter((p) => p.id !== selected.id)]
+  }
+  forget(id: string) {
+    this.grants.delete(id)
+    this.db.prepare('DELETE FROM projects WHERE id=?').run(id)
+    return this.list()
+  }
+  private resolve({ id, path }: Ref) {
+    const row = this.db.prepare('SELECT * FROM projects WHERE id=?').get(id)
+    if (!row || this.identity(String(row.root)) !== row.identity)
+      throw Error('Projekt entfernt oder ersetzt. Eintrag vergessen und neu öffnen.')
+    let target = String(row.root)
+    for (const part of path === '' ? [] : path.split('/')) {
+      if (!valid(part)) throw Error('Pfad nicht zugelassen.')
+      target = join(target, part)
+      const s = lstatSync(target)
+      if (
+        s.isSymbolicLink() ||
+        (!s.isDirectory() && (!s.isFile() || s.nlink !== 1)) ||
+        realpathSync.native(target) !== target
+      )
+        throw Error('Verknüpfungen und Sonderdateien gesperrt.')
+    }
+    return target
+  }
+  entries(ref: Ref) {
+    const dir = opendirSync(this.resolve(ref))
+    const rows: Entry[] = []
+    try {
+      for (let item; (item = dir.readSync());) {
+        if (!valid(item.name) || (!item.isDirectory() && !item.isFile())) continue
+        if (rows.length === 2000) throw Error('Mehr als 2000 Einträge. Kleineren Ordner öffnen.')
+        rows.push({ name: item.name, folder: item.isDirectory() })
+      }
+    } finally {
+      dir.closeSync()
+    }
+    return rows.sort(
+      (a, b) =>
+        Number(b.folder) - Number(a.folder) ||
+        a.name.localeCompare(b.name, 'de', { numeric: true }),
+    )
+  }
+  source(ref: Ref): Source {
+    const target = this.resolve(ref)
+    if (!ref.path || !lstatSync(target).isFile()) throw Error('Datei auswählen.')
+    const fd = openSync(target, 'r')
+    try {
+      const s = fstatSync(fd, { bigint: true })
+      const check = lstatSync(this.resolve(ref), { bigint: true })
+      if (
+        !s.isFile() ||
+        s.nlink !== 1n ||
+        s.ino !== check.ino ||
+        s.dev !== check.dev ||
+        s.size > limit
+      )
+        throw Error('Nur einzelne Textdateien bis 256 KiB.')
+      const data = Buffer.alloc(Number(s.size))
+      if (
+        readSync(fd, data, 0, data.length, 0) !== data.length ||
+        fstatSync(fd).size !== data.length
+      )
+        throw Error('Datei erneut öffnen.')
+      if (data.includes(0)) throw Error('Keine Textdatei.')
+      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+      return { text, version: createHash('sha256').update(data).digest('hex'), undo: false }
+    } finally {
+      closeSync(fd)
+    }
+  }
+}

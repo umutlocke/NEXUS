@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
+
+Projektverwaltung mit nativer Ordnerauswahl und UTF-8-Lesezugriff vorbereitet. Die Oberfläche folgt in I2.
+
 ## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
 
 Beta 6 ist für interne Tests auf drei Plattformen verfügbar. BETA.md enthält den gemeinsamen Test ohne Kontingent, BETA6.md den Ablauf mit Arbeitsprofil, Prüfprofil und optionaler Alternative. Persönliche Abnahme und Live-Tests stehen aus.

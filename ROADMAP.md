@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
+
+Beta 7 umfasst I1 Projektverweise und Zugriff, I2 Explorer und Editor mit Vergleich und Rücknahme, I3 Vorschläge einzelner Agenten mit Freigabe und I4 Paketprüfung. Git-Integration bleibt separat.
+
 ## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
 
 Die automatisierte Paketabnahme von Beta 6 ist abgeschlossen. Offen bleiben die persönliche Prüfung beider Rechner und echte Modellantworten mit separat freigegebenem Kontingent. Die Abstimmung ist optional und auf einen vorgeplanten Wechsel je Arbeitsschritt begrenzt.

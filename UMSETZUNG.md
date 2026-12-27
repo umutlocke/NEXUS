@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
+
+Der Hauptprozess prüft Dateityp, Pfadkomponenten, Ordneridentität, Größe und UTF-8. Tests für mehrere Projekte, Vergessen, Ausbrüche, Junction, Hardlink und Binärdaten. Keine Inhalte in der Projekttabelle. Schreiben folgt in I2.
+
 ## Beta H4 · Geprüfte Beta 6 für Windows und macOS verlinken
 
 153 Tests in 25 Dateien bestanden. Unter Windows wurden test:desktop, die manuelle Freebuff-Übergabe mit Testdaten, das entpackte Programm, der Umstieg von Beta 5, Neustart und der neue Auswahldialog geprüft. GitHub prüfte Windows x64, macOS arm64 und macOS x64 einschließlich Paketstart, Profilaustausch, Dashboard, Skill-Katalog und Auswahl der Abstimmung. Die eigentliche Abstimmung wurde mit Testadaptern geprüft. Keine Live-Inferenz.

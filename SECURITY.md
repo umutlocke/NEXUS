@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
+
+Nur der native Ordnerdialog registriert Verzeichnisse. IPC akzeptiert für Dateien Projekt-ID und relativen Pfad. Versteckte Namen, einige Schlüsseldateien, Verknüpfungen und Sonderdateien sind ausgeschlossen. Nur vertrauenswürdige lokale Projekte wählen. Der Namensfilter erkennt nicht alle Geheimnisse. Die Pfadprüfung schützt nicht vor gezieltem gleichzeitigem Austausch ganzer Verzeichnisse durch andere lokale Prozesse.
+
 ## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
 
 Der Hauptprozess prüft den vollständigen Plan inklusive Alternative sowie Online-, Kontakt-, Kontext- und Reviewrechte vor Start und Fortsetzung. Nur die vorab geplante Alternative kann übernehmen. Modelltexte dürfen weder Adressen noch Profilkennungen vorgeben. Antrag und Stimme werden als Daten ausgewertet und lokal protokolliert. Eine solche Modellentscheidung ist keine Benutzerfreigabe.

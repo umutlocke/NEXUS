@@ -174,7 +174,8 @@ export type TerminalEvent = { id: string; data: string } | { id: string; exitCod
 import type { Task, Save } from './tasks'
 import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
-export interface Bridge {
+import type { ProjectApi } from './project'
+export interface Bridge extends ProjectApi {
   onPreview(callback: (text: string) => void): () => void
   importNotes(text: string): Promise<number>
   exportNotes(refs: { id: string; version: number }[]): Promise<string>

@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
+import { file, id as projectId } from '../shared/project'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -185,6 +186,18 @@ else
       notify()
       return result
     })
+    const projects = history.projects
+    handle('projects', z.undefined(), () => projects.list())
+    handle('pick-project', z.undefined(), () => {
+      const choice = dialog.showOpenDialogSync(win, {
+        title: 'Lokalen Projektordner öffnen',
+        properties: ['openDirectory'],
+      })
+      return choice?.[0] ? projects.add(choice[0]) : projects.list()
+    })
+    handle('forget-project', projectId, (id) => projects.forget(id))
+    handle('entries', file, (ref) => projects.entries(ref))
+    handle('source', file, (ref) => projects.source(ref))
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
     handle('tasks', z.undefined(), () => history.tasks.list())
