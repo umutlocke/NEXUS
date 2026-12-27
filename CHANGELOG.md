@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I4 · Windows und Apple Silicon zur internen Prüfung bereitstellen
+
+Die ersten beiden geprüften Beta-7-Downloads sind in BETA.md verlinkt. Die bisherige gemeinsame Downloadtabelle bleibt bis zum Intel-Ergebnis verfügbar.
+
 ## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
 
 Zusätzliche Prüfungen für veraltete Agentenantworten, gesperrte Pfade und projektbezogene Rechte. Die Plattformabnahme folgt.

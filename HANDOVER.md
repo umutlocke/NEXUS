@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I4 · Windows und Apple Silicon zur internen Prüfung bereitstellen
+
+Auf 9e03367 aufgebaut. Lauf 52145068403 hat zwei geprüfte Artefakte. Der Job 161242668087 für Intel macOS steht seit mehr als zehn Minuten in der Warteschlange. Nach der Prüfung die gemeinsame Tabelle umstellen.
+
 ## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
 
 Auf 9a802fb aufgebaut. Windows-Paket und Profilwechsel aus Beta 6 bestanden. Temporäre Beta-6-Kopie entfernt. Paketinhalt unverändert. Drei zusätzliche Tests decken die Grenzen während laufender Anfragen ab. GitHub-Prüfung läuft noch.

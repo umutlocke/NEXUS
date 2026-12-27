@@ -2,6 +2,10 @@
 
 Ziel ist ein nachvollziehbarer Test auf zwei Rechnern. Jeder verwendet sein eigenes lokales Profil. Die Anwendung synchronisiert weder SQLite noch CLI-Konten über GitHub. Testet mit künstlichen Daten und sichert vor einem Versionswechsel bei geschlossener App den lokalen Profilordner.
 
+## Beta 7 · Vorabdownloads für Windows und Apple Silicon
+
+Im [Paketlauf zu 9a802fb](https://github.com/umutlocke/NEXUS/actions/runs/52145068403) sind die geprüften Archive für [Windows x64](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/artifacts/17990297776) und [Apple Silicon](https://github.com/umutlocke/NEXUS/actions/runs/52145068403/artifacts/17990745170) sieben Tage verfügbar. Der Intel-Mac wartet auf einen Runner. Die bisherige plattformübergreifende Version bleibt weiter unten verlinkt. [Projektanleitung](BETA7.md)
+
 ## Beta 6 zu zweit prüfen
 
 Beide öffnen eine neue Aufgabe und aktivieren die Modellwahl. Unter **Abstimmung vor Erhöhung** muss zunächst **Ohne Abstimmung** stehen. Ohne Prüfprofil den Modellwechsel auswählen und den Hinweis auf das fehlende Profil prüfen. Danach auf **Ohne Abstimmung** zurückstellen. Das verbraucht kein Kontingent. [Test mit drei Profilen und Grenzen](BETA6.md)

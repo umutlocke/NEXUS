@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I4 · Windows und Apple Silicon zur internen Prüfung bereitstellen
+
+Windows und Apple Silicon bestanden die Paketprüfung einschließlich Explorer. Unter Windows liefen zusätzlich test:desktop, manual-ui und beta5-ui durch. Die bestehende Freigabe und das neue Speichern blieben getrennt. Intel macOS ist noch ausstehend.
+
 ## Beta I4 · Konflikte und Projektgrenzen im Test abdecken
 
 Der Windows-Pakettest prüfte den Editor und den Umstieg einschließlich Neustart. Weitere Tests simulieren eine externe Bearbeitung während der Modellantwort, Schreibversuche über einen Verzeichnislink und separat registrierte Unterordner. Die Schreibfreigabe gilt für den gewählten Projektverweis inklusive seiner Unterordner. Eine weitere Registrierung startet gesperrt.
