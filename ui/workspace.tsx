@@ -3,6 +3,7 @@ import {
   FolderOpen,
   Folder,
   FileCode2,
+  GitBranch,
   X,
   ArrowUp,
   RefreshCw,
@@ -12,9 +13,39 @@ import {
 } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import { labels, local } from '../shared/models'
-import type { Project, Entry, Source } from '../shared/project'
+import type {
+  Project,
+  Entry,
+  Source,
+  GitChange,
+  GitDiff,
+  GitDiffSide,
+  GitStatus,
+} from '../shared/project'
 import './workspace.css'
 const api = window.nexus
+const sideName = (side: GitDiffSide) =>
+  side === 'index' ? 'Index' : side === 'worktree' ? 'Arbeitsbaum' : 'Neue Datei'
+const allows = (change: GitChange, side: GitDiffSide) =>
+  side === 'new'
+    ? change.kind === 'untracked'
+    : side === 'index'
+      ? (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
+      : change.kind !== 'untracked' && change.worktree !== '.'
+const lineClass = (line: string) =>
+  line.startsWith('@@')
+    ? 'hunk'
+    : /^(?:diff |index |--- |\+\+\+ |new file|deleted file|old mode|new mode|similarity |rename |copy )/.test(
+          line,
+        )
+      ? 'meta'
+      : line.startsWith('+')
+        ? 'add'
+        : line.startsWith('-')
+          ? 'del'
+          : ''
+const changeTitle = (change: GitChange) =>
+  change.original ? `${change.original} → ${change.path}` : change.path
 function Compare({ before, after }: { before: string; after: string }) {
   const a = before.split('\n'),
     b = after.split('\n')
@@ -56,6 +87,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
+  const [tab, setTab] = useState<'files' | 'git'>('files')
+  const [status, setStatus] = useState<GitStatus>()
+  const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
   const selected = profiles.find((a) => a.id === agent)
   const dirty = !!source && source.text !== draft
@@ -90,12 +124,37 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     read(s)
     edit(s?.text ?? '')
     compare(false)
+    setDiff(undefined)
   }
   async function browse(where: string, key = id) {
     const files = key ? await api.entries({ id: key, path: where }) : []
     show(files)
     locate(where)
     rename('')
+  }
+  async function refreshGit(key: string, keep?: typeof diff) {
+    try {
+      const next = await api.gitStatus(key)
+      setStatus(next)
+      if (!keep) return setDiff(undefined)
+      const change = next.changes.find((c) => c.path === keep.change.path)
+      if (!change || !allows(change, keep.side)) return setDiff(undefined)
+      const data = await api.gitDiff({ id: key, path: change.path, side: keep.side })
+      setDiff({ change, side: keep.side, data })
+    } catch (e) {
+      setStatus(undefined)
+      setDiff(undefined)
+      throw e
+    }
+  }
+  async function openDiff(change: GitChange, side: GitDiffSide) {
+    const data = await api.gitDiff({ id, path: change.path, side })
+    setDiff({ change, side, data })
+  }
+  function switchTab(next: 'files' | 'git') {
+    if (next === tab) return
+    setTab(next)
+    if (next === 'git' && id) void run(() => refreshGit(id, undefined))
   }
   async function change(all: Project[], key = all[0]?.id ?? '') {
     list(all)
@@ -104,13 +163,44 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     show([])
     locate('')
     rename('')
+    setStatus(undefined)
+    setDiff(undefined)
     await browse('', key)
+    if (tab === 'git' && key) await refreshGit(key, undefined)
   }
   useEffect(() => {
     dialog.current?.showModal()
     void run(async () => change(await api.projects()))
   }, [])
   const child = (part: string) => [folder, part].filter(Boolean).join('/')
+  const groups = status
+    ? [
+        {
+          title: 'Konflikte',
+          side: 'worktree' as GitDiffSide,
+          items: status.changes.filter((c) => c.kind === 'unmerged'),
+        },
+        {
+          title: 'Index',
+          side: 'index' as GitDiffSide,
+          items: status.changes.filter(
+            (c) => (c.kind === 'changed' || c.kind === 'renamed') && c.index !== '.',
+          ),
+        },
+        {
+          title: 'Arbeitsbaum',
+          side: 'worktree' as GitDiffSide,
+          items: status.changes.filter(
+            (c) => (c.kind === 'changed' || c.kind === 'renamed') && c.worktree !== '.',
+          ),
+        },
+        {
+          title: 'Neu',
+          side: 'new' as GitDiffSide,
+          items: status.changes.filter((c) => c.kind === 'untracked'),
+        },
+      ].filter((group) => group.items.length)
+    : []
   const save = async (undo = false) => {
     if (!source) return
     const s = await api.writeSource({
@@ -197,70 +287,198 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
           </div>
           <div className="workGrid">
             <div className="tree">
-              <div className="bar">
+              <div className="tabs">
                 <button
-                  title="Nach oben"
-                  disabled={!folder || busy}
-                  onClick={() => void run(() => browse(folder.split('/').slice(0, -1).join('/')))}
+                  className={tab === 'files' ? 'selected' : ''}
+                  onClick={() => switchTab('files')}
                 >
-                  <ArrowUp />
+                  Dateien
                 </button>
-                <b title={folder}>{folder || 'Dateien'}</b>
-                <button
-                  title="Liste aktualisieren"
-                  disabled={busy}
-                  onClick={() => void run(() => browse(folder))}
-                >
-                  <RefreshCw />
+                <button className={tab === 'git' ? 'selected' : ''} onClick={() => switchTab('git')}>
+                  Git
                 </button>
               </div>
-              {project.writable && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    if (!name || busy || !discard()) return
-                    void run(async () => {
-                      if (/[\\/]/.test(name)) throw Error('Nur Dateinamen eingeben.')
-                      const file = child(name)
-                      open(file, await api.createSource({ id, path: file }))
-                      await browse(folder)
-                    })
-                  }}
-                >
-                  <input
-                    aria-label="Neuer Dateiname"
-                    placeholder="Neue Datei"
-                    value={name}
-                    onChange={(e) => rename(e.target.value)}
-                  />
-                  <button disabled={busy || !name}>Anlegen</button>
-                </form>
-              )}
-              <div className="scroll">
-                {rows.map((item) => {
-                  const file = child(item.name)
-                  return (
+              {tab === 'files' ? (
+                <>
+                  <div className="bar">
                     <button
-                      title={item.name}
-                      key={file}
-                      className={file === path ? 'selected' : ''}
+                      title="Nach oben"
+                      disabled={!folder || busy}
+                      onClick={() =>
+                        void run(() => browse(folder.split('/').slice(0, -1).join('/')))
+                      }
+                    >
+                      <ArrowUp />
+                    </button>
+                    <b title={folder}>{folder || 'Dateien'}</b>
+                    <button
+                      title="Liste aktualisieren"
                       disabled={busy}
-                      onClick={() => {
-                        if (item.folder) void run(() => browse(file))
-                        else if (discard())
-                          void run(async () => open(file, await api.source({ id, path: file })))
+                      onClick={() => void run(() => browse(folder))}
+                    >
+                      <RefreshCw />
+                    </button>
+                  </div>
+                  {project.writable && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        if (!name || busy || !discard()) return
+                        void run(async () => {
+                          if (/[\\/]/.test(name)) throw Error('Nur Dateinamen eingeben.')
+                          const file = child(name)
+                          open(file, await api.createSource({ id, path: file }))
+                          await browse(folder)
+                        })
                       }}
                     >
-                      {item.folder ? <Folder /> : <FileCode2 />}
-                      <span>{item.name}</span>
+                      <input
+                        aria-label="Neuer Dateiname"
+                        placeholder="Neue Datei"
+                        value={name}
+                        onChange={(e) => rename(e.target.value)}
+                      />
+                      <button disabled={busy || !name}>Anlegen</button>
+                    </form>
+                  )}
+                  <div className="scroll">
+                    {rows.map((item) => {
+                      const file = child(item.name)
+                      return (
+                        <button
+                          title={item.name}
+                          key={file}
+                          className={file === path ? 'selected' : ''}
+                          disabled={busy}
+                          onClick={() => {
+                            if (item.folder) void run(() => browse(file))
+                            else if (discard())
+                              void run(async () => open(file, await api.source({ id, path: file })))
+                          }}
+                        >
+                          {item.folder ? <Folder /> : <FileCode2 />}
+                          <span>{item.name}</span>
+                        </button>
+                      )
+                    })}
+                    {!rows.length && <small>Keine sichtbaren Einträge</small>}
+                  </div>
+                </>
+              ) : (
+                <div className="git">
+                  <div className="bar">
+                    <GitBranch />
+                    <b>
+                      {!status
+                        ? 'Git'
+                        : (status.branch ??
+                          (status.detached
+                            ? 'losgelöst · ' + (status.commit?.slice(0, 7) ?? 'unbekannt')
+                            : 'unbekannt'))}
+                    </b>
+                    {status?.upstream && (
+                      <small title={'Upstream ' + status.upstream}>
+                        ↑{status.ahead} ↓{status.behind}
+                      </small>
+                    )}
+                    <button
+                      title="Git-Status aktualisieren"
+                      aria-label="Git-Status aktualisieren"
+                      disabled={busy}
+                      onClick={() => void run(() => refreshGit(id, diff))}
+                    >
+                      <RefreshCw />
                     </button>
-                  )
-                })}
-                {!rows.length && <small>Keine sichtbaren Einträge</small>}
-              </div>
+                  </div>
+                  <div className="scroll">
+                    {!status && <small>Git-Status wird geladen …</small>}
+                    {status && !status.changes.length && (
+                      <small>
+                        {status.commit === null ? 'Noch keine Commits' : 'Keine Änderungen'}
+                      </small>
+                    )}
+                    {status &&
+                      groups.map((group) => (
+                        <section key={group.title}>
+                          <small>
+                            {group.title} · {group.items.length}
+                          </small>
+                          {group.items.map((change) => {
+                            const label = changeTitle(change)
+                            return (
+                              <button
+                                key={group.title + ':' + change.path}
+                                title={label}
+                                aria-label={group.title + ': ' + label}
+                                className={
+                                  diff?.side === group.side && diff.change.path === change.path
+                                    ? 'selected'
+                                    : ''
+                                }
+                                disabled={busy}
+                                onClick={() => void run(() => openDiff(change, group.side))}
+                              >
+                                <i className="badge" title={group.title}>
+                                  {change.kind === 'untracked'
+                                    ? '?'
+                                    : group.side === 'index'
+                                      ? change.index
+                                      : group.side === 'worktree' && change.kind === 'unmerged'
+                                        ? change.index + change.worktree
+                                        : change.worktree}
+                                </i>
+                                <span>{label}</span>
+                              </button>
+                            )
+                          })}
+                        </section>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="editor">
-              {!source ? (
+              {diff ? (
+                <>
+                  <div className="bar">
+                    <b title={changeTitle(diff.change)}>{changeTitle(diff.change)}</b>
+                    <small>{sideName(diff.side)}</small>
+                    <button onClick={() => setDiff(undefined)}>Diff schließen</button>
+                  </div>
+                  {diff.data.binary ? (
+                    <div className="blank">
+                      <FileCode2 size={40} />
+                      <h2>Binärdatei</h2>
+                      <p>Für Binärdateien wird kein Textdiff angezeigt.</p>
+                    </div>
+                  ) : diff.data.text ? (
+                    <pre className="patch" aria-label="Diff">
+                      {diff.data.text
+                        .replace(/\n$/, '')
+                        .split('\n')
+                        .map((line, index) => (
+                          <span key={index} className={lineClass(line)}>
+                            {line + '\n'}
+                          </span>
+                        ))}
+                    </pre>
+                  ) : (
+                    <div className="blank">
+                      <FileCode2 size={40} />
+                      <h2>Keine Textänderung</h2>
+                      <p>Für diese Datei gibt es keinen sichtbaren Textunterschied.</p>
+                    </div>
+                  )}
+                  <small>
+                    {sideName(diff.side)} ·{' '}
+                    {diff.data.binary
+                      ? 'Binärdatei'
+                      : diff.data.truncated
+                        ? 'gekürzt · Grenze 512 KiB'
+                        : 'vollständig'}
+                  </small>
+                </>
+              ) : !source ? (
                 <div className="blank">
                   <FileCode2 size={40} />
                   <h2>Datei auswählen</h2>

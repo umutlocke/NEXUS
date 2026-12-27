@@ -146,3 +146,58 @@
 .workspace .changes > div + div mark {
   background: #32c68c38;
 }
+.workspace .tabs {
+  gap: 4px;
+}
+.workspace .tabs button {
+  flex: 1;
+}
+.workspace .git {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+.workspace .git section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.workspace .git section > small {
+  padding: 2px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.workspace .badge {
+  display: inline-block;
+  flex: none;
+  min-width: 24px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: var(--wash);
+  color: var(--accent);
+  font:
+    normal 11px/1 Consolas,
+    monospace;
+  text-align: center;
+}
+.workspace .patch {
+  flex: 1;
+  background: var(--panel);
+  border-radius: 6px;
+  white-space: pre;
+}
+.workspace .patch .add {
+  background: #32c68c26;
+}
+.workspace .patch .del {
+  background: #ed546326;
+}
+.workspace .patch .hunk {
+  color: var(--accent);
+}
+.workspace .patch .meta {
+  color: var(--muted);
+}
