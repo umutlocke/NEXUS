@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
+
+Auf 82e803d aufgebaut. Unter Aufgaben die automatische Modellwahl aktivieren. Nur lokal ist anfangs an. Der erste Desktop-Test fand 408 in Absatz und Eingabefeld. Jetzt prüft er den Ergebnisabsatz. Die Wiederholung bestand. Alte Aufgaben erhalten keine ungesetzten optionalen Felder.
+
 ## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
 
 Auf d034422 aufgebaut. Laufzeit prüft Profilbereitschaft, Modellpool und Fähigkeiten vor Ausführung. 21 Router- und Runner-Tests bestanden. Es folgt die Bedienung im Board.

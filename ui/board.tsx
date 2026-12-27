@@ -3,6 +3,7 @@ import { Plus, X, CalendarDays, Search } from 'lucide-react'
 import { taskForm, fields, stages, type Form, type Task } from '../shared/tasks'
 import type { Snapshot } from '../shared/api'
 import './board.css'
+import { Routing } from './routing'
 import { SkillChoice } from './skills'
 import { plan, type Steps } from '../shared/plan'
 const columns = [
@@ -263,25 +264,41 @@ export function Board({
                 <>
                   <p>
                     {reason ||
-                      steps
-                        .map(
-                          (s, i) =>
-                            i +
-                            1 +
-                            '. ' +
-                            s.agent.name +
-                            ' · ' +
-                            s.agent.provider +
-                            ' · ' +
-                            s.line +
-                            (s.skills?.map((x) => ' · ' + x.id + ' v' + x.version).join('') ?? ''),
-                        )
-                        .join('\n')}
+                      (!steps.length
+                        ? 'Grundrechenarten · lokal · 0 Modellaufrufe'
+                        : steps
+                            .map(
+                              (s, i) =>
+                                i +
+                                1 +
+                                '. ' +
+                                s.agent.name +
+                                ' · ' +
+                                s.agent.provider +
+                                ' · ' +
+                                (s.agent.model || 'Standard') +
+                                (s.route
+                                  ? ' · ' +
+                                    s.route.reason +
+                                    ' · Stufe ' +
+                                    (s.route.level ?? 'Standard') +
+                                    (s.route.higher !== undefined
+                                      ? ' → optional ' + s.route.higher
+                                      : '')
+                                  : '') +
+                                ' · ' +
+                                s.line +
+                                (s.skills?.map((x) => ' · ' + x.id + ' v' + x.version).join('') ??
+                                  ''),
+                            )
+                            .join('\n'))}
                   </p>
                   <small>
                     {dirty
                       ? 'Änderungen zuerst speichern.'
-                      : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
+                      : !reason && !steps.length
+                        ? 'Die Berechnung bleibt auf diesem Rechner.'
+                        : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
                   {current.checkpoint && (
                     <>
@@ -508,6 +525,7 @@ export function Board({
                 ))}
               </div>
             </details>
+            <Routing data={data} form={form} change={change} />
             <SkillChoice data={data} form={form} change={change} />
             {input('description', 'Beschreibung', 8000, 3)}
             <div className="pair">

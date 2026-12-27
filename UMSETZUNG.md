@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
+
+Der Windows-Test mit temporärem Profil prüft Skill-Einfügung, privaten Entwurf, 17 × 24 mit null Aufrufen und die Anzeige nach Neuladen. Vorschau nennt Profil, Modell, angeforderte Stufe und mögliche Erhöhung. CLI-Unterstützung ist modellabhängig. Keine selbstständige Weitergabe an ein anderes Profil.
+
 ## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
 
 Bei aktivierter Automatik bestimmt eine lokale Regel pro Schritt die Zielstufe. Modellvorschläge für eine Erhöhung akzeptiert nur ein enges JSON-Format. Höchstens ein weiterer Aufruf desselben Profils ist zulässig. Tests decken Pause, Fortsetzen und Rückfrage ab. Der reine Rechenpfad verarbeitet zwei ganze Zahlen ohne Modell.

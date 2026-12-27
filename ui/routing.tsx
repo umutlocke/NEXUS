@@ -1,0 +1,132 @@
+import type { Snapshot } from '../shared/api'
+import { labels, local } from '../shared/models'
+import type { Form } from '../shared/tasks'
+import { tiers } from '../shared/router'
+export function Routing({
+  data,
+  form,
+  change,
+}: {
+  data: Snapshot
+  form: Form
+  change: (f: Form) => void
+}) {
+  const config = form.routing
+  const agents = data.team.agents.filter((a) => a.state === 'active' && a.position)
+  return (
+    <div className="routeOptions">
+      <label className="accept">
+        <input
+          type="checkbox"
+          checked={!!config}
+          onChange={(e) =>
+            change({
+              ...form,
+              routing: e.target.checked ? { pool: [], localOnly: true } : undefined,
+            })
+          }
+        />
+        Automatische Modellwahl
+      </label>
+      {config && (
+        <>
+          <p>
+            Wähle die erlaubten Profile und ordne sie nach Leistung ein. Feste Verantwortliche und
+            Prüfprofile gelten zusätzlich. Die lokale Grenze gilt auch für sie.
+          </p>
+          <label className="accept">
+            <input
+              type="checkbox"
+              checked={config.localOnly}
+              onChange={(e) =>
+                change({ ...form, routing: { ...config, localOnly: e.target.checked } })
+              }
+            />
+            Nur lokal
+          </label>
+          {agents.map((a) => {
+            const entry = config.pool.find((x) => x.id === a.id)
+            const others = config.pool.filter((x) => x.id !== a.id)
+            const status = data.providers[a.provider]
+            const levels = local(a.provider)
+              ? status.models?.find((x) => x.name === a.model)?.levels
+              : status.effort
+                ? tiers
+                : []
+            const excluded = config.localOnly && !local(a.provider)
+            return (
+              <div className="routeEntry" key={a.id}>
+                <label className="accept">
+                  <input
+                    type="checkbox"
+                    checked={!!entry}
+                    disabled={!entry && (excluded || config.pool.length >= 32)}
+                    onChange={() =>
+                      change({
+                        ...form,
+                        routing: {
+                          ...config,
+                          pool: entry
+                            ? others
+                            : [...others, { id: a.id, tier: 'medium', effort: false }],
+                        },
+                      })
+                    }
+                  />
+                  {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
+                  {excluded ? 'ausgeschlossen' : status.label}
+                </label>
+                {entry && (
+                  <div className="bar">
+                    <select
+                      aria-label={'Leistung von ' + a.name}
+                      value={entry.tier}
+                      onChange={(e) =>
+                        change({
+                          ...form,
+                          routing: {
+                            ...config,
+                            pool: [
+                              ...others,
+                              { ...entry, tier: e.target.value as typeof entry.tier },
+                            ],
+                          },
+                        })
+                      }
+                    >
+                      <option value="low">Sparsam</option>
+                      <option value="medium">Ausgewogen</option>
+                      <option value="high">Leistungsstark</option>
+                    </select>
+                    <label className="accept">
+                      <input
+                        type="checkbox"
+                        checked={entry.effort}
+                        disabled={!levels?.length}
+                        onChange={() =>
+                          change({
+                            ...form,
+                            routing: {
+                              ...config,
+                              pool: [...others, { ...entry, effort: !entry.effort }],
+                            },
+                          })
+                        }
+                      />
+                      Denkstufe anpassen · {levels?.map(String).join(', ') || 'Standard'}
+                    </label>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+          <p>
+            Eine höhere Stufe kann je Schritt einen weiteren Aufruf auslösen.
+            CLI-Modellunterstützung vorab prüfen. Ohne Profile funktioniert eine einzelne Rechnung
+            im Titel wie „17 × 24“ mit leeren Feldern für Beschreibung und Unteraufgaben.
+          </p>
+        </>
+      )}
+    </div>
+  )
+}

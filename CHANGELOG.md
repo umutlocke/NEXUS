@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
+
+Aufgaben können über eine pro Karte definierte Profilauswahl laufen. Der Nutzer ordnet die Leistungsklassen zu und gibt eine Anpassung der Denkstufe gezielt frei. Die Automatik ist optional.
+
 ## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
 
 Aufgaben können lokal oder über einen expliziten Pool geplant werden. Feste Profile bleiben vorrangig. Vorschau und Einstellungen folgen.

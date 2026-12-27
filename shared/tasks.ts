@@ -93,6 +93,10 @@ export function scope(t: Form) {
 }
 export function fields(t: Task): Form {
   return taskForm.parse(
-    Object.fromEntries(Object.keys(taskForm.shape).map((k) => [k, t[k as keyof Task]])),
+    Object.fromEntries(
+      Object.keys(taskForm.shape)
+        .filter((k) => t[k as keyof Task] !== undefined)
+        .map((k) => [k, t[k as keyof Task]]),
+    ),
   )
 }

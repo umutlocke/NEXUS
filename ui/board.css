@@ -159,6 +159,26 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.routeOptions {
+  background: var(--bg);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.routeOptions p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.routeEntry {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.routeEntry .bar {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
 .taskDialog label.accept {
   display: flex;
   align-items: center;

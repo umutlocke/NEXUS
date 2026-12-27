@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G3 · Modellpool und lokale Berechnung im Board anbieten
+
+G3 ist lokal geprüft. G4 prüft den Umstieg von Beta 4 und die Pakete. Die Regelwahl gilt für Board-Aufgaben. Im Direktchat bleibt die explizite Modellwahl erhalten.
+
 ## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
 
 G2 unterstützt lokale Ollama-GGUF-Modelle und geladene LM-Studio-Instanzen über die OpenAI-kompatible Schnittstelle. Beliebige externe Endpunkte bleiben offen. G3 ergänzt Modellwahl pro Board-Schritt.

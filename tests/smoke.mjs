@@ -99,7 +99,7 @@ try {
   await page.getByText('Projekt planen').click()
   assert.match(await page.locator('.composer textarea').inputValue(), /Projektplan/)
   await page.getByText('Anbieter wechseln').click()
-  await page.getByText('Claude Code', { exact: true }).waitFor()
+  await page.locator('.flow').getByText('Claude Code', { exact: true }).waitFor()
   await page.getByTitle('Darstellung wechseln').click()
   await page.locator('.light').waitFor()
   await page.getByTitle('Seitenleiste').click()
