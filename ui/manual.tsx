@@ -4,33 +4,22 @@ import type { Team } from '../shared/api'
 import { ClipboardCopy, ArrowRight, X } from 'lucide-react'
 import './manual.css'
 
-const skills = [
-  [
-    'Zusammenfassung',
-    'Fasse die Kernaussagen knapp zusammen und trenne offene Fragen von Ergebnissen.',
-  ],
-  [
-    'Codeprüfung',
-    'Prüfe Fehlerfälle und Seiteneffekte. Nenne betroffene Stellen und schlage Tests vor.',
-  ],
-  [
-    'Grundrechenarten',
-    'Prüfe Zahlen, Rechenoperationen und Einheiten. Gib das Ergebnis mit einer kurzen Kontrollrechnung an.',
-  ],
-]
 export function Manual({
+  catalog,
   room,
   items,
   team,
   request,
   close,
 }: {
+  catalog: import('../shared/skills').Skill[]
   room: Room
   items: Letter[]
   team: Team
   request?: Letter
   close: (notice?: string) => void
 }) {
+  const skills = catalog.map((s) => [s.name + ' v' + s.version, s.body])
   const ref = useRef<HTMLDialogElement>(null)
   const [goal, setGoal] = useState('')
   const [role, setRole] = useState('')

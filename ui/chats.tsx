@@ -202,6 +202,7 @@ export function Chats({
           <>
             {manual && (
               <Manual
+                catalog={data.skills ?? []}
                 room={room}
                 items={items}
                 team={team}

@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
+
+G1 im Entwicklungsstand geprüft. G2 erweitert die Anbieter und die lokale Modellerkennung.
+
 ## Beta G2a · Freebuff-Übergabe im Chat mit Vorschau und Rückgabe anbieten
 
 G2a ist im Entwicklungsstand unter Windows geprüft. G1, zusätzliche Anbieter, Modellwahl und die Beta-5-Paketprüfung bleiben offen. Freebuff bleibt außerhalb der automatischen Modellwahl.

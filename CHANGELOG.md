@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
+
+Skills in der Seitenleiste prüfen, lokal entwerfen und in den Auftrag einfügen. Im Board lassen sich bis zu fünf Anleitungen pro Schritt verwenden. Freebuff bleibt manuell.
+
 ## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
 
 Drei gemeinsame Skills und optierende Auswahl pro Arbeitsschritt vorbereitet.

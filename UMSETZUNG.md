@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
+
+Drei Katalogtests einschließlich eines Laufs mit zwei Profilen und gleicher Skill-Version bestanden. tests/manual-ui.mjs prüfte die manuelle Übergabe mit dem Katalog. Automatik gilt pro Board-Schritt, manuelle Auswahl für den ganzen Plan. Paketprüfung in G4.
+
 ## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
 
 Der Hauptprozess prüft den Katalog beim Start und vergleicht den Plan einschließlich Skill-Version und Inhaltskennung vor dem Lauf. Tests prüfen fehlerhafte Dateien und Auswahl. UI und Paketaufnahme folgen.

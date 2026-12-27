@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
+
+Auf 8ee21a2 aufgebaut. Neue Skills unter skills/<id>/SKILL.md wie in skills/review anlegen. Erste Zeile ist JSON, darunter steht die Anleitung. Nach Git-Abgleich neu starten. Lokale Entwürfe bleiben im App-Profil.
+
 ## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
 
 Ausgangspunkt d475a76. G2a bleibt erhalten. Der erste Test deckte zu kurze Stichwörter im Rechen-Skill auf. Nach Korrektur den Katalog in Board und Übergabe einbinden.

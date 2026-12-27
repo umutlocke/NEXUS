@@ -3,6 +3,7 @@ import { Plus, X, CalendarDays, Search } from 'lucide-react'
 import { taskForm, fields, stages, type Form, type Task } from '../shared/tasks'
 import type { Snapshot } from '../shared/api'
 import './board.css'
+import { SkillChoice } from './skills'
 import { plan, type Steps } from '../shared/plan'
 const columns = [
   ['Backlog', 'Geplant'],
@@ -46,7 +47,7 @@ export function Board({
   let steps: Steps = [],
     reason = ''
   try {
-    steps = plan(form, data.team, (p) => data.providers[p].ready)
+    steps = plan(form, data.team, (p) => data.providers[p].ready, data)
   } catch (e) {
     reason = (e as Error).message
   }
@@ -265,7 +266,15 @@ export function Board({
                       steps
                         .map(
                           (s, i) =>
-                            i + 1 + '. ' + s.agent.name + ' · ' + s.agent.provider + ' · ' + s.line,
+                            i +
+                            1 +
+                            '. ' +
+                            s.agent.name +
+                            ' · ' +
+                            s.agent.provider +
+                            ' · ' +
+                            s.line +
+                            (s.skills?.map((x) => ' · ' + x.id + ' v' + x.version).join('') ?? ''),
                         )
                         .join('\n')}
                   </p>
@@ -499,6 +508,7 @@ export function Board({
                 ))}
               </div>
             </details>
+            <SkillChoice data={data} form={form} change={change} />
             {input('description', 'Beschreibung', 8000, 3)}
             <div className="pair">
               {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}

@@ -37,6 +37,7 @@ import { contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
+import { Skills } from './skills'
 import { Board } from './board'
 import { Dashboard } from './dashboard'
 import { MemoryPicker } from './memory-picker'
@@ -109,6 +110,7 @@ function App() {
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
   const [managing, manage] = useState(false)
+  const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
   const [terminal, showTerminal] = useState(false)
@@ -319,6 +321,24 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
+      {skillOpen && (
+        <Skills
+          data={data}
+          close={() => openSkills(false)}
+          insert={
+            page === 'home' && !terminal && (!run || following)
+              ? (text) => {
+                  if ((text + value).length > 12000) {
+                    window.alert('Auftrag zu lang. Bitte kürzen.')
+                    return
+                  }
+                  ;(following ? setQuestion : edit)(text + value)
+                  openSkills(false)
+                }
+              : undefined
+          }
+        />
+      )}
       {beta && <Beta build={data.build} close={() => showBeta(false)} />}
       {managing && (
         <TeamEditor
@@ -352,6 +372,10 @@ function App() {
               {label}
             </button>
           ))}
+          <button onClick={() => openSkills(true)}>
+            <BookOpen />
+            Skills
+          </button>
           <button onClick={() => manage(true)}>
             <Users />
             Agenten verwalten
