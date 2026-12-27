@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta G2 · Lokale Modelladapter und Streaming prüfen
+
+Feste Loopback-Ziele auf 11434 und 1234 ohne Redirects. Nur vertrauenswürdige lokale Dienste betreiben. Ein vorgeschalteter Proxy kann seinen tatsächlichen Ausführungsort verschleiern. Keine Schlüssel oder automatischen Online-Ersatzaufrufe.
+
 ## Beta G1 · Gemeinsame Anleitungen pro Schritt prüfen
 
 Der Snapshot liefert geprüfte Skill-Texte. Nur direkte Ordner und reguläre Dateien bis 8 KiB in skills werden geladen. Die Anleitungen bleiben Daten ohne eigene Tools oder Berechtigungen. Der Hauptprozess ermittelt die Texte selbst.

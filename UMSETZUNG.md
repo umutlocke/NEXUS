@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G2 · Lokale Modelladapter und Streaming prüfen
+
+Vier Tests prüfen lokale Erkennung, Cloud-Ausschluss, Streaming, fehlende Zähler, Abbruch und Fehler. Ollama nutzt /api/tags, /api/show und /api/chat. LM Studio nutzt geladene Instanzen und /v1/chat/completions. Keine Downloads oder Live-Inferenz.
+
 ## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
 
 Drei Katalogtests einschließlich eines Laufs mit zwei Profilen und gleicher Skill-Version bestanden. tests/manual-ui.mjs prüfte die manuelle Übergabe mit dem Katalog. Automatik gilt pro Board-Schritt, manuelle Auswahl für den ganzen Plan. Paketprüfung in G4.

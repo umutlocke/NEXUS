@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G2 · Lokale Modelladapter und Streaming prüfen
+
+Auf 876e6b6 aufgebaut. Ollama meldete keine installierten Modelle. Mit simulierten HTTP-Antworten getestet. Nächster Schritt ist die Einbindung in Profile und Ausführung.
+
 ## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
 
 Auf 8ee21a2 aufgebaut. Neue Skills unter skills/<id>/SKILL.md wie in skills/review anlegen. Erste Zeile ist JSON, darunter steht die Anleitung. Nach Git-Abgleich neu starten. Lokale Entwürfe bleiben im App-Profil.
