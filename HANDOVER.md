@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
+
+Auf 04982b9 aufgebaut. Schreibfreigabe über einen nativen Dialog pro Projekt und Sitzung. Fünf Dateitests außerhalb der Windows-Sandbox bestanden. Die Bedienoberfläche folgt in I2b.
+
 ## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
 
 Ausgangspunkt 238180d. Mehrere lokale Ordner sind über SQLite registriert. Die Sandbox blockierte die Test-Junction mit EPERM. Drei Tests im separaten Windows-Testverzeichnis bestanden außerhalb der Sandbox. Nächster Schritt ist der Editor.

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
+
+Der Hauptprozess vergleicht den Inhaltsstand vor der Ersetzung erneut. Ein temporärer Nachbar wird umbenannt. Die letzte Originalfassung bleibt nur im Hauptspeicher. Tests prüfen doppelte Anlage, verweigerte Rechte, konkurrierende Entwürfe und externe Änderungen.
+
 ## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
 
 Der Hauptprozess prüft Dateityp, Pfadkomponenten, Ordneridentität, Größe und UTF-8. Tests für mehrere Projekte, Vergessen, Ausbrüche, Junction, Hardlink und Binärdaten. Keine Inhalte in der Projekttabelle. Schreiben folgt in I2.

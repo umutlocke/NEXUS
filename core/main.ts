@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
-import { file, id as projectId } from '../shared/project'
+import { changeFile, file, id as projectId } from '../shared/project'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -196,6 +196,24 @@ else
       return choice?.[0] ? projects.add(choice[0]) : projects.list()
     })
     handle('forget-project', projectId, (id) => projects.forget(id))
+    handle('permit-project', projectId, (id) =>
+      projects.permit(
+        id,
+        (root) =>
+          dialog.showMessageBoxSync(win, {
+            type: 'question',
+            message: 'Editor für dieses Projekt freischalten?',
+            detail:
+              root +
+              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt werden. Agenten liefern nur Vorschläge.',
+            buttons: ['Abbrechen', 'Bearbeiten erlauben'],
+            defaultId: 0,
+            cancelId: 0,
+          }) === 1,
+      ),
+    )
+    handle('write-source', changeFile, (input) => projects.write(input))
+    handle('create-source', file, (input) => projects.create(input))
     handle('entries', file, (ref) => projects.entries(ref))
     handle('source', file, (ref) => projects.source(ref))
     handle('dashboard', z.undefined(), () => history.dashboard())

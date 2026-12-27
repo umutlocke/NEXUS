@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
+
+Dateien exklusiv anlegen, Änderungen bei abweichendem Stand zurückweisen und die letzte Ersetzung zurücknehmen. Kein Löschen von Projektdateien.
+
 ## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
 
 Projektverwaltung mit nativer Ordnerauswahl und UTF-8-Lesezugriff vorbereitet. Die Oberfläche folgt in I2.

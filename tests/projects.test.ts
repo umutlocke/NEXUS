@@ -44,6 +44,32 @@ it('sperrt Ausbrüche, sensible Dateien und Verknüpfungen', () => {
     expect(() => p.source({ id, path })).toThrow()
   expect(p.entries({ id, path: '' }).map((x) => x.name)).not.toContain('.env')
 })
+it('bindet Schreibrechte an Projekt und Sitzung und verhindert Überschreiben', () => {
+  const { p, id, ref } = setup()
+  const version = p.source(ref).version
+  expect(() => p.write({ ...ref, version, text: 'x' })).toThrow()
+  p.permit(id, () => false)
+  expect(() => p.create(ref)).toThrow()
+  p.permit(id, () => true)
+  expect(() => p.create(ref)).toThrow()
+  expect(() => p.create({ id, path: '../test' })).toThrow()
+  expect(p.create({ id, path: 'src/neu.md' }).text).toBe('')
+  const edited = p.write({ ...ref, version, text: 'neu' })
+  expect(edited.undo).toBe(true)
+  expect(() => p.write({ ...ref, version, text: 'zweiter Agent' })).toThrow(/extern/)
+  expect(p.write({ ...ref, version: edited.version }).text).toBe('Ä\r\n')
+  p.permit(id, () => true)
+  expect(() => p.write({ ...ref, version, text: 'x' })).toThrow()
+})
+it('verwirft Rücknahme nach externer Änderung', () => {
+  const { p, id, ref } = setup()
+  p.permit(id, () => true)
+  const edited = p.write({ ...ref, version: p.source(ref).version, text: 'neu' })
+  writeFileSync(join(root, 'src', 'a.ts'), 'extern')
+  expect(p.source(ref).undo).toBe(false)
+  expect(() => p.write({ ...ref, version: edited.version })).toThrow()
+  expect(p.source(ref).text).toBe('extern')
+})
 it('begrenzt Größe und Kodierung', () => {
   const { p, id } = setup()
   for (const data of [Buffer.from([255]), Buffer.from([0]), Buffer.alloc(262145, 65)]) {

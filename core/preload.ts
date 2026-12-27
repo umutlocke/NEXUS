@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  permitProject: (id) => ipcRenderer.invoke('permit-project', id),
+  writeSource: (input) => ipcRenderer.invoke('write-source', input),
+  createSource: (input) => ipcRenderer.invoke('create-source', input),
   projects: () => ipcRenderer.invoke('projects'),
   pickProject: () => ipcRenderer.invoke('pick-project'),
   forgetProject: (id) => ipcRenderer.invoke('forget-project', id),

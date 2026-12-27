@@ -1,6 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID, createHash } from 'node:crypto'
 import {
+  renameSync,
+  writeFileSync,
+  unlinkSync,
+  chmodSync,
   lstatSync,
   realpathSync,
   openSync,
@@ -10,7 +14,7 @@ import {
   opendirSync,
 } from 'node:fs'
 import { join, parse, resolve } from 'node:path'
-import type { Project, Entry, Ref, Source } from '../shared/project'
+import type { Project, Entry, Ref, Source, Change } from '../shared/project'
 
 const limit = 256 * 1024
 const valid = (part: string) =>
@@ -26,6 +30,7 @@ export class Projects {
       'CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,root TEXT UNIQUE NOT NULL,identity TEXT NOT NULL)',
     )
   }
+  private previous?: { key: string; version: string; text: string }
   private grants = new Set<string>()
   list(): Project[] {
     return this.db
@@ -58,6 +63,7 @@ export class Projects {
     return [selected, ...list.filter((p) => p.id !== selected.id)]
   }
   forget(id: string) {
+    this.previous = undefined
     this.grants.delete(id)
     this.db.prepare('DELETE FROM projects WHERE id=?').run(id)
     return this.list()
@@ -98,6 +104,68 @@ export class Projects {
         a.name.localeCompare(b.name, 'de', { numeric: true }),
     )
   }
+  permit(id: string, confirm: (root: string) => boolean) {
+    if (this.grants.has(id)) this.grants.delete(id)
+    else if (confirm(this.resolve({ id, path: '' }))) this.grants.add(id)
+    return this.list()
+  }
+  private check(id: string) {
+    if (!this.grants.has(id)) throw Error('Projekt ist schreibgeschützt.')
+  }
+  create(ref: Ref) {
+    this.check(ref.id)
+    const parts = ref.path.split('/')
+    const name = parts.pop()!
+    if (!valid(name)) throw Error('Dateiname nicht erlaubt.')
+    const parent = this.resolve({ id: ref.id, path: parts.join('/') })
+    writeFileSync(join(parent, name), '', { flag: 'wx', mode: 0o600 })
+    return this.source(ref)
+  }
+  write(change: Change) {
+    this.check(change.id)
+    const original = this.source(change)
+    if (original.version !== change.version)
+      throw Error('Datei extern geändert. Entwurf sichern und Datei neu laden.')
+    const target = this.resolve(change)
+    const text = change.text ?? (original.undo ? this.previous?.text : undefined)
+    if (
+      text === undefined ||
+      text.includes('\0') ||
+      Buffer.byteLength(text) > limit ||
+      Buffer.from(text).toString() !== text
+    )
+      throw Error('Kein gültiger Text oder kein vorheriger Stand.')
+    if (text === original.text) return original
+    const mode = lstatSync(target).mode & 0o777
+    if (!(mode & 0o222)) throw Error('Datei ist schreibgeschützt.')
+    const tmp = join(target, '..', '.nexus-' + randomUUID())
+    const fd = openSync(tmp, 'wx', 0o600)
+    try {
+      try {
+        writeFileSync(fd, text)
+      } finally {
+        closeSync(fd)
+      }
+      chmodSync(tmp, mode)
+      if (this.source(change).version !== original.version)
+        throw Error('Datei zwischenzeitlich geändert.')
+      renameSync(tmp, target)
+    } catch (e) {
+      try {
+        unlinkSync(tmp)
+      } catch {}
+      throw e
+    }
+    this.previous =
+      change.text === undefined
+        ? undefined
+        : {
+            key: target,
+            version: createHash('sha256').update(text).digest('hex'),
+            text: original.text,
+          }
+    return this.source(change)
+  }
   source(ref: Ref): Source {
     const target = this.resolve(ref)
     if (!ref.path || !lstatSync(target).isFile()) throw Error('Datei auswählen.')
@@ -121,7 +189,12 @@ export class Projects {
         throw Error('Datei erneut öffnen.')
       if (data.includes(0)) throw Error('Keine Textdatei.')
       const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
-      return { text, version: createHash('sha256').update(data).digest('hex'), undo: false }
+      const version = createHash('sha256').update(data).digest('hex')
+      return {
+        text,
+        version,
+        undo: this.previous?.key === target && this.previous.version === version,
+      }
     } finally {
       closeSync(fd)
     }

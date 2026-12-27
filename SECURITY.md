@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta I2a · Schreibfreigabe, Versionsprüfung und Rücknahme absichern
+
+Die Freigabe endet beim Sperren, Vergessen oder Beenden. Schreibzugriff erfordert eine Bestätigung im Hauptprozess. Die letzte Ersetzung kann bei unveränderter Datei während der Sitzung zurückgenommen werden. Umbenennung erhält die einfachen Modusbits, spezielle Metadaten und ACLs können sich ändern. Die Prüfung ist keine Sperre gegenüber externen Programmen.
+
 ## Beta I1 · Lokale Projektordner und begrenzten Dateizugriff einführen
 
 Nur der native Ordnerdialog registriert Verzeichnisse. IPC akzeptiert für Dateien Projekt-ID und relativen Pfad. Versteckte Namen, einige Schlüsseldateien, Verknüpfungen und Sonderdateien sind ausgeschlossen. Nur vertrauenswürdige lokale Projekte wählen. Der Namensfilter erkennt nicht alle Geheimnisse. Die Pfadprüfung schützt nicht vor gezieltem gleichzeitigem Austausch ganzer Verzeichnisse durch andere lokale Prozesse.
