@@ -17,7 +17,24 @@ export const proposeFile = file.extend({
   instruction: z.string().trim().min(1).max(2000),
 })
 export type Proposal = z.infer<typeof proposeFile>
+export type GitChange = {
+  path: string
+  original?: string
+  kind: 'changed' | 'renamed' | 'unmerged' | 'untracked'
+  index: string
+  worktree: string
+}
+export type GitStatus = {
+  branch: string | null
+  detached: boolean
+  commit: string | null
+  upstream: string | null
+  ahead: number
+  behind: number
+  changes: GitChange[]
+}
 export interface ProjectApi {
+  gitStatus(id: string): Promise<GitStatus>
   proposeFile(input: Proposal): Promise<string>
   permitProject(id: string): Promise<Project[]>
   writeSource(input: Change): Promise<Source>

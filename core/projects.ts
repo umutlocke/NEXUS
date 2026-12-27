@@ -68,6 +68,9 @@ export class Projects {
     this.db.prepare('DELETE FROM projects WHERE id=?').run(id)
     return this.list()
   }
+  root(id: string) {
+    return this.resolve({ id, path: '' })
+  }
   private resolve({ id, path }: Ref) {
     const row = this.db.prepare('SELECT * FROM projects WHERE id=?').get(id)
     if (!row || this.identity(String(row.root)) !== row.identity)
