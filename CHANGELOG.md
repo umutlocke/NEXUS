@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
+
+Aufgaben können vor einer Erhöhung das Prüfprofil befragen. Alle Versuche zählen zum Verbrauch. Abschalten der Modellwahl entfernt auch die gespeicherte Konfiguration. Die Oberfläche folgt in H3.
+
 ## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
 
 Optionale Prüfentscheidung und vorgeplantes stärkeres Modell im Board vorbereitet. Die Bedienung folgt in H3.

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
+
+27 gezielte Tests bestanden. Bei aktivierter Abstimmung gehen Titel, Schritt, Kriterien, Kurzgrund und Ziel an das Prüfprofil. Ein gültiges Ja erlaubt genau einen neuen Versuch, Ablehnung oder ungültige Stimme führt zur Rückfrage. Ersatz erhält den ursprünglichen Schritt. Antrag und Zustimmung bleiben bei Limitpausen erhalten. Die reguläre Abschlussprüfung bleibt separat. Keine Live-Aufrufe.
+
 ## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
 
 Der Plan berücksichtigt nur verfügbare, erlaubte Alternativen aus dem Pool mit höherer Leistungseinstufung. Ein fester Verantwortlicher schließt Ersatz aus. Tests prüfen feste Bindung, lokale Grenze und strenge Antwortform. Keine Modellaufrufe.

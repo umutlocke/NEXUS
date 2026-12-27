@@ -137,6 +137,7 @@ export class Tasks {
     const task: Task = {
       ...old,
       ...form,
+      routing: form.routing,
       reviewed,
       checkpoint:
         old?.checkpoint &&

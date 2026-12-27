@@ -82,6 +82,63 @@ it('verlangt eine begründete Stimme ohne zusätzliche Felder', () => {
   ])
     expect(decision(text)).toBeUndefined()
 })
+const raise = '{"nexus":"raise","reason":"Konflikt"}'
+const approve = '{"nexus":"approve","reason":"Mehr Leistung nötig"}'
+it('führt nach zwei Limitpausen nur die genehmigte Alternative und Abschlussprüfung aus', async () => {
+  const log: string[] = []
+  const { create, pool, start } = setup(async (p, q) => {
+    log.push(p)
+    if (log.length === 2) expect(JSON.parse(q)).toMatchObject({ antrag: 'Konflikt', ziel: 'codex' })
+    if (log.length === 3) expect(JSON.parse(q).stufenwechsel).toBeUndefined()
+    return [raise, approve, 'Beitrag', 'Geprüft'][log.length - 1]
+  })
+  const task = create({
+    routing: { localOnly: false, pool, vote: 'switch' },
+    reviewer: pool[2].id,
+    calls: 1,
+  })
+  await start(task)
+  for (const calls of [2, 4]) {
+    const t = db.tasks.get(task.id)
+    expect(t.meter?.calls).toBe(calls === 2 ? 1 : 2)
+    expect(t.checkpoint?.active).toBe(false)
+    await start(
+      db.tasks.save({ id: t.id, version: t.version, form: { ...fields(t), calls } }),
+      'resume',
+    )
+  }
+  expect(log).toEqual(['ollama', 'claude', 'codex', 'claude'])
+  const done = db.tasks.get(task.id)
+  expect(done.outputs?.map((x) => x.name)).toEqual(['codex', 'claude'])
+  expect(done.readyForApproval).toBe(true)
+  expect(done.result).not.toContain('Konflikt')
+})
+it.each(['nein', '{"nexus":"decline","reason":"nicht nötig"}'])(
+  'stoppt bei fehlender Zustimmung %s',
+  async (response) => {
+    const invoke = vi.fn().mockResolvedValueOnce(raise).mockResolvedValueOnce(response)
+    const { create, pool, start } = setup(invoke)
+    const t = create({ routing: { localOnly: false, pool, vote: 'switch' }, reviewer: pool[2].id })
+    await start(t)
+    expect(invoke).toHaveBeenCalledTimes(2)
+    expect(db.tasks.get(t.id).question).toContain('nicht bestätigt')
+  },
+)
+it('bleibt bei festem Profil und verhindert weitere Runden', async () => {
+  const levels: unknown[] = []
+  const { create, pool, start } = setup(async (p, q, s, v, m, u, level) => {
+    levels.push(level)
+    return levels.length === 2 ? approve : raise
+  })
+  const t = create({
+    routing: { localOnly: false, pool, vote: 'switch' },
+    owner: pool[1].id,
+    reviewer: pool[2].id,
+  })
+  await start(t)
+  expect(levels).toEqual(['low', 'high', 'medium'])
+  expect(db.tasks.get(t.id).question).toContain('Konflikt')
+})
 it('berechnet reine Grundrechenarten ohne Modell oder Netz', async () => {
   const invoke = vi.fn(async () => 'niemals')
   const { create, start } = setup(invoke)

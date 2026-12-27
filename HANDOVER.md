@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
+
+Auf 7fbfcfa aufgebaut. Die Ausführung unterstützt jetzt die vorbereiteten Planvarianten. H3 ergänzt die bewusste Auswahl und Empfängervorschau. Am Testadapter führten zwei Limitpausen zu genau vier Aufrufen inklusive Abschlussprüfung.
+
 ## Beta H1 · Abstimmung und Ersatzmodell im Plan festlegen
 
 Ausgangspunkt bd13bd9. Für Beta 6 ist die begrenzte Abstimmung aus BETA5.md gewählt. Die Beta-5-Referenz für den Umstieg liegt außerhalb des Repositorys. Die Ausführung mit Abstimmung bleibt bis H2 gesperrt.

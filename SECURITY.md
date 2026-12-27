@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
+
+Der Hauptprozess prüft den vollständigen Plan inklusive Alternative sowie Online-, Kontakt-, Kontext- und Reviewrechte vor Start und Fortsetzung. Nur die vorab geplante Alternative kann übernehmen. Modelltexte dürfen weder Adressen noch Profilkennungen vorgeben. Antrag und Stimme werden als Daten ausgewertet und lokal protokolliert. Eine solche Modellentscheidung ist keine Benutzerfreigabe.
+
 ## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
 
 Nur Modellstufen der festgelegten Auswahl werden als eigene CLI-Argumente übergeben. Anbieter und Berechtigungen lassen sich über die Antwort nicht ändern. Die Stufenfreigabe gilt pro Profil und Aufgabe.
