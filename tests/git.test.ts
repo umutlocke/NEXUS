@@ -8,6 +8,7 @@ import {
   readFileSync,
   readdirSync,
   lstatSync,
+  existsSync,
 } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
@@ -222,6 +223,11 @@ it('lässt Dateien und Index unverändert', async () => {
   const module = new Git(projects)
   await module.status(id)
   await module.status(id)
+  expect((await module.diff({ id, path: 'datei.txt', side: 'worktree' })).text).toContain(
+    '+geändert',
+  )
+  await module.diff({ id, path: 'staged.txt', side: 'index' })
+  expect((await module.diff({ id, path: 'neu.txt', side: 'new' })).text).toContain('+neu')
   expect(snapshot(folder)).toEqual(before)
   expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
 })
@@ -261,4 +267,142 @@ it('wertet Porcelain-v2-Datensätze mit NUL-Trennung aus', () => {
     changes: [],
   })
   expect(() => parseStatus('x\0')).toThrow(/unverständlich/)
+})
+
+it('trennt Diffs für Index, Arbeitsbaum und neue Dateien', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'beides.txt'), 'alt\n')
+  writeFileSync(join(folder, 'staged.txt'), 'alt\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  writeFileSync(join(folder, 'beides.txt'), 'stufe eins\n')
+  git(folder, 'add', 'beides.txt')
+  writeFileSync(join(folder, 'beides.txt'), 'stufe zwei\n')
+  writeFileSync(join(folder, 'staged.txt'), 'neu\n')
+  git(folder, 'add', 'staged.txt')
+  writeFileSync(join(folder, 'neu.txt'), 'frisch\n')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const index = await module.diff({ id, path: 'beides.txt', side: 'index' })
+  expect(index).toMatchObject({ path: 'beides.txt', side: 'index', binary: false, truncated: false })
+  expect(index.text).toContain('-alt')
+  expect(index.text).toContain('+stufe eins')
+  expect(index.text).not.toContain('stufe zwei')
+  const work = await module.diff({ id, path: 'beides.txt', side: 'worktree' })
+  expect(work.text).toContain('-stufe eins')
+  expect(work.text).toContain('+stufe zwei')
+  const fresh = await module.diff({ id, path: 'neu.txt', side: 'new' })
+  expect(fresh.text).toContain('+frisch')
+  await expect(module.diff({ id, path: 'staged.txt', side: 'worktree' })).rejects.toThrow(
+    /Änderungsart/,
+  )
+  await expect(module.diff({ id, path: 'beides.txt', side: 'new' })).rejects.toThrow(/Änderungsart/)
+  await expect(module.diff({ id, path: 'neu.txt', side: 'worktree' })).rejects.toThrow(
+    /Änderungsart/,
+  )
+  await expect(module.diff({ id, path: 'fehlt.txt', side: 'worktree' })).rejects.toThrow(
+    /nicht mehr geändert/,
+  )
+  await expect(module.diff({ id, path: '../aussen.txt', side: 'new' })).rejects.toThrow(
+    /nicht mehr geändert/,
+  )
+  await expect(module.diff({ id: randomUUID(), path: 'beides.txt', side: 'index' })).rejects.toThrow(
+    /entfernt oder ersetzt/,
+  )
+})
+
+it('zeigt Umbenennungen und Konflikte verständlich im Diff', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'alter Name.txt'), 'Zeile eins\nZeile zwei\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'mv', 'alter Name.txt', 'neuer Name ü.txt')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const renamed = await module.diff({ id, path: 'neuer Name ü.txt', side: 'index' })
+  expect(renamed.binary).toBe(false)
+  expect(renamed.text).toContain('rename from alter Name.txt')
+  expect(renamed.text).toContain('rename to neuer Name ü.txt')
+  await expect(module.diff({ id, path: 'neuer Name ü.txt', side: 'worktree' })).rejects.toThrow(
+    /Änderungsart/,
+  )
+  const second = init()
+  writeFileSync(join(second, 'streit.txt'), 'Basis\n')
+  git(second, 'add', '-A')
+  git(second, 'commit', '-q', '-m', 'Basis')
+  git(second, 'checkout', '-q', '-b', 'fremd')
+  writeFileSync(join(second, 'streit.txt'), 'fremd\n')
+  git(second, 'commit', '-q', '-am', 'Fremd')
+  git(second, 'checkout', '-q', 'main')
+  writeFileSync(join(second, 'streit.txt'), 'lokal\n')
+  git(second, 'commit', '-q', '-am', 'Lokal')
+  try {
+    git(second, 'merge', 'fremd', '--no-edit')
+  } catch {}
+  const other = projects.add(second)[0].id
+  const conflict = await module.diff({ id: other, path: 'streit.txt', side: 'worktree' })
+  expect(conflict.text).toContain('<<<<<<<')
+  expect(conflict.text).toContain('>>>>>>>')
+  await expect(module.diff({ id: other, path: 'streit.txt', side: 'index' })).rejects.toThrow(
+    /Änderungsart/,
+  )
+})
+
+it('startet keine externen Diff-Helfer und Textkonverter', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'datei.txt'), 'alt\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  const marker = join(folder, '.git', 'nexus-helfer-lief')
+  const helper = join(folder, '.git', 'nexus-helfer.cjs')
+  writeFileSync(
+    helper,
+    `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x')\nprocess.stdout.write('HELFER\\n')\n`,
+  )
+  const command = '"' + process.execPath + '" "' + helper + '"'
+  git(folder, 'config', 'diff.external', command)
+  git(folder, 'config', 'diff.evil.textconv', command)
+  git(folder, 'config', 'diff.evil.command', command)
+  writeFileSync(join(folder, '.gitattributes'), '*.txt diff=evil\n')
+  git(folder, 'add', '.gitattributes')
+  git(folder, 'commit', '-q', '-m', 'Attribute')
+  writeFileSync(join(folder, 'datei.txt'), 'neu\n')
+  const id = projects.add(folder)[0].id
+  const result = await new Git(projects).diff({ id, path: 'datei.txt', side: 'worktree' })
+  expect(result.text).toContain('-alt')
+  expect(result.text).toContain('+neu')
+  expect(result.text).not.toContain('HELFER')
+  expect(existsSync(marker)).toBe(false)
+})
+
+it('begrenzt Binärdateien und große Diffs', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'daten.bin'), Buffer.from([0, 1, 2, 3, 255, 0]))
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  writeFileSync(join(folder, 'daten.bin'), Buffer.from([0, 9, 9, 0]))
+  writeFileSync(
+    join(folder, 'riesig.txt'),
+    Array.from({ length: 30000 }, (_, i) => `Zeile ${i} ------------------------------------`).join('\n') +
+      '\n',
+  )
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  expect(await module.diff({ id, path: 'daten.bin', side: 'worktree' })).toEqual({
+    path: 'daten.bin',
+    side: 'worktree',
+    text: '',
+    binary: true,
+    truncated: false,
+  })
+  const large = await module.diff({ id, path: 'riesig.txt', side: 'new' })
+  expect(large.binary).toBe(false)
+  expect(large.truncated).toBe(true)
+  expect(Buffer.byteLength(large.text)).toBeLessThanOrEqual(512 * 1024)
+  expect(large.text.endsWith('\n')).toBe(true)
+  expect(large.text).toContain('+Zeile 0')
 })
