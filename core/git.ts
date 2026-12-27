@@ -107,7 +107,7 @@ export function parseStatus(output: string): GitStatus {
   return status
 }
 
-type Options = { executable?: string; env?: NodeJS.ProcessEnv }
+type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
 
 const stagedPaths = (status: GitStatus) =>
@@ -283,6 +283,7 @@ export class Git {
         'gc.auto=0',
         'switch',
         '--no-guess',
+        '--no-overwrite-ignore',
         input.name,
       ],
       maxOutput,
@@ -391,7 +392,7 @@ export class Git {
       new Promise<string | undefined>((resolve) => {
         execFile(
           executable,
-          ['-C', root, '--no-optional-locks', 'config', '--get', key],
+          [...(this.options.prefix ?? []), '-C', root, '--no-optional-locks', 'config', '--get', key],
           {
             cwd: root,
             env,
@@ -557,7 +558,7 @@ export class Git {
     return new Promise<Result>((resolve, reject) => {
       execFile(
         executable,
-        args,
+        [...(this.options.prefix ?? []), ...args],
         {
           cwd: root,
           env,
@@ -580,6 +581,18 @@ export class Git {
           if (error.killed || error.signal) return reject(Error(label + ' dauert zu lange.'))
           if (/not a git repository/i.test(message))
             return reject(Error('Kein Git-Repository in diesem Projekt.'))
+          if (/unknown option.*no-overwrite-ignore|unrecognized option.*no-overwrite-ignore/i.test(message))
+            return reject(
+              Error(
+                'Branchwechsel nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.',
+              ),
+            )
+          if (/would be overwritten by checkout|untracked working tree files would be overwritten/i.test(message))
+            return reject(
+              Error(
+                'Branchwechsel würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
+              ),
+            )
           if (/already exists/i.test(message)) return reject(Error('Branch existiert bereits.'))
           if (/already used by worktree|already checked out/i.test(message))
             return reject(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))

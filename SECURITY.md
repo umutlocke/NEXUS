@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R1 · Ignorierte Dateien schützen
+
+switchBranch übergibt git switch --no-overwrite-ignore. Eine lokale ignorierte Datei darf deshalb nicht durch die versionierte Fassung eines Zielbranches ersetzt werden. Meldet Git eine Kollision oder fehlt die Option in der Git-Version, bricht der Wechsel vor jeder Änderung ab; HEAD, Index, Branch und lokale Dateien bleiben unverändert. Es gibt weiterhin kein stash, kein autostash und keine Bereinigung.
+
 ## Beta J05 · Branches
 
 git-branches (nur Projekt-ID), git-create-branch und git-switch-branch (Projekt-ID und Branchname) sind neue Benutzerkanäle. Schreibkanäle sind während eines Klons oder Agentenauftrags gesperrt; die Projektidentität wird vor und nach jedem Git-Aufruf geprüft. Branchnamen validiert shared/project.ts (validBranchName, gitBranchRequest): 1 bis 200 Zeichen nach Trim, keine Steuerzeichen, Leerzeichen, ~ ^ : ? * [ \, kein .., //, @{, führender Strich, abschließender Punkt, .lock-Komponenten, @ oder HEAD sowie keine Bidi- oder einzelnen Surrogatzeichen; Unicode bleibt erlaubt. createBranch legt nur refs/heads an (git branch --no-track -- <name> HEAD), verweigert leere Repositorys und deaktiviert Hooks über core.hooksPath auf dem Nullgerät. switchBranch prüft vorhandenen lokalen Branch und sauberen Status; ungelöste Konflikte, Index- oder Arbeitsbaumänderungen und neue Dateien werden vor dem Aufruf abgewiesen. git switch läuft mit --no-guess, submodule.recurse=false, rebase.autoStash=false und deaktivierten Hooks; es gibt kein stash, kein autostash und keine automatische Bereinigung. Keine Netzabfragen und keine Remote-Branches. Git läuft ohne Shell in der isolierten Umgebung (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL auf dem Nullgerät, GIT_TERMINAL_PROMPT=0). Die Oberfläche blockiert den Wechsel zusätzlich bei ungespeichertem Editorentwurf; Fehlermeldungen nennen keine Konfigurationsdetails.
