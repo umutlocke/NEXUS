@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R4 · Sensible Namen
+
+Die Warnung vor dem Vormerken und Commit erkennt nun auch .env, .env.production und weitere .env-Varianten, .npmrc und private Schlüsseldateien in Unterordnern sowie auf beiden Seiten von Umbenennungen. Dateiinhalte werden nicht in Meldungen übernommen; der Namensfilter ist kein vollständiger Geheimnisschutz.
+
 ## Beta J5 · R3 · Abweichende Git-Konfiguration beim Klonen
 
 Ein frischer Klon ist auch bei globalem core.autocrlf=true sofort sauber: git clone nutzt für den Checkout core.autocrlf=false und core.eol=native, ohne Benutzereinstellungen zu ändern. LF, CRLF und .gitattributes bleiben wirksam; echte Änderungen werden weiter angezeigt.

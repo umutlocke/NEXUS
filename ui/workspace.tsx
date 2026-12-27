@@ -31,6 +31,11 @@ import './workspace.css'
 const api = window.nexus
 const sideName = (side: GitDiffSide) =>
   side === 'index' ? 'Index' : side === 'worktree' ? 'Arbeitsbaum' : 'Neue Datei'
+const sensitiveNames = (change: GitChange) =>
+  (change.kind === 'renamed' && change.original
+    ? [change.original, change.path]
+    : [change.path]
+  ).filter(sensitivePath)
 const allows = (change: GitChange, side: GitDiffSide) =>
   side === 'new'
     ? change.kind === 'untracked'
@@ -283,7 +288,25 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     : []
   const unmerged = !!status?.changes.some((change) => change.kind === 'unmerged')
   const foreignStaged = staged.filter((item) => !ownStaged.includes(item))
-  const sensitiveStaged = staged.filter(sensitivePath)
+  const sensitiveStaged = Array.from(
+    new Set(
+      status
+        ? status.changes
+            .filter(
+              (change) =>
+                (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.',
+            )
+            .flatMap(sensitiveNames)
+        : [],
+    ),
+  ).sort()
+  const sensitiveChosen = Array.from(
+    new Set(
+      status
+        ? status.changes.filter((change) => chosen.includes(change.path)).flatMap(sensitiveNames)
+        : [],
+    ),
+  ).sort()
   const toggleChoice = (item: string) =>
     setChosen((list) =>
       list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item],
@@ -768,6 +791,11 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       Vormerken
                     </button>
                     <small>{chosen.length} ausgewählt</small>
+                    {!!sensitiveChosen.length && (
+                      <small className="warnText">
+                        Sensible Namen: {sensitiveChosen.join(', ')} – vor dem Vormerken prüfen.
+                      </small>
+                    )}
                   </div>
                   {indexInfo && (
                     <div className="stageInfo" role="status">
@@ -853,7 +881,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                                   {group.side === 'index' && !ownStaged.includes(change.path) && (
                                     <em className="flag">fremd</em>
                                   )}
-                                  {sensitivePath(change.path) && <em className="flag">sensibel</em>}
+                                  {!!sensitiveNames(change).length && (
+                                    <em className="flag">sensibel</em>
+                                  )}
                                 </button>
                               </div>
                             )

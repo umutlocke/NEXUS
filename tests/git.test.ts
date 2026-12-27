@@ -23,6 +23,7 @@ import {
   gitBranchRequest,
   gitCommitRequest,
   gitStageRequest,
+  sensitivePath,
   validBranchName,
 } from '../shared/project'
 
@@ -1279,4 +1280,129 @@ it('R2: bindet die Vorschau an das Projekt', async () => {
   ).rejects.toThrow(/passt nicht zum Projekt/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(git(folder, 'show', ':a.txt')).toBe('A\n')
+})
+
+it('R4: meldet sensible Namen in Unterordnern vor dem Vormerken und Commit', async () => {
+  expect(sensitivePath('.env')).toBe(true)
+  expect(sensitivePath('.env.production')).toBe(true)
+  expect(sensitivePath('konfig/.env')).toBe(true)
+  expect(sensitivePath('konfig/.env.production')).toBe(true)
+  expect(sensitivePath('paket/.npmrc')).toBe(true)
+  expect(sensitivePath('.npmrc')).toBe(true)
+  expect(sensitivePath('.ssh/id_rsa')).toBe(true)
+  expect(sensitivePath('schlüssel/id_ed25519')).toBe(true)
+  expect(sensitivePath('zertifikat/server.pem')).toBe(true)
+  expect(sensitivePath('quellen/harmlos.txt')).toBe(false)
+  expect(sensitivePath('env.txt')).toBe(false)
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, 'harmlos.txt'), 'harmlos\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  const base = git(folder, 'rev-parse', 'HEAD').trim()
+  mkdirSync(join(folder, 'konfig'))
+  mkdirSync(join(folder, 'paket'))
+  mkdirSync(join(folder, 'schlüssel'))
+  mkdirSync(join(folder, 'zertifikat'))
+  const geheim: Record<string, string> = {
+    '.env': 'INHALT-ENV-GEHEIM\n',
+    'bundle.p12': 'INHALT-P12-GEHEIM\n',
+    'konfig/.env.production': 'INHALT-PROD-GEHEIM\n',
+    'paket/.npmrc': 'INHALT-NPM-GEHEIM\n',
+    'schlüssel/id_ed25519': 'INHALT-KEY-GEHEIM\n',
+    'zertifikat/server.pem': 'INHALT-PEM-GEHEIM\n',
+  }
+  for (const [name, text] of Object.entries(geheim)) writeFileSync(join(folder, name), text)
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const names = Object.keys(geheim).sort()
+  const staged = await module.stage({ id, paths: names })
+  expect(staged.index.sensitive).toEqual(names)
+  expect(staged.own).toEqual(names)
+  const preview = await module.previewCommit(id)
+  expect(preview.sensitive).toEqual(names)
+  expect(JSON.stringify([staged, preview])).not.toMatch(/INHALT-(?:ENV|P12|PROD|NPM|KEY|PEM)-GEHEIM/)
+  let message = ''
+  try {
+    await module.commit({
+      id,
+      message: 'Geheim',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    })
+  } catch (e) {
+    message = (e as Error).message
+  }
+  expect(message).toMatch(/Sensible Namen/)
+  for (const name of names) expect(message).toContain(name)
+  expect(message).not.toMatch(/INHALT-(?:ENV|P12|PROD|NPM|KEY|PEM)-GEHEIM/)
+  expect((await module.status(id)).commit).toBe(base)
+  const done = await module.commit({
+    id,
+    message: 'Geheim bestätigt',
+    reference: preview.reference,
+    foreign: false,
+    sensitive: true,
+  })
+  expect(done.paths).toEqual(names)
+  expect(done.status.changes).toEqual([])
+})
+
+it('R4: warnt bei sensiblen Namen auf beiden Seiten einer Umbenennung', async () => {
+  const projects = open()
+  const folder = init()
+  writeFileSync(join(folder, '.env'), 'TARNSECRET-ENV\n')
+  mkdirSync(join(folder, 'ordner'))
+  writeFileSync(join(folder, 'ordner', 'id_ed25519'), 'TARNSECRET-KEY\n')
+  writeFileSync(join(folder, 'harmlos.txt'), 'harmlos\n')
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  mkdirSync(join(folder, 'neu'))
+  renameSync(join(folder, '.env'), join(folder, 'offen.txt'))
+  renameSync(join(folder, 'ordner', 'id_ed25519'), join(folder, 'neu', 'offen.txt'))
+  renameSync(join(folder, 'harmlos.txt'), join(folder, '.env.production'))
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const staged = await module.stage({
+    id,
+    paths: [
+      '.env',
+      '.env.production',
+      'harmlos.txt',
+      'neu/offen.txt',
+      'offen.txt',
+      'ordner/id_ed25519',
+    ],
+  })
+  const sensitive = ['.env', '.env.production', 'ordner/id_ed25519']
+  expect(staged.index.sensitive).toEqual(sensitive)
+  const preview = await module.previewCommit(id)
+  expect(preview.sensitive).toEqual(sensitive)
+  expect(preview.paths).toEqual(['.env.production', 'neu/offen.txt', 'offen.txt'])
+  let message = ''
+  try {
+    await module.commit({
+      id,
+      message: 'Umbenannt',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    })
+  } catch (e) {
+    message = (e as Error).message
+  }
+  expect(message).toMatch(/Sensible Namen/)
+  for (const name of sensitive) expect(message).toContain(name)
+  expect(message).not.toMatch(/TARNSECRET-(?:ENV|KEY)/)
+  expect((await module.status(id)).commit).toBe(git(folder, 'rev-parse', 'HEAD').trim())
+  const done = await module.commit({
+    id,
+    message: 'Umbenannt bestätigt',
+    reference: preview.reference,
+    foreign: false,
+    sensitive: true,
+  })
+  expect(done.paths).toEqual(['.env.production', 'neu/offen.txt', 'offen.txt'])
+  expect(done.status.changes).toEqual([])
 })

@@ -119,7 +119,7 @@ export const gitCommitRequest = z.strictObject({
 })
 export type GitCommitRequest = z.infer<typeof gitCommitRequest>
 export const sensitiveName = (part: string) =>
-  /^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db|ppk|kdbx)$/i.test(
+  /^(?:node_modules|credentials|secrets?|id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|^(?:\.env(?:rc)?|\.npmrc|\.yarnrc(?:\.yml)?|\.pypirc|\.netrc|\.git-credentials|\.htpasswd|\.dockercfg|\.docker)(?:\.|$)|\.(?:pem|pfx|p12|p8|key|jks|keystore|ppk|kdbx|gpg|pgp|asc|ovpn|sqlite|db|asar)$/i.test(
     part,
   )
 export const sensitivePath = (path: string) => path.split('/').some(sensitiveName)

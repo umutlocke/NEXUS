@@ -30,14 +30,14 @@
 
 ## Gegenprüfung J01 bis J05
 
-Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und behoben; vor J06 folgen R4 bis R7.
+Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und behoben; vor J06 folgen R5 bis R7.
 
 | Kennung und Stand | Ziel | Umsetzung und Nachweis |
 |---|---|---|
 | R1 · fertig · P0 | J05 · Ignorierte Dateien schützen | git switch nutzt --no-overwrite-ignore; Kollision und fehlende Option brechen ohne Änderung ab. Regressionstest prüft Datei, HEAD, Index und leere Ablage. |
 | R2 · fertig · P0 | J04 · Bestätigten Inhalt binden | Vorschau (previewCommit) bindet Referenz an Projekt, HEAD, Indexeinträge mit Modus und isolierten Baum; Commit prüft erneut, nutzt commit-tree und CAS-update-ref ohne Indexänderung. Fremde Teilvormerkungen werden als exakte Indexeinträge erkannt und nicht überschrieben; Schreiboperationen je Repository serialisiert. Tests für Inhalt, Modus, zusätzliche Datei, Umbenennung beidseitig, Teilvormerkung, Branchwechsel, Projektbindung und parallelen Commit. |
 | R3 · fertig · P1 | J01/J03 · Abweichende Git-Konfiguration | git clone setzt nur für den Checkout -c core.autocrlf=false -c core.eol=native; Benutzereinstellungen bleiben unverändert. Tests mit simulierter globaler autocrlf-Konfiguration prüfen LF, CRLF, .gitattributes, sauberen Status, echte Änderungen, Diff und Vormerken. |
-| R4 · offen · P1 | J04 · Sensible Namen | .env, .env.production, .npmrc und weitere Schlüsselnamen in Unterordnern und bei Umbenennung melden. |
+| R4 · fertig · P1 | J04 · Sensible Namen | sensitiveName erkennt .env/.env.*/.envrc, .npmrc, weitere Schlüssel- und Konfigurationsnamen; Pfadabschnitte und beide Umbenennungsseiten werden geprüft. UI warnt vor Vormerken und Commit, Meldungen enthalten keine Inhalte. Tests für Unterordner, .env.production, .npmrc, Schlüssel, Umbenennung und Bestätigung. |
 | R5 · offen · P1 | J03–J05 · Freigabegrenzen klären | Git-Schreiben an die Benutzerfreigabe binden und im UI benennen; Klonziel an die native Auswahl binden und vor dem Start prüfen. |
 | R6 · offen · P2 | J05 · Branch und Tag mit identischem Namen | refs/heads/ gezielt auswerten statt mehrdeutiger Kurzform; Anzeige, Markierung und Wechsel testen. |
 | R7 · offen · P2 | J02 · Windows-Test stabilisieren | Prozessende nach Ausgabelimit abwarten; temporären Ordner nur mit begrenzten Wiederholungen und klarer Fehlermeldung entfernen. |

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R4 · Sensible Namen
+
+sensitiveName und sensitivePath melden .env, .env.production und weitere .env-Varianten, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien in allen Pfadabschnitten. Bei Umbenennungen werden alter und neuer Pfad geprüft; die Oberfläche warnt vor dem Vormerken und in der Commit-Bestätigung. Meldungen, Vorschauen und Fehlermeldungen enthalten nur Pfadnamen, keine Dateiinhalte. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.
+
 ## Gegenprüfung J05 · R3 · Abweichende Git-Konfiguration
 
 git clone erhält nur für den Checkout die Kommandozeilenoptionen -c core.autocrlf=false -c core.eol=native. Dadurch überschreiben geerbte System- oder globale Zeilenendeneinstellungen den Klon-Worktree nicht gegen den isolierten NEXUS-Status. Die Optionen werden nicht in die Repository-Konfiguration geschrieben und ändern keine Benutzereinstellungen. .gitattributes und gespeicherte CRLF-Inhalte bleiben wirksam; externe Diff- oder Textkonverter werden nicht aktiviert.

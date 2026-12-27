@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R4 · Sensible Namen
+
+sensitiveName erkennt jetzt .env/.env.*/.envrc, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien; sensitivePath prüft alle Pfadabschnitte, sensitiveStaged zusätzlich beide Seiten von Umbenennungen. Die UI warnt bei Auswahl, Vormerken und Commit, markiert sensible Umbenennungen und zeigt Inhalte nie in Meldungen. Zwei neue Regressionstests in tests/git.test.ts und eine erweiterte Prüfung in tests/project-ui.mjs decken Unterordner, .env.production, .npmrc, Schlüssel, Umbenennungen und Bestätigungspflicht ab. Build und 221 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R5.
+
 ## R3 · Abweichende Git-Konfiguration beim Klonen
 
 git clone läuft mit -c core.autocrlf=false -c core.eol=native, damit der Klon-Worktree zu NEXUS-Status und -Diff passt und globale Benutzereinstellungen nicht verändert werden. .gitattributes und gespeicherte CRLF-Bytes bleiben maßgeblich. Zwei Regressionstests in tests/clone.test.ts scheiterten vorher mit simulierter globaler autocrlf=true-Konfiguration und prüfen jetzt LF/CRLF/.gitattributes, sauberen Status, echte Änderungen, Diff und Vormerken. Build und 219 Tests in 29 Dateien sowie tests/project-ui.mjs mit simulierter globaler Konfiguration unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R4.
