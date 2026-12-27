@@ -12,7 +12,7 @@ Multi-Agent Operating Workspace
 
 ## Neu in Beta 8
 
-Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Nur lesend, ohne Schreibbefehle. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen; beide brauchen vor dem Commit eine eigene Bestätigung. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
 

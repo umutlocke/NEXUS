@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J4 · Gezielt vormerken und committen
+
+Im Reiter Git lassen sich einzelne Änderungen im Arbeitsbaum oder neue Dateien auswählen und mit **Vormerken** in den Index übernehmen. NEXUS vergleicht den Index vorher und nachher, meldet fremd vorgemerkte Dateien und sensible Namen und markiert sie. Eine Commit-Nachricht und **Commit prüfen** zeigen die vollständige Liste; fremde oder sensible Einträge müssen ausdrücklich bestätigt werden. Erst **Commit ausführen** schreibt den Commit; **Abbrechen** lässt alle Vormerkungen unverändert. Hooks, Signaturprogramme und Wartungsjobs laufen nicht.
+
 ## Beta J3 · Repository öffnen und klonen
 
 Im Projektfenster öffnet der Knopf Klonen ein Formular für Repository-Adresse und Zielordner. Erlaubt sind HTTPS-, SSH- und lokale Quellen ohne eingebettete Zugangsdaten; die Anmeldung läuft über das System, Submodule werden nicht automatisch geladen. Geklont wird nur in einen vorhandenen, leeren Ordner; belegte Ziele und falsche Adressen bleiben ohne Wirkung. Nach Erfolg erscheint der Klon als schreibgeschütztes Projekt. Ein laufender Klon lässt sich abbrechen.

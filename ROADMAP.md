@@ -2,7 +2,7 @@
 
 ## Beta 8 · Git und Zusammenarbeit
 
-J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. 196 Tests in 29 Dateien sichern den Stand. Als Nächstes folgt J04; schreibende Git-Aktionen bleiben bis dahin gesperrt.
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. 202 Tests in 29 Dateien sichern den Stand. Als Nächstes folgt J05.
 
 ## Übergabe nach Beta 7
 
