@@ -139,6 +139,56 @@ it('bleibt bei festem Profil und verhindert weitere Runden', async () => {
   expect(levels).toEqual(['low', 'high', 'medium'])
   expect(db.tasks.get(t.id).question).toContain('Konflikt')
 })
+it('stoppt bei geänderter Alternative zwischen Zustimmung und Fortsetzung', async () => {
+  const invoke = vi.fn().mockResolvedValueOnce(raise).mockResolvedValueOnce(approve)
+  const { create, pool, start } = setup(invoke)
+  const task = create({
+    routing: { localOnly: false, pool, vote: 'switch' },
+    reviewer: pool[2].id,
+    calls: 2,
+  })
+  await start(task)
+  const saved = db.tasks.get(task.id)
+  expect(saved.retryStep).toBe(0)
+  db.team.save({ type: 'state', id: pool[1].id, state: 'inactive' })
+  const next = db.tasks.save({
+    id: task.id,
+    version: saved.version,
+    form: { ...fields(saved), calls: 4 },
+  })
+  await expect(start(next, 'resume')).rejects.toThrow(/Checkpoint/)
+  expect(invoke).toHaveBeenCalledTimes(2)
+})
+it('verwirft die gespeicherte Automatik und den Checkpoint beim Abschalten', async () => {
+  const { create, pool, start } = setup(async () => raise)
+  const t = create({
+    routing: { localOnly: false, pool, vote: 'switch' },
+    reviewer: pool[2].id,
+    calls: 1,
+  })
+  await start(t)
+  const paused = db.tasks.get(t.id)
+  const form = fields(paused)
+  delete form.routing
+  db.tasks.save({ id: t.id, version: paused.version, form })
+  expect(db.tasks.get(t.id).routing).toBeUndefined()
+  expect(db.tasks.get(t.id).checkpoint).toBeUndefined()
+})
+it('pausiert vor der Stimme bei unbekanntem Tokenverbrauch', async () => {
+  const invoke = vi.fn(async () => raise)
+  const { create, pool, start } = setup(invoke)
+  const t = create({
+    routing: { localOnly: false, pool, vote: 'level' },
+    reviewer: pool[2].id,
+    tokens: 300,
+  })
+  await start(t)
+  expect(db.tasks.get(t.id).pendingVote).toBe('Konflikt')
+  expect(db.tasks.get(t.id).events.some((e) => e.text.includes('Tokenverbrauch unbekannt'))).toBe(
+    true,
+  )
+  expect(invoke).toHaveBeenCalledTimes(1)
+})
 it('berechnet reine Grundrechenarten ohne Modell oder Netz', async () => {
   const invoke = vi.fn(async () => 'niemals')
   const { create, start } = setup(invoke)

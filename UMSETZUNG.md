@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta H4 · Wiederaufnahme und Verbrauchsgrenzen absichern
+
+12 Router-Tests bestanden. Nach deaktiviertem Ersatzprofil wird der alte Plan abgewiesen. Fehlende Tokenangaben bei gesetztem Limit pausieren vor der Stimme. Entfernen der Automatik löst die Bindung des Checkpoints. Lokal test:package, beta-upgrade und beta5-ui am entpackten Windows-Programm erfolgreich.
+
 ## Beta H4 · Paketkandidat 0.9.0-beta.6 bereitstellen
 
 Der plattformübergreifende Pakettest prüft zusätzlich die Voreinstellung, die Auswahl beider Abstimmungsvarianten und die Rückkehr zur lokalen Rechnung. Der Umstiegstest akzeptiert jetzt auch Beta 5. Paket- und Umstiegsergebnisse folgen.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta H4 · Wiederaufnahme und Verbrauchsgrenzen absichern
+
+Zusätzliche Tests für Profiländerungen zwischen Zustimmung und Fortsetzen, Abschalten der Automatik und fehlende Verbrauchswerte. Plattformübergreifende Abnahme folgt.
+
 ## Beta H4 · Paketkandidat 0.9.0-beta.6 bereitstellen
 
 Paketkandidat für Beta 6. npm run test:beta6 prüft die Abstimmung in der Entwicklungsfassung. Die Downloads bleiben bis zur Paketprüfung bei Beta 5.
