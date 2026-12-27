@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · Lokale Branches anzeigen, erstellen und wechseln
+
+Im Reiter Git listet der Bereich **Branches** alle lokalen Branches und markiert den aktiven. Mit **Branch anlegen** entsteht ein neuer Branch am aktuellen Stand, ohne zu wechseln. **Wechseln** ist nur bei sauberem Arbeitsbaum und Index erlaubt und verweigert bei ungesicherten Änderungen, Konflikten oder ungespeichertem Editorentwurf; der aktive Stand bleibt erhalten. Es gibt keine versteckte Ablage und keine automatische Bereinigung; ungültige Namen werden mit Hinweis abgewiesen.
+
 ## Beta J4 · Gezielt vormerken und committen
 
 Im Reiter Git lassen sich einzelne Änderungen im Arbeitsbaum oder neue Dateien auswählen und mit **Vormerken** in den Index übernehmen. NEXUS vergleicht den Index vorher und nachher, meldet fremd vorgemerkte Dateien und sensible Namen und markiert sie. Eine Commit-Nachricht und **Commit prüfen** zeigen die vollständige Liste; fremde oder sensible Einträge müssen ausdrücklich bestätigt werden. Erst **Commit ausführen** schreibt den Commit; **Abbrechen** lässt alle Vormerkungen unverändert. Hooks, Signaturprogramme und Wartungsjobs laufen nicht.

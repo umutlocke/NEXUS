@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta J05 · Branches
+
+core/git.ts ergänzt branches, createBranch, switchBranch und parseBranches. branches kombiniert den Status mit for-each-ref über refs/heads und liefert GitBranches (current, detached, commit, branches mit Name, Commit, current, Upstream). createBranch legt mit git branch --no-track -- <name> HEAD an, ohne zu wechseln. switchBranch prüft sauberen Status und wechselt mit git switch --no-guess; Status und Branchliste werden nach jeder Aktion frisch gelesen. shared/project.ts beschreibt GitBranch, GitBranches, GitBranchResult, gitBranchRequest und validBranchName. core/preload.ts und core/main.ts verbinden git-branches, git-create-branch und git-switch-branch; ui/workspace.tsx zeigt im Reiter Git die Branchliste, das Anlageformular und die Wechselaktion und prüft offene Editorentwürfe vor dem Wechsel.
+
 ## Beta J04 · Gezielt vormerken und committen
 
 core/git.ts erweitert Git um stage und commit. stage vergleicht den Index vor und nach git add, merkt sich die in dieser Sitzung vorgemerkten Pfade je Projekt und liefert GitIndexDiff (before, after, added, removed, foreign, sensitive) zurück. commit prüft die bestätigte Liste gegen den frischen Index, liest die Git-Identität nur lesend und führt commit mit abgeschalteten Hooks aus. shared/project.ts beschreibt GitStageResult, GitCommitResult, gitStageRequest und gitCommitRequest und enthält die gemeinsame sensible Namensprüfung sensitiveName und sensitivePath, die auch core/projects.ts nutzt. core/preload.ts und core/main.ts verbinden git-stage und git-commit; ui/workspace.tsx zeigt Auswahlkästchen, Indexvergleich, Marken und das zweistufige Commitformular.
