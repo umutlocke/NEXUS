@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { rightKeys, rules, type Permission, type Right, type Snapshot } from '../shared/api'
 import { labels, local } from '../shared/models'
-import { sensitivePath } from '../shared/project'
+import { sensitivePath, validBranchName } from '../shared/project'
 import type {
   Project,
   Entry,
@@ -21,6 +21,7 @@ import type {
   GitChange,
   GitDiff,
   GitDiffSide,
+  GitBranches,
   GitIndexDiff,
   GitStatus,
   ProjectRight,
@@ -109,6 +110,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [ackForeign, setAckForeign] = useState(false)
   const [ackSensitive, setAckSensitive] = useState(false)
   const [lastCommit, setLastCommit] = useState<{ commit: string; paths: string[] }>()
+  const [branches, setBranches] = useState<GitBranches>()
+  const [branchInput, setBranchInput] = useState('')
   const [status, setStatus] = useState<GitStatus>()
   const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
@@ -155,8 +158,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   }
   async function refreshGit(key: string, keep?: typeof diff) {
     try {
-      const next = await api.gitStatus(key)
+      const [next, nextBranches] = await Promise.all([api.gitStatus(key), api.gitBranches(key)])
       setStatus(next)
+      setBranches(nextBranches)
       if (!keep) return setDiff(undefined)
       const change = next.changes.find((c) => c.path === keep.change.path)
       if (!change || !allows(change, keep.side)) return setDiff(undefined)
@@ -164,6 +168,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
       setDiff({ change, side: keep.side, data })
     } catch (e) {
       setStatus(undefined)
+      setBranches(undefined)
       setDiff(undefined)
       throw e
     }
@@ -211,6 +216,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
+    setBranches(undefined)
+    setBranchInput('')
     await browse('', key)
     if (tab === 'git' && key) await refreshGit(key, undefined)
     if (tab === 'rights' && key) setOverrides(await api.projectRights())
@@ -338,6 +345,32 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     } finally {
       wait(false)
     }
+  }
+  async function createBranch(name: string) {
+    if (busy) return
+    const result = await api.gitCreateBranch({ id, name })
+    setStatus(result.status)
+    setBranches(result.branches)
+    setBranchInput('')
+    setDiff(undefined)
+  }
+  async function switchBranch(name: string) {
+    if (busy) return
+    if (dirty)
+      throw Error('Ungespeicherter Entwurf. Erst speichern oder verwerfen, dann Branch wechseln.')
+    const result = await api.gitSwitchBranch({ id, name })
+    setStatus(result.status)
+    setBranches(result.branches)
+    setDiff(undefined)
+    setChosen([])
+    setIndexInfo(undefined)
+    setOwnStaged([])
+    setCommitOpen(false)
+    setAckForeign(false)
+    setAckSensitive(false)
+    setLastCommit(undefined)
+    open('')
+    await browse('', id)
   }
   async function startClone() {
     if (cloning || busy || !cloneSource.trim() || !cloneTarget) return
@@ -626,6 +659,80 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       <RefreshCw />
                     </button>
                   </div>
+                  <section className="branches" aria-label="Lokale Branches">
+                    <div className="bar">
+                      <GitBranch />
+                      <b>Branches</b>
+                      <small>{branches ? `${branches.branches.length} lokal` : ''}</small>
+                    </div>
+                    {branches?.detached && (
+                      <small className="warnText">
+                        Losgelöster Stand {status?.commit?.slice(0, 7) ?? ''}. Zum Weiterarbeiten
+                        einen Branch wählen.
+                      </small>
+                    )}
+                    {!branches ? (
+                      <small>Branches werden geladen …</small>
+                    ) : branches.branches.length ? (
+                      <div className="branchList">
+                        {branches.branches.map((branch) => (
+                          <div className="branchRow" key={branch.name}>
+                            <span title={branch.name}>{branch.name}</span>
+                            {branch.current ? (
+                              <em className="activeBranch">aktiv</em>
+                            ) : (
+                              <button
+                                aria-label={'Zu ' + branch.name + ' wechseln'}
+                                disabled={busy}
+                                onClick={() => void run(() => switchBranch(branch.name))}
+                              >
+                                Wechseln
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <small>
+                        {status?.commit === null
+                          ? 'Noch kein Commit · ' +
+                            (status.branch ?? 'losgelöster Stand') +
+                            '. Zuerst committen, dann Branch anlegen.'
+                          : 'Keine lokalen Branches.'}
+                      </small>
+                    )}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const value = branchInput.trim()
+                        if (busy || !status?.commit || !validBranchName(value)) return
+                        void run(() => createBranch(value))
+                      }}
+                    >
+                      <input
+                        aria-label="Neuer Branchname"
+                        placeholder="Neuer Branch"
+                        maxLength={200}
+                        spellCheck={false}
+                        disabled={busy || !status?.commit}
+                        value={branchInput}
+                        onChange={(e) => setBranchInput(e.target.value)}
+                      />
+                      <button
+                        disabled={
+                          busy ||
+                          !status?.commit ||
+                          !branchInput.trim() ||
+                          !validBranchName(branchInput.trim())
+                        }
+                      >
+                        Branch anlegen
+                      </button>
+                    </form>
+                    {branchInput.trim() && !validBranchName(branchInput.trim()) && (
+                      <small className="warnText">Ungültiger Branchname.</small>
+                    )}
+                  </section>
                   <div className="stageBar">
                     <button
                       disabled={busy || !chosen.length}
