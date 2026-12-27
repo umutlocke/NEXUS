@@ -16,9 +16,11 @@ Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, 
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](BETA7.md)
 
+Im Projektfenster lädt **Klonen** ein Repository aus einer freigegebenen Quelle (HTTPS, SSH oder lokaler Pfad) in einen leeren Zielordner und öffnet es schreibgeschützt als Projekt. Zugangsdaten bleiben beim System, Submodule werden nicht geladen, laufende Klone lassen sich abbrechen. [Klonen und Grenzen](BETA7.md)
+
 ## Neu in Beta 7
 
-Unter **Projekte → Ordner öffnen** lokale Dateien lesen. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](BETA7.md)
+Unter **Projekte → Ordner öffnen** lokale Dateien lesen, oder im Projektfenster **Klonen** für ein Repository aus HTTPS-, SSH- oder lokaler Quelle in einen leeren Zielordner. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](BETA7.md)
 
 ## Neu in Beta 6
 

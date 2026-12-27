@@ -6,6 +6,12 @@ In der Seitenleiste **Projekte → Ordner öffnen** wählen. Nur einen vertrauen
 
 Ein Projekt ist hier ein gespeicherter Ordner. Chats, Wissen, Profile und Aufgaben gehören weiterhin zum lokalen NEXUS-Profil. Der Wechsel ändert weder das Terminalverzeichnis noch die CLI-Arbeitsordner. Es gibt keine automatische Synchronisierung mit GitHub.
 
+## Repository klonen
+
+Im Projektfenster **Klonen** wählen. Eine HTTPS-, SSH- oder lokale Repository-Adresse eingeben, mit **Ziel wählen** einen vorhandenen, leeren Ordner auswählen und **Klonen starten**. Danach öffnet NEXUS den Klon als schreibgeschütztes Projekt. Während des Klonens bricht **Klonen abbrechen** den Vorgang ab; ein unvollständiger Zielordner bleibt dabei liegen. **Zurück** schließt das Formular.
+
+Zugelassen sind nur `https://…`, `ssh://…`, `git@host:pfad` und absolute lokale Pfade. Keine Zugangsdaten in der Adresse: Anmeldungen laufen über den Git-Anmeldespeicher und den SSH-Agenten des Systems; NEXUS fragt nicht im Terminal. Abfrage- oder Anhangdaten, `http`, `file`, `git` und `ext` werden abgewiesen. Submodule werden nicht automatisch geladen. Belegte, fehlende oder verlinkte Zielordner und ein Dateisystemstamm werden vor dem Start abgelehnt; fremde Dateien bleiben unverändert. Schreibende Git-Befehle fehlen weiterhin.
+
 ## Git-Status und Diff lesen
 
 Im Projektfenster zwischen **Dateien** und **Git** wechseln. Der Reiter **Git** zeigt den Branch und die Änderungen, getrennt nach **Konflikte**, **Index**, **Arbeitsbaum** und **Neu**. Der Kreis neben dem Branch liest den Status neu. Ein Klick auf eine Änderung öffnet rechts den Textdiff; **Diff schließen** führt zurück. Umbenennungen erscheinen als alter → neuer Name und im Diff als `rename from` und `rename to`. Binärdateien zeigen keinen Text, sehr große Diffs enden nach 512 KiB mit dem Hinweis „gekürzt“. Nur lokale Repositorys mit eigenem `.git` im Projektstamm; Netzabfragen, externe Diff-Programme und Textkonverter bleiben aus. Vorgemerkte Dateien ändern sich nicht, Schreibbefehle folgen später.
@@ -37,5 +43,6 @@ Ein Vorschlag umfasst eine Datei und einen Aufruf. Währenddessen ist kein paral
 - UTF-8-Text bis 256 KiB, Agenteneingabe bis 24.000 Zeichen, Vorschlag bis 48.000 Zeichen. Gemischte Zeilenenden können vereinheitlicht werden.
 - Pro Ordner maximal 2.000 sichtbare Einträge. Versteckte Dateien, einige sensible Namen, Schlüsselnamen wie `id_ecdsa` und `.ppk`, besondere Dateirechte und Verknüpfungen sind gesperrt. Eine `.git`-Datei wird nur gelesen, wenn ihr Ziel im Projekt bleibt. Das ist keine umfassende Erkennung vertraulicher Daten.
 - Der Texteditor bietet keine vollständige Entwicklungsumgebung. Ordner anlegen, Löschen, Umbenennen und Mehrdateiänderungen sind ausgenommen; Git ist nur lesend sichtbar, ohne Vormerken, Committen oder Push. Keine isolierte Projektumgebung für fremden Code.
+- Klonen läuft höchstens fünf Minuten und nur einzeln. Abgebrochene Klone werden nicht automatisch gelöscht; den Zielordner vor einem neuen Versuch leeren. Netzabfragen an echte Remotes sind nicht Teil der Tests.
 - Unter Windows und macOS jeweils mit einem eigenen Testordner und künstlichen Daten prüfen. Nach Neustart muss der Ordner sichtbar und wieder schreibgeschützt sein. Das Vergessen darf keine Projektdateien löschen.
-- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen. Der Git-Reiter und der Reiter Rechte werden an einem temporären Repository und einer Testposition ohne Remote geprüft.
+- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen. Der Git-Reiter, der Reiter Rechte und das Klonen (lokale Quelle, leeres Ziel, belegtes Ziel) werden an temporären Repositorys und einer Testposition ohne Remote geprüft.

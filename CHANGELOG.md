@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J3 · Repository öffnen und klonen
+
+Im Projektfenster öffnet der Knopf Klonen ein Formular für Repository-Adresse und Zielordner. Erlaubt sind HTTPS-, SSH- und lokale Quellen ohne eingebettete Zugangsdaten; die Anmeldung läuft über das System, Submodule werden nicht automatisch geladen. Geklont wird nur in einen vorhandenen, leeren Ordner; belegte Ziele und falsche Adressen bleiben ohne Wirkung. Nach Erfolg erscheint der Klon als schreibgeschütztes Projekt. Ein laufender Klon lässt sich abbrechen.
+
 ## Beta M1/M2 · Zentrale Rechteprüfung und Dateigrenzen
 
 Die Positionsrechte umfassen jetzt 15 Einzelrechte. Neu sind Dateien lesen, anlegen, bearbeiten und löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Aufgaben delegieren, Wissen bearbeiten und kostenpflichtige Modelle; sie sind ohne Freigabe verboten. Bestehende Positionen behalten ihre bisherigen Einstellungen und erhalten keine neuen Freigaben. Der Vorschlagsablauf prüft Lesen und Bearbeiten der Datei sowie Kontext und Internetzugriff über die zentrale Rechteprüfung. Im Projektfenster zeigt der Reiter Rechte alle Rollen mit ihrer Regel je Projekt; ohne Abweichung gilt die Position. Dateien mit besonderen Rechten, Git-Verweise aus dem Projekt heraus sowie zusätzliche Schlüsselnamen sind gesperrt.

@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta J3 · Repository öffnen und klonen
+
+core/clone.ts (Klasse Clones) kapselt Quellenprüfung, Zielprüfung und den Git-Aufruf zum Klonen. shared/project.ts beschreibt cloneRepo und erweitert ProjectApi um cloneRepo, cancelClone und pickCloneTarget; core/preload.ts und core/main.ts verbinden die Kanäle clone-repo, cancel-clone und pick-clone-target. Nach erfolgreichem Klon meldet Clones den Zielordner über Projects.add als Projekt an, sodass Identitätsprüfung und Schreibschutz greifen. core/main.ts bricht einen laufenden Klon beim Schließen des Fensters ab. ui/workspace.tsx zeigt im Projektfenster das Klonformular; die Git-Leselogik in core/git.ts bleibt unverändert.
+
 ## Beta M1/M2 · Zentrale Rechteprüfung und Datei- und Prozessgrenzen
 
 shared/api.ts beschreibt 15 Rechte als Teil der Positionsrichtlinie (policy); elf neue Felder ergänzt der Parser mit „deny“, bestehende Zeilen bleiben ohne neue Freigaben gültig. core/rights.ts (Tabelle project_rights) ist die zentrale Entscheidung je Rolle, Projekt und Recht: Projektabweichung vor Richtlinie der Position, sonst verboten. Roster, Chat, TaskRunner und Proposals rufen Rights.level statt role.policy direkt zu lesen. shared/project.ts beschreibt ProjectRight und projectRight; die Kanäle project-rights und save-project-right verbinden den Reiter Rechte in ui/workspace.tsx mit dem Hauptprozess. Der Vorschlagsablauf in core/proposals.ts prüft Datei- und Kontextrechte mit Projektbezug. core/git.ts prüft .git-Dateien auf ein Ziel im Projekt und die Projektidentität vor und nach dem Aufruf; core/projects.ts sperrt besondere Dateirechte und weitere Schlüsselnamen.
