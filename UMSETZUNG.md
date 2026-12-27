@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## J02 · Git-Ansicht und Diff
+
+core/git.ts ergänzt gitDiff: Index, Arbeitsbaum und neue Dateien werden getrennt gelesen; Umbenennungen zeigen rename from und rename to. Externe Diff-Helfer und Textkonverter sind deaktiviert, Pfade gelten wörtlich, Binärdateien liefern keinen Text, große Diffs werden bei 512 KiB gekürzt. Der Projektbereich hat die Reiter Dateien und Git; der Git-Reiter zeigt Branch, Upstream-Abstand, Konflikte, Index, Arbeitsbaum und neue Dateien sowie einen Aktualisieren-Knopf, der Diff erscheint rechts mit farbigen Zeilen. Build und 179 Tests in 27 Dateien bestanden, davon 12 Git-Tests. Der Electron-UI-Test tests/project-ui.mjs enthält Git-Prüfungen, lief lokal mangels Display jedoch nicht. Nächste Schritte: M01/M02 vor J03 und J04.
+
 ## J01 · Git-Status lesen
 
 core/git.ts ergänzt den lesenden Statusabruf für registrierte Projekte. Git wird ohne Shell mit fester Argumentliste in einem bereinigten Umgebungsprofil aufgerufen; Porcelain v2 mit NUL-Trennung liefert Branch, Commit, Upstream, Abstand und Einträge (geändert, umbenannt, Konflikt, neu). Fehlende Git-Installation, Ordner ohne eigenes Repository, Besitzerkonflikte, Zeitüberschreitung und zu große Ausgaben liefern klare Fehlermeldungen. Die Projekt-ID wird über Projects.root gegen die registrierte Identität geprüft. Keine Änderung an Dateien, Index oder Netzwerk. Build und 175 Tests in 27 Dateien bestanden, davon 8 neue in tests/git.test.ts. Noch keine Oberfläche; J02 zeigt Branch und Status an.

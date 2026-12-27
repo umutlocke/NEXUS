@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Beta J2 · Git-Ansicht und Diff
+
+core/git.ts erweitert das Git-Modul um diff: Ein Statusabgleich prüft Pfad und Änderungsart, --numstat trennt Binärdateien, danach liest git diff den Patch (Index, Arbeitsbaum oder --no-index für neue Dateien). shared/project.ts beschreibt GitDiff und gitDiffRequest; der Kanal git-diff liefert die Daten an den Renderer. ui/workspace.tsx gliedert den Projektbereich in die Reiter Dateien und Git; die Diff-Ansicht nutzt dieselbe rechte Spalte wie der Editor und lässt Entwürfe unberührt.
+
 ## Beta J1 · Git-Status lesen
 
 Die Git-Logik liegt in einem eigenen Hauptprozessmodul core/git.ts. Projects.root liefert den geprüften Projektstamm zu einer registrierten ID. Der Status wird mit `git status --porcelain=v2 --branch -z --untracked-files=all` gelesen und in shared/project.ts typisiert. Branch, Upstream und Einträge gelangen als Daten über den Kanal git-status zum Renderer. Die Oberfläche nutzt den Kanal ab J02; Prozessaufrufe bleiben allein im Hauptprozess.

@@ -6,6 +6,10 @@ In der Seitenleiste **Projekte → Ordner öffnen** wählen. Nur einen vertrauen
 
 Ein Projekt ist hier ein gespeicherter Ordner. Chats, Wissen, Profile und Aufgaben gehören weiterhin zum lokalen NEXUS-Profil. Der Wechsel ändert weder das Terminalverzeichnis noch die CLI-Arbeitsordner. Es gibt keine automatische Synchronisierung mit GitHub.
 
+## Git-Status und Diff lesen
+
+Im Projektfenster zwischen **Dateien** und **Git** wechseln. Der Reiter **Git** zeigt den Branch und die Änderungen, getrennt nach **Konflikte**, **Index**, **Arbeitsbaum** und **Neu**. Der Kreis neben dem Branch liest den Status neu. Ein Klick auf eine Änderung öffnet rechts den Textdiff; **Diff schließen** führt zurück. Umbenennungen erscheinen als alter → neuer Name und im Diff als `rename from` und `rename to`. Binärdateien zeigen keinen Text, sehr große Diffs enden nach 512 KiB mit dem Hinweis „gekürzt“. Nur lokale Repositorys mit eigenem `.git` im Projektstamm; Netzabfragen, externe Diff-Programme und Textkonverter bleiben aus. Vorgemerkte Dateien ändern sich nicht, Schreibbefehle folgen später.
+
 ## Dateien bearbeiten
 
 1. Im Explorer einen Unterordner öffnen und eine Datei auswählen. Der Pfeil führt eine Ebene nach oben. Der Kreis im Explorer aktualisiert die Liste, der am Editor lädt die Datei neu.
@@ -26,6 +30,6 @@ Ein Vorschlag umfasst eine Datei und einen Aufruf. Währenddessen ist kein paral
 
 - UTF-8-Text bis 256 KiB, Agenteneingabe bis 24.000 Zeichen, Vorschlag bis 48.000 Zeichen. Gemischte Zeilenenden können vereinheitlicht werden.
 - Pro Ordner maximal 2.000 sichtbare Einträge. Versteckte Dateien, einige sensible Namen und Verknüpfungen sind gesperrt. Das ist keine umfassende Erkennung vertraulicher Daten.
-- Der Texteditor bietet keine vollständige Entwicklungsumgebung. Ordner anlegen, Löschen, Umbenennen, Mehrdateiänderungen und Git-Integration sind ausgenommen. Keine isolierte Projektumgebung für fremden Code.
+- Der Texteditor bietet keine vollständige Entwicklungsumgebung. Ordner anlegen, Löschen, Umbenennen und Mehrdateiänderungen sind ausgenommen; Git ist nur lesend sichtbar, ohne Vormerken, Committen oder Push. Keine isolierte Projektumgebung für fremden Code.
 - Unter Windows und macOS jeweils mit einem eigenen Testordner und künstlichen Daten prüfen. Nach Neustart muss der Ordner sichtbar und wieder schreibgeschützt sein. Das Vergessen darf keine Projektdateien löschen.
-- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen.
+- Automatisiert nach dem Build mit `node tests/project-ui.mjs` prüfen. Der Test ersetzt Anbieter und native Dialogantworten ausschließlich im Testprozess. Im Pakettest wird kein Agent aufgerufen. Der Git-Reiter wird an einem temporären Repository ohne Remote geprüft.

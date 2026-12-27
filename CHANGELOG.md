@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J2 · Git-Ansicht und Diff im Projektfenster
+
+Der Projektbereich hat einen Reiter Git. Er zeigt Branch, Abstand zum Upstream und Änderungen getrennt nach Konflikten, Index, Arbeitsbaum und neuen Dateien. Aktualisieren liest den Status neu. Ein Klick auf eine Änderung zeigt den Textdiff mit farbigen Zeilen; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs werden gekennzeichnet. Externe Diff-Helfer und Textkonverter bleiben aus, Schreibbefehle fehlen weiterhin.
+
 ## Beta J1 · Git-Status registrierter Projekte lesen
 
 Der Hauptprozess kann den lokalen Git-Status eines registrierten Projekts abfragen: Branch, Commit, Upstream-Abstand und Einträge in Index und Arbeitsbaum einschließlich Umbenennungen, Konflikten, Leerzeichen und Unicode. Nur lesende Abfrage ohne Shell, ohne Netzwerk und ohne Änderungen an Dateien oder Index. Die Oberfläche folgt in J02.

@@ -2,7 +2,7 @@
 
 ## Beta 8 · Git und Zusammenarbeit
 
-J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess und ist mit acht Tests abgesichert. Als Nächstes folgt J02 mit Git-Ansicht und Diff im Projektfenster. Schreibende Git-Aktionen bleiben bis J04 sowie M01/M02 gesperrt.
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff; zwölf Tests sichern Status und Diff ab. Als Nächstes folgen J03 und J04, beide erst nach M01/M02. Schreibende Git-Aktionen bleiben bis dahin gesperrt.
 
 ## Übergabe nach Beta 7
 

@@ -10,6 +10,10 @@ Multi-Agent Operating Workspace
 
 ![NEXUS mit Beispieldaten im Windows-Test](Vorschau.png)
 
+## Neu in Beta 8
+
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Nur lesend, ohne Schreibbefehle. [Git-Ansicht, Explorer und Grenzen](BETA7.md)
+
 ## Neu in Beta 7
 
 Unter **Projekte → Ordner öffnen** lokale Dateien lesen. Zum Bearbeiten das Projekt freischalten und vor dem Speichern die Änderungen vergleichen. [Explorer, Agentenentwürfe und Grenzen](BETA7.md)
