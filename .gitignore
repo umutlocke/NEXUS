@@ -1,10 +1,50 @@
+# Abhängigkeiten und Build
 node_modules/
 dist/
 release/
-*.sqlite*
-*.log
-.env*
-.DS_Store
-test-results/
 coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.exe
+*.dmg
+*.blockmap
+
+# Lokale Daten
+*.sqlite*
+*.db
+*.db-*
+*.log
 NEXUS-Profile*.json
+
+# Zugangsdaten
+.env*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+
+# Persönliche Einstellungen der Agenten
+CLAUDE.local.md
+.claude/settings.local.json
+.codex/
+.freebuff/
+
+# Editor und Betriebssystem
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporär
+*.tmp
+*.bak
+tmp/
