@@ -1,3 +1,4 @@
+import { local } from './models'
 import { z } from 'zod'
 import type { Team, Provider } from './api'
 import { selectSkills, type Runtime } from './skills'
@@ -20,7 +21,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
   const pool = team.agents.flatMap((agent) => {
     const role = team.positions.find((r) => r.id === agent.position)
     return role &&
-      role.policy.online !== 'deny' &&
+      (local(agent.provider) ? !!agent.model : role.policy.online !== 'deny') &&
       agent.state === 'active' &&
       ready(agent.provider)
       ? [{ agent, role }]

@@ -1,3 +1,5 @@
+import { local } from '../shared/models'
+import { other } from '../shared/api'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { validateNames } from '../shared/profiles'
@@ -187,7 +189,7 @@ export class Roster {
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
       const team = this.list()
-      for (const provider of ['codex', 'claude'] as const) {
+      for (const provider of ['codex', 'claude', 'ollama', 'studio'] as const) {
         const agentId = input.agents[provider]
         if (!agentId) continue
         const agent = team.agents.find((a) => a.id === agentId)
@@ -196,13 +198,19 @@ export class Roster {
           !agent ||
           !position ||
           agent.provider !== provider ||
-          (input.mode === 'direct' && provider !== input.author)
+          (provider !== input.author &&
+            (input.mode === 'direct' || provider !== other(input.author)))
         )
           throw Error('Profil und Anbieter passen nicht zum Auftrag.')
         cast[provider] = { ...agent, role: position.name }
       }
     }
     const team = this.list()
+    if (
+      local(input.author) &&
+      (!cast[input.author]?.model || (input.mode === 'review' && !cast[other(input.author)]?.model))
+    )
+      throw Error('Lokales Profil mit Modellkennung erforderlich.')
     const asks: string[] = []
     for (const agent of Object.values(cast)) {
       const current = team.agents.find((a) => a.id === agent.id)
@@ -211,7 +219,7 @@ export class Roster {
         throw Error(agent.name + ' ist deaktiviert oder archiviert.')
       if (!role || current.position !== agent.position || current.provider !== agent.provider)
         throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
-      const checks: (keyof Policy)[] = ['online']
+      const checks: (keyof Policy)[] = local(agent.provider) ? [] : ['online']
       if (input.mode === 'review') checks.push('review')
       if (input.context || input.knowledge?.length) checks.push('context')
       for (const check of checks) {

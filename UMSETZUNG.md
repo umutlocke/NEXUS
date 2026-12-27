@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
+
+Anbieterauswahl, lokale Profile, Rollenprüfung, Chat, Board und Dashboard erweitert. Die Erkennung fragt nur lokale Metadaten ab. Tests mit simulierten Diensten und lokaler Review-Zuordnung. Kein Live-Modell gestartet. Für die nächste Stufe dient die erkannte Modellliste als Eingang.
+
 ## Beta G2 · Lokale Modelladapter und Streaming prüfen
 
 Vier Tests prüfen lokale Erkennung, Cloud-Ausschluss, Streaming, fehlende Zähler, Abbruch und Fehler. Ollama nutzt /api/tags, /api/show und /api/chat. LM Studio nutzt geladene Instanzen und /v1/chat/completions. Keine Downloads oder Live-Inferenz.

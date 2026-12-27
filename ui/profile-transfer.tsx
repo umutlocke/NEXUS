@@ -1,3 +1,4 @@
+import { labels } from '../shared/models'
 import { useRef, useState } from 'react'
 import { ArrowDownToLine, FileUp, ShieldCheck } from 'lucide-react'
 import { maxProfiles, type Agent, type ProfileData } from '../shared/api'
@@ -11,7 +12,7 @@ import {
 import './profile-transfer.css'
 
 function describe(p: ProfileData) {
-  return (p.provider === 'codex' ? 'Codex' : 'Claude Code') + ' · ' + (p.model || 'CLI-Standard')
+  return labels[p.provider] + ' · ' + (p.model || 'CLI-Standard')
 }
 function ExportProfiles({ agents }: { agents: Agent[] }) {
   const [ids, pick] = useState<string[]>([])

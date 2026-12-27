@@ -3,7 +3,7 @@ import type { Usage } from '../shared/tasks'
 
 const origins = { ollama: 'http://127.0.0.1:11434', studio: 'http://127.0.0.1:1234' }
 const valid = (s: unknown): s is string =>
-  typeof s === 'string' && /^[a-z0-9][a-z0-9_./:-]{0,99}$/i.test(s) && !/cloud/i.test(s)
+  typeof s === 'string' && /^[a-z0-9][a-z0-9_.:-]{0,99}$/i.test(s) && !/cloud/i.test(s)
 async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
   const response = await fetch(origins[p] + path, {
     signal,

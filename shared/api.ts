@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Room, Letter, Post } from './chat'
 
-export const provider = z.enum(['codex', 'claude'])
+export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
 export type Provider = z.infer<typeof provider>
 const label = z
   .string()
@@ -101,7 +101,7 @@ export type Agent = {
 }
 export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
-const sender = z.enum(['user', 'codex', 'claude'])
+const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio'])
 export const contextLimit = 48000
 const selection = z.strictObject({
   source: z.uuid(),
@@ -118,11 +118,24 @@ export const request = z.strictObject({
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
   knowledge: contextNotes.optional(),
-  agents: z.strictObject({ codex: z.uuid().optional(), claude: z.uuid().optional() }).optional(),
+  agents: z
+    .strictObject({
+      codex: z.uuid().optional(),
+      claude: z.uuid().optional(),
+      ollama: z.uuid().optional(),
+      studio: z.uuid().optional(),
+    })
+    .optional(),
 })
 export type Request = z.infer<typeof request>
-export const other = (p: Provider): Provider => (p === 'codex' ? 'claude' : 'codex')
-export type Status = { ready: boolean; label: string; version: string }
+export const other = (p: Provider): Provider =>
+  (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
+export type Status = {
+  models?: import('./models').Model[]
+  ready: boolean
+  label: string
+  version: string
+}
 export type Run = Pick<Request, 'author' | 'mode'> & {
   cast?: Cast
   context?: Request['context']

@@ -1,3 +1,5 @@
+import { local, labels } from '../shared/models'
+import { other } from '../shared/api'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -52,8 +54,14 @@ declare global {
   }
 }
 const api = window.nexus
-const names = { codex: 'Codex', claude: 'Claude Code', user: 'Du' }
-const icons = { codex: Terminal, claude: Asterisk, user: UserRound }
+const names = { ...labels, user: 'Du' }
+const icons = {
+  ollama: Database,
+  studio: Database,
+  codex: Terminal,
+  claude: Asterisk,
+  user: UserRound,
+}
 const states = {
   done: 'Abgeschlossen',
   running: 'In Arbeit',
@@ -169,7 +177,7 @@ function App() {
   const { providers, active, runs } = data
   const run = runs.find((r) => r.id === id)
   const first = run?.author ?? author
-  const second = first === 'codex' ? 'claude' : 'codex'
+  const second = other(first)
   const review = (run?.mode ?? mode) === 'review'
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
   const ready = providers[first].ready && (!review || providers[second].ready)
@@ -180,7 +188,10 @@ function App() {
   for (const p of participants) {
     const saved = run?.cast?.[p]
     const wanted = run ? saved?.id : agents[p]
-    if (!wanted) continue
+    if (!wanted) {
+      if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
+      continue
+    }
     const current = data.team.agents.find((a) => a.id === wanted)
     if (
       !current ||
@@ -195,7 +206,9 @@ function App() {
       break
     }
     const role = data.team.positions.find((r) => r.id === current.position)
-    const checks: (keyof Policy)[] = ['online']
+    if (local(p) && !providers[p].models?.some((m) => m.name === (saved ?? current).model))
+      blocked = 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
+    const checks: (keyof Policy)[] = local(p) ? [] : ['online']
     if (review) checks.push('review')
     if (following) checks.push('context')
     const denied = checks.find((key) => role?.policy[key] === 'deny')
@@ -256,7 +269,10 @@ function App() {
               mode,
               author,
               knowledge,
-              agents: mode === 'review' ? agents : { [author]: agents[author] },
+              agents:
+                mode === 'review'
+                  ? { [author]: agents[author], [second]: agents[second] }
+                  : { [author]: agents[author] },
             },
       )
       if (!following) edit('')
@@ -343,6 +359,7 @@ function App() {
       {managing && (
         <TeamEditor
           team={data.team}
+          providers={providers}
           close={() => {
             manage(false)
           }}
@@ -511,10 +528,23 @@ function App() {
               </button>
             )}
             {!run && (
-              <button onClick={() => setAuthor(second)}>
-                <ArrowLeftRight />
-                {review ? 'Rollen tauschen' : 'Anbieter wechseln'}
-              </button>
+              <>
+                <select
+                  aria-label="Anbieter für den Entwurf"
+                  value={author}
+                  onChange={(e) => setAuthor(e.target.value as Provider)}
+                >
+                  {(['codex', 'claude', 'ollama', 'studio'] as const).map((p) => (
+                    <option key={p} value={p}>
+                      {names[p]}
+                    </option>
+                  ))}
+                </select>
+                <button onClick={() => setAuthor(second)}>
+                  <ArrowLeftRight />
+                  {review ? 'Rollen tauschen' : 'Anbieter wechseln'}
+                </button>
+              </>
             )}
           </div>
           <div className="flow">
@@ -655,7 +685,9 @@ function App() {
                 <p className="hint">
                   <CircleAlert />
                   {!providers[first].ready
-                    ? names[first] + ' in der CLI anmelden und Verbindung prüfen.'
+                    ? local(first)
+                      ? names[first] + ' starten und lokales Modell bereitstellen.'
+                      : names[first] + ' in der CLI anmelden und Verbindung prüfen.'
                     : names[second] +
                       ' für Reviews anmelden oder im Direktmodus mit ' +
                       names[first] +
@@ -693,9 +725,13 @@ function App() {
                 </div>
               </div>
               <small className="notice">
-                {following ? 'Auswahl und Frage an ' : 'Online über '}
-                {review ? 'beide CLI-Konten inkl. Entwurfsweitergabe' : names[first]} ·
-                Kontingentverbrauch möglich
+                {following
+                  ? 'Auswahl und Frage an '
+                  : local(first)
+                    ? 'Lokal über '
+                    : 'Online über '}
+                {review ? 'beide Anbieter inkl. Entwurfsweitergabe' : names[first]} ·
+                {local(first) ? 'Lokaler Dienst' : 'Kontingentverbrauch möglich'}
               </small>
             </>
           )}

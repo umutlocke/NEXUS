@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
+
+Ollama und LM Studio mit lokalem Direktauftrag und paarweisem Review. Ohne passende Modelle bleiben die bisherigen Anbieter verfügbar. Keine automatische Installation.
+
 ## Beta G2 · Lokale Modelladapter und Streaming prüfen
 
 Lokale Adapter für Ollama und LM Studio vorbereitet. Echte Modellantworten stehen zur Praxisprüfung aus.

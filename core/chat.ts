@@ -1,3 +1,4 @@
+import { local } from '../shared/models'
 import type { History } from './history'
 import type { Invoke } from './harness'
 import type { Agent, Provider, Policy } from '../shared/api'
@@ -70,7 +71,7 @@ export class Chat {
       const receives = input.targets.includes(id)
       if (receives && !this.ready(agent.provider))
         throw Error(agent.name + ' benötigt eine CLI-Anmeldung.')
-      const checks: (keyof Policy)[] = receives ? ['online'] : []
+      const checks: (keyof Policy)[] = receives && !local(agent.provider) ? ['online'] : []
       if (relay || input.chain) checks.push('contact')
       if (quote || input.chain) checks.push('context')
       if (input.chain && receives) checks.push('review')

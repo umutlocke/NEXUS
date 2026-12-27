@@ -40,7 +40,12 @@ else
     }
     const provider = new Providers(cwd)
     const pending = { version: '', ready: false, label: 'Wird geprüft …' }
-    let providers: Snapshot['providers'] = { codex: pending, claude: pending }
+    let providers: Snapshot['providers'] = {
+      codex: pending,
+      claude: pending,
+      ollama: pending,
+      studio: pending,
+    }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
     const win = new BrowserWindow({
       width: 1280,
@@ -118,14 +123,16 @@ else
     async function refresh() {
       if (checking || active()) return
       checking = true
-      providers = { codex: pending, claude: pending }
+      providers = { codex: pending, claude: pending, ollama: pending, studio: pending }
       notify()
       try {
-        const [codex, claude] = await Promise.all([
+        const [codex, claude, ollama, studio] = await Promise.all([
           provider.probe('codex'),
           provider.probe('claude'),
+          provider.probe('ollama'),
+          provider.probe('studio'),
         ])
-        providers = { codex, claude }
+        providers = { codex, claude, ollama, studio }
       } finally {
         checking = false
         notify()

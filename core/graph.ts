@@ -1,3 +1,4 @@
+import { labels } from '../shared/models'
 import type { DatabaseSync } from 'node:sqlite'
 import { point, user, workspace, system, type Fact, type Point, type Atlas } from '../shared/graph'
 import type { History } from './history'
@@ -93,9 +94,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
     const r = runs.get(m.run_id)!
     const profile = (p: Provider) => {
       const a = r.cast?.[p]
-      return a
-        ? point('Agent', a.id, a.name)
-        : point('Agent', 'default-' + p, p === 'codex' ? 'Codex' : 'Claude Code')
+      return a ? point('Agent', a.id, a.name) : point('Agent', 'default-' + p, labels[p])
     }
     const from = m.sender === 'user' ? user : profile(m.sender)
     const to = m.sender === 'user' ? profile(r.author) : user

@@ -1,3 +1,4 @@
+import { local } from '../shared/models'
 import { useEffect, useRef, useState } from 'react'
 import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
 import { ProfileTransfer } from './profile-transfer'
@@ -41,7 +42,15 @@ function unitTree(
     .flatMap((u) => [{ ...u, depth }, ...unitTree(units, u.id, depth + 1)])
 }
 
-export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
+export function TeamEditor({
+  team,
+  close,
+  providers,
+}: {
+  team: Team
+  close: () => void
+  providers: import('../shared/api').Snapshot['providers']
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const [page, go] = useState<number>(team.positions.length ? 0 : 1)
   const [agent, edit] = useState(empty)
@@ -56,6 +65,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
   const tree = unitTree(team.units)
   const list = team.agents.filter((a) => (a.state === 'archived') === archive)
   const models = new Set([
+    ...(providers[agent.provider].models?.map((m) => m.name) ?? []),
     ...team.agents.filter((a) => a.provider === agent.provider && a.model).map((a) => a.model),
     ...(agent.provider === 'claude' ? ['sonnet', 'opus', 'haiku'] : []),
   ])
@@ -69,7 +79,7 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
       agent.position !== prior.position ||
       agent.provider !== prior.provider ||
       agent.model !== prior.model)
-  const valid = modelId.safeParse(agent.model).success
+  const valid = modelId.safeParse(agent.model).success && (!local(agent.provider) || !!agent.model)
   useEffect(() => {
     ref.current?.showModal()
   }, [])
@@ -467,6 +477,8 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
                   >
                     <option value="codex">Codex</option>
                     <option value="claude">Claude Code</option>
+                    <option value="ollama">Ollama · lokal</option>
+                    <option value="studio">LM Studio · lokal</option>
                   </select>
                 </label>
               </div>
@@ -476,7 +488,9 @@ export function TeamEditor({ team, close }: { team: Team; close: () => void }) {
                   list="models"
                   maxLength={100}
                   value={agent.model}
-                  placeholder="Leer für CLI-Standard"
+                  placeholder={
+                    local(agent.provider) ? 'Lokale Modellkennung wählen' : 'Leer für CLI-Standard'
+                  }
                   onChange={(e) => edit({ ...agent, model: e.target.value })}
                 />
               </label>

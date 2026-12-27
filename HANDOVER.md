@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
+
+Auf 554cf72 aufgebaut. Unter Agenten verwalten Anbieter und lokale Modellkennung wählen. Lokale Reviews kombinieren Ollama und LM Studio. Bestehende Reviews behalten die CLI-Paarung. Modelle mit Schrägstrichen sind im aktuellen Kennungsformat ausgeschlossen.
+
 ## Beta G2 · Lokale Modelladapter und Streaming prüfen
 
 Auf 876e6b6 aufgebaut. Ollama meldete keine installierten Modelle. Mit simulierten HTTP-Antworten getestet. Nächster Schritt ist die Einbindung in Profile und Ausführung.

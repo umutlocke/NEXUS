@@ -1,4 +1,5 @@
 import { it, expect, vi, afterEach } from 'vitest'
+import { History } from '../core/history'
 import { discover, localChat } from '../core/local'
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -70,4 +71,34 @@ it('stoppt bei Abbruch, fehlendem Dienst, leerem Katalog und ungültiger Stufe',
   await expect(call(new AbortController().signal)).rejects.toThrow()
   await expect(call(new AbortController().signal, 'high')).rejects.toThrow()
   await expect(discover('ollama')).rejects.toThrow()
+})
+it('bindet lokale Reviews an beide lokalen Profile auch bei Online-Sperre', () => {
+  const db = new History(':memory:')
+  try {
+    const position = db.team.save({
+      type: 'position',
+      name: 'Lokal',
+      unit: null,
+      policy: { online: 'deny', review: 'allow', context: 'allow', contact: 'allow' },
+    })
+    const agents = Object.fromEntries(
+      (['ollama', 'studio'] as const).map((provider) => [
+        provider,
+        db.team.save({
+          type: 'agent',
+          provider,
+          name: provider,
+          position,
+          model: 'mini',
+          instructions: '',
+        }),
+      ]),
+    )
+    const task = { mode: 'review' as const, author: 'studio' as const, prompt: 'Test' }
+    expect(() => db.begin(task)).toThrow('Lokales Profil')
+    db.begin({ ...task, agents })
+    expect(Object.keys(db.runs()[0].cast!).sort()).toEqual(['ollama', 'studio'])
+  } finally {
+    db.close()
+  }
 })

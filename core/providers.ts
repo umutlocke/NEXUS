@@ -1,3 +1,5 @@
+import { local } from '../shared/models'
+import { discover, localChat } from './local'
 import { spawn, execFile } from 'node:child_process'
 import { join, delimiter, isAbsolute } from 'node:path'
 import { homedir } from 'node:os'
@@ -134,6 +136,23 @@ export class Providers {
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
     signal?.throwIfAborted()
+    if (local(p)) {
+      try {
+        const models = await discover(
+          p,
+          signal ? AbortSignal.any([signal, AbortSignal.timeout(6000)]) : undefined,
+        )
+        return {
+          ready: !!models.length,
+          label: models.length ? models.length + ' lokal' : 'Keine lokalen Modelle',
+          version: '',
+          models,
+        }
+      } catch {
+        signal?.throwIfAborted()
+        return { ready: false, version: '', label: 'Nicht erreichbar', models: [] }
+      }
+    }
     const file = locate(p)
     let version = ''
     if (!file) return { version, ready: false, label: 'CLI fehlt' }
@@ -175,6 +194,7 @@ export class Providers {
     model?: string,
     report?: (u: import('../shared/tasks').Usage) => void,
   ) {
+    if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report)
     const preview = new Preview(p, publish)
     const file = locate(p)
     if (!file || !(await this.probe(p, signal)).ready)

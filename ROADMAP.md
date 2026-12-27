@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Beta G2 · Ollama und LM Studio in Profile und Aufträge einbinden
+
+G2 unterstützt lokale Ollama-GGUF-Modelle und geladene LM-Studio-Instanzen über die OpenAI-kompatible Schnittstelle. Beliebige externe Endpunkte bleiben offen. G3 ergänzt Modellwahl pro Board-Schritt.
+
 ## Beta G1 · Skills in Auftrag, Board und Übergabe verwenden
 
 G1 im Entwicklungsstand geprüft. G2 erweitert die Anbieter und die lokale Modellerkennung.

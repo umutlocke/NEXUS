@@ -1,3 +1,4 @@
+import { local } from '../shared/models'
 import type { Runtime } from '../shared/skills'
 import type { History } from './history'
 import type { Invoke } from './harness'
@@ -56,7 +57,7 @@ export class TaskRunner {
         if (role.policy[key] === 'deny') throw Error(agent.name + ' · gesperrt · ' + rules[key])
         if (role.policy[key] === 'ask') questions.add(agent.name + ' · ' + rules[key])
       }
-      requireRight('online')
+      if (!local(agent.provider)) requireRight('online')
       if (task.reviewer) {
         requireRight('review')
         requireRight('contact')

@@ -1,3 +1,4 @@
+import { labels } from '../shared/models'
 import { useEffect, useState } from 'react'
 import {
   Activity,
@@ -180,11 +181,7 @@ export function Dashboard({ data, visit, manage }: Props) {
     <div className="dash" aria-label="Dashboard" role="region">
       <div className="dashTop">
         <h2>Dashboard</h2>
-        <span>
-          {data.active
-            ? 'Aktiv · ' + (data.active === 'codex' ? 'Codex' : 'Claude Code')
-            : 'Kein laufender Auftrag'}
-        </span>
+        <span>{data.active ? 'Aktiv · ' + labels[data.active] : 'Kein laufender Auftrag'}</span>
       </div>
       <div className="dashStats" aria-label="Aufgaben filtern" role="group">
         {groups.map((label, i) => {
@@ -274,9 +271,9 @@ export function Dashboard({ data, visit, manage }: Props) {
               <Activity />
               Systemstatus
             </h3>
-            {(['codex', 'claude'] as const).map((key) => (
+            {(['codex', 'claude', 'ollama', 'studio'] as const).map((key) => (
               <div key={key} className="dashProvider">
-                {key === 'codex' ? 'Codex' : 'Claude Code'}
+                {labels[key]}
                 <span className={providers[key].ready ? 'dashOk' : ''}>{providers[key].label}</span>
               </div>
             ))}
