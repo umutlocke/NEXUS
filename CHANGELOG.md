@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R2 · Bestätigten Inhalt binden
+
+Die Commit-Vorschau ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand mit Inhalt, Dateimodus und beiden Seiten von Umbenennungen gebunden. Committet wird genau der bestätigte Baum per commit-tree und CAS-Referenzupdate ohne Zurücksetzen des echten Index. Fremde Teilvormerkungen werden nicht überschrieben; Schreiboperationen je Repository laufen nacheinander. Bei Abweichung wird die Bestätigung verworfen.
+
 ## Beta J5 · R1 · Ignorierte Dateien beim Branchwechsel schützen
 
 Ein Branchwechsel überschreibt keine ignorierten lokalen Dateien mehr: git switch nutzt --no-overwrite-ignore und bricht bei einer Kollision oder fehlender Git-Unterstützung mit Hinweis ab. Datei, HEAD, Index und Branch bleiben unverändert; es gibt keine Ablage.

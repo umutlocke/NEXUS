@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R2 · Bestätigten Inhalt binden
+
+Der Hauptprozess erstellt vor jedem Commit eine Vorschau (previewCommit, Kanal git-commit-preview) und bindet eine einmalige Referenz an Projekt, HEAD, exakte Indexeinträge (Pfad, Modus, Objekt-ID, Stufe) und einen isolierten Baum. Der Commit prüft diese Bindung erneut, erzeugt den Commit mit commit-tree und aktualisiert die Branch- bzw. HEAD-Referenz per CAS; der echte Index wird weder verändert noch zurückgesetzt. Bei Abweichung wird die Referenz verworfen. Eigene Vormerkungen werden als exakte Indexeinträge geführt; fremde oder teilvorgemerkte gleiche Pfade werden vor git add abgewiesen und bleiben erhalten. Schreibbefehle je Repository sind serialisiert. Die Oberfläche sendet nur die Referenz und Bestätigungen und übernimmt die angezeigte Liste aus der Servervorschau. Neue Regressionstests in tests/git.test.ts prüfen geänderten Inhalt, Dateimodus, zusätzliche Datei, beide Seiten einer Umbenennung, fremde Teilvormerkung, Branchwechsel, Projektbindung und gleichzeitige Commits; alle 217 Tests in 29 Dateien und tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R3.
+
 ## R1 · Ignorierte Dateien beim Branchwechsel schützen
 
 git switch läuft mit --no-overwrite-ignore. Liegt im Zielbranch eine versionierte Datei dort, wo lokal eine ignorierte Datei liegt, bricht der Wechsel ohne Änderung an Datei, HEAD, Index oder Branch ab. Fehlt die Option in der Git-Version, erscheint ebenfalls eine klare Meldung. Zwei Regressionstests in tests/git.test.ts decken Kollision, fehlende Option und sauberen Wechsel ab; der Kollisionstest schlug vor der Korrektur reproduzierbar fehl. Build und 209 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R2.

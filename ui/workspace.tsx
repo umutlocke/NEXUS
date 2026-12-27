@@ -22,6 +22,7 @@ import type {
   GitDiff,
   GitDiffSide,
   GitBranches,
+  GitCommitPreview,
   GitIndexDiff,
   GitStatus,
   ProjectRight,
@@ -107,6 +108,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [ownStaged, setOwnStaged] = useState<string[]>([])
   const [commitMessage, setCommitMessage] = useState('')
   const [commitOpen, setCommitOpen] = useState(false)
+  const [commitPreview, setCommitPreview] = useState<GitCommitPreview>()
   const [ackForeign, setAckForeign] = useState(false)
   const [ackSensitive, setAckSensitive] = useState(false)
   const [lastCommit, setLastCommit] = useState<{ commit: string; paths: string[] }>()
@@ -184,6 +186,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
       setChosen([])
       setIndexInfo(undefined)
       setCommitOpen(false)
+      setCommitPreview(undefined)
       setAckForeign(false)
       setAckSensitive(false)
       void run(() => refreshGit(id, undefined))
@@ -213,6 +216,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setOwnStaged([])
     setCommitMessage('')
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
@@ -290,40 +294,55 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     const result = await api.gitStage({ id, paths: picked })
     setStatus(result.status)
     setIndexInfo(result.index)
-    setOwnStaged((list) => {
-      const own = new Set([...list, ...picked])
-      return [...own].filter((item) => result.index.after.includes(item))
-    })
+    setOwnStaged(result.own)
     setChosen([])
     setDiff(undefined)
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
   }
-  function prepareCommit() {
+  async function prepareCommit() {
     if (busy || !staged.length || !commitMessage.trim() || unmerged) return
+    wait(true)
     warn('')
-    setCommitOpen(true)
-    setAckForeign(false)
-    setAckSensitive(false)
+    try {
+      const preview = await api.gitCommitPreview(id)
+      setCommitPreview(preview)
+      setOwnStaged(preview.own)
+      setCommitOpen(true)
+      setAckForeign(false)
+      setAckSensitive(false)
+    } catch (e) {
+      setCommitPreview(undefined)
+      setCommitOpen(false)
+      warn((e as Error).message)
+      try {
+        setStatus(await api.gitStatus(id))
+        setDiff(undefined)
+      } catch {}
+    } finally {
+      wait(false)
+    }
   }
   async function commitStaged() {
-    if (busy || !commitOpen || unmerged) return
-    if (foreignStaged.length && !ackForeign) return
-    if (sensitiveStaged.length && !ackSensitive) return
+    if (busy || !commitOpen || !commitPreview || unmerged) return
+    if (commitPreview.foreign.length && !ackForeign) return
+    if (commitPreview.sensitive.length && !ackSensitive) return
     wait(true)
     warn('')
     try {
       const result = await api.gitCommit({
         id,
         message: commitMessage,
-        paths: staged,
+        reference: commitPreview.reference,
         foreign: ackForeign,
         sensitive: ackSensitive,
       })
       setStatus(result.status)
       setCommitOpen(false)
+      setCommitPreview(undefined)
       setCommitMessage('')
       setChosen([])
       setOwnStaged([])
@@ -335,10 +354,16 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     } catch (e) {
       const message = (e as Error).message
       warn(message)
-      if (/Index hat sich geändert/.test(message)) {
+      if (/Neue Vorschau anfordern/.test(message)) {
         setCommitOpen(false)
+        setCommitPreview(undefined)
+        setAckForeign(false)
+        setAckSensitive(false)
+        setOwnStaged([])
         try {
-          setStatus(await api.gitStatus(id))
+          const [next, nextBranches] = await Promise.all([api.gitStatus(id), api.gitBranches(id)])
+          setStatus(next)
+          setBranches(nextBranches)
           setDiff(undefined)
         } catch {}
       }
@@ -366,6 +391,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setIndexInfo(undefined)
     setOwnStaged([])
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
@@ -651,6 +677,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         setChosen([])
                         setIndexInfo(undefined)
                         setCommitOpen(false)
+                        setCommitPreview(undefined)
                         setAckForeign(false)
                         setAckSensitive(false)
                         void run(() => refreshGit(id, diff))
@@ -847,6 +874,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         onChange={(e) => {
                           setCommitMessage(e.target.value)
                           setCommitOpen(false)
+                          setCommitPreview(undefined)
                         }}
                       />
                     </label>
@@ -873,15 +901,15 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       <div className="confirm" role="group" aria-label="Commit bestätigen">
                         <small>Vorgemerkte Dateien im Commit:</small>
                         <ul>
-                          {staged.map((item) => (
+                          {commitPreview?.paths.map((item) => (
                             <li key={item}>
                               {item}
-                              {!ownStaged.includes(item) && ' · fremd vorgemerkt'}
-                              {sensitivePath(item) && ' · sensibler Name'}
+                              {commitPreview.foreign.includes(item) && ' · fremd vorgemerkt'}
+                              {commitPreview.sensitive.includes(item) && ' · sensibler Name'}
                             </li>
                           ))}
                         </ul>
-                        {!!foreignStaged.length && (
+                        {!!commitPreview?.foreign.length && (
                           <label className="check">
                             <input
                               type="checkbox"
@@ -892,7 +920,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             Fremd vorgemerkte Dateien mit committen
                           </label>
                         )}
-                        {!!sensitiveStaged.length && (
+                        {!!commitPreview?.sensitive.length && (
                           <label className="check">
                             <input
                               type="checkbox"
@@ -903,13 +931,24 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             Sensible Namen mit committen
                           </label>
                         )}
+                        {!!commitPreview?.sensitive.some(
+                          (item) => !commitPreview.paths.includes(item),
+                        ) && (
+                          <small className="warnText">
+                            Sensibler Name an der Umbenennung beteiligt:{' '}
+                            {commitPreview.sensitive
+                              .filter((item) => !commitPreview.paths.includes(item))
+                              .join(', ')}
+                          </small>
+                        )}
                         <div className="bar">
                           <button
                             className="primary"
                             disabled={
                               busy ||
-                              (!!foreignStaged.length && !ackForeign) ||
-                              (!!sensitiveStaged.length && !ackSensitive)
+                              !commitPreview ||
+                              (!!commitPreview.foreign.length && !ackForeign) ||
+                              (!!commitPreview.sensitive.length && !ackSensitive)
                             }
                             onClick={() => void commitStaged()}
                           >
@@ -919,6 +958,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             disabled={busy}
                             onClick={() => {
                               setCommitOpen(false)
+                              setCommitPreview(undefined)
                               setAckForeign(false)
                               setAckSensitive(false)
                               warn('')

@@ -30,12 +30,12 @@
 
 ## Gegenprüfung J01 bis J05
 
-Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und werden vor J06 behoben; danach folgen R3 bis R7.
+Prüfbericht gegen Stand a87c844 (Windows, getrennte Kopie), temporäre Repositories mit künstlichen Inhalten. R1 und R2 sind kritische Fehler und behoben; vor J06 folgen R3 bis R7.
 
 | Kennung und Stand | Ziel | Umsetzung und Nachweis |
 |---|---|---|
 | R1 · fertig · P0 | J05 · Ignorierte Dateien schützen | git switch nutzt --no-overwrite-ignore; Kollision und fehlende Option brechen ohne Änderung ab. Regressionstest prüft Datei, HEAD, Index und leere Ablage. |
-| R2 · offen · P0 | J04 · Bestätigten Inhalt binden | Vorschau an Projekt, Referenz, HEAD und exakten Indexstand binden; fremde Teilvormerkungen schützen; Schreiboperationen je Repository koordinieren. |
+| R2 · fertig · P0 | J04 · Bestätigten Inhalt binden | Vorschau (previewCommit) bindet Referenz an Projekt, HEAD, Indexeinträge mit Modus und isolierten Baum; Commit prüft erneut, nutzt commit-tree und CAS-update-ref ohne Indexänderung. Fremde Teilvormerkungen werden als exakte Indexeinträge erkannt und nicht überschrieben; Schreiboperationen je Repository serialisiert. Tests für Inhalt, Modus, zusätzliche Datei, Umbenennung beidseitig, Teilvormerkung, Branchwechsel, Projektbindung und parallelen Commit. |
 | R3 · offen · P1 | J01/J03 · Abweichende Git-Konfiguration | Zeilenendenregeln für Klon, Status und Diff mit LF, CRLF und .gitattributes abgleichen. |
 | R4 · offen · P1 | J04 · Sensible Namen | .env, .env.production, .npmrc und weitere Schlüsselnamen in Unterordnern und bei Umbenennung melden. |
 | R5 · offen · P1 | J03–J05 · Freigabegrenzen klären | Git-Schreiben an die Benutzerfreigabe binden und im UI benennen; Klonziel an die native Auswahl binden und vor dem Start prüfen. |

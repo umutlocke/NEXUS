@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R2 · Bestätigten Inhalt binden
+
+git-commit-preview (nur Projekt-ID) erstellt im Hauptprozess eine einmalige Referenz. Sie bindet Projekt-ID, Projektstamm, HEAD-Ref, Branch bzw. losgelösten Stand, Commit-ID, exakte Indexeinträge (Pfad, Modus, Objekt-ID, Stufe) und einen isolierten Baum aus einer Kopie des echten Index. git-commit (Projekt-ID, Nachricht, Referenz, Bestätigungen) prüft die Referenz, HEAD und Indexstand erneut; Pfade, fremde und sensible Einträge kommen aus der Servervorschau. Der Commit entsteht über commit-tree mit deaktivierten Hooks und Signaturprogrammen; die Referenz wird per update-ref mit altem Wert (CAS) aktualisiert. Der echte Index wird nie zurückgesetzt und bei Abweichung nicht verändert. Bei Abweichung wird die Referenz verworfen; die Oberfläche verlangt eine neue Vorschau. Eigene Vormerkungen werden als exakte Indexeinträge geführt; fremde oder teilvorgemerkte Einträge werden vor git add abgewiesen. Git-Schreiboperationen je Repository sind im Hauptprozess serialisiert. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.
+
 ## Gegenprüfung J05 · R1 · Ignorierte Dateien schützen
 
 switchBranch übergibt git switch --no-overwrite-ignore. Eine lokale ignorierte Datei darf deshalb nicht durch die versionierte Fassung eines Zielbranches ersetzt werden. Meldet Git eine Kollision oder fehlt die Option in der Git-Version, bricht der Wechsel vor jeder Änderung ab; HEAD, Index, Branch und lokale Dateien bleiben unverändert. Es gibt weiterhin kein stash, kein autostash und keine Bereinigung.

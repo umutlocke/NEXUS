@@ -245,6 +245,11 @@ else
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return git.stage(input)
     })
+    handle('git-commit-preview', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.previewCommit(id)
+    })
     handle('git-commit', gitCommitRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
