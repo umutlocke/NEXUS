@@ -1,7 +1,18 @@
 import { execFile } from 'node:child_process'
 import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
-import type { GitDiff, GitDiffRequest, GitDiffSide, GitStatus } from '../shared/project'
+import {
+  sensitivePath,
+  type GitCommitRequest,
+  type GitCommitResult,
+  type GitDiff,
+  type GitDiffRequest,
+  type GitDiffSide,
+  type GitIndexDiff,
+  type GitStageRequest,
+  type GitStageResult,
+  type GitStatus,
+} from '../shared/project'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
@@ -78,19 +89,187 @@ export function parseStatus(output: string): GitStatus {
 type Options = { executable?: string; env?: NodeJS.ProcessEnv }
 type Result = { out: Buffer; truncated: boolean }
 
+const stagedPaths = (status: GitStatus) =>
+  Array.from(
+    new Set(
+      status.changes
+        .filter(
+          (change) =>
+            (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.',
+        )
+        .map((change) => change.path),
+    ),
+  ).sort()
+
 export class Git {
+  private own = new Map<string, Set<string>>()
   constructor(
     private projects: Projects,
     private options: Options = {},
   ) {}
 
+  private async statusOf(root: string): Promise<GitStatus> {
+    const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    if (truncated) throw Error('Git-Status ist zu groß.')
+    return parseStatus(decoder.decode(out))
+  }
+
   async status(id: string): Promise<GitStatus> {
     const root = this.projects.root(id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
-    const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
+    const status = await this.statusOf(root)
     this.projects.root(id)
-    if (truncated) throw Error('Git-Status ist zu groß.')
-    return parseStatus(decoder.decode(out))
+    return status
+  }
+
+  /** Merkt nur Pfade aus dem aktuellen Arbeitsbaum oder neuen Dateien vor und vergleicht den Index. */
+  async stage(input: GitStageRequest): Promise<GitStageResult> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const current = await this.statusOf(root)
+    this.projects.root(input.id)
+    const allowed = new Set(
+      current.changes
+        .filter((change) => change.kind !== 'unmerged' && change.worktree !== '.')
+        .map((change) => change.path),
+    )
+    for (const path of input.paths) {
+      if (current.changes.some((change) => change.kind === 'unmerged' && change.path === path))
+        throw Error('Ungelöste Konflikte zuerst lösen.')
+      if (!allowed.has(path))
+        throw Error('Datei ist nicht mehr geändert oder nicht vormerkbar. Status aktualisieren.')
+    }
+    const before = stagedPaths(current)
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'core.hooksPath=' + nullDevice,
+        '-c',
+        'gc.auto=0',
+        'add',
+        '--',
+        ...input.paths,
+      ],
+      maxOutput,
+      'Vormerken',
+      false,
+      'Vormerken nicht möglich.',
+    )
+    this.projects.root(input.id)
+    const after = await this.statusOf(root)
+    this.projects.root(input.id)
+    const afterPaths = stagedPaths(after)
+    const selected = new Set(input.paths)
+    const own = new Set([...afterPaths.filter((path) => selected.has(path))])
+    for (const path of this.own.get(input.id) ?? []) if (afterPaths.includes(path)) own.add(path)
+    this.own.set(input.id, own)
+    const beforeSet = new Set(before)
+    const afterSet = new Set(afterPaths)
+    const index: GitIndexDiff = {
+      before,
+      after: afterPaths,
+      added: afterPaths.filter((path) => !beforeSet.has(path)),
+      removed: before.filter((path) => !afterSet.has(path)),
+      foreign: afterPaths.filter((path) => !own.has(path)),
+      sensitive: afterPaths.filter(sensitivePath),
+    }
+    return { status: after, index }
+  }
+
+  /** Committet nur die exakt bestätigte Indexliste; Hooks und Signaturprogramme bleiben aus. */
+  async commit(input: GitCommitRequest): Promise<GitCommitResult> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const current = await this.statusOf(root)
+    this.projects.root(input.id)
+    if (current.changes.some((change) => change.kind === 'unmerged'))
+      throw Error('Ungelöste Konflikte zuerst lösen.')
+    const staged = stagedPaths(current)
+    if (!staged.length) throw Error('Keine vorgemerkten Änderungen.')
+    const confirmed = [...input.paths].sort()
+    if (
+      confirmed.length !== staged.length ||
+      confirmed.some((path, index) => path !== staged[index])
+    )
+      throw Error('Index hat sich geändert. Status aktualisieren und Liste erneut bestätigen.')
+    const sensitive = staged.filter(sensitivePath)
+    if (sensitive.length && !input.sensitive)
+      throw Error('Sensible Namen bestätigen: ' + sensitive.join(', '))
+    const own = this.own.get(input.id) ?? new Set<string>()
+    const foreign = staged.filter((path) => !own.has(path))
+    if (foreign.length && !input.foreign)
+      throw Error('Fremde vorgemerkte Dateien bestätigen: ' + foreign.join(', '))
+    const { name, email } = await this.identity(root)
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'core.hooksPath=' + nullDevice,
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        '-c',
+        'user.name=' + name,
+        '-c',
+        'user.email=' + email,
+        'commit',
+        '--no-verify',
+        '-m',
+        input.message,
+      ],
+      maxOutput,
+      'Commit',
+      false,
+      'Commit nicht möglich.',
+    )
+    this.projects.root(input.id)
+    const after = await this.statusOf(root)
+    this.projects.root(input.id)
+    if (!after.commit || after.commit === current.commit) throw Error('Commit nicht angelegt.')
+    this.own.delete(input.id)
+    return { status: after, commit: after.commit, paths: staged }
+  }
+
+  /** Liest Name und E-Mail aus der Git-Konfiguration des Benutzers, ohne sie zu verändern. */
+  private identity(root: string): Promise<{ name: string; email: string }> {
+    const executable = this.options.executable ?? 'git'
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      ...this.options.env,
+      GIT_TERMINAL_PROMPT: '0',
+    }
+    const read = (key: string) =>
+      new Promise<string | undefined>((resolve) => {
+        execFile(
+          executable,
+          ['-C', root, '--no-optional-locks', 'config', '--get', key],
+          {
+            cwd: root,
+            env,
+            timeout,
+            maxBuffer: 64 * 1024,
+            windowsHide: true,
+            encoding: 'utf8',
+            shell: false,
+          },
+          (error, stdout) => {
+            if (error) return resolve(undefined)
+            const value = String(stdout).trim()
+            resolve(value || undefined)
+          },
+        )
+      })
+    return Promise.all([read('user.name'), read('user.email')]).then(([name, email]) => {
+      if (!name || !email || /[\0\r\n]/.test(name + email))
+        throw Error('Git-Benutzername oder E-Mail fehlt. user.name und user.email einrichten.')
+      return { name, email }
+    })
   }
 
   /** Liefert den Textdiff einer gemeldeten Änderung, ohne externe Helfer oder Textkonverter. */
@@ -164,7 +343,8 @@ export class Git {
       if (!match) throw invalid()
       const target = resolve(root, match[1])
       if (target === root || !target.startsWith(root + sep)) throw invalid()
-      if (realpathSync.native(target) !== target || !lstatSync(target).isDirectory()) throw invalid()
+      if (realpathSync.native(target) !== target || !lstatSync(target).isDirectory())
+        throw invalid()
     } catch {
       throw invalid()
     }
@@ -215,6 +395,7 @@ export class Git {
     max: number,
     label: string,
     difference = false,
+    failure = label + ' nicht lesbar.',
   ): Promise<Result> {
     const executable = this.options.executable ?? 'git'
     const env: NodeJS.ProcessEnv = {
@@ -253,13 +434,18 @@ export class Git {
             return resolve({ out: stdout, truncated: false })
           if (code === 'ENOENT')
             return reject(Error('Git wurde nicht gefunden. Installation prüfen.'))
-          if (error.killed || error.signal)
-            return reject(Error(label + ' dauert zu lange.'))
+          if (error.killed || error.signal) return reject(Error(label + ' dauert zu lange.'))
           if (/not a git repository/i.test(message))
             return reject(Error('Kein Git-Repository in diesem Projekt.'))
           if (/dubious ownership|safe\.directory/i.test(message))
             return reject(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
-          return reject(Error(label + ' nicht lesbar.'))
+          if (/nothing to commit|no changes added to commit/i.test(message))
+            return reject(Error('Keine vorgemerkten Änderungen.'))
+          if (/please tell me who you are|unable to auto-detect email|empty ident/i.test(message))
+            return reject(
+              Error('Git-Benutzername oder E-Mail fehlt. user.name und user.email einrichten.'),
+            )
+          return reject(Error(failure))
         },
       )
     })

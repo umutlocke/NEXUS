@@ -12,6 +12,8 @@ import {
   cloneRepo,
   file,
   gitDiffRequest,
+  gitStageRequest,
+  gitCommitRequest,
   projectRight,
   id as projectId,
 } from '../shared/project'
@@ -237,6 +239,16 @@ else
     handle('cancel-clone', z.undefined(), () => clones.cancel())
     handle('git-status', projectId, (id) => git.status(id))
     handle('git-diff', gitDiffRequest, (input) => git.diff(input))
+    handle('git-stage', gitStageRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.stage(input)
+    })
+    handle('git-commit', gitCommitRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.commit(input)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')

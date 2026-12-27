@@ -14,16 +14,21 @@ import {
   opendirSync,
 } from 'node:fs'
 import { join, parse, resolve } from 'node:path'
-import type { Project, Entry, Ref, Source, Change } from '../shared/project'
+import {
+  sensitiveName,
+  type Project,
+  type Entry,
+  type Ref,
+  type Source,
+  type Change,
+} from '../shared/project'
 
 const limit = 256 * 1024
 const valid = (part: string) =>
   part.length > 0 &&
   part.length <= 255 &&
   !/^[.]|[. ]$|[\\/:*?"<>|\x00-\x1f]|[\u202a-\u202e\u2066-\u2069]/u.test(part) &&
-  !/^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db|ppk|kdbx)$/i.test(
-    part,
-  )
+  !sensitiveName(part)
 export class Projects {
   constructor(private db: DatabaseSync) {
     db.exec(

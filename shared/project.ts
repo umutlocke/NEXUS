@@ -48,6 +48,41 @@ export const gitDiffRequest = z.strictObject({
   side: z.enum(['worktree', 'index', 'new']),
 })
 export type GitDiffRequest = z.infer<typeof gitDiffRequest>
+export type GitIndexDiff = {
+  before: string[]
+  after: string[]
+  added: string[]
+  removed: string[]
+  foreign: string[]
+  sensitive: string[]
+}
+export type GitStageResult = { status: GitStatus; index: GitIndexDiff }
+export type GitCommitResult = { status: GitStatus; commit: string; paths: string[] }
+const gitPaths = z
+  .array(z.string().min(1).max(4096))
+  .min(1)
+  .max(1000)
+  .refine((items) => new Set(items).size === items.length, 'Doppelte Pfade.')
+export const gitStageRequest = z.strictObject({ id, paths: gitPaths })
+export type GitStageRequest = z.infer<typeof gitStageRequest>
+export const gitCommitRequest = z.strictObject({
+  id,
+  message: z
+    .string()
+    .trim()
+    .min(1)
+    .max(4000)
+    .refine((text) => !/[\0\x01-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text), 'Ungültige Zeichen.'),
+  paths: gitPaths,
+  foreign: z.boolean(),
+  sensitive: z.boolean(),
+})
+export type GitCommitRequest = z.infer<typeof gitCommitRequest>
+export const sensitiveName = (part: string) =>
+  /^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db|ppk|kdbx)$/i.test(
+    part,
+  )
+export const sensitivePath = (path: string) => path.split('/').some(sensitiveName)
 export const cloneRepo = z.strictObject({
   source: z.string().min(1).max(2048),
   target: z.string().min(1).max(2048),
@@ -62,6 +97,8 @@ export const projectRight = z.strictObject({
 })
 export type ProjectRightInput = z.infer<typeof projectRight>
 export interface ProjectApi {
+  gitStage(input: GitStageRequest): Promise<GitStageResult>
+  gitCommit(input: GitCommitRequest): Promise<GitCommitResult>
   cloneRepo(input: CloneRequest): Promise<Project[]>
   cancelClone(): Promise<void>
   pickCloneTarget(): Promise<string | null>
