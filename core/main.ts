@@ -331,6 +331,19 @@ else
       projects.requireWrite(input.id)
       return git.switchBranch(input)
     })
+    handle('git-sync', projectId, (id) => git.syncInfo(id))
+    handle('git-fetch', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(id)
+      return git.fetch(id)
+    })
+    handle('git-pull', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(id)
+      return git.pull(id)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -357,7 +370,7 @@ else
             message: 'Editor und Git-Schreiben für dieses Projekt freischalten?',
             detail:
               root +
-              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet und Branches angelegt oder gewechselt werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
+              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet, Branches angelegt oder gewechselt und der Remote-Stand abgerufen und per Fast-forward übernommen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
             buttons: ['Abbrechen', 'Bearbeiten erlauben'],
             defaultId: 0,
             cancelId: 0,

@@ -78,6 +78,29 @@ export type GitBranches = {
   branches: GitBranch[]
 }
 export type GitBranchResult = { status: GitStatus; branches: GitBranches }
+export type GitSyncInfo = {
+  branch: string | null
+  detached: boolean
+  commit: string | null
+  remote: string | null
+  url: string | null
+  remoteError: string | null
+  upstream: string | null
+  upstreamBranch: string | null
+  hasUpstream: boolean
+  ahead: number
+  behind: number
+  clean: boolean
+  fastForward: boolean
+}
+export type GitFetchResult = { status: GitStatus; info: GitSyncInfo }
+export type GitPullResult = {
+  status: GitStatus
+  info: GitSyncInfo
+  updated: boolean
+  previous: string
+  commit: string
+}
 export function validBranchName(name: string) {
   if (name.length < 1 || name.length > 200) return false
   if (name === '@' || name === 'HEAD') return false
@@ -143,6 +166,9 @@ export interface ProjectApi {
   gitBranches(id: string): Promise<GitBranches>
   gitCreateBranch(input: GitBranchRequest): Promise<GitBranchResult>
   gitSwitchBranch(input: GitBranchRequest): Promise<GitBranchResult>
+  gitSync(id: string): Promise<GitSyncInfo>
+  gitFetch(id: string): Promise<GitFetchResult>
+  gitPull(id: string): Promise<GitPullResult>
   cloneRepo(input: CloneRequest): Promise<Project[]>
   cancelClone(): Promise<void>
   pickCloneTarget(): Promise<string | null>

@@ -16,16 +16,21 @@ import {
   type GitDiff,
   type GitDiffRequest,
   type GitDiffSide,
+  type GitFetchResult,
   type GitIndexDiff,
+  type GitPullResult,
   type GitStageRequest,
   type GitStageResult,
   type GitStatus,
+  type GitSyncInfo,
 } from '../shared/project'
+import { cloneSource } from './clone'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
 const maxDiff = 512 * 1024
 const timeout = 10000
+const networkTimeout = 120000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
 
@@ -150,6 +155,15 @@ export function parseStatus(output: string): GitStatus {
 
 type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
+type RunOptions = { timeoutMs?: number; userConfig?: boolean }
+type SyncState = {
+  info: GitSyncInfo
+  remote: string | null
+  address: string | null
+  remoteError: string | null
+  upstreamBranch: string | null
+  mergeRef: string | null
+}
 
 const staged = (change: GitStatus['changes'][number]) =>
   (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
@@ -253,7 +267,8 @@ export class Git {
   }
 
   private clearPreviews(id: string) {
-    for (const [reference, state] of this.previews) if (state.id === id) this.previews.delete(reference)
+    for (const [reference, state] of this.previews)
+      if (state.id === id) this.previews.delete(reference)
   }
 
   private async headOf(root: string, status: GitStatus): Promise<HeadState> {
@@ -599,6 +614,315 @@ export class Git {
     }
   }
 
+  /** Liest Remote, Upstream und Abweichung ohne Netzwerkzugriff. */
+  async syncInfo(id: string): Promise<GitSyncInfo> {
+    const root = this.projects.root(id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const status = await this.statusOf(root)
+    this.projects.root(id)
+    const state = await this.syncState(root, status)
+    this.projects.root(id)
+    return state.info
+  }
+
+  private async syncState(root: string, status: GitStatus): Promise<SyncState> {
+    const branch = status.detached ? null : status.branch
+    let upstreamRemote: string | null = null
+    let upstreamBranch: string | null = null
+    let mergeRef: string | null = null
+    if (branch) {
+      const { out, truncated } = await this.run(
+        root,
+        [
+          ...this.base(root),
+          'for-each-ref',
+          '--format=%(refname)%00%(objectname)%00%(upstream:remotename)%00%(upstream:remoteref)',
+          'refs/heads',
+        ],
+        maxOutput,
+        'Branches',
+      )
+      if (truncated) throw Error('Branches-Liste ist zu groß.')
+      const records = decoder.decode(out).split('\n')
+      if (records.at(-1) === '') records.pop()
+      const target = 'refs/heads/' + branch
+      for (const record of records) {
+        const parts = record.split('\0')
+        if (parts.length !== 4 || !parts[0].startsWith('refs/heads/'))
+          throw Error('Git-Ausgabe unverständlich.')
+        if (!validBranchName(parts[0].slice('refs/heads/'.length)))
+          throw Error('Git-Ausgabe unverständlich.')
+        if (parts[0] !== target) continue
+        const [, , name, ref] = parts
+        if (!name && !ref) break
+        if (!validBranchName(name) || !ref.startsWith('refs/heads/')) break
+        const upstreamName = ref.slice('refs/heads/'.length)
+        if (!validBranchName(upstreamName)) break
+        upstreamRemote = name
+        upstreamBranch = upstreamName
+        mergeRef = ref
+        break
+      }
+    }
+    const remotesRun = await this.run(root, [...this.base(root), 'remote'], 64 * 1024, 'Remotes')
+    if (remotesRun.truncated) throw Error('Remote-Liste ist zu groß.')
+    const remotes = decoder.decode(remotesRun.out).split('\n').filter(Boolean)
+    if (remotes.some((name) => !validBranchName(name))) throw Error('Git-Ausgabe unverständlich.')
+    const hasUpstream =
+      !!upstreamRemote && !!upstreamBranch && !!mergeRef && remotes.includes(upstreamRemote)
+    let remote: string | null = null
+    if (hasUpstream) remote = upstreamRemote
+    else if (remotes.includes('origin')) remote = 'origin'
+    else if (remotes.length === 1) remote = remotes[0]
+    let url: string | null = null
+    let address: string | null = null
+    let remoteError: string | null = null
+    if (remote) {
+      const urlRun = await this.run(
+        root,
+        [...this.base(root), 'remote', 'get-url', '--', remote],
+        8192,
+        'Remote',
+      )
+      if (urlRun.truncated) throw Error('Remote-Adresse unzulässig.')
+      const raw = decoder.decode(urlRun.out).trim()
+      if (!raw || /[\0\r\n]/.test(raw)) throw Error('Remote-Adresse ungültig.')
+      try {
+        address = cloneSource(raw).address
+        url = raw
+      } catch (error) {
+        remoteError = error instanceof Error ? error.message : 'Remote-Adresse ungültig.'
+      }
+    }
+    const upstream =
+      hasUpstream && upstreamRemote && upstreamBranch ? upstreamRemote + '/' + upstreamBranch : null
+    const info: GitSyncInfo = {
+      branch,
+      detached: status.detached,
+      commit: status.commit,
+      remote,
+      url,
+      remoteError,
+      upstream,
+      upstreamBranch: upstream ? upstreamBranch : null,
+      hasUpstream: !!upstream,
+      ahead: upstream ? status.ahead : 0,
+      behind: upstream ? status.behind : 0,
+      clean: status.changes.length === 0,
+      fastForward:
+        !status.detached &&
+        !!upstream &&
+        !!address &&
+        status.changes.length === 0 &&
+        status.behind > 0 &&
+        status.ahead === 0,
+    }
+    return {
+      info,
+      remote,
+      address,
+      remoteError,
+      upstreamBranch: upstream ? upstreamBranch : null,
+      mergeRef: upstream ? mergeRef : null,
+    }
+  }
+
+  /** Ruft vom konfigurierten Remote ab; mit Upstream nur den Upstream-Branch. Arbeitsbaum und Index bleiben unverändert. */
+  async fetch(id: string): Promise<GitFetchResult> {
+    const root = this.projects.root(id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.fetchLocked(id, root))
+  }
+
+  private async fetchLocked(id: string, root: string): Promise<GitFetchResult> {
+    const before = await this.statusOf(root)
+    this.projects.root(id)
+    const state = await this.syncState(root, before)
+    this.projects.root(id)
+    if (!state.remote) throw Error('Kein Remote eingerichtet.')
+    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'protocol.https.allow=always',
+        '-c',
+        'protocol.ssh.allow=always',
+        '-c',
+        'protocol.file.allow=always',
+        '-c',
+        'submodule.recurse=false',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        'fetch',
+        '--no-tags',
+        '--no-recurse-submodules',
+        '--no-prune',
+        state.remote,
+        ...(state.mergeRef && state.upstreamBranch
+          ? [`+${state.mergeRef}:refs/remotes/${state.remote}/${state.upstreamBranch}`]
+          : []),
+      ],
+      maxOutput,
+      'Abrufen',
+      false,
+      'Abrufen nicht möglich.',
+      undefined,
+      undefined,
+      { timeoutMs: networkTimeout, userConfig: true },
+    )
+    this.projects.root(id)
+    const status = await this.statusOf(root)
+    this.projects.root(id)
+    const after = await this.syncState(root, status)
+    this.projects.root(id)
+    return { status, info: after.info }
+  }
+
+  /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward ohne Zusammenführung. */
+  async pull(id: string): Promise<GitPullResult> {
+    const root = this.projects.root(id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.pullLocked(id, root))
+  }
+
+  private async pullLocked(id: string, root: string): Promise<GitPullResult> {
+    const initial = await this.statusOf(root)
+    this.projects.root(id)
+    const state = await this.syncState(root, initial)
+    this.projects.root(id)
+    if (initial.detached || !initial.branch)
+      throw Error('Losgelöster Stand. Zum Aktualisieren zuerst einen Branch wählen.')
+    if (!state.info.hasUpstream || !state.remote || !state.upstreamBranch || !state.mergeRef)
+      throw Error('Kein Upstream für diesen Branch eingerichtet. Fast-forward nicht möglich.')
+    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
+    this.requireClean(initial)
+    const fetched = await this.fetchLocked(id, root)
+    const current = fetched.status
+    if (current.detached || current.branch !== initial.branch)
+      throw Error(
+        'Branch hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
+      )
+    this.requireClean(current)
+    const head = current.commit
+    if (!head) throw Error('Zuerst einen Commit anlegen. Fast-forward nicht möglich.')
+    const upstreamRef = `refs/remotes/${state.remote}/${state.upstreamBranch}`
+    const remoteCommit = await this.resolveCommit(root, upstreamRef)
+    this.projects.root(id)
+    const behind = await this.countRange(root, head + '..' + remoteCommit)
+    this.projects.root(id)
+    const ahead = await this.countRange(root, remoteCommit + '..' + head)
+    this.projects.root(id)
+    if (behind === 0) {
+      const after = await this.statusOf(root)
+      this.projects.root(id)
+      const info = (await this.syncState(root, after)).info
+      this.projects.root(id)
+      return { status: after, info, updated: false, previous: head, commit: head }
+    }
+    if (ahead > 0)
+      throw Error(
+        'Branch ist auseinandergelaufen. Keine automatische Zusammenführung. Der lokale Stand bleibt erhalten.',
+      )
+    const fresh = await this.statusOf(root)
+    this.projects.root(id)
+    if (fresh.detached || fresh.branch !== initial.branch || fresh.commit !== head)
+      throw Error(
+        'Stand hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
+      )
+    this.requireClean(fresh)
+    await this.run(
+      root,
+      [
+        ...this.base(root),
+        '-c',
+        'submodule.recurse=false',
+        '-c',
+        'merge.autoStash=false',
+        '-c',
+        'rebase.autoStash=false',
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'gc.auto=0',
+        '-c',
+        'maintenance.auto=false',
+        'merge',
+        '--ff-only',
+        '--no-edit',
+        '--no-verify',
+        '--no-autostash',
+        '--no-overwrite-ignore',
+        remoteCommit,
+      ],
+      maxOutput,
+      'Fast-forward',
+      false,
+      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
+    )
+    this.projects.root(id)
+    const after = await this.statusOf(root)
+    this.projects.root(id)
+    if (
+      after.detached ||
+      after.branch !== initial.branch ||
+      after.commit !== remoteCommit ||
+      after.changes.length
+    )
+      throw Error('Fast-forward nicht bestätigt. Status prüfen.')
+    this.clearPreviews(id)
+    this.own.delete(id)
+    const info = (await this.syncState(root, after)).info
+    this.projects.root(id)
+    return { status: after, info, updated: true, previous: head, commit: remoteCommit }
+  }
+
+  private requireClean(status: GitStatus) {
+    if (status.changes.some((change) => change.kind === 'unmerged'))
+      throw Error(
+        'Ungelöste Konflikte zuerst lösen. Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
+      )
+    if (status.changes.length)
+      throw Error(
+        'Ungesicherte Änderungen (' +
+          status.changes.length +
+          '). Vor dem Aktualisieren Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
+      )
+  }
+
+  private async resolveCommit(root: string, ref: string): Promise<string> {
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'rev-parse', '--verify', '--quiet', ref + '^{commit}'],
+      4096,
+      'Remote-Branch',
+      false,
+      'Remote-Branch nicht gefunden.',
+    )
+    if (truncated) throw Error('Remote-Branch nicht gefunden.')
+    const commit = decoder.decode(out).trim()
+    if (!/^[0-9a-f]{40,64}$/.test(commit)) throw Error('Git-Ausgabe unverständlich.')
+    return commit
+  }
+
+  private async countRange(root: string, range: string): Promise<number> {
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'rev-list', '--count', range],
+      4096,
+      'Abgleich',
+      false,
+      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
+    )
+    if (truncated) throw Error('Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.')
+    const text = decoder.decode(out).trim()
+    if (!/^\d+$/.test(text)) throw Error('Git-Ausgabe unverständlich.')
+    return Number(text)
+  }
+
   /** Erstellt im Hauptprozess eine Vorschau, gebunden an Projekt, HEAD und exakten Indexstand. */
   async previewCommit(id: string): Promise<GitCommitPreview> {
     const root = this.projects.root(id)
@@ -795,7 +1119,15 @@ export class Git {
       new Promise<string | undefined>((resolve) => {
         execFile(
           executable,
-          [...(this.options.prefix ?? []), '-C', root, '--no-optional-locks', 'config', '--get', key],
+          [
+            ...(this.options.prefix ?? []),
+            '-C',
+            root,
+            '--no-optional-locks',
+            'config',
+            '--get',
+            key,
+          ],
           {
             cwd: root,
             env,
@@ -947,15 +1279,16 @@ export class Git {
     failure = label + ' nicht lesbar.',
     input?: string,
     extraEnv?: NodeJS.ProcessEnv,
+    options?: RunOptions,
   ): Promise<Result> {
     const executable = this.options.executable ?? 'git'
+    const baseEnv = options?.userConfig ? (this.options.env ?? process.env) : this.options.env
     const env: NodeJS.ProcessEnv = {
-      ...this.options.env,
-      PATH: this.options.env?.PATH ?? process.env.PATH ?? '',
+      ...baseEnv,
+      PATH: baseEnv?.PATH ?? process.env.PATH ?? '',
       GIT_TERMINAL_PROMPT: '0',
       GIT_OPTIONAL_LOCKS: '0',
-      GIT_CONFIG_NOSYSTEM: '1',
-      GIT_CONFIG_GLOBAL: nullDevice,
+      ...(options?.userConfig ? {} : { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: nullDevice }),
       GIT_CEILING_DIRECTORIES: dirname(root),
       GIT_LITERAL_PATHSPECS: '1',
       ...(process.platform === 'win32'
@@ -1021,18 +1354,73 @@ export class Git {
           const message = decoder.decode(stderr)
           if (/not a git repository/i.test(message))
             return rejectRun(Error('Kein Git-Repository in diesem Projekt.'))
-          if (/unknown option.*no-overwrite-ignore|unrecognized option.*no-overwrite-ignore/i.test(message))
+          if (
+            /unknown option.*no-overwrite-ignore|unrecognized option.*no-overwrite-ignore/i.test(
+              message,
+            )
+          )
             return rejectRun(
               Error(
-                'Branchwechsel nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.',
+                label === 'Fast-forward'
+                  ? 'Fast-forward nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.'
+                  : 'Branchwechsel nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.',
               ),
             )
-          if (/would be overwritten by checkout|untracked working tree files would be overwritten/i.test(message))
+          if (
+            /would be overwritten by checkout|untracked working tree files would be overwritten/i.test(
+              message,
+            )
+          ) {
+            if (label === 'Fast-forward' || label === 'Aktualisieren')
+              return rejectRun(
+                Error(
+                  'Fast-forward würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
+                ),
+              )
             return rejectRun(
               Error(
                 'Branchwechsel würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
               ),
             )
+          }
+          if (/your local changes .* would be overwritten/i.test(message))
+            return rejectRun(
+              Error(
+                'Fast-forward würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
+              ),
+            )
+          if (
+            /not possible to fast-forward|diverging branches|need to specify how to reconcile divergent branches/i.test(
+              message,
+            )
+          )
+            return rejectRun(
+              Error(
+                'Branch ist auseinandergelaufen. Keine automatische Zusammenführung. Der lokale Stand bleibt erhalten.',
+              ),
+            )
+          if (
+            /could not read (?:username|password)|authentication failed|permission denied \(publickey\)|terminal prompts disabled|access denied|invalid username or password/i.test(
+              message,
+            )
+          )
+            return rejectRun(Error('Anmeldung fehlgeschlagen. Zugang im System prüfen.'))
+          if (/host key verification failed/i.test(message))
+            return rejectRun(Error('SSH-Host nicht bestätigt. Verbindung im System prüfen.'))
+          if (
+            /could not resolve host|unable to access|connection refused|network is unreachable|connection timed out|operation timed out|failed to connect/i.test(
+              message,
+            )
+          )
+            return rejectRun(Error('Remote nicht erreichbar. Verbindung und Adresse prüfen.'))
+          if (
+            /does not appear to be a git repository|repository .* not found|repository not found/i.test(
+              message,
+            )
+          )
+            return rejectRun(Error('Remote nicht gefunden. Adresse prüfen.'))
+          if (/couldn't find remote ref|no such remote ref/i.test(message))
+            return rejectRun(Error('Branch ist im Remote nicht vorhanden.'))
           if (/already exists/i.test(message)) return rejectRun(Error('Branch existiert bereits.'))
           if (/already used by worktree|already checked out/i.test(message))
             return rejectRun(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
@@ -1052,7 +1440,7 @@ export class Git {
       const timer = setTimeout(() => {
         timedOut = true
         stop()
-      }, timeout)
+      }, options?.timeoutMs ?? timeout)
       child.stdout?.on('data', (chunk: Buffer) => {
         if (truncated) return
         const remaining = max - outLength
