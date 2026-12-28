@@ -4,6 +4,8 @@ T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textberei
 
 ## Funktionskatalog und gemeinsames Arbeiten
 
+T3 ergänzt den Austausch im Team und die geprüfte Übernahme lokaler Agentenvorlagen. Vor der Abnahme auf zwei Geräten denselben Server- und Desktopstand verwenden.
+
 T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau ab J06 bleibt erhalten.
 
 ## Ergänzung zur internen Beta 7

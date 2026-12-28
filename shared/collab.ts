@@ -16,7 +16,9 @@ export const draft = z.strictObject({
 export type Draft = z.infer<typeof draft>
 export const entry = draft.extend({ updated: z.int().positive(), editor: name })
 export type Entry = z.infer<typeof entry>
+const post = z.strictObject({ id: z.uuid(), text: z.string().trim().min(1).max(2000) })
 export const snapshot = z.strictObject({
+  messages: z.array(post.extend({ author: name, created: z.int().positive() })).max(100),
   space: name,
   me: identity,
   members: z.array(identity).min(1).max(100),
@@ -24,6 +26,7 @@ export const snapshot = z.strictObject({
 })
 export type Space = z.infer<typeof snapshot>
 export const command = z.discriminatedUnion('action', [
+  post.extend({ action: z.literal('post') }),
   z.strictObject({ action: z.literal('read') }),
   z.strictObject({ action: z.literal('write'), item: draft }),
   z.strictObject({ action: z.literal('remove'), id: z.uuid(), version: z.int().positive() }),

@@ -32,7 +32,7 @@ export async function exchange(input: Access) {
       const { done, value } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > 9000000) throw Error('Antwort zu groß.')
+      if (size > 10000000) throw Error('Antwort zu groß.')
       chunks.push(Buffer.from(value))
     }
     const result = snapshot.parse(JSON.parse(Buffer.concat(chunks).toString()))

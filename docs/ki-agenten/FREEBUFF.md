@@ -1,5 +1,7 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.
+
 T2 deckt Teile von TE-01, TE-02, ME-02, LO-11, DO-01, DO-06 und DO-07 ab. Getrennte App-Profile wurden am lokalen Server geprüft. Vollständige Echtzeitbearbeitung, Rechte je Dokument, Cloud-Betrieb und weitere Plattformen bleiben offen. [Einrichtung und Test](../entwicklung/TEAMBEREICH.md).
 
 ## Erweiterung aus dem Funktionskatalog

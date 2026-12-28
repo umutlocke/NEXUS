@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
+
+Die Teamnachrichten verwenden serverseitige Absender. Aus einer Nachricht lässt sich eine gemeinsame Aufgabe vorbereiten. Ein gespeichertes Agentenprofil öffnet Name und Hinweise im lokalen Editor. Neue Profile bieten Redaktion, Codeprüfung und Projektplanung als Vorlage. Windows-Build und 235 Tests in 31 Dateien bestanden. collab-ui lief in der Entwicklung und mit der gepackten EXE. profiles-ui bestand mit Neustart. Der separate unsignierte Installer wurde gebaut, ohne die bestehende Installation zu ersetzen. SHA-256 `ACC36F5C28DE9A3699AC67083C9912AD28A06266DFBB2F0D7C9196B200F77742`. Ein Test über zwei Geräte und die erneute Mac-Prüfung stehen aus.
+
 ## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
 
 Windows-Build, 234 Tests in 31 Dateien und zwölf RAM-Prüfungen bestanden. tests/collab-ui.mjs prüfte mit zwei isolierten App-Profilen Aufgabenzuweisung, Ersetzen, Versionskonflikt, Kopie, gezielte Übernahme einer privaten Vorschau und Trennen. Die gepackte Windows-App bestand denselben Test sowie results-ui. Tests ohne externe Dienste. Serverneustart, Rollen, Widerruf und konkurrierende Schreibvorgänge sind automatisiert geprüft. Kein aktuelles Mac-Paket und kein öffentlicher Server. [Bedienung und Grenzen](TEAMBEREICH.md).

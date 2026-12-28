@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
+
+Basis 2616d64. Server und Desktop gemeinsam aktualisieren. Der Chat ist für alle Teammitglieder sichtbar und hält die letzten 100 Nachrichten. Lokale Agenten erhalten beim Übernehmen einer Teamvorlage keine Position oder Freigabe. Die zuvor gleichnamigen CSS-Klassen beider Dialoge sind getrennt. Build und 235 Tests bestanden. Zwei-Profile-Test auch im Windows-Programmpaket bestanden. Für den externen Test fehlen Host und HTTPS-Adresse. GitHub Actions ist wegen der Kontomeldung weiterhin ungeprüft.
+
 ## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
 
 Basis c0abeea. Auf ausdrücklichen Wunsch hat der gemeinsame Arbeitsbereich Vorrang. Der separate Server läuft auf Loopback und kann hinter einem HTTPS-Proxy betrieben werden. Es wurde keine Infrastruktur gebucht oder öffentlich bereitgestellt. Die erste UI-Prüfung fand nach dem Befüllen das Textfeld nicht mehr eindeutig. Mit expliziter Beschriftung bestanden der Zwei-Profil-Test und die Windows-Paketprüfung. GitHub startete den [T1-Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52285653515) wegen Abrechnung oder Ausgabenlimit nicht. Keine Kontoeinstellungen geändert. Als Nächstes gemeinsame Vorlagen und Austausch im Team prüfen.

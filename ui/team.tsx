@@ -17,6 +17,23 @@ import {
 import './team.css'
 import { templates, positionDraft } from '../shared/positions'
 
+const profileTemplates = [
+  {
+    name: 'Redaktion',
+    instructions:
+      'Strukturiere Entwürfe für die angegebene Zielgruppe. Bewahre Fakten, markiere offene Fragen und liefere eine kurze Änderungsübersicht.',
+  },
+  {
+    name: 'Codeprüfung',
+    instructions:
+      'Prüfe den bereitgestellten Code auf Fehler, Datenverlust und fehlende Tests. Nenne betroffene Stellen, Auswirkungen und konkrete Testfälle.',
+  },
+  {
+    name: 'Projektplanung',
+    instructions:
+      'Zerlege das Ziel in überprüfbare Aufgaben mit Abhängigkeiten, Zuständigkeiten und messbaren Abnahmekriterien.',
+  },
+]
 const empty: Agent = {
   id: '',
   name: '',
@@ -43,17 +60,19 @@ function unitTree(
 }
 
 export function TeamEditor({
+  blueprint,
   team,
   close,
   providers,
 }: {
+  blueprint?: { name: string; instructions: string }
   team: Team
   close: () => void
   providers: import('../shared/api').Snapshot['providers']
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [page, go] = useState<number>(team.positions.length ? 0 : 1)
-  const [agent, edit] = useState(empty)
+  const [page, go] = useState<number>(blueprint || team.positions.length ? 0 : 1)
+  const [agent, edit] = useState({ ...empty, ...blueprint })
   const [position, setPosition] = useState(unassigned)
   const [template, preset] = useState('')
   const [unit, setUnit] = useState(root)
@@ -442,6 +461,31 @@ export function TeamEditor({
                 <div className="spacer" />
                 {agent.id && <small>{status[agent.state]}</small>}
               </div>
+              {!agent.id && blueprint && (
+                <p>Teamvorlage prüfen. Position, Rechte und Modell werden lokal gewählt.</p>
+              )}
+              {!agent.id && (
+                <label>
+                  Profilvorlage
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const preset = profileTemplates.find((t) => t.name === e.target.value)
+                      if (
+                        preset &&
+                        (!(agent.name || agent.instructions) ||
+                          window.confirm('Namen und Rollenhinweise ersetzen?'))
+                      )
+                        edit({ ...agent, ...preset })
+                    }}
+                  >
+                    <option value="">Vorlage auswählen …</option>
+                    {profileTemplates.map((t) => (
+                      <option key={t.name}>{t.name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Agentenname
                 <input

@@ -38,7 +38,7 @@
   background: var(--panel);
   margin: 5px 0 12px;
 }
-.teamGrid {
+.collabGrid {
   display: grid;
   grid-template-columns: minmax(200px, 29%) 1fr;
   border-top: 1px solid var(--line);
@@ -51,7 +51,7 @@
   border-right: 1px solid var(--line);
   padding-right: 16px;
 }
-.teamList button {
+.teamList button:not(.primary) {
   width: 100%;
   display: grid;
   text-align: left;
@@ -92,4 +92,26 @@
   overflow-wrap: anywhere;
   max-height: 150px;
   overflow: auto;
+}
+.teamTalk article {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.teamTalk article p {
+  white-space: pre-wrap;
+  margin: 6px 0;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.teamTalk > div:last-child {
+  max-height: 40vh;
+  overflow: auto;
+}
+.teamTalk article b {
+  color: var(--steel);
+}
+.teamList button.primary {
+  width: 100%;
+  margin-bottom: 10px;
 }

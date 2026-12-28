@@ -42,6 +42,10 @@ export function createTeamServer(dir: string) {
     'CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT)',
   )
   const list = db.prepare('SELECT data FROM items WHERE data IS NOT NULL ORDER BY rowid DESC')
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,author TEXT NOT NULL,text TEXT NOT NULL,created INTEGER NOT NULL)',
+  )
+  const recent = db.prepare('SELECT * FROM messages ORDER BY rowid DESC LIMIT 100')
   const server = createServer(
     { requestTimeout: 15000, headersTimeout: 10000 },
     async (req, res) => {
@@ -76,6 +80,15 @@ export function createTeamServer(dir: string) {
           return reply(400)
         }
         if (cmd.action !== 'read' && user.role === 'Leser') return reply(403)
+        if (cmd.action === 'post') {
+          const result = db
+            .prepare('INSERT OR IGNORE INTO messages VALUES(?,?,?,?)')
+            .run(cmd.id, me.name, cmd.text, Date.now())
+          if (!result.changes) return reply(409)
+          db.exec(
+            'DELETE FROM messages WHERE rowid < (SELECT rowid FROM messages ORDER BY rowid DESC LIMIT 1 OFFSET 99)',
+          )
+        }
         if (cmd.action === 'remove') {
           if (user.role !== 'Inhaber') return reply(403)
           const result = db
@@ -114,6 +127,7 @@ export function createTeamServer(dir: string) {
           if (!result.changes) return reply(409)
         }
         reply(200, {
+          messages: recent.all(),
           space,
           me,
           members: users.map(({ name, role }) => ({ name, role })),

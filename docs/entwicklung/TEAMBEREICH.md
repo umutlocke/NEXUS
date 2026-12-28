@@ -2,6 +2,8 @@
 
 ## Bedienung
 
+Für den Teamchat dieselbe Fassung von Desktop und Server verwenden. Ältere Clients aus T2 kennen das neue Nachrichtenformat nicht.
+
 Unter **Kontext → Teambereich** die Serveradresse und den eigenen Schlüssel eingeben. Im Windows- oder Mac-Dialog den Zielserver prüfen. Beide Personen brauchen dieselbe Serveradresse und jeweils einen eigenen Schlüssel.
 
 1. **Neuer Eintrag** öffnet einen lokalen Entwurf. Dokument, Aufgabe, Wissen, Ergebnis oder Agentenprofil wählen. Aufgaben können einer Person zugewiesen und als erledigt markiert werden.
@@ -10,6 +12,14 @@ Unter **Kontext → Teambereich** die Serveradresse und den eigenen Schlüssel e
 4. **Abgleichen** ruft den aktuellen Stand ab. Das sichtbare Teamfenster fragt zusätzlich alle 15 Sekunden nach Änderungen. Eine neue Fassung überschreibt einen offenen Entwurf nicht. Bei Konflikten den Serverstand laden oder den eigenen Entwurf als Kopie bearbeiten und anschließend speichern.
 5. Die Suche findet Titel, Inhalte, Bearbeiter und Zuständige. **Suchen und ersetzen** ändert alle wörtlichen Treffer im Entwurf. **Markdown exportieren** speichert eine lokale Kopie.
 6. **Trennen** entfernt den Sitzungsschlüssel aus dem Hauptprozess. Das Schließen der Ansicht beendet den regelmäßigen Abruf. Die Verbindung bleibt bis zum Trennen, Neuladen oder Beenden verfügbar.
+
+## Teamchat und Agentenvorlagen
+
+Unter **Teamchat** lesen alle Teammitglieder mit. Inhaber und Mitglieder können bis zu 2.000 Zeichen pro Nachricht senden. Der Server behält die letzten 100 Nachrichten. Den Chat nach Text oder Absender filtern. **Als Aufgabe übernehmen** fügt Absender und Text in einen Aufgabentwurf ein. Erst das Speichern erstellt die gemeinsame Aufgabe. Der Chat ist von lokalen KI-Chats getrennt.
+
+Für eine gemeinsame Vorlage unter **Einträge** einen Eintrag vom Typ **Agentenprofil** anlegen. Den Namen in den Titel schreiben und die Arbeitsweise im Inhalt beschreiben. Höchstens 48 Zeichen für den Namen und 2.000 Zeichen für die Rollenhinweise verwenden. Nach dem Speichern öffnet **Als lokales Profil prüfen** den Profilmanager. Rollenhinweise prüfen und den Anbieter, das Modell und die Position vor Ort auswählen. Das Profil wird erst beim Anlegen gespeichert. Die Vorlage überträgt keine Rechte.
+
+Unabhängig vom Teamserver stehen beim Hinzufügen eines lokalen Profils Vorlagen für Redaktion, Codeprüfung und Projektplanung zur Wahl.
 
 ## Test auf einem Rechner
 

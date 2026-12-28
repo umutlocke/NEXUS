@@ -16,12 +16,17 @@ function fields({ editor, updated, ...rest }: Entry) {
   return rest
 }
 export function Collab({
+  useProfile,
   seed,
   close,
 }: {
   seed: { title: string; body: string } | null
   close: () => void
+  useProfile: (value: { name: string; instructions: string }) => void
 }) {
+  const [chat, talk] = useState(false)
+  const [message, compose] = useState('')
+  const [chatQuery, searchChat] = useState('')
   const ref = useRef<HTMLDialogElement>(null)
   const pending = useRef(0)
   const sequence = useRef(0)
@@ -45,6 +50,8 @@ export function Collab({
   const overflow = draft.body.length + count * (replacement.length - needle.length) > 12000
   const conflict = !!draft.version && draft.version !== current?.version
   const discard = () => !dirty || window.confirm('Ungespeicherten Teamentwurf verwerfen?')
+  const leave = () =>
+    discard() && (!message.trim() || window.confirm('Ungesendete Teamnachricht verwerfen?'))
   function pick(value: Draft) {
     if (!discard()) return
     find('')
@@ -57,7 +64,7 @@ export function Collab({
     mark(true)
   }
   function exit() {
-    if (!busy && discard()) close()
+    if (!busy && leave()) close()
   }
   async function sync(request: Command | 'connect' | 'disconnect', background = false) {
     if (pending.current && background) return
@@ -66,6 +73,9 @@ export function Collab({
     try {
       if (request === 'disconnect') {
         await window.nexus.teamDisconnect()
+        talk(false)
+        compose('')
+        searchChat('')
         set(null)
         edit(fresh())
         mark(false)
@@ -87,6 +97,7 @@ export function Collab({
       warn('')
       last(new Date().toLocaleTimeString('de-DE'))
       if (next && typeof request === 'object') {
+        if (request.action === 'post') compose('')
         if (request.action === 'remove') {
           edit(fresh())
           mark(false)
@@ -123,11 +134,11 @@ export function Collab({
     return () => clearInterval(timer)
   }, [!!space])
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty && !message.trim()) return
     const guard = (e: BeforeUnloadEvent) => e.preventDefault()
     addEventListener('beforeunload', guard)
     return () => removeEventListener('beforeunload', guard)
-  }, [dirty])
+  }, [dirty, message])
   const matches =
     space?.items
       .filter(
@@ -164,7 +175,7 @@ export function Collab({
             <button
               disabled={busy}
               onClick={() => {
-                if (discard()) void sync('disconnect')
+                if (leave()) void sync('disconnect')
               }}
             >
               Trennen
@@ -229,7 +240,94 @@ export function Collab({
               {new URL(origin).host} · Letzter Abruf {when}
             </small>
           </div>
-          <div className="teamGrid">
+          <div className="bar">
+            <button
+              className={!chat ? 'selected' : ''}
+              aria-pressed={!chat}
+              onClick={() => talk(false)}
+            >
+              Einträge {space.items.length}
+            </button>
+            <button
+              className={chat ? 'selected' : ''}
+              aria-pressed={chat}
+              onClick={() => talk(true)}
+            >
+              Teamchat
+            </button>
+          </div>
+          {chat && (
+            <div className="teamTalk">
+              {!reader && (
+                <>
+                  <textarea
+                    aria-label="Teamnachricht"
+                    placeholder="Nachricht an alle Teammitglieder"
+                    disabled={busy}
+                    rows={3}
+                    maxLength={2000}
+                    value={message}
+                    onChange={(e) => compose(e.target.value)}
+                  />
+                  <div className="bar">
+                    <button
+                      className="primary"
+                      disabled={busy || !message.trim()}
+                      onClick={() =>
+                        void sync({ action: 'post', id: crypto.randomUUID(), text: message })
+                      }
+                    >
+                      An Team senden
+                    </button>
+                    <small>
+                      Für alle im Team · nur die letzten 100 Nachrichten bleiben erhalten.
+                    </small>
+                  </div>
+                </>
+              )}
+              <input
+                type="search"
+                aria-label="Teamchat durchsuchen"
+                value={chatQuery}
+                onChange={(e) => searchChat(e.target.value)}
+                placeholder="Nach Text oder Absender suchen"
+              />
+              <div>
+                {!space.messages.length && <p>Noch keine Teamnachrichten.</p>}
+                {space.messages
+                  .filter((m) =>
+                    (m.author + ' ' + m.text)
+                      .toLowerCase()
+                      .includes(chatQuery.trim().toLowerCase()),
+                  )
+                  .map((m) => (
+                    <article key={m.id}>
+                      <b>{m.author}</b> <small>{new Date(m.created).toLocaleString('de-DE')}</small>
+                      <p>{m.text}</p>
+                      {!reader && (
+                        <button
+                          disabled={busy}
+                          onClick={() => {
+                            if (discard()) {
+                              update({
+                                ...fresh(),
+                                kind: 'Aufgabe',
+                                title: m.text.split('\n')[0].slice(0, 140),
+                                body: m.author + ' · ' + m.text,
+                              })
+                              talk(false)
+                            }
+                          }}
+                        >
+                          Als Aufgabe übernehmen
+                        </button>
+                      )}
+                    </article>
+                  ))}
+              </div>
+            </div>
+          )}
+          <div className="collabGrid" hidden={chat}>
             <div className="teamList">
               {!reader && (
                 <button className="primary" disabled={busy} onClick={() => pick(fresh())}>
@@ -311,6 +409,12 @@ export function Collab({
                     ))}
                   </select>
                 </label>
+                {draft.kind === 'Agentenprofil' && (
+                  <small>
+                    Für die lokale Übernahme maximal 48 Zeichen im Titel und 2.000 Zeichen in den
+                    Rollenhinweisen. Erst speichern, dann im Profilmanager prüfen.
+                  </small>
+                )}
                 <label>
                   Titel
                   <input
@@ -410,6 +514,16 @@ export function Collab({
                 >
                   Markdown exportieren
                 </button>
+                {draft.kind === 'Agentenprofil' && draft.version > 0 && !conflict && !dirty && (
+                  <button
+                    disabled={busy || draft.title.length > 48 || draft.body.length > 2000}
+                    onClick={() => {
+                      if (leave()) useProfile({ name: draft.title, instructions: draft.body })
+                    }}
+                  >
+                    Als lokales Profil prüfen
+                  </button>
+                )}
                 {space.me.role === 'Inhaber' && draft.version > 0 && (
                   <button
                     disabled={busy || conflict}

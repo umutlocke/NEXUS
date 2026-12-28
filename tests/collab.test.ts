@@ -86,6 +86,25 @@ it('trennt Rollen, prüft Zuweisungen und widerruft Schlüssel ohne Neustart', a
   writeFileSync(file, JSON.stringify(data))
   await expect(exchange(read)).rejects.toThrow(/widerrufen/)
 })
+it('prüft Absender und Schreibrechte des Teamchats und begrenzt den Verlauf', async () => {
+  root = mkdtempSync(join(tmpdir(), 'nexus-talk-'))
+  const dir = join(root, 'space')
+  const keys = setup(dir, 'Werkstatt', people)
+  const origin = await start(dir)
+  const send = (i: number, command: Command) => exchange({ origin, token: keys[i], command })
+  const post = { action: 'post' as const, id: randomUUID(), text: 'Hallo' }
+  await expect(send(2, post)).rejects.toThrow(/Berechtigung/)
+  expect((await send(0, post)).messages[0].author).toBe('Ada')
+  await expect(send(0, post)).rejects.toThrow(/Versionskonflikt/)
+  expect(
+    access.safeParse({ origin, token: keys[1], command: { ...post, author: 'Ada' } }).success,
+  ).toBe(false)
+  for (let i = 0; i < 100; i++) await send(1, { ...post, id: randomUUID(), text: 'Text ' + i })
+  const { messages } = await send(0, { action: 'read' })
+  expect(messages).toHaveLength(100)
+  expect(messages[0]).toMatchObject({ author: 'Bob', text: 'Text 99' })
+  expect(messages.at(-1)?.text).toBe('Text 0')
+}, 30000)
 it('verwirft unsichere Zieladressen und eingeschleuste Felder', () => {
   for (const origin of [
     'http://example.org',

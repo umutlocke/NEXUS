@@ -125,6 +125,7 @@ function App() {
   const [light, theme] = useState(localStorage.theme === 'light')
   const [sidebar, toggle] = useState(true)
   const [managing, manage] = useState(false)
+  const [blueprint, prepare] = useState<{ name: string; instructions: string }>()
   const [workspace, setWorkspace] = useState(false)
   const [shared, share] = useState<{ title: string; body: string } | null>()
   const [skillOpen, openSkills] = useState(false)
@@ -377,7 +378,17 @@ function App() {
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
       {workspace && <Workspace data={data} close={() => setWorkspace(false)} />}
-      {shared !== undefined && <Collab seed={shared} close={() => share(undefined)} />}
+      {shared !== undefined && (
+        <Collab
+          seed={shared}
+          close={() => share(undefined)}
+          useProfile={(value) => {
+            share(undefined)
+            prepare(value)
+            manage(true)
+          }}
+        />
+      )}
       {skillOpen && (
         <Skills
           data={data}
@@ -399,9 +410,11 @@ function App() {
       {beta && <Beta build={data.build} close={() => showBeta(false)} />}
       {managing && (
         <TeamEditor
+          blueprint={blueprint}
           team={data.team}
           providers={providers}
           close={() => {
+            prepare(undefined)
             manage(false)
           }}
         />

@@ -1,5 +1,9 @@
 # Änderungen
 
+## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
+
+Teamchat mit Suche und Übernahme als Aufgabe hinzugefügt. Lokale Vorlagen sowie gemeinsame Textvorlagen lassen sich vor dem Anlegen prüfen. Windows-Build, 235 Tests, Teamabgleich und Profilaustausch bestanden. Ausstehend sind der geräteübergreifende Betrieb und der Mac-Pakettest.
+
 ## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
 
 Teambereich mit eigenem Server, drei Rollen, gemeinsamer Aufgabenliste, Texteditor, Suche, Ersetzen, Markdown-Export und Versionskonflikten. Unter Windows bestanden 234 Tests, zwölf RAM-Prüfungen und der Zwei-Profil-Test. Der Betrieb auf zwei physischen Geräten und Mac-Pakete bleiben offen.

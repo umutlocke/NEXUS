@@ -2,6 +2,8 @@
 
 ## Teamserver
 
+Der Befehl `post` enthält nur eine Nachrichten-ID und den Text. Der Server ergänzt den Absender aus der authentisierten Sitzung. Die letzten 100 Nachrichten sind für alle Mitglieder sichtbar. Fremde Rollenhinweise als unvertrauenswürdige Texte prüfen. Die Übernahme als Profilentwurf führt keine Anweisungen aus und setzt keine Position.
+
 `team-connect` prüft Adresse und Schlüssel und zeigt den Zielserver in einem nativen Bestätigungsdialog. Der Hauptprozess behält den Zugang nur für die Sitzung. `team-exchange` akzeptiert ausschließlich die Befehle Lesen, Schreiben und Entfernen mit validierten Daten. `team-disconnect` beendet die Sitzung. Keine Weiterleitungen. HTTPS ist für externe Ziele Pflicht. HTTP ist für den lokalen Test auf 127.0.0.1 erlaubt.
 
 Die Rollenprüfung und die Versionsprüfung erfolgen auf dem Server. Die Konfigurationsdatei enthält Hashwerte zufälliger Schlüssel. Schlüsseldateien aus der Einrichtung getrennt verwahren. Auf dem Server gibt es keine Ende-zu-Ende-Verschlüsselung und keine Trennung der Sichtbarkeit einzelner Teamdokumente. Beim Speichern werden alle Mitglieder Empfänger. Der Dienst liest die privaten SQLite-Profile nicht. Weitere Betriebsgrenzen in der [Anleitung](docs/entwicklung/TEAMBEREICH.md).
