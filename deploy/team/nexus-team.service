@@ -1,0 +1,23 @@
+[Unit]
+Description=NEXUS Team
+After=network.target
+
+[Service]
+User=nexus-team
+Group=nexus-team
+UMask=0077
+WorkingDirectory=/opt/nexus-team
+ExecStart=/opt/nexus-team/bin/node dist/core/team-server.js serve /var/lib/nexus-team/data
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/nexus-team/data
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+{
+	admin off
+}
+{$NEXUS_HOST} {
+	@team {
+		method POST
+		path /v1/team
+	}
+	handle @team {
+		request_body {
+			max_size 85KB
+		}
+		reverse_proxy 127.0.0.1:3971
+	}
+	handle {
+		respond 404
+	}
+}

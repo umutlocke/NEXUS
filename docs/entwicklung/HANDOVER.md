@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
+
+Basis a3cfe0c. Umut hat die Vorbereitung eines eigenen Servers ohne Buchung gewählt. Hostinger ist der wahrscheinliche Anbieter. [Paketbau und Betrieb](../../deploy/team/README.md) für neuen Ubuntu-x64-VPS. Die Linux-Probe lief als unprivilegierter Benutzer in WSL. Der direkte Login des Systemkontos war gesperrt. Mit runuser ließ sich die Probe ohne Änderung des Kontos ausführen. Windows-Build, 237 Tests und collab-ui bestanden. Keine Konten angelegt, keine externe Freigabe und keine Buchung. Nächster Schritt nach Bereitstellung ist T4c mit echtem DNS, Zertifikat, externem Backup und Zwei-Geräte-Abnahme.
+
 ## T4a · Teamdaten sichern und Zugänge erneuern
 
 Basis 7378ec6. SQLite-Online-Sicherung und Wiederherstellung in getrenntem Ordner geprüft. Windows-Build und 236 Tests bestanden. Kein Server angemietet. Nächster Schritt ist das abgetrennte Linux-Paket. Freebuff bearbeitet J06. Für Claude ist die N01-Nachweismatrix als getrennter Review vorgeschlagen.

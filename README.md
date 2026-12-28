@@ -1,5 +1,7 @@
 # NEXUS
 
+Für einen eigenen Teamserver gibt es ein [separates Linux-x64-Paket mit Hostinger-Anleitung](deploy/team/README.md). Nach dem Build erzeugt `node deploy/team/build.mjs` das Archiv und die Prüfsumme unter `release/team`.
+
 Unter **Kontext → Teambereich** könnt ihr Dokumente, Aufgaben und ausgewählte Ergebnisse über einen separaten Teamserver abgleichen. [Einrichtung für zwei Personen und Cloud-Vorbereitung](docs/entwicklung/TEAMBEREICH.md).
 
 Unter **Ergebnisse** einen Treffer mit **Merken** kennzeichnen und über **Gespeichert** wiederfinden. Der Filter **Unterhaltung** grenzt Chatnachrichten auf einen Raum ein. Unter **Chats** nach Mitgliedern suchen, Räume anheften und den Lesestatus setzen. Reaktionen sind lokal.

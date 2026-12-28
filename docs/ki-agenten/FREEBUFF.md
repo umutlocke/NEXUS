@@ -1,5 +1,7 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+**Koordination für parallele Arbeit.** Freebuff bearbeitet J06. Codex bearbeitet die Teamserver-Bereitstellung T4. Für Claude ist die Nachweissammlung N01 in `docs/reviews/FREIGABEMATRIX.md` auf einem eigenen Branch vorgeschlagen. §19 der Projektspezifikation enthält 15 Kriterien. Automatische Prüfungen, persönliche Abnahmen und fehlende Nachweise getrennt erfassen. Eine Freigabe erteilen die Verantwortlichen.
+
 T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.
 
 T2 deckt Teile von TE-01, TE-02, ME-02, LO-11, DO-01, DO-06 und DO-07 ab. Getrennte App-Profile wurden am lokalen Server geprüft. Vollständige Echtzeitbearbeitung, Rechte je Dokument, Cloud-Betrieb und weitere Plattformen bleiben offen. [Einrichtung und Test](../entwicklung/TEAMBEREICH.md).

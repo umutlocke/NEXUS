@@ -25,6 +25,29 @@ async function serve(dir: string) {
     },
   }
 }
+it('begrenzt auch Anfragen ohne Schlüssel und isoliert verschiedene Proxy-Adressen', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'nexus-limit-'))
+  const dir = join(root, 'active')
+  setup(dir, 'Team', [{ name: 'Ada', role: 'Inhaber' }])
+  const server = await serve(dir)
+  try {
+    const post = async (ip: string) => {
+      const response = await fetch(server.origin + '/v1/team', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+        body: '{}',
+      })
+      await response.text()
+      return response.status
+    }
+    for (let i = 0; i < 120; i++) expect(await post('192.0.2.1')).toBe(401)
+    expect(await post('192.0.2.1')).toBe(429)
+    expect(await post('192.0.2.2')).toBe(401)
+  } finally {
+    await server.stop()
+    rmSync(root, { recursive: true, force: true, maxRetries: 5 })
+  }
+}, 20000)
 it('sichert laufenden Teamserver, erneuert Zugänge und stellt getrennt wieder her', async () => {
   const root = mkdtempSync(join(tmpdir(), 'nexus-backup-'))
   const dir = join(root, 'active'),

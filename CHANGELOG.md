@@ -1,5 +1,9 @@
 # Änderungen
 
+## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
+
+Separater Paketbau für Ubuntu x64 mit HTTPS-Proxy, Installationsskript, systemd-Diensten und täglicher Sicherung. Die API begrenzt Anfragen pro IP-Adresse. Lokale HTTPS-Probe, 237 Tests und Desktop-Abgleich bestanden. Der öffentliche Betrieb bleibt bis zur Einrichtung eines Hosts aus.
+
 ## T4a · Teamdaten sichern und Zugänge erneuern
 
 Betriebsprüfung, Sicherung und Zugangserneuerung für den Teamserver. Build und 236 Tests bestanden. Der öffentliche Betrieb bleibt offen.

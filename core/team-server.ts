@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { isIP } from 'node:net'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, createHash } from 'node:crypto'
 import { resolve, join } from 'node:path'
@@ -46,6 +47,9 @@ export function createTeamServer(dir: string) {
     'CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,author TEXT NOT NULL,text TEXT NOT NULL,created INTEGER NOT NULL)',
   )
   const recent = db.prepare('SELECT * FROM messages ORDER BY rowid DESC LIMIT 100')
+  // Only loopback can reach the service. Caddy replaces the incoming forwarded address.
+  const counts = new Map<string, number>()
+  let reset = Date.now() + 60000
   const server = createServer(
     { requestTimeout: 15000, headersTimeout: 10000 },
     async (req, res) => {
@@ -65,6 +69,19 @@ export function createTeamServer(dir: string) {
           req.headers['content-type'] !== 'application/json'
         )
           return reply(404)
+        if (Date.now() >= reset) {
+          counts.clear()
+          reset = Date.now() + 60000
+        }
+        const forwarded = req.headers['x-forwarded-for']
+        const address = typeof forwarded === 'string' && isIP(forwarded) ? forwarded : 'local'
+        const bucket = counts.has(address) || counts.size < 4096 ? address : 'overflow'
+        const attempts = (counts.get(bucket) ?? 0) + 1
+        if (attempts > 120) {
+          res.setHeader('Retry-After', Math.max(1, Math.ceil((reset - Date.now()) / 1000)))
+          return reply(429)
+        }
+        counts.set(bucket, attempts)
         const key = token.safeParse(req.headers.authorization?.match(/^Bearer (.+)$/)?.[1])
         if (!key.success) return reply(401)
         const chunks: Buffer[] = []

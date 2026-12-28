@@ -1,0 +1,25 @@
+[Unit]
+Description=NEXUS HTTPS
+After=network-online.target nexus-team.service
+Wants=network-online.target nexus-team.service
+
+[Service]
+User=nexus-edge
+Group=nexus-edge
+StateDirectory=nexus-edge
+WorkingDirectory=/var/lib/nexus-edge
+Environment=HOME=/var/lib/nexus-edge
+EnvironmentFile=/etc/nexus-team-host
+ExecStart=/opt/nexus-team/bin/caddy run --config /opt/nexus-team/Caddyfile --adapter caddyfile
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

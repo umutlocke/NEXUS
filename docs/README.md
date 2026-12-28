@@ -1,5 +1,7 @@
 # Projektübersicht
 
+Unter [deploy/team](../deploy/team/README.md) liegen Paketbau, Installationsanleitung und die lokalen Linux-Prüfungen für den Teamserver.
+
 [Teambereich](entwicklung/TEAMBEREICH.md) beschreibt die Einrichtung, Nutzung und Grenzen des separaten Teamservers.
 
 Unter [Workbench](entwicklung/WORKBENCH.md) stehen Bedienung und Abnahme der Ergebnisbibliothek. [Speicherverbrauch](entwicklung/RAM.md) beschreibt die Messungen und ihre Grenzen.

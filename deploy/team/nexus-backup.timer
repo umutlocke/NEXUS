@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily NEXUS backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

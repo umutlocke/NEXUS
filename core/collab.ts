@@ -18,6 +18,7 @@ export async function exchange(input: Access) {
           403: 'Keine Berechtigung.',
           409: 'Versionskonflikt. Bitte aktuellen Stand vergleichen.',
           422: 'Ungültige Zuweisung.',
+          429: 'Zu viele Anfragen. Bitte in einer Minute erneut abgleichen.',
           507: 'Arbeitsbereich voll.',
         } as Record<number, string>
       )[response.status] || 'Teamserver meldet einen Fehler.',

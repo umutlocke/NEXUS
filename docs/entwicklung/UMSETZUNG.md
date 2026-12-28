@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
+
+Unter Ubuntu 26.04 in WSL wurde das separate Archiv mit Node 26.15.1 und Caddy 2.11.9 geprüft. SHA-256 des lokal geprüften Archivs `bb14d1b02bf7073b639905e08e90387f7e843e148d2bfa500c966f09347b929b`. Der Archivinhalt enthält keine Teamdaten oder Zugangsschlüssel. Die Caddy-Konfiguration und systemd-Units wurden validiert. Ein temporäres lokales Zertifikat ermöglichte einen HTTPS-Test mit zwei Identitäten. Ohne Schlüssel kam 401, der interne Status blieb über den Proxy verborgen. Nach Sicherung und Wiederherstellung war die Nachricht mit neuen Zugängen weiterhin lesbar. Build und 237 Tests in 32 Dateien einschließlich IP-Limit und separater Windows-Test mit zwei Desktop-Profilen bestanden. Die systemweite Erstinstallation, der tatsächliche Timerlauf, öffentliche DNS-Auflösung und automatische Zertifikatsausstellung sind noch nicht auf einem VPS erprobt.
+
 ## T4a · Teamdaten sichern und Zugänge erneuern
 
 Die neue Wartungs-CLI sichert laufende Teamdaten, prüft das Format und wechselt einzelne Schlüssel. Die Probe widerrief den alten Zugang, stellte einen Chat mit neuem Zugang wieder her und wies eine beschädigte Kopie sowie einen bereits belegten Zielpfad ab. Build und 236 Tests in 32 Dateien bestanden. Die Prüfung umfasst den Teamserver, keine privaten App-Profile.
