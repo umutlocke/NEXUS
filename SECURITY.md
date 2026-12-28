@@ -1,5 +1,21 @@
 # Sicherheitsgrenzen
 
+## Gegenprüfung J05 · R5 · Freigabegrenzen und Klonziel
+
+Projects.requireWrite prüft die Sitzungsfreigabe im Hauptprozess vor git-stage, git-commit, git-create-branch und git-switch-branch sowie vor Editor-Schreibzugriffen. Ohne Freigabe werden diese Aufrufe als schreibgeschützt abgewiesen; die UI sperrt die Schaltflächen und benennt, dass die Freigabe Editor und Git-Schreiben umfasst. Agentenrechte sind davon getrennt; Agenten liefern weiterhin nur Vorschläge. Beim Klonen bindet die native Auswahl den Zielordner an Pfad und Verzeichnisidentität. clone-repo akzeptiert nur den ausgewählten Pfad; Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut und bricht bei einem ausgewechselten oder belegten Ziel ohne Git-Aufruf ab.
+
+## Gegenprüfung J05 · R4 · Sensible Namen
+
+sensitiveName und sensitivePath melden .env, .env.production und weitere .env-Varianten, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien in allen Pfadabschnitten. Bei Umbenennungen werden alter und neuer Pfad geprüft; die Oberfläche warnt vor dem Vormerken und in der Commit-Bestätigung. Meldungen, Vorschauen und Fehlermeldungen enthalten nur Pfadnamen, keine Dateiinhalte. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.
+
+## Gegenprüfung J05 · R3 · Abweichende Git-Konfiguration
+
+git clone erhält nur für den Checkout die Kommandozeilenoptionen -c core.autocrlf=false -c core.eol=native. Dadurch überschreiben geerbte System- oder globale Zeilenendeneinstellungen den Klon-Worktree nicht gegen den isolierten NEXUS-Status. Die Optionen werden nicht in die Repository-Konfiguration geschrieben und ändern keine Benutzereinstellungen. .gitattributes und gespeicherte CRLF-Inhalte bleiben wirksam; externe Diff- oder Textkonverter werden nicht aktiviert.
+
+## Gegenprüfung J05 · R2 · Bestätigten Inhalt binden
+
+git-commit-preview (nur Projekt-ID) erstellt im Hauptprozess eine einmalige Referenz. Sie bindet Projekt-ID, Projektstamm, HEAD-Ref, Branch bzw. losgelösten Stand, Commit-ID, exakte Indexeinträge (Pfad, Modus, Objekt-ID, Stufe) und einen isolierten Baum aus einer Kopie des echten Index. git-commit (Projekt-ID, Nachricht, Referenz, Bestätigungen) prüft die Referenz, HEAD und Indexstand erneut; Pfade, fremde und sensible Einträge kommen aus der Servervorschau. Der Commit entsteht über commit-tree mit deaktivierten Hooks und Signaturprogrammen; die Referenz wird per update-ref mit altem Wert (CAS) aktualisiert. Der echte Index wird nie zurückgesetzt und bei Abweichung nicht verändert. Bei Abweichung wird die Referenz verworfen; die Oberfläche verlangt eine neue Vorschau. Eigene Vormerkungen werden als exakte Indexeinträge geführt; fremde oder teilvorgemerkte Einträge werden vor git add abgewiesen. Git-Schreiboperationen je Repository sind im Hauptprozess serialisiert. Namensfilter ersetzen keinen vollständigen Geheimnisschutz.
+
 ## Gegenprüfung J05 · R1 · Ignorierte Dateien schützen
 
 switchBranch übergibt git switch --no-overwrite-ignore. Eine lokale ignorierte Datei darf deshalb nicht durch die versionierte Fassung eines Zielbranches ersetzt werden. Meldet Git eine Kollision oder fehlt die Option in der Git-Version, bricht der Wechsel vor jeder Änderung ab; HEAD, Index, Branch und lokale Dateien bleiben unverändert. Es gibt weiterhin kein stash, kein autostash und keine Bereinigung.

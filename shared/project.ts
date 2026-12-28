@@ -56,7 +56,14 @@ export type GitIndexDiff = {
   foreign: string[]
   sensitive: string[]
 }
-export type GitStageResult = { status: GitStatus; index: GitIndexDiff }
+export type GitStageResult = { status: GitStatus; index: GitIndexDiff; own: string[] }
+export type GitCommitPreview = {
+  reference: string
+  paths: string[]
+  foreign: string[]
+  sensitive: string[]
+  own: string[]
+}
 export type GitCommitResult = { status: GitStatus; commit: string; paths: string[] }
 export type GitBranch = {
   name: string
@@ -106,13 +113,13 @@ export const gitCommitRequest = z.strictObject({
     .min(1)
     .max(4000)
     .refine((text) => !/[\0\x01-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text), 'Ungültige Zeichen.'),
-  paths: gitPaths,
+  reference: z.uuid(),
   foreign: z.boolean(),
   sensitive: z.boolean(),
 })
 export type GitCommitRequest = z.infer<typeof gitCommitRequest>
 export const sensitiveName = (part: string) =>
-  /^(?:node_modules|credentials|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|\.(?:pem|pfx|p12|key|asar|sqlite|db|ppk|kdbx)$/i.test(
+  /^(?:node_modules|credentials|secrets?|id_(?:rsa|ed25519|ecdsa|dsa)(?:_sk)?|con|aux|nul|prn|com\d|lpt\d)(?:\.|$)|^(?:\.env(?:rc)?|\.npmrc|\.yarnrc(?:\.yml)?|\.pypirc|\.netrc|\.git-credentials|\.htpasswd|\.dockercfg|\.docker)(?:\.|$)|\.(?:pem|pfx|p12|p8|key|jks|keystore|ppk|kdbx|gpg|pgp|asc|ovpn|sqlite|db|asar)$/i.test(
     part,
   )
 export const sensitivePath = (path: string) => path.split('/').some(sensitiveName)
@@ -131,6 +138,7 @@ export const projectRight = z.strictObject({
 export type ProjectRightInput = z.infer<typeof projectRight>
 export interface ProjectApi {
   gitStage(input: GitStageRequest): Promise<GitStageResult>
+  gitCommitPreview(id: string): Promise<GitCommitPreview>
   gitCommit(input: GitCommitRequest): Promise<GitCommitResult>
   gitBranches(id: string): Promise<GitBranches>
   gitCreateBranch(input: GitBranchRequest): Promise<GitBranchResult>

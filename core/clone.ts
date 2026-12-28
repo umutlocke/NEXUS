@@ -10,6 +10,7 @@ const maxError = 8192
 const defaultTimeout = 300000
 
 export type CloneSource = { kind: 'https' | 'ssh' | 'local'; address: string }
+export type BoundTarget = { path: string; identity: string }
 
 /** Zugelassen sind HTTPS, SSH (auch git@host:pfad) und absolute lokale Pfade ohne Zugangsdaten. */
 export function cloneSource(input: string): CloneSource {
@@ -49,18 +50,38 @@ export function cloneSource(input: string): CloneSource {
   throw Error('Nur HTTPS-, SSH- oder lokale Repository-Adressen sind zugelassen.')
 }
 
-/** Nur ein vorhandener, leerer Ordner ohne Verknüpfung darf Ziel sein. */
-function cloneTarget(input: string) {
+function targetPath(input: string) {
   if (!input || input.length > maxLength || control.test(input)) throw Error('Zielordner ungültig.')
   if (!isAbsolute(input)) throw Error('Zielordner ungültig.')
   const resolved = resolve(input)
   if (parse(resolved).root === resolved || resolved.startsWith('\\\\'))
     throw Error('Lokalen Zielordner wählen.')
+  return resolved
+}
+function targetIdentity(path: string) {
+  const entry = lstatSync(path, { bigint: true })
+  return entry.dev + '-' + entry.ino
+}
+/** Bindet einen über die native Auswahl erhaltenen Ordner an Pfad und Identität. */
+export function bindCloneTarget(input: string): BoundTarget {
+  const resolved = targetPath(input)
   const entry = lstatSync(resolved, { throwIfNoEntry: false })
   if (!entry) throw Error('Zielordner fehlt. Leeren Ordner wählen.')
   if (entry.isSymbolicLink() || !entry.isDirectory())
     throw Error('Zielordner muss ein leerer Ordner sein.')
   const real = realpathSync.native(resolved)
+  return { path: real, identity: targetIdentity(real) }
+}
+/** Nur ein vorhandener, leerer Ordner ohne Verknüpfung darf Ziel sein. */
+function cloneTarget(input: string, expected?: BoundTarget) {
+  const resolved = targetPath(input)
+  const entry = lstatSync(resolved, { throwIfNoEntry: false })
+  if (!entry) throw Error('Zielordner fehlt. Leeren Ordner wählen.')
+  if (entry.isSymbolicLink() || !entry.isDirectory())
+    throw Error('Zielordner muss ein leerer Ordner sein.')
+  const real = realpathSync.native(resolved)
+  if (expected && (real !== expected.path || targetIdentity(real) !== expected.identity))
+    throw Error('Zielordner wurde ausgewechselt. Zielordner erneut wählen.')
   if (readdirSync(real).length) throw Error('Zielordner ist nicht leer.')
   return real
 }
@@ -131,13 +152,13 @@ export class Clones {
       } catch {}
     }
   }
-  run(input: CloneRequest): Promise<Project[]> {
+  run(input: CloneRequest, expected?: BoundTarget): Promise<Project[]> {
     if (this.current) return Promise.reject(Error('Es läuft bereits ein Klon.'))
     let source: CloneSource
     let target: string
     try {
       source = cloneSource(input.source)
-      target = cloneTarget(input.target)
+      target = cloneTarget(input.target, expected)
     } catch (error) {
       return Promise.reject(error)
     }
@@ -153,6 +174,10 @@ export class Clones {
       'protocol.file.allow=always',
       '-c',
       'submodule.recurse=false',
+      '-c',
+      'core.autocrlf=false',
+      '-c',
+      'core.eol=native',
       'clone',
       '--no-recurse-submodules',
       '--',

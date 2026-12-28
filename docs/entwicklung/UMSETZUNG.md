@@ -1,8 +1,32 @@
 # Umsetzungsprotokoll
 
-## Struktur S1 bis S8 · Repository neu geordnet
+## Struktur S1 bis S9 · Repository neu geordnet
 
 Build, 207 Tests in 29 Dateien, zwölf Oberflächentests und der Lasttest bestanden vor und nach der Änderung unter Linux. Damit liefen auch die Oberflächentests zu J02 bis J05 erstmals vollständig. Windows und macOS stehen aus. Keine Modellaufrufe. [Bericht](../planung/UMSTRUKTURIERUNG.md)
+
+## R7 · Prozessende und Aufräumen nach Ausgabelimit
+
+Die Git-Ausführung in core/git.ts nutzt spawn statt execFile, begrenzt stdout auf das übergebene Maximum und stderr auf 64 KiB, beendet den Prozess bei Überschreitung mit SIGTERM und nach 200 ms mit SIGKILL und wartet auf exit und close. Auch der Timeout nutzt diesen Weg. Temporäre Verzeichnisse (nexus-index- in snapshotIndex, nexus-git- im Test-afterEach) werden nur direkt unter dem kanonischen tmpdir und ohne Links entfernt; bei EPERM/EACCES/EBUSY/ENOTEMPTY gibt es begrenzte Wiederholungen (8) und danach eine klare Fehlermeldung. Der Regressionstest in tests/git.test.ts scheiterte vorher (4539 ms, Markierung vorhanden) und besteht jetzt; keine Assertions wurden entfernt oder abgeschwächt. Build und 225 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden; der R7-Regressionstest lief fünfmal auf Linux durch. Windows und macOS waren in dieser Umgebung nicht verfügbar; die Mehrfachprüfung dort steht aus. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R7 unter Windows und macOS prüfen, danach J06 (nicht begonnen).
+
+## R6 · Branch und Tag mit identischem Namen
+
+Die Branchliste nutzt %(refname) statt der mehrdeutigen Kurzform %(refname:short) und parseBranches entfernt refs/heads/ gezielt; %(upstream) wird entsprechend auf Kurzformen abgebildet. Der Regressionstest in tests/git.test.ts prüft Branch other mit Tag other, aktive Markierung, Wechsel hin und zurück sowie volle Referenzen. Build und 224 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R7.
+
+## R5 · Freigabegrenzen und Klonziel
+
+Git-Schreibaktionen (Vormerken, Commit, Branch anlegen/wechseln) sind im Hauptprozess über Projects.requireWrite an die Sitzungsfreigabe gebunden. Die Freigabe „Bearbeiten erlauben“ umfasst Editor und Git-Schreiben und ist in Dialog, UI-Hinweis und Tooltip benannt; Agenten liefern nur Vorschläge. Klonziel: pick-clone-target bindet die native Auswahl an Pfad und Verzeichnisidentität (bindCloneTarget), clone-repo weist freie oder nicht ausgewählte Pfade ab, Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut. Neue Regressionstests in tests/projects.test.ts und tests/clone.test.ts sowie erweiterte IPC-/UI-/Klonprüfungen in tests/project-ui.mjs. Build und 223 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R6.
+
+## R4 · Sensible Namen
+
+sensitiveName erkennt jetzt .env/.env.*/.envrc, .npmrc, weitere Konfigurations- und Schlüsselnamen sowie private Schlüsseldateien; sensitivePath prüft alle Pfadabschnitte, sensitiveStaged zusätzlich beide Seiten von Umbenennungen. Die UI warnt bei Auswahl, Vormerken und Commit, markiert sensible Umbenennungen und zeigt Inhalte nie in Meldungen. Zwei neue Regressionstests in tests/git.test.ts und eine erweiterte Prüfung in tests/project-ui.mjs decken Unterordner, .env.production, .npmrc, Schlüssel, Umbenennungen und Bestätigungspflicht ab. Build und 221 Tests in 29 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R5.
+
+## R3 · Abweichende Git-Konfiguration beim Klonen
+
+git clone läuft mit -c core.autocrlf=false -c core.eol=native, damit der Klon-Worktree zu NEXUS-Status und -Diff passt und globale Benutzereinstellungen nicht verändert werden. .gitattributes und gespeicherte CRLF-Bytes bleiben maßgeblich. Zwei Regressionstests in tests/clone.test.ts scheiterten vorher mit simulierter globaler autocrlf=true-Konfiguration und prüfen jetzt LF/CRLF/.gitattributes, sauberen Status, echte Änderungen, Diff und Vormerken. Build und 219 Tests in 29 Dateien sowie tests/project-ui.mjs mit simulierter globaler Konfiguration unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R4.
+
+## R2 · Bestätigten Inhalt binden
+
+Der Hauptprozess erstellt vor jedem Commit eine Vorschau (previewCommit, Kanal git-commit-preview) und bindet eine einmalige Referenz an Projekt, HEAD, exakte Indexeinträge (Pfad, Modus, Objekt-ID, Stufe) und einen isolierten Baum. Der Commit prüft diese Bindung erneut, erzeugt den Commit mit commit-tree und aktualisiert die Branch- bzw. HEAD-Referenz per CAS; der echte Index wird weder verändert noch zurückgesetzt. Bei Abweichung wird die Referenz verworfen. Eigene Vormerkungen werden als exakte Indexeinträge geführt; fremde oder teilvorgemerkte gleiche Pfade werden vor git add abgewiesen und bleiben erhalten. Schreibbefehle je Repository sind serialisiert. Die Oberfläche sendet nur die Referenz und Bestätigungen und übernimmt die angezeigte Liste aus der Servervorschau. Neue Regressionstests in tests/git.test.ts prüfen geänderten Inhalt, Dateimodus, zusätzliche Datei, beide Seiten einer Umbenennung, fremde Teilvormerkung, Branchwechsel, Projektbindung und gleichzeitige Commits; alle 217 Tests in 29 Dateien und tests/project-ui.mjs unter Xvfb bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R3.
 
 ## R1 · Ignorierte Dateien beim Branchwechsel schützen
 

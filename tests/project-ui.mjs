@@ -1,5 +1,5 @@
 import { _electron } from 'playwright'
-import { mkdtemp, readFile, writeFile, mkdir, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, mkdir, rm, readdir, rename } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -95,6 +95,7 @@ try {
   await click('Git')
   await branchTitle.getByText('main', { exact: true }).waitFor()
   await gitPane.getByText('Keine Änderungen').waitFor()
+  await gitPane.getByText(/Schreibgeschützt: Vormerken, Commit, Branch anlegen/).waitFor()
   await writeFile(join(root, 'plan.txt'), 'geändert\n')
   await writeFile(join(root, 'frisch.txt'), 'frisch\n')
   await writeFile(join(root, 'bild.bin'), Buffer.from([0, 1, 2, 3]))
@@ -122,7 +123,36 @@ try {
   const confirm = page.locator('.workspace .commit .confirm')
   const commitButton = page.getByRole('button', { name: 'Commit ausführen', exact: true })
   const headBefore = git('rev-parse', 'HEAD').trim()
+  const lockedId = await page.evaluate(async () => (await window.nexus.projects())[0].id)
+  const denied = await page.evaluate(async ({ id }) => {
+    const call = async (fn) => {
+      try {
+        await fn()
+        return ''
+      } catch (e) {
+        return e.message
+      }
+    }
+    return {
+      stage: await call(() => window.nexus.gitStage({ id, paths: ['plan.txt'] })),
+      commit: await call(() =>
+        window.nexus.gitCommit({
+          id,
+          message: 'x',
+          reference: '00000000-0000-4000-8000-000000000000',
+          foreign: false,
+          sensitive: false,
+        }),
+      ),
+      create: await call(() => window.nexus.gitCreateBranch({ id, name: 'gesperrt' })),
+      switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
+    }
+  }, { id: lockedId })
+  for (const message of Object.values(denied)) assert.match(message, /schreibgeschützt/)
   await page.getByLabel('Vormerken: plan.txt', { exact: true }).check()
+  assert.ok(await page.getByRole('button', { name: 'Vormerken', exact: true }).isDisabled())
+  await click('Bearbeiten erlauben')
+  await gitPane.getByText(/Freigegeben: Editor und Git-Schreiben/).waitFor()
   await page.getByLabel('Vormerken: frisch.txt', { exact: true }).check()
   await click('Vormerken')
   await stageInfo.getByText('Index verglichen: vorher 2 · nachher 4').waitFor()
@@ -181,6 +211,37 @@ try {
   assert.equal(git('log', '-1', '--format=%s').trim(), 'Schlüssel')
   assert.equal(git('show', 'HEAD:privat.key'), 'geheim\n')
   assert.match(git('status', '--porcelain').trim(), /^\?\? bild\.bin$/)
+  await writeFile(join(root, '.env'), 'TARNSECRET\n')
+  git('add', '.env')
+  git('commit', '-q', '-m', 'Umgebung')
+  git('mv', '.env', 'offen.txt')
+  await mkdir(join(root, 'konfig'))
+  await writeFile(join(root, 'konfig', '.env.production'), 'TARNSECRET-PROD\n')
+  await gitPane.getByRole('button', { name: 'Git-Status aktualisieren' }).click()
+  await gitRow('Index: .env → offen.txt').waitFor()
+  await gitRow('Index: .env → offen.txt').getByText('sensibel', { exact: true }).waitFor()
+  await gitRow('Neu: konfig/.env.production').waitFor()
+  await gitRow('Neu: konfig/.env.production').getByText('sensibel', { exact: true }).waitFor()
+  await page.getByLabel('Vormerken: konfig/.env.production', { exact: true }).check()
+  await gitPane
+    .getByText('Sensible Namen: konfig/.env.production – vor dem Vormerken prüfen.')
+    .waitFor()
+  await click('Vormerken')
+  await stageInfo.getByText('Sensible Namen: .env, konfig/.env.production').waitFor()
+  await gitRow('Index: .env → offen.txt').waitFor()
+  await gitRow('Index: konfig/.env.production').waitFor()
+  await page.getByLabel('Commit-Nachricht').fill('Umgebung')
+  await click('Commit prüfen')
+  await confirm.getByText('konfig/.env.production · sensibler Name').waitFor()
+  await confirm.getByText('Sensibler Name an der Umbenennung beteiligt: .env').waitFor()
+  assert.ok(await commitButton.isDisabled())
+  await page.getByLabel('Fremd vorgemerkte Dateien mit committen', { exact: true }).check()
+  await page.getByLabel('Sensible Namen mit committen', { exact: true }).check()
+  await click('Commit ausführen')
+  await gitPane.getByText(/Commit [0-9a-f]{7} · 2 Dateien/).waitFor()
+  assert.equal(git('log', '-1', '--format=%s').trim(), 'Umgebung')
+  assert.equal(git('show', 'HEAD:offen.txt'), 'TARNSECRET\n')
+  assert.match(git('status', '--porcelain').trim(), /^\?\? bild\.bin$/)
   const branchPane = page.locator('.workspace .git .branches')
   await branchPane.getByText('main', { exact: true }).waitFor()
   const branchInput = page.getByLabel('Neuer Branchname')
@@ -233,9 +294,9 @@ try {
   await click('src')
   await click('demo.ts')
   const editor = page.getByLabel('Dateiinhalt')
-  assert.ok(!(await editor.isEditable()))
-  await click('Bearbeiten erlauben')
+  assert.ok(await editor.isEditable())
   await click('Sperren')
+  assert.ok(!(await editor.isEditable()))
   await click('Bearbeiten erlauben')
   await page.getByText('Sperren', { exact: true }).waitFor()
   const draftEditor = page.getByLabel('Dateiinhalt')
@@ -318,6 +379,40 @@ try {
       .evaluate((node) => node.selectedOptions[0].textContent),
     /ziel/,
   )
+  const frei = join(profile, 'frei')
+  await mkdir(frei)
+  const abgelehnt = await page.evaluate(
+    async ({ source, target }) => {
+      try {
+        await window.nexus.cloneRepo({ source, target })
+        return ''
+      } catch (e) {
+        return e.message
+      }
+    },
+    { source: quelle, target: frei },
+  )
+  assert.match(abgelehnt, /nicht aus der Auswahl/)
+  assert.deepEqual(await readdir(frei), [])
+  await click('Klonen')
+  await page.getByLabel('Repository-Adresse').fill(quelle)
+  const getauscht = join(profile, 'getauscht')
+  await mkdir(getauscht)
+  await app.evaluate(({ dialog }, dir) => {
+    dialog.showOpenDialogSync = () => [dir]
+  }, getauscht)
+  await click('Ziel wählen')
+  await page.waitForFunction(
+    (dir) => document.querySelector('.workspace input[aria-label="Zielordner"]')?.value === dir,
+    getauscht,
+  )
+  await rename(getauscht, getauscht + '-alt')
+  await mkdir(getauscht)
+  await click('Klonen starten')
+  await page.getByText(/Zielordner wurde ausgewechselt/).waitFor()
+  assert.deepEqual(await readdir(getauscht), [])
+  await click('Zurück')
+  await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
   await click('Klonen')
   await page.getByLabel('Repository-Adresse').fill(quelle)
   await app.evaluate(({ dialog }, dir) => {

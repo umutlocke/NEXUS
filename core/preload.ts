@@ -7,6 +7,7 @@ const api: Bridge = {
   gitStatus: (id) => ipcRenderer.invoke('git-status', id),
   gitDiff: (input) => ipcRenderer.invoke('git-diff', input),
   gitStage: (input) => ipcRenderer.invoke('git-stage', input),
+  gitCommitPreview: (id) => ipcRenderer.invoke('git-commit-preview', id),
   gitCommit: (input) => ipcRenderer.invoke('git-commit', input),
   gitBranches: (id) => ipcRenderer.invoke('git-branches', id),
   gitCreateBranch: (input) => ipcRenderer.invoke('git-create-branch', input),

@@ -1,6 +1,8 @@
-import { execFile } from 'node:child_process'
-import { lstatSync, readFileSync, realpathSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { execFile, spawn } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
   sensitivePath,
   validBranchName,
@@ -8,6 +10,7 @@ import {
   type GitBranches,
   type GitBranchRequest,
   type GitBranchResult,
+  type GitCommitPreview,
   type GitCommitRequest,
   type GitCommitResult,
   type GitDiff,
@@ -26,6 +29,35 @@ const timeout = 10000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
 
+function samePath(a: string, b: string) {
+  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+}
+
+/** Entfernt nur ein eigenes temporäres Verzeichnis; begrenzte Wiederholungen, klare Fehlermeldung. */
+function removeOwnTemp(dir: string) {
+  const target = resolve(dir)
+  try {
+    const parent = realpathSync.native(dirname(target))
+    const root = realpathSync.native(tmpdir())
+    const entry = lstatSync(target, { throwIfNoEntry: false })
+    const own =
+      samePath(parent, root) &&
+      basename(target).startsWith('nexus-index-') &&
+      (!entry || (!entry.isSymbolicLink() && entry.isDirectory()))
+    if (!own) throw Error('Aufräumen nur im eigenen temporären Verzeichnis möglich: ' + target)
+    rmSync(target, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 })
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Aufräumen nur im eigenen')) throw error
+    throw Error(
+      'Temporärer Ordner konnte nicht entfernt werden: ' +
+        target +
+        ' (' +
+        (error instanceof Error ? error.message : String(error)) +
+        ')',
+    )
+  }
+}
+
 /** Wertet `git status --porcelain=v2 --branch -z` aus. Pfade bleiben unverändert. */
 /** Wertet lokale Branches aus `git for-each-ref` mit NUL-Trennung aus. */
 export function parseBranches(output: string, current: string | null): GitBranch[] {
@@ -36,7 +68,16 @@ export function parseBranches(output: string, current: string | null): GitBranch
     const parts = record.split('\0')
     if (parts.length !== 3 || !parts[0] || !/^[0-9a-f]{40,64}$/.test(parts[1]))
       throw Error('Git-Ausgabe unverständlich.')
-    const [name, commit, upstream] = parts
+    const [reference, commit, rawUpstream] = parts
+    const name = reference.startsWith('refs/heads/')
+      ? reference.slice('refs/heads/'.length)
+      : reference
+    const upstream = rawUpstream.startsWith('refs/remotes/')
+      ? rawUpstream.slice('refs/remotes/'.length)
+      : rawUpstream.startsWith('refs/heads/')
+        ? rawUpstream.slice('refs/heads/'.length)
+        : rawUpstream
+    if (!name) throw Error('Git-Ausgabe unverständlich.')
     branches.push({ name, commit, current: name === current, upstream: upstream || null })
   }
   return branches
@@ -110,24 +151,215 @@ export function parseStatus(output: string): GitStatus {
 type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
 
+const staged = (change: GitStatus['changes'][number]) =>
+  (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
 const stagedPaths = (status: GitStatus) =>
+  Array.from(new Set(status.changes.filter(staged).map((change) => change.path))).sort()
+const sensitiveStaged = (status: GitStatus) =>
   Array.from(
     new Set(
       status.changes
-        .filter(
-          (change) =>
-            (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.',
+        .filter(staged)
+        .flatMap((change) =>
+          change.kind === 'renamed' && change.original
+            ? [change.original, change.path]
+            : [change.path],
         )
-        .map((change) => change.path),
+        .filter(sensitivePath),
     ),
   ).sort()
+const noneEntry = 'none'
+
+/** Wertet `git ls-files --stage -z` aus; jede Zeile bleibt mit Modus, Objekt, Stufe und Pfad erhalten. */
+function parseIndexEntries(output: Buffer): Map<string, string[]> {
+  const entries = new Map<string, string[]>()
+  const records = decoder.decode(output).split('\0')
+  if (records.at(-1) === '') records.pop()
+  for (const record of records) {
+    const tab = record.indexOf('\t')
+    if (tab < 1) throw Error('Git-Ausgabe unverständlich.')
+    const meta = record.slice(0, tab).split(' ')
+    const path = record.slice(tab + 1)
+    if (
+      meta.length !== 3 ||
+      !/^[0-7]{6}$/.test(meta[0]) ||
+      !/^[0-9a-f]{40,64}$/.test(meta[1]) ||
+      !/^[0-3]$/.test(meta[2]) ||
+      !path
+    )
+      throw Error('Git-Ausgabe unverständlich.')
+    const list = entries.get(path) ?? []
+    list.push(meta.join(' '))
+    entries.set(path, list)
+  }
+  for (const list of entries.values()) list.sort()
+  return entries
+}
+
+const indexSignature = (entries: Map<string, string[]>, path: string) => {
+  const list = entries.get(path)
+  return list?.length ? list.join('\n') : noneEntry
+}
+
+type HeadState = {
+  ref: string | null
+  branch: string | null
+  detached: boolean
+  commit: string | null
+}
+
+type IndexSnapshot = {
+  entries: Map<string, string[]>
+  fingerprint: string
+  tree: string
+  status: GitStatus
+}
+
+type PreviewState = {
+  id: string
+  root: string
+  head: HeadState
+  index: string
+  tree: string
+  paths: string[]
+  foreign: string[]
+  sensitive: string[]
+}
 
 export class Git {
-  private own = new Map<string, Set<string>>()
+  private own = new Map<string, Map<string, string>>()
+  private previews = new Map<string, PreviewState>()
+  private locks = new Map<string, Promise<void>>()
   constructor(
     private projects: Projects,
     private options: Options = {},
   ) {}
+
+  private async locked<T>(root: string, work: () => Promise<T>): Promise<T> {
+    const previous = this.locks.get(root) ?? Promise.resolve()
+    let release!: () => void
+    const gate = new Promise<void>((done) => {
+      release = done
+    })
+    const tail = previous.then(() => gate)
+    this.locks.set(root, tail)
+    await previous
+    try {
+      return await work()
+    } finally {
+      release()
+      if (this.locks.get(root) === tail) this.locks.delete(root)
+    }
+  }
+
+  private clearPreviews(id: string) {
+    for (const [reference, state] of this.previews) if (state.id === id) this.previews.delete(reference)
+  }
+
+  private async headOf(root: string, status: GitStatus): Promise<HeadState> {
+    if (status.detached) {
+      if (!status.commit) throw Error('Git-Ausgabe unverständlich.')
+      return { ref: null, branch: null, detached: true, commit: status.commit }
+    }
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'symbolic-ref', '--quiet', 'HEAD'],
+      maxOutput,
+      'HEAD',
+    )
+    if (truncated) throw Error('Git-Ausgabe unverständlich.')
+    const ref = decoder.decode(out).trim()
+    if (!ref.startsWith('refs/heads/')) throw Error('Git-Ausgabe unverständlich.')
+    const branch = ref.slice('refs/heads/'.length)
+    if (branch !== status.branch) throw Error('Git-Ausgabe unverständlich.')
+    return { ref, branch, detached: false, commit: status.commit }
+  }
+
+  /** Liest den vollständigen Indexstand für Vormerken, ohne eine Kopie anzulegen. */
+  private async indexEntries(root: string): Promise<Map<string, string[]>> {
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'ls-files', '--stage', '-z'],
+      maxOutput,
+      'Index',
+      false,
+      'Index nicht lesbar.',
+    )
+    if (truncated) throw Error('Index ist zu groß.')
+    return parseIndexEntries(out)
+  }
+
+  /** Bindet Status, Indexeinträge und Baum an dieselbe isolierte Kopie des echten Index. */
+  private async snapshotIndex(root: string): Promise<IndexSnapshot> {
+    const pathRun = await this.run(
+      root,
+      [...this.base(root), 'rev-parse', '--git-path', 'index'],
+      4096,
+      'Index',
+      false,
+      'Index nicht lesbar.',
+    )
+    if (pathRun.truncated) throw Error('Index nicht lesbar.')
+    const relative = decoder.decode(pathRun.out).trim()
+    if (!relative || /[\0\r\n]/.test(relative)) throw Error('Index nicht lesbar.')
+    const indexPath = resolve(root, relative)
+    const temp = mkdtempSync(join(tmpdir(), 'nexus-index-'))
+    const copy = join(temp, 'index')
+    try {
+      let bytes: Buffer
+      try {
+        bytes = readFileSync(indexPath)
+      } catch {
+        throw Error('Keine vorgemerkten Änderungen.')
+      }
+      writeFileSync(copy, bytes, { mode: 0o600 })
+      const extraEnv = { GIT_INDEX_FILE: copy }
+      const statusRun = await this.run(
+        root,
+        this.statusArgs(root),
+        maxOutput,
+        'Git-Status',
+        false,
+        'Git-Status nicht lesbar.',
+        undefined,
+        extraEnv,
+      )
+      if (statusRun.truncated) throw Error('Git-Status ist zu groß.')
+      const status = parseStatus(decoder.decode(statusRun.out))
+      const entriesRun = await this.run(
+        root,
+        [...this.base(root), 'ls-files', '--stage', '-z'],
+        maxOutput,
+        'Index',
+        false,
+        'Index nicht lesbar.',
+        undefined,
+        extraEnv,
+      )
+      if (entriesRun.truncated) throw Error('Index ist zu groß.')
+      const treeRun = await this.run(
+        root,
+        [...this.base(root), 'write-tree'],
+        maxOutput,
+        'Bestätigung',
+        false,
+        'Bestätigung nicht möglich.',
+        undefined,
+        extraEnv,
+      )
+      if (treeRun.truncated) throw Error('Bestätigung nicht möglich.')
+      const tree = decoder.decode(treeRun.out).trim()
+      if (!/^[0-9a-f]{40,64}$/.test(tree)) throw Error('Git-Ausgabe unverständlich.')
+      return {
+        entries: parseIndexEntries(entriesRun.out),
+        fingerprint: createHash('sha256').update(entriesRun.out).digest('hex'),
+        tree,
+        status,
+      }
+    } finally {
+      removeOwnTemp(temp)
+    }
+  }
 
   private async statusOf(root: string): Promise<GitStatus> {
     const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
@@ -147,6 +379,11 @@ export class Git {
   async stage(input: GitStageRequest): Promise<GitStageResult> {
     const root = this.projects.root(input.id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.stageLocked(input, root))
+  }
+
+  private async stageLocked(input: GitStageRequest, root: string): Promise<GitStageResult> {
+    this.clearPreviews(input.id)
     const current = await this.statusOf(root)
     this.projects.root(input.id)
     const allowed = new Set(
@@ -159,6 +396,21 @@ export class Git {
         throw Error('Ungelöste Konflikte zuerst lösen.')
       if (!allowed.has(path))
         throw Error('Datei ist nicht mehr geändert oder nicht vormerkbar. Status aktualisieren.')
+    }
+    const beforeEntries = await this.indexEntries(root)
+    this.projects.root(input.id)
+    const previousOwn = this.own.get(input.id) ?? new Map<string, string>()
+    for (const path of input.paths) {
+      const signature = indexSignature(beforeEntries, path)
+      const hasStaged = current.changes.some(
+        (change) =>
+          staged(change) &&
+          (change.path === path || (change.kind === 'renamed' && change.original === path)),
+      )
+      if (hasStaged && previousOwn.get(path) !== signature)
+        throw Error(
+          'Datei ist bereits fremd vorgemerkt oder teilvorgemerkt. Fremde Vormerkung bleibt erhalten. Zuerst Index prüfen.',
+        )
     }
     const before = stagedPaths(current)
     await this.run(
@@ -181,11 +433,20 @@ export class Git {
     this.projects.root(input.id)
     const after = await this.statusOf(root)
     this.projects.root(input.id)
+    const afterEntries = await this.indexEntries(root)
+    this.projects.root(input.id)
     const afterPaths = stagedPaths(after)
     const selected = new Set(input.paths)
-    const own = new Set([...afterPaths.filter((path) => selected.has(path))])
-    for (const path of this.own.get(input.id) ?? []) if (afterPaths.includes(path)) own.add(path)
-    this.own.set(input.id, own)
+    const nextOwn = new Map<string, string>()
+    for (const path of afterPaths) {
+      const signature = indexSignature(afterEntries, path)
+      if (selected.has(path) || previousOwn.get(path) === signature) nextOwn.set(path, signature)
+    }
+    this.own.set(input.id, nextOwn)
+    this.clearPreviews(input.id)
+    const own = afterPaths.filter(
+      (path) => nextOwn.get(path) === indexSignature(afterEntries, path),
+    )
     const beforeSet = new Set(before)
     const afterSet = new Set(afterPaths)
     const index: GitIndexDiff = {
@@ -193,10 +454,10 @@ export class Git {
       after: afterPaths,
       added: afterPaths.filter((path) => !beforeSet.has(path)),
       removed: before.filter((path) => !afterSet.has(path)),
-      foreign: afterPaths.filter((path) => !own.has(path)),
-      sensitive: afterPaths.filter(sensitivePath),
+      foreign: afterPaths.filter((path) => !own.includes(path)),
+      sensitive: sensitiveStaged(after),
     }
-    return { status: after, index }
+    return { status: after, index, own }
   }
 
   /** Listet lokale Branches ohne Änderungen an Dateien, Index oder Konfiguration. */
@@ -214,6 +475,14 @@ export class Git {
   async createBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.createBranchLocked(input, root))
+  }
+
+  private async createBranchLocked(
+    input: GitBranchRequest,
+    root: string,
+  ): Promise<GitBranchResult> {
+    this.clearPreviews(input.id)
     if (!validBranchName(input.name)) throw Error('Ungültiger Branchname.')
     const current = await this.statusOf(root)
     this.projects.root(input.id)
@@ -253,6 +522,14 @@ export class Git {
   async switchBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.switchBranchLocked(input, root))
+  }
+
+  private async switchBranchLocked(
+    input: GitBranchRequest,
+    root: string,
+  ): Promise<GitBranchResult> {
+    this.clearPreviews(input.id)
     if (!validBranchName(input.name)) throw Error('Ungültiger Branchname.')
     const current = await this.statusOf(root)
     this.projects.root(input.id)
@@ -307,7 +584,7 @@ export class Git {
       [
         ...this.base(root),
         'for-each-ref',
-        '--format=%(refname:short)%00%(objectname)%00%(upstream:short)',
+        '--format=%(refname)%00%(objectname)%00%(upstream)',
         'refs/heads',
       ],
       maxOutput,
@@ -322,31 +599,103 @@ export class Git {
     }
   }
 
-  /** Committet nur die exakt bestätigte Indexliste; Hooks und Signaturprogramme bleiben aus. */
+  /** Erstellt im Hauptprozess eine Vorschau, gebunden an Projekt, HEAD und exakten Indexstand. */
+  async previewCommit(id: string): Promise<GitCommitPreview> {
+    const root = this.projects.root(id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.previewCommitLocked(id, root))
+  }
+
+  private async previewCommitLocked(id: string, root: string): Promise<GitCommitPreview> {
+    this.clearPreviews(id)
+    const snapshot = await this.snapshotIndex(root)
+    this.projects.root(id)
+    const current = snapshot.status
+    if (current.changes.some((change) => change.kind === 'unmerged'))
+      throw Error('Ungelöste Konflikte zuerst lösen.')
+    const paths = stagedPaths(current)
+    if (!paths.length) throw Error('Keine vorgemerkten Änderungen.')
+    const head = await this.headOf(root, current)
+    const own = this.own.get(id) ?? new Map<string, string>()
+    const foreign = paths.filter((path) => own.get(path) !== indexSignature(snapshot.entries, path))
+    const ownPaths = paths.filter((path) => !foreign.includes(path))
+    const sensitive = sensitiveStaged(current)
+    const reference = randomUUID()
+    this.previews.set(reference, {
+      id,
+      root,
+      head,
+      index: snapshot.fingerprint,
+      tree: snapshot.tree,
+      paths,
+      foreign,
+      sensitive,
+    })
+    return { reference, paths, foreign, sensitive, own: ownPaths }
+  }
+
+  /** Committet den bestätigten Baum per CAS und lässt den echten Index unangetastet. */
   async commit(input: GitCommitRequest): Promise<GitCommitResult> {
     const root = this.projects.root(input.id)
     if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
-    const current = await this.statusOf(root)
-    this.projects.root(input.id)
+    return this.locked(root, () => this.commitLocked(input, root))
+  }
+
+  private async commitLocked(input: GitCommitRequest, root: string): Promise<GitCommitResult> {
+    const state = this.previews.get(input.reference)
+    if (!state) throw Error('Bestätigung fehlt oder ist abgelaufen. Neue Vorschau anfordern.')
+    const invalidate = (message: string): never => {
+      this.previews.delete(input.reference)
+      this.clearPreviews(input.id)
+      throw Error(message)
+    }
+    if (state.id !== input.id || state.root !== root)
+      invalidate('Bestätigung passt nicht zum Projekt. Neue Vorschau anfordern.')
+    let snapshot: IndexSnapshot
+    try {
+      snapshot = await this.snapshotIndex(root)
+      this.projects.root(input.id)
+    } catch {
+      return invalidate('Index hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.')
+    }
+    const current = snapshot.status
     if (current.changes.some((change) => change.kind === 'unmerged'))
-      throw Error('Ungelöste Konflikte zuerst lösen.')
-    const staged = stagedPaths(current)
-    if (!staged.length) throw Error('Keine vorgemerkten Änderungen.')
-    const confirmed = [...input.paths].sort()
+      return invalidate('Index hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.')
+    const head = await this.headOf(root, current)
     if (
-      confirmed.length !== staged.length ||
-      confirmed.some((path, index) => path !== staged[index])
+      head.ref !== state.head.ref ||
+      head.branch !== state.head.branch ||
+      head.detached !== state.head.detached ||
+      head.commit !== state.head.commit
     )
-      throw Error('Index hat sich geändert. Status aktualisieren und Liste erneut bestätigen.')
-    const sensitive = staged.filter(sensitivePath)
+      return invalidate(
+        'Branch oder HEAD hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.',
+      )
+    if (snapshot.fingerprint !== state.index || snapshot.tree !== state.tree)
+      return invalidate('Index hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.')
+    const paths = stagedPaths(current)
+    if (
+      !paths.length ||
+      paths.length !== state.paths.length ||
+      paths.some((path, index) => path !== state.paths[index])
+    )
+      return invalidate('Index hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.')
+    const own = this.own.get(input.id) ?? new Map<string, string>()
+    const foreign = paths.filter((path) => own.get(path) !== indexSignature(snapshot.entries, path))
+    const sensitive = sensitiveStaged(current)
+    if (
+      foreign.length !== state.foreign.length ||
+      foreign.some((path, index) => path !== state.foreign[index]) ||
+      sensitive.length !== state.sensitive.length ||
+      sensitive.some((path, index) => path !== state.sensitive[index])
+    )
+      return invalidate('Index hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.')
     if (sensitive.length && !input.sensitive)
       throw Error('Sensible Namen bestätigen: ' + sensitive.join(', '))
-    const own = this.own.get(input.id) ?? new Set<string>()
-    const foreign = staged.filter((path) => !own.has(path))
     if (foreign.length && !input.foreign)
       throw Error('Fremde vorgemerkte Dateien bestätigen: ' + foreign.join(', '))
     const { name, email } = await this.identity(root)
-    await this.run(
+    const { out, truncated } = await this.run(
       root,
       [
         ...this.base(root),
@@ -362,8 +711,9 @@ export class Git {
         'user.name=' + name,
         '-c',
         'user.email=' + email,
-        'commit',
-        '--no-verify',
+        'commit-tree',
+        state.tree,
+        ...(state.head.commit ? ['-p', state.head.commit] : []),
         '-m',
         input.message,
       ],
@@ -372,12 +722,65 @@ export class Git {
       false,
       'Commit nicht möglich.',
     )
+    if (truncated) throw Error('Commit nicht möglich.')
+    const commit = decoder.decode(out).trim()
+    if (!/^[0-9a-f]{40,64}$/.test(commit)) throw Error('Commit nicht angelegt.')
+    const now = await this.statusOf(root)
     this.projects.root(input.id)
+    const headNow = await this.headOf(root, now)
+    if (
+      headNow.ref !== state.head.ref ||
+      headNow.branch !== state.head.branch ||
+      headNow.detached !== state.head.detached ||
+      headNow.commit !== state.head.commit
+    )
+      return invalidate(
+        'Branch oder HEAD hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.',
+      )
+    const ref = state.head.detached ? 'HEAD' : state.head.ref!
+    const old = state.head.commit ?? '0'.repeat(commit.length)
+    try {
+      await this.run(
+        root,
+        [
+          ...this.base(root),
+          '-c',
+          'core.hooksPath=' + nullDevice,
+          '-c',
+          'gc.auto=0',
+          'update-ref',
+          '--no-deref',
+          ref,
+          commit,
+          old,
+        ],
+        maxOutput,
+        'Commit',
+        false,
+        'Commit nicht möglich.',
+      )
+    } catch {
+      return invalidate(
+        'Branch oder HEAD hat sich geändert. Bestätigung verworfen. Neue Vorschau anfordern.',
+      )
+    }
+    this.projects.root(input.id)
+    this.previews.delete(input.reference)
+    this.clearPreviews(input.id)
+    this.own.delete(input.id)
     const after = await this.statusOf(root)
     this.projects.root(input.id)
-    if (!after.commit || after.commit === current.commit) throw Error('Commit nicht angelegt.')
-    this.own.delete(input.id)
-    return { status: after, commit: after.commit, paths: staged }
+    const check = await this.run(
+      root,
+      [...this.base(root), 'rev-parse', '--verify', ref],
+      4096,
+      'Commit',
+      false,
+      'Commit nicht angelegt.',
+    )
+    if (check.truncated || decoder.decode(check.out).trim() !== commit)
+      throw Error('Commit nicht bestätigt.')
+    return { status: after, commit, paths: state.paths }
   }
 
   /** Liest Name und E-Mail aus der Git-Konfiguration des Benutzers, ohne sie zu verändern. */
@@ -504,6 +907,8 @@ export class Git {
       '-c',
       'core.fsmonitor=false',
       '-c',
+      'core.hooksPath=' + nullDevice,
+      '-c',
       'core.quotepath=false',
       '-c',
       'protocol.allow=never',
@@ -540,6 +945,8 @@ export class Git {
     label: string,
     difference = false,
     failure = label + ' nicht lesbar.',
+    input?: string,
+    extraEnv?: NodeJS.ProcessEnv,
   ): Promise<Result> {
     const executable = this.options.executable ?? 'git'
     const env: NodeJS.ProcessEnv = {
@@ -554,61 +961,144 @@ export class Git {
       ...(process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec }
         : {}),
+      ...extraEnv,
     }
-    return new Promise<Result>((resolve, reject) => {
-      execFile(
-        executable,
-        [...(this.options.prefix ?? []), ...args],
-        {
-          cwd: root,
-          env,
-          timeout,
-          maxBuffer: max,
-          windowsHide: true,
-          encoding: 'buffer',
-          shell: false,
-        },
-        (error, stdout, stderr) => {
-          if (!error) return resolve({ out: stdout, truncated: false })
-          const code: unknown = (error as NodeJS.ErrnoException).code
+    const maxError = 64 * 1024
+    return new Promise<Result>((resolveRun, rejectRun) => {
+      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
+        cwd: root,
+        env,
+        shell: false,
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+      const out: Buffer[] = []
+      const err: Buffer[] = []
+      let outLength = 0
+      let errLength = 0
+      let truncated = false
+      let timedOut = false
+      let done = false
+      let exited = false
+      let closed = false
+      let exitCode: number | null = null
+      let exitSignal: NodeJS.Signals | null = null
+      let killTimer: NodeJS.Timeout | undefined
+      const stop = () => {
+        if (child.exitCode !== null || child.signalCode !== null) return
+        try {
+          child.kill()
+        } catch {}
+        if (!killTimer) {
+          killTimer = setTimeout(() => {
+            if (child.exitCode === null && child.signalCode === null) {
+              try {
+                child.kill('SIGKILL')
+              } catch {}
+            }
+          }, 200)
+          killTimer.unref()
+        }
+      }
+      const finish = (action: () => void) => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        if (killTimer) clearTimeout(killTimer)
+        action()
+      }
+      const settle = () => {
+        if (done || !exited || !closed) return
+        finish(() => {
+          const stdout = Buffer.concat(out)
+          const stderr = Buffer.concat(err)
+          if (timedOut) return rejectRun(Error(label + ' dauert zu lange.'))
+          if (truncated) return resolveRun({ out: stdout, truncated: true })
+          if (exitCode === 0) return resolveRun({ out: stdout, truncated: false })
+          if (difference && exitCode === 1 && stdout.length)
+            return resolveRun({ out: stdout, truncated: false })
+          if (exitSignal) return rejectRun(Error(label + ' dauert zu lange.'))
           const message = decoder.decode(stderr)
-          if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
-            return resolve({ out: stdout, truncated: true })
-          if (difference && code === 1 && stdout.length)
-            return resolve({ out: stdout, truncated: false })
-          if (code === 'ENOENT')
-            return reject(Error('Git wurde nicht gefunden. Installation prüfen.'))
-          if (error.killed || error.signal) return reject(Error(label + ' dauert zu lange.'))
           if (/not a git repository/i.test(message))
-            return reject(Error('Kein Git-Repository in diesem Projekt.'))
+            return rejectRun(Error('Kein Git-Repository in diesem Projekt.'))
           if (/unknown option.*no-overwrite-ignore|unrecognized option.*no-overwrite-ignore/i.test(message))
-            return reject(
+            return rejectRun(
               Error(
                 'Branchwechsel nicht möglich: --no-overwrite-ignore wird von dieser Git-Version nicht unterstützt. Der aktive Stand bleibt erhalten.',
               ),
             )
           if (/would be overwritten by checkout|untracked working tree files would be overwritten/i.test(message))
-            return reject(
+            return rejectRun(
               Error(
                 'Branchwechsel würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
               ),
             )
-          if (/already exists/i.test(message)) return reject(Error('Branch existiert bereits.'))
+          if (/already exists/i.test(message)) return rejectRun(Error('Branch existiert bereits.'))
           if (/already used by worktree|already checked out/i.test(message))
-            return reject(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
+            return rejectRun(Error('Branch ist in einem anderen Arbeitsverzeichnis ausgecheckt.'))
           if (/not a valid branch name|not a valid ref name/i.test(message))
-            return reject(Error('Ungültiger Branchname.'))
+            return rejectRun(Error('Ungültiger Branchname.'))
           if (/dubious ownership|safe\.directory/i.test(message))
-            return reject(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
+            return rejectRun(Error('Git verweigert dieses Repository. Besitzer prüfen.'))
           if (/nothing to commit|no changes added to commit/i.test(message))
-            return reject(Error('Keine vorgemerkten Änderungen.'))
+            return rejectRun(Error('Keine vorgemerkten Änderungen.'))
           if (/please tell me who you are|unable to auto-detect email|empty ident/i.test(message))
-            return reject(
+            return rejectRun(
               Error('Git-Benutzername oder E-Mail fehlt. user.name und user.email einrichten.'),
             )
-          return reject(Error(failure))
-        },
-      )
+          return rejectRun(Error(failure))
+        })
+      }
+      const timer = setTimeout(() => {
+        timedOut = true
+        stop()
+      }, timeout)
+      child.stdout?.on('data', (chunk: Buffer) => {
+        if (truncated) return
+        const remaining = max - outLength
+        if (chunk.length > remaining) {
+          if (remaining > 0) {
+            out.push(chunk.subarray(0, remaining))
+            outLength += remaining
+          }
+          truncated = true
+          stop()
+          return
+        }
+        out.push(chunk)
+        outLength += chunk.length
+      })
+      child.stderr?.on('data', (chunk: Buffer) => {
+        if (errLength >= maxError) return
+        const remaining = maxError - errLength
+        const part = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk
+        err.push(part)
+        errLength += part.length
+      })
+      child.stdin?.on('error', () => {})
+      child.stdout?.on('error', () => {})
+      child.stderr?.on('error', () => {})
+      child.on('error', (error: NodeJS.ErrnoException) => {
+        finish(() => {
+          if (error.code === 'ENOENT')
+            rejectRun(Error('Git wurde nicht gefunden. Installation prüfen.'))
+          else rejectRun(Error(failure))
+        })
+      })
+      child.on('exit', (code, signal) => {
+        exited = true
+        exitCode = code
+        exitSignal = signal
+        settle()
+      })
+      child.on('close', (code, signal) => {
+        closed = true
+        exitCode = code
+        exitSignal = signal
+        settle()
+      })
+      if (input !== undefined) child.stdin?.end(input)
+      else child.stdin?.end()
     })
   }
 }

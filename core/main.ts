@@ -1,11 +1,11 @@
 import { app, BrowserWindow, ipcMain, session, dialog, clipboard } from 'electron'
-import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, realpathSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { Proposals } from './proposals'
 import { Git } from './git'
-import { Clones } from './clone'
+import { Clones, bindCloneTarget, type BoundTarget } from './clone'
 import {
   proposeFile,
   changeFile,
@@ -222,18 +222,40 @@ else
     const projects = history.projects
     const git = new Git(projects)
     const clones = new Clones(projects)
+    let cloneTargetPick: BoundTarget | undefined
     const rights = history.rights
     handle('pick-clone-target', z.undefined(), () => {
       const choice = dialog.showOpenDialogSync(win, {
         title: 'Leeren Zielordner für den Klon wählen',
         properties: ['openDirectory', 'createDirectory'],
       })
-      return choice?.[0] ?? null
+      if (!choice?.[0]) {
+        cloneTargetPick = undefined
+        return null
+      }
+      try {
+        cloneTargetPick = bindCloneTarget(choice[0])
+        return choice[0]
+      } catch (error) {
+        cloneTargetPick = undefined
+        throw error
+      }
     })
     handle('clone-repo', cloneRepo, async (input) => {
       if (clones.active) throw Error('Es läuft bereits ein Klon.')
       if (active()) throw Error('Vor dem Klonen den laufenden Auftrag abschließen oder stoppen.')
-      const list = await clones.run(input)
+      const picked = cloneTargetPick
+      cloneTargetPick = undefined
+      if (!picked) throw Error('Zielordner nicht aus der Auswahl. Zielordner erneut wählen.')
+      let requested: string
+      try {
+        requested = realpathSync.native(resolve(input.target))
+      } catch {
+        throw Error('Zielordner nicht aus der Auswahl. Zielordner erneut wählen.')
+      }
+      if (requested !== picked.path)
+        throw Error('Zielordner nicht aus der Auswahl. Zielordner erneut wählen.')
+      const list = await clones.run({ source: input.source, target: picked.path }, picked)
       notify()
       return list
     })
@@ -243,22 +265,31 @@ else
     handle('git-stage', gitStageRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
       return git.stage(input)
+    })
+    handle('git-commit-preview', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.previewCommit(id)
     })
     handle('git-commit', gitCommitRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
       return git.commit(input)
     })
     handle('git-branches', projectId, (id) => git.branches(id))
     handle('git-create-branch', gitBranchRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
       return git.createBranch(input)
     })
     handle('git-switch-branch', gitBranchRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
       return git.switchBranch(input)
     })
     handle('project-rights', z.undefined(), () => rights.list())
@@ -284,10 +315,10 @@ else
         (root) =>
           dialog.showMessageBoxSync(win, {
             type: 'question',
-            message: 'Editor für dieses Projekt freischalten?',
+            message: 'Editor und Git-Schreiben für dieses Projekt freischalten?',
             detail:
               root +
-              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt werden. Agenten liefern nur Vorschläge.',
+              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet und Branches angelegt oder gewechselt werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
             buttons: ['Abbrechen', 'Bearbeiten erlauben'],
             defaultId: 0,
             cancelId: 0,

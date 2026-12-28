@@ -22,6 +22,7 @@ import type {
   GitDiff,
   GitDiffSide,
   GitBranches,
+  GitCommitPreview,
   GitIndexDiff,
   GitStatus,
   ProjectRight,
@@ -30,6 +31,11 @@ import './workspace.css'
 const api = window.nexus
 const sideName = (side: GitDiffSide) =>
   side === 'index' ? 'Index' : side === 'worktree' ? 'Arbeitsbaum' : 'Neue Datei'
+const sensitiveNames = (change: GitChange) =>
+  (change.kind === 'renamed' && change.original
+    ? [change.original, change.path]
+    : [change.path]
+  ).filter(sensitivePath)
 const allows = (change: GitChange, side: GitDiffSide) =>
   side === 'new'
     ? change.kind === 'untracked'
@@ -107,6 +113,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [ownStaged, setOwnStaged] = useState<string[]>([])
   const [commitMessage, setCommitMessage] = useState('')
   const [commitOpen, setCommitOpen] = useState(false)
+  const [commitPreview, setCommitPreview] = useState<GitCommitPreview>()
   const [ackForeign, setAckForeign] = useState(false)
   const [ackSensitive, setAckSensitive] = useState(false)
   const [lastCommit, setLastCommit] = useState<{ commit: string; paths: string[] }>()
@@ -184,6 +191,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
       setChosen([])
       setIndexInfo(undefined)
       setCommitOpen(false)
+      setCommitPreview(undefined)
       setAckForeign(false)
       setAckSensitive(false)
       void run(() => refreshGit(id, undefined))
@@ -213,6 +221,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setOwnStaged([])
     setCommitMessage('')
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
@@ -279,7 +288,25 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     : []
   const unmerged = !!status?.changes.some((change) => change.kind === 'unmerged')
   const foreignStaged = staged.filter((item) => !ownStaged.includes(item))
-  const sensitiveStaged = staged.filter(sensitivePath)
+  const sensitiveStaged = Array.from(
+    new Set(
+      status
+        ? status.changes
+            .filter(
+              (change) =>
+                (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.',
+            )
+            .flatMap(sensitiveNames)
+        : [],
+    ),
+  ).sort()
+  const sensitiveChosen = Array.from(
+    new Set(
+      status
+        ? status.changes.filter((change) => chosen.includes(change.path)).flatMap(sensitiveNames)
+        : [],
+    ),
+  ).sort()
   const toggleChoice = (item: string) =>
     setChosen((list) =>
       list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item],
@@ -290,40 +317,55 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     const result = await api.gitStage({ id, paths: picked })
     setStatus(result.status)
     setIndexInfo(result.index)
-    setOwnStaged((list) => {
-      const own = new Set([...list, ...picked])
-      return [...own].filter((item) => result.index.after.includes(item))
-    })
+    setOwnStaged(result.own)
     setChosen([])
     setDiff(undefined)
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
   }
-  function prepareCommit() {
+  async function prepareCommit() {
     if (busy || !staged.length || !commitMessage.trim() || unmerged) return
+    wait(true)
     warn('')
-    setCommitOpen(true)
-    setAckForeign(false)
-    setAckSensitive(false)
+    try {
+      const preview = await api.gitCommitPreview(id)
+      setCommitPreview(preview)
+      setOwnStaged(preview.own)
+      setCommitOpen(true)
+      setAckForeign(false)
+      setAckSensitive(false)
+    } catch (e) {
+      setCommitPreview(undefined)
+      setCommitOpen(false)
+      warn((e as Error).message)
+      try {
+        setStatus(await api.gitStatus(id))
+        setDiff(undefined)
+      } catch {}
+    } finally {
+      wait(false)
+    }
   }
   async function commitStaged() {
-    if (busy || !commitOpen || unmerged) return
-    if (foreignStaged.length && !ackForeign) return
-    if (sensitiveStaged.length && !ackSensitive) return
+    if (busy || !commitOpen || !commitPreview || unmerged) return
+    if (commitPreview.foreign.length && !ackForeign) return
+    if (commitPreview.sensitive.length && !ackSensitive) return
     wait(true)
     warn('')
     try {
       const result = await api.gitCommit({
         id,
         message: commitMessage,
-        paths: staged,
+        reference: commitPreview.reference,
         foreign: ackForeign,
         sensitive: ackSensitive,
       })
       setStatus(result.status)
       setCommitOpen(false)
+      setCommitPreview(undefined)
       setCommitMessage('')
       setChosen([])
       setOwnStaged([])
@@ -335,10 +377,16 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     } catch (e) {
       const message = (e as Error).message
       warn(message)
-      if (/Index hat sich geändert/.test(message)) {
+      if (/Neue Vorschau anfordern/.test(message)) {
         setCommitOpen(false)
+        setCommitPreview(undefined)
+        setAckForeign(false)
+        setAckSensitive(false)
+        setOwnStaged([])
         try {
-          setStatus(await api.gitStatus(id))
+          const [next, nextBranches] = await Promise.all([api.gitStatus(id), api.gitBranches(id)])
+          setStatus(next)
+          setBranches(nextBranches)
           setDiff(undefined)
         } catch {}
       }
@@ -366,6 +414,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setIndexInfo(undefined)
     setOwnStaged([])
     setCommitOpen(false)
+    setCommitPreview(undefined)
     setAckForeign(false)
     setAckSensitive(false)
     setLastCommit(undefined)
@@ -519,6 +568,11 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
             </select>
             <button
               disabled={busy || dirty}
+              title={
+                project.writable
+                  ? 'Editor und Git-Schreiben für diese Sitzung sperren'
+                  : 'Editor und Git-Schreiben für diese Sitzung erlauben'
+              }
               onClick={() => void run(async () => list(await api.permitProject(id)))}
             >
               {project.writable ? (
@@ -651,6 +705,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         setChosen([])
                         setIndexInfo(undefined)
                         setCommitOpen(false)
+                        setCommitPreview(undefined)
                         setAckForeign(false)
                         setAckSensitive(false)
                         void run(() => refreshGit(id, diff))
@@ -659,6 +714,18 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       <RefreshCw />
                     </button>
                   </div>
+                  {!project.writable ? (
+                    <small className="warnText">
+                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sind erst
+                      nach „Bearbeiten erlauben“ möglich. Die Freigabe gilt für Editor und
+                      Git-Schreiben in dieser Sitzung; Agenten liefern weiterhin nur Vorschläge.
+                    </small>
+                  ) : (
+                    <small>
+                      Freigegeben: Editor und Git-Schreiben (Vormerken, Commit, Branches) für diese
+                      Sitzung.
+                    </small>
+                  )}
                   <section className="branches" aria-label="Lokale Branches">
                     <div className="bar">
                       <GitBranch />
@@ -683,7 +750,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             ) : (
                               <button
                                 aria-label={'Zu ' + branch.name + ' wechseln'}
-                                disabled={busy}
+                                disabled={busy || !project.writable}
                                 onClick={() => void run(() => switchBranch(branch.name))}
                               >
                                 Wechseln
@@ -714,13 +781,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         placeholder="Neuer Branch"
                         maxLength={200}
                         spellCheck={false}
-                        disabled={busy || !status?.commit}
+                        disabled={busy || !status?.commit || !project.writable}
                         value={branchInput}
                         onChange={(e) => setBranchInput(e.target.value)}
                       />
                       <button
                         disabled={
                           busy ||
+                          !project.writable ||
                           !status?.commit ||
                           !branchInput.trim() ||
                           !validBranchName(branchInput.trim())
@@ -735,12 +803,17 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   </section>
                   <div className="stageBar">
                     <button
-                      disabled={busy || !chosen.length}
+                      disabled={busy || !chosen.length || !project.writable}
                       onClick={() => void run(stageSelected)}
                     >
                       Vormerken
                     </button>
                     <small>{chosen.length} ausgewählt</small>
+                    {!!sensitiveChosen.length && (
+                      <small className="warnText">
+                        Sensible Namen: {sensitiveChosen.join(', ')} – vor dem Vormerken prüfen.
+                      </small>
+                    )}
                   </div>
                   {indexInfo && (
                     <div className="stageInfo" role="status">
@@ -826,7 +899,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                                   {group.side === 'index' && !ownStaged.includes(change.path) && (
                                     <em className="flag">fremd</em>
                                   )}
-                                  {sensitivePath(change.path) && <em className="flag">sensibel</em>}
+                                  {!!sensitiveNames(change).length && (
+                                    <em className="flag">sensibel</em>
+                                  )}
                                 </button>
                               </div>
                             )
@@ -847,6 +922,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         onChange={(e) => {
                           setCommitMessage(e.target.value)
                           setCommitOpen(false)
+                          setCommitPreview(undefined)
                         }}
                       />
                     </label>
@@ -864,7 +940,13 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     )}
                     {!commitOpen ? (
                       <button
-                        disabled={busy || unmerged || !staged.length || !commitMessage.trim()}
+                        disabled={
+                          busy ||
+                          !project.writable ||
+                          unmerged ||
+                          !staged.length ||
+                          !commitMessage.trim()
+                        }
                         onClick={prepareCommit}
                       >
                         Commit prüfen
@@ -873,15 +955,15 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                       <div className="confirm" role="group" aria-label="Commit bestätigen">
                         <small>Vorgemerkte Dateien im Commit:</small>
                         <ul>
-                          {staged.map((item) => (
+                          {commitPreview?.paths.map((item) => (
                             <li key={item}>
                               {item}
-                              {!ownStaged.includes(item) && ' · fremd vorgemerkt'}
-                              {sensitivePath(item) && ' · sensibler Name'}
+                              {commitPreview.foreign.includes(item) && ' · fremd vorgemerkt'}
+                              {commitPreview.sensitive.includes(item) && ' · sensibler Name'}
                             </li>
                           ))}
                         </ul>
-                        {!!foreignStaged.length && (
+                        {!!commitPreview?.foreign.length && (
                           <label className="check">
                             <input
                               type="checkbox"
@@ -892,7 +974,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             Fremd vorgemerkte Dateien mit committen
                           </label>
                         )}
-                        {!!sensitiveStaged.length && (
+                        {!!commitPreview?.sensitive.length && (
                           <label className="check">
                             <input
                               type="checkbox"
@@ -903,13 +985,25 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             Sensible Namen mit committen
                           </label>
                         )}
+                        {!!commitPreview?.sensitive.some(
+                          (item) => !commitPreview.paths.includes(item),
+                        ) && (
+                          <small className="warnText">
+                            Sensibler Name an der Umbenennung beteiligt:{' '}
+                            {commitPreview.sensitive
+                              .filter((item) => !commitPreview.paths.includes(item))
+                              .join(', ')}
+                          </small>
+                        )}
                         <div className="bar">
                           <button
                             className="primary"
                             disabled={
                               busy ||
-                              (!!foreignStaged.length && !ackForeign) ||
-                              (!!sensitiveStaged.length && !ackSensitive)
+                              !project.writable ||
+                              !commitPreview ||
+                              (!!commitPreview.foreign.length && !ackForeign) ||
+                              (!!commitPreview.sensitive.length && !ackSensitive)
                             }
                             onClick={() => void commitStaged()}
                           >
@@ -919,6 +1013,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             disabled={busy}
                             onClick={() => {
                               setCommitOpen(false)
+                              setCommitPreview(undefined)
                               setAckForeign(false)
                               setAckSensitive(false)
                               warn('')

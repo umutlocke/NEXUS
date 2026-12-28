@@ -117,8 +117,13 @@ export class Projects {
     else if (confirm(this.resolve({ id, path: '' }))) this.grants.add(id)
     return this.list()
   }
+  requireWrite(id: string) {
+    this.root(id)
+    if (!this.grants.has(id))
+      throw Error('Projekt ist schreibgeschützt. Editor und Git-Schreiben zuerst freischalten.')
+  }
   private check(id: string) {
-    if (!this.grants.has(id)) throw Error('Projekt ist schreibgeschützt.')
+    this.requireWrite(id)
   }
   create(ref: Ref) {
     this.check(ref.id)

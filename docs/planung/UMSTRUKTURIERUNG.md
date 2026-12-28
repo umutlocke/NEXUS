@@ -50,6 +50,7 @@ Prüfung je Teilphase, sofern nicht anders angegeben: Build bestanden, 207 Tests
 - **S6** Gesamtprüfung und Bericht, siehe unten.
 - **S7** Alte lokale Installationspakete nach Zustimmung des Nutzers gelöscht, Bericht aktualisiert.
 - **S8** Freebuffs Commit `675ff5e` (R1) per Merge übernommen. Vier Textkonflikte in README.md, CHANGELOG.md, HANDOVER.md und UMSETZUNG.md gelöst, beide Seiten blieben erhalten. Code und Tests stammen unverändert aus `675ff5e`. Build und 209 Tests in 29 Dateien bestanden.
+- **S9** Freebuffs Commits `66126a0` bis `2d0f53c` (R2 bis R7) auf dieselbe Weise übernommen. Code und Tests entsprechen `2d0f53c`. Build, 225 Tests in 29 Dateien, zwölf Oberflächentests und der Lasttest bestanden unter Linux. memory-ui startete zunächst nicht, weil das virtuelle Display der Testumgebung fehlte, und bestand danach viermal.
 
 ## Bericht
 
@@ -107,7 +108,7 @@ Doppelte oder ungenutzte Quelldateien wurden nicht gefunden.
 
 ### Verbleibende Punkte
 
-- R2 bis R7 sind offen, siehe [Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+- Von R1 bis R7 ist nur noch die Prüfung von R7 unter Windows und macOS offen, siehe [Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Windows und macOS wurden nach der Umstrukturierung nicht getestet. Der Paketlauf auf GitHub startet durch diese Änderungen nicht von selbst und lässt sich über **Run workflow** auslösen.
 - Offene Branches mit Änderungen an den verschobenen Dokumenten vor der Weiterarbeit auf den neuen Stand bringen. Git ordnet die Umbenennungen in der Regel zu.
 - Alte Aufträge, die etwa `FREEBUFF.md` im Hauptverzeichnis nennen, finden den neuen Ort über die Tabelle in AGENTS.md.

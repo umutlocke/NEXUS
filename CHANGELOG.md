@@ -4,6 +4,30 @@
 
 Die Dokumentation liegt jetzt unter `docs/`, Bilder liegen unter `assets/`. Neu sind eine [Projektübersicht](docs/README.md) und CLAUDE.md. Die Funktionen der App sind unverändert. [Alle Verschiebungen](docs/planung/UMSTRUKTURIERUNG.md)
 
+## Beta J5 · R7 · Prozessende und Aufräumen nach Ausgabelimit
+
+Nach dem Ausgabelimit beendet NEXUS den Git-Prozess zuverlässig und wartet auf exit und close. Temporäre Git-Ordner werden nur im eigenen tmpdir-Bereich, mit begrenzten Wiederholungen und klarer Fehlermeldung entfernt; Aufräumfehler werden nicht verschluckt. Build und Tests bestanden; die Mehrfachprüfung unter Windows und macOS steht aus.
+
+## Beta J5 · R6 · Branch und Tag mit identischem Namen
+
+Die Branchliste verwendet volle Referenzen und entfernt refs/heads/ gezielt. Auch bei einem Tag mit gleichem Namen erscheinen Branchname, aktive Markierung und Wechsel korrekt.
+
+## Beta J5 · R5 · Freigabegrenzen und Klonziel
+
+Vormerken, Commit, Branch anlegen und Branchwechsel verlangen jetzt die ausdrückliche Sitzungsfreigabe im Hauptprozess; die Freigabe umfasst Editor und Git-Schreiben und ist im UI benannt. Klonziele werden an die native Auswahl mit Pfad und Verzeichnisidentität gebunden und vor dem Start erneut auf Identität und Leerstand geprüft; freie oder ausgewechselte Ziele werden abgewiesen.
+
+## Beta J5 · R4 · Sensible Namen
+
+Die Warnung vor dem Vormerken und Commit erkennt nun auch .env, .env.production und weitere .env-Varianten, .npmrc und private Schlüsseldateien in Unterordnern sowie auf beiden Seiten von Umbenennungen. Dateiinhalte werden nicht in Meldungen übernommen; der Namensfilter ist kein vollständiger Geheimnisschutz.
+
+## Beta J5 · R3 · Abweichende Git-Konfiguration beim Klonen
+
+Ein frischer Klon ist auch bei globalem core.autocrlf=true sofort sauber: git clone nutzt für den Checkout core.autocrlf=false und core.eol=native, ohne Benutzereinstellungen zu ändern. LF, CRLF und .gitattributes bleiben wirksam; echte Änderungen werden weiter angezeigt.
+
+## Beta J5 · R2 · Bestätigten Inhalt binden
+
+Die Commit-Vorschau ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand mit Inhalt, Dateimodus und beiden Seiten von Umbenennungen gebunden. Committet wird genau der bestätigte Baum per commit-tree und CAS-Referenzupdate ohne Zurücksetzen des echten Index. Fremde Teilvormerkungen werden nicht überschrieben; Schreiboperationen je Repository laufen nacheinander. Bei Abweichung wird die Bestätigung verworfen.
+
 ## Beta J5 · R1 · Ignorierte Dateien beim Branchwechsel schützen
 
 Ein Branchwechsel überschreibt keine ignorierten lokalen Dateien mehr: git switch nutzt --no-overwrite-ignore und bricht bei einer Kollision oder fehlender Git-Unterstützung mit Hinweis ab. Datei, HEAD, Index und Branch bleiben unverändert; es gibt keine Ablage.
