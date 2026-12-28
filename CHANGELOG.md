@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
+
+Fehlt der installierten Codex- oder Claude-CLI eine benötigte Option, zeigt NEXUS „CLI aktualisieren“ statt „Bereit“ und startet keinen Auftrag. Bei fehlgeschlagenen Aufrufen nennt die App bekannte Ursachen wie Kontingent, Anmeldung, Modell, Netzwerk oder eine zu alte CLI.
+
 ## N01 · Codex aus dem Microsoft Store finden
 
 NEXUS findet unter Windows die Codex-App aus dem Microsoft Store jetzt selbst. Das gilt auch für das installierte Programm und nach Updates der Codex-App. `NEXUS_CODEX` und der Suchpfad behalten Vorrang. `NEXUS.cmd` setzt die Variable nicht mehr. Eine bereits gebaute Fassung einmal mit `npm start` neu bauen.

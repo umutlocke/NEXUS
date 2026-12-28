@@ -4,6 +4,10 @@ Im [Linux-Paket](deploy/team/README.md) bleibt der Teamdienst auf Loopback. Cadd
 
 Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).
 
+## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
+
+NEXUS ordnet Fehlerausgaben der CLI im Hauptprozess festen Texten zu. Der Originaltext wird weder angezeigt noch gespeichert, da er Pfade, Kontodaten oder Auftragsinhalte enthalten kann. Fehlt eine benötigte Option, darunter `--sandbox` oder `--tools`, startet kein Auftrag.
+
 ## N01 · Codex aus dem Microsoft Store finden
 
 Fehlen `NEXUS_CODEX` und ein Treffer im Suchpfad, fragt der Hauptprozess unter Windows den Ordner der Codex-App ab. Er startet dafür die Windows PowerShell über ihren festen Systempfad mit einer unveränderlichen Abfrage, ohne Profil und mit höchstens sechs Sekunden Laufzeit. Akzeptiert werden nur lokale Ordner mit dem Paketnamen und der Herausgeberkennung von OpenAI.Codex. Eingaben aus der Oberfläche fließen nicht ein. Die Signatur der Programmdatei prüft NEXUS nicht selbst.

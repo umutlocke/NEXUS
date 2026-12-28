@@ -1,5 +1,6 @@
 import type { Provider } from '../shared/api'
 import type { Usage } from '../shared/tasks'
+import { failureCause } from './cli-contract'
 
 const count = (n: unknown): n is number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
@@ -15,6 +16,8 @@ export class CliOutput {
   private started = false
   private blank = false
   private reading: Usage = {}
+  // Nur zur Einordnung im Speicher, wird nie angezeigt oder gespeichert.
+  problem = ''
 
   constructor(
     private provider: Provider,
@@ -55,11 +58,13 @@ export class CliOutput {
         }
       }
       if (claude) {
-        if (row?.type === 'result')
+        if (row?.type === 'result') {
           this.answer =
             row.subtype === 'success' && !row.is_error && typeof row.result === 'string'
               ? row.result
               : undefined
+          if (this.answer === undefined) this.note(row.result)
+        }
         const event = row?.event
         if (
           this.publish &&
@@ -71,6 +76,8 @@ export class CliOutput {
           this.text += event.delta.text.slice(0, 48000 - this.text.length)
       } else {
         const message = row?.item?.type === 'agent_message'
+        if (row?.type === 'error') this.note(row.message)
+        if (row?.type === 'turn.failed') this.note(row.error?.message)
         if (
           this.publish &&
           message &&
@@ -90,11 +97,18 @@ export class CliOutput {
     }
   }
 
+  private note(message: unknown) {
+    if (typeof message === 'string') this.problem = message.slice(0, 4000)
+  }
+
   finish(report?: (u: Usage) => void) {
     const reading = this.usage()
     report?.(reading)
     if (this.answer === undefined || this.failed || (this.provider === 'claude' && this.invalid))
-      throw Error('Keine vollständige Textantwort. CLI-Version und Anmeldung prüfen.')
+      throw Error(
+        'Keine vollständige Textantwort. ' +
+          (failureCause(this.problem) ?? 'CLI-Version und Anmeldung prüfen.'),
+      )
     return this.answer
   }
 

@@ -46,7 +46,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 |---|---|---|---|---|---|
 | 1 | Start auf Windows und macOS | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `package.mjs` startet das Paket zweimal | macOS ab T1, frische Systeme, Upgrade und Deinstallation (N02) |
 | 2 | Beliebige Positionen | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `positions`, `roster`, `phase3b`, `profiles-ui` | Persönliche Abnahme A01 |
-| 3 | Zwei echte KI-Agenten | **Teilweise** · L1, L2 | **Nachweis fehlt** | `harness` und `local` mit simulierten Anbietern | Live-Lauf auf aktuellem Stand (A02), Ollama und LM Studio (A03), Prüfung der CLI-Version (Q3) |
+| 3 | Zwei echte KI-Agenten | **Teilweise** · L1, L2 | **Nachweis fehlt** | `harness` und `local` mit simulierten Anbietern | Live-Lauf auf aktuellem Stand (A02), Ollama und LM Studio (A03) |
 | 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | Kein Test für „Nebeneinander“ | Beide laufen nacheinander, nie parallel. Geteilte Panels L03 offen |
 | 5 | Automatische Kommunikation beider Agenten | **Teilweise** · W simuliert, L1, L2 | **Nachweis fehlt** · C nur simuliert | `chat`, `bus`, `harness`, `runner` | Live-Lauf auf aktuellem Stand (A02) |
 | 6 | Eingriff über gemeinsamen Chat | **Teilweise** · W | **Nachweis fehlt** | `chat`, `chat-ui` | Nachricht in einen laufenden Ablauf. `chat-ui` lief nie dokumentiert auf macOS |
@@ -57,7 +57,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Neun Rechte ohne Prüfstelle (S1), Codex-Lesezugriff (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
-| 14 | Fehler transparent | **Erfüllt mit Mangel** · W | **Teilweise** · C | `harness`, `chat`, `beta-run` | CLI-Fehlertext wird verworfen (Q3). Echte Ausfälle live prüfen |
+| 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
 
 Namen ohne Endung stehen für `tests/<Name>.test.ts`. Namen mit `-ui` oder `-run` stehen für `tests/<Name>.mjs`.
@@ -110,7 +110,7 @@ Positiv geprüft: Prozessisolation und Sandbox von Electron, strikte Prüfung de
 
 **Q2 · P1 · `smoke` schlug auf 7736f94 fehl. Behoben mit f54082e.** Der Test brach in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test griff auf das erste Feld zu. Es war ein veralteter Test, kein App-Fehler. Er wählt die Position jetzt über ihre Beschriftung. `smoke` und `npm run test:desktop` bestanden danach unter Windows.
 
-**Q3 · P1 · CLI-Version und Fehlertext.** Codex 0.167.0-alpha.3.2 lehnt drei der verwendeten Optionen ab (`--web-search`, `--no-subagents`, `--effort`). Die Statusprüfung meldet diese Version trotzdem als bereit. Scheitert der Aufruf, zeigt NEXUS nur den Exitcode und einen allgemeinen Hinweis, die Fehlerausgabe wird verworfen. Codex 0.180.0-alpha.5.1 und Claude Code 2.1.332 akzeptierten alle Optionen.
+**Q3 · P1 · CLI-Version und Fehlertext. Behoben am 28.12.2026.** NEXUS prüft jetzt die benötigten Optionen und nennt bekannte Fehlerursachen, ohne den Originaltext zu speichern. Stand auf 7736f94: Codex 0.167.0-alpha.3.2 lehnt drei der verwendeten Optionen ab (`--web-search`, `--no-subagents`, `--effort`). Die Statusprüfung meldete diese Version trotzdem als bereit. Scheiterte der Aufruf, zeigte NEXUS nur den Exitcode und einen allgemeinen Hinweis. Codex 0.180.0-alpha.5.1 und Claude Code 2.1.332 akzeptierten alle Optionen.
 
 **Q4 · P1 · Lücken im Paketworkflow.** Nicht enthalten sind `smoke`, `memory-ui`, `board-ui`, `chat-ui`, `graph-ui`, `manual-ui` und `collab-ui`. Für sie gibt es keinen dokumentierten macOS-Lauf.
 
@@ -135,7 +135,6 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
-| P1 | CLI-Version prüfen, bereinigten Fehlertext anzeigen | 3, 14 | Beide | Q3 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
 | P1 | Umgang mit Aufträgen ohne Profil entscheiden | 12 | Beide | S3 |
 | P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht testen | 4 | Beide | L03 |

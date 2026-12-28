@@ -1,0 +1,94 @@
+import type { Provider } from '../shared/api'
+import { modelId } from '../shared/api'
+
+export function modelArgs(model = '') {
+  const value = modelId.parse(model)
+  return value ? ['--model', value] : []
+}
+
+export function cliArgs(p: Provider, model?: string, level?: string) {
+  const effort = level ? ['--effort', level] : []
+  return p === 'codex'
+    ? [
+        'exec',
+        ...effort,
+        ...modelArgs(model),
+        '--json',
+        '--ephemeral',
+        '--ignore-user-config',
+        '--sandbox',
+        'read-only',
+        '--web-search',
+        'disabled',
+        '--no-subagents',
+        '--skip-git-repo-check',
+        '-',
+      ]
+    : [
+        '-p',
+        ...effort,
+        ...modelArgs(model),
+        '--output-format',
+        'stream-json',
+        '--verbose',
+        '--include-partial-messages',
+        '--safe-mode',
+        '--strict-mcp-config',
+        '--tools',
+        '',
+        '--permission-mode',
+        'dontAsk',
+        '--no-session-persistence',
+      ]
+}
+
+/** Optionen, die NEXUS bei jedem Aufruf braucht und die in der CLI-Hilfe fehlen. */
+export function missingOptions(p: Provider, help: string) {
+  const known = new Set(help.match(/--[a-z][a-z-]*/g))
+  return cliArgs(p).filter((arg) => arg.startsWith('--') && !known.has(arg))
+}
+
+// Die Reihenfolge zählt: Eindeutige Ursachen stehen vor allgemeinen Netzwerkmeldungen.
+const causes: [RegExp, string][] = [
+  [
+    /unexpected argument|unknown option|unrecognized (option|argument)/i,
+    'Die CLI-Version kennt eine benötigte Option nicht. CLI aktualisieren.',
+  ],
+  [
+    /usage.?limit|hit your [\w ]*limit|quota exceeded|insufficient_quota|credit balance/i,
+    'Das Kontingent ist ausgeschöpft. Später erneut versuchen oder ein anderes Modell wählen.',
+  ],
+  [
+    /too many requests|rate.?limit|\b429\b/i,
+    'Der Anbieter begrenzt gerade die Anfragen. Später erneut versuchen.',
+  ],
+  [
+    /not logged in|\/login\b|\b401\b|unauthorized|authentication_(error|failed)|invalid api key|(refresh|oauth|access) token/i,
+    'Die Anmeldung ist abgelaufen oder ungültig. In der CLI neu anmelden.',
+  ],
+  [
+    /model_not_found|issue with the selected model|model.{0,120}(not supported|does not exist|not found)/i,
+    'Das gewählte Modell ist für dieses Konto nicht verfügbar.',
+  ],
+  [
+    /prompt is too long|input is too long|context.?(window|length)|prompt_too_long/i,
+    'Auftrag und Kontext sind für das Modell zu lang.',
+  ],
+  [
+    /overloaded|at capacity|\b(500|502|503|529)\b|server_error/i,
+    'Der Anbieter ist überlastet oder gestört. Später erneut versuchen.',
+  ],
+  [
+    /unable to connect|error sending request|stream disconnected|connection (error|refused|reset)|ECONN\w+|ENOTFOUND|ETIMEDOUT|\bdns\b|certificate/i,
+    'Keine Verbindung zum Anbieter. Netzwerk und Proxy prüfen.',
+  ],
+]
+
+/** Liefert nur feste Texte. CLI-Meldungen können Pfade, Kontodaten oder Auftragsinhalte enthalten. */
+export function failureCause(...messages: string[]) {
+  for (const message of messages) {
+    const cause = causes.find(([pattern]) => pattern.test(message))
+    if (cause) return cause[1]
+  }
+  return undefined
+}

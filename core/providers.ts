@@ -4,7 +4,7 @@ import { spawn, execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { locateCli } from './cli-location'
 import type { Provider, Status } from '../shared/api'
-import { modelId } from '../shared/api'
+import { cliArgs, failureCause, missingOptions } from './cli-contract'
 import { CliOutput } from './preview'
 
 const win = process.platform === 'win32'
@@ -91,10 +91,7 @@ export function parse(p: Provider, out: string): string {
   return stream.finish()
 }
 
-export function modelArgs(model = '') {
-  const value = modelId.parse(model)
-  return value ? ['--model', value] : []
-}
+export { modelArgs } from './cli-contract'
 
 export class Providers {
   constructor(private cwd: string) {}
@@ -142,8 +139,11 @@ export class Providers {
         this.cwd,
         '',
         signal,
-      ).catch(() => undefined)
-      const effort = !!help && help.code === 0 && /--effort\s/.test(help.out)
+      )
+      if (help.code !== 0) throw Error()
+      if (missingOptions(p, help.out).length)
+        return { version, ready: false, label: 'CLI aktualisieren' }
+      const effort = /--effort\s/.test(help.out)
       const { code, out, err } = await command(
         file,
         p === 'codex' ? ['login', 'status'] : ['auth', 'status'],
@@ -182,47 +182,16 @@ export class Providers {
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const stream = new CliOutput(p, publish)
     const { file, status } = await this.probeCli(p, signal)
+    const name = p === 'codex' ? 'Codex' : 'Claude Code'
+    if (!file || !status.ready) throw Error(name + ' ist nicht bereit: ' + status.label + '.')
     if (
       level !== undefined &&
       (!status.effort || typeof level !== 'string' || !['low', 'medium', 'high'].includes(level))
     )
       throw Error('Denkstufe nicht verfügbar.')
-    if (!file || !status.ready) throw Error('Anmeldung nicht mehr verfügbar.')
-    const args =
-      p === 'codex'
-        ? [
-            'exec',
-            ...modelArgs(model),
-            '--json',
-            '--ephemeral',
-            '--ignore-user-config',
-            '--sandbox',
-            'read-only',
-            '--web-search',
-            'disabled',
-            '--no-subagents',
-            '--skip-git-repo-check',
-            '-',
-          ]
-        : [
-            '-p',
-            ...modelArgs(model),
-            '--output-format',
-            'stream-json',
-            '--verbose',
-            '--include-partial-messages',
-            '--safe-mode',
-            '--strict-mcp-config',
-            '--tools',
-            '',
-            '--permission-mode',
-            'dontAsk',
-            '--no-session-persistence',
-          ]
-    if (typeof level === 'string') args.splice(1, 0, '--effort', level)
-    const { code } = await command(
+    const { code, err } = await command(
       file,
-      args,
+      cliArgs(p, model, level),
       this.cwd,
       prompt,
       signal,
@@ -230,8 +199,17 @@ export class Providers {
       (chunk) => stream.push(chunk),
       false,
     )
-    if (code !== 0)
-      throw Error(p + ' beendet (Exit ' + code + '). Netzwerk, CLI-Version und Kontingent prüfen.')
+    if (code !== 0) {
+      stream.usage() // Wertet auch eine letzte Zeile ohne Umbruch aus.
+      throw Error(
+        name +
+          ' beendet (Exit ' +
+          code +
+          '). ' +
+          (failureCause(stream.problem, err) ??
+            'Ursache unbekannt. Netzwerk, CLI-Version und Kontingent prüfen.'),
+      )
+    }
     return stream.finish(report)
   }
 }

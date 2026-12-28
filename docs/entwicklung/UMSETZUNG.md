@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
+
+Die Prüfung vergleicht die Argumente, die NEXUS tatsächlich verwendet, mit der lokalen CLI-Hilfe. Eine feste Mindestversion gibt es nicht. Scheitert der Hilfeaufruf, gilt die CLI als nicht bereit. Codex 0.180.0 und Claude Code 2.1.332 wurden als bereit erkannt, Codex 0.167.0 als zu aktualisieren. Strukturierte Meldungen haben bei der Fehlereinordnung Vorrang vor stderr. 16 neue Tests. Unter Windows bestanden Build, 261 Tests in 34 Dateien, zwölf RAM-Prüfungen sowie smoke, memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, beta-run, manual-ui und profiles-ui. Keine Modellaufrufe. Echte Kontingent-, Anmelde- und Netzwerkfehler sowie macOS sind nicht geprüft.
+
 ## N01 · Codex aus dem Microsoft Store finden
 
 core/cli-location.ts übernimmt die Programmsuche aus core/providers.ts und NEXUS.cmd. Der Paketordner wird bei jeder Prüfung neu ermittelt, da Store-Updates ihn wechseln. Modellaufrufe verwenden genau die zuvor geprüfte Datei. Acht neue Tests prüfen Reihenfolge, Update, fremde Pakete, Plattformen und Stopp. Unter Windows bestanden Build, 245 Tests in 33 Dateien und smoke. Vor Ergänzung der Tests bestanden mit demselben Programmcode auch board-ui, chat-ui, graph-ui, memory-ui, beta-run, manual-ui, profiles-ui und der Pakettest. Die gepackte App meldete Codex 0.180.0 ohne NEXUS_CODEX als bereit. Keine Modellaufrufe, macOS nur simuliert.
@@ -633,6 +637,7 @@ Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anm
 | core/main.ts und core/preload.ts | Fenster, isolierte Brücke, IPC-Prüfung und Lebenszyklus |
 | shared/api.ts | Typen und Eingabeschema |
 | core/cli-location.ts | Programmsuche einschließlich Codex-App aus dem Microsoft Store |
+| core/cli-contract.ts | CLI-Argumente, Prüfung der benötigten Optionen und Einordnung von Fehlern |
 | core/providers.ts | Kontoprüfung, Prozessstart, Zeitlimit und Antwortauswertung |
 | core/harness.ts | Reihenfolge, Übergabe und Stopp |
 | core/history.ts | SQLite, Transaktion beim Start und Wiederherstellung |

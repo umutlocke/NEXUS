@@ -1,8 +1,12 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
+
+Basis 340616d. Q3 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Neue CLI-Argumente nur in core/cli-contract.ts ergänzen, dann prüft NEXUS sie automatisch mit. Unbekannte Fehler zeigen weiter den Exitcode und einen allgemeinen Hinweis. Bei der Live-Abnahme A02 echte Fehlermeldungen mit der Einordnung vergleichen.
+
 ## N01 · Codex aus dem Microsoft Store finden
 
-Basis f54082e. Die vier Programm- und Teständerungen lagen bereits nicht committet im gemeinsamen Ordner und wurden unverändert übernommen. Ergänzt wurden Tests und Dokumentation. Grenze: Scheitert die Paketabfrage oder dauert sie über sechs Sekunden, erscheint „CLI fehlt“. Offen aus Q3 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) sind die Prüfung der CLI-Version und der verworfene Fehlertext.
+Basis f54082e. Die vier Programm- und Teständerungen lagen bereits nicht committet im gemeinsamen Ordner und wurden unverändert übernommen. Ergänzt wurden Tests und Dokumentation. Grenze: Scheitert die Paketabfrage oder dauert sie über sechs Sekunden, erscheint „CLI fehlt“.
 
 ## N01 · Freigabematrix
 
