@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · Freigabematrix
+
+Die [Freigabematrix](../reviews/FREIGABEMATRIX.md) bewertet Stand 7736f94. Unter Windows bestanden Build, 237 Tests in 32 Dateien, zwölf RAM-Prüfungen, Lasttest und 13 von 14 Oberflächen- und Ablaufskripten. `smoke` schlägt seit T3 wegen einer veralteten Feldauswahl fehl. Das Windows-Paket wurde gebaut, die entpackte App bestand package, profiles-ui und collab-ui. Keine Modellaufrufe, keine Prüfung auf macOS.
+
 ## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
 
 Unter Ubuntu 26.04 in WSL wurde das separate Archiv mit Node 26.15.1 und Caddy 2.11.9 geprüft. SHA-256 des lokal geprüften Archivs `bb14d1b02bf7073b639905e08e90387f7e843e148d2bfa500c966f09347b929b`. Der Archivinhalt enthält keine Teamdaten oder Zugangsschlüssel. Die Caddy-Konfiguration und systemd-Units wurden validiert. Ein temporäres lokales Zertifikat ermöglichte einen HTTPS-Test mit zwei Identitäten. Ohne Schlüssel kam 401, der interne Status blieb über den Proxy verborgen. Nach Sicherung und Wiederherstellung war die Nachricht mit neuen Zugängen weiterhin lesbar. Build und 237 Tests in 32 Dateien einschließlich IP-Limit und separater Windows-Test mit zwei Desktop-Profilen bestanden. Die systemweite Erstinstallation, der tatsächliche Timerlauf, öffentliche DNS-Auflösung und automatische Zertifikatsausstellung sind noch nicht auf einem VPS erprobt.

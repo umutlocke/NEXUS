@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## N01 · Freigabematrix
+
+Basis 7736f94, Branch `claude/n01-freigabematrix`. Nur Dokumentation geändert. Die [Freigabematrix](../reviews/FREIGABEMATRIX.md) empfiehlt noch keine Freigabe. Vorrang haben die Durchsetzung der Rechte, ein Paketlauf für den aktuellen Stand auf macOS und die Live-Abnahme A02. `smoke` muss an das Feld für Profilvorlagen angepasst werden. Die Verantwortlichen entscheiden über Aufträge ohne Profil und die Bedeutung von „gleichzeitig sichtbar“. J06 und T4 blieben unberührt.
+
 ## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
 
 Basis a3cfe0c. Umut hat die Vorbereitung eines eigenen Servers ohne Buchung gewählt. Hostinger ist der wahrscheinliche Anbieter. [Paketbau und Betrieb](../../deploy/team/README.md) für neuen Ubuntu-x64-VPS. Die Linux-Probe lief als unprivilegierter Benutzer in WSL. Der direkte Login des Systemkontos war gesperrt. Mit runuser ließ sich die Probe ohne Änderung des Kontos ausführen. Windows-Build, 237 Tests und collab-ui bestanden. Keine Konten angelegt, keine externe Freigabe und keine Buchung. Nächster Schritt nach Bereitstellung ist T4c mit echtem DNS, Zertifikat, externem Backup und Zwei-Geräte-Abnahme.

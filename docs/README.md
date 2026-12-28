@@ -43,7 +43,7 @@ Nur lokal vorhanden und nicht versioniert sind `node_modules/`, `dist/` (Build) 
 | `planung/` | [Zielbild](planung/PROJECT_SPEC.md), [Entwicklungsplan](planung/ROADMAP.md), [Umstrukturierung](planung/UMSTRUKTURIERUNG.md) |
 | `entwicklung/` | [Architektur](entwicklung/ARCHITECTURE.md), [Umsetzungsprotokoll](entwicklung/UMSETZUNG.md), [Übergabe](entwicklung/HANDOVER.md) |
 | `beta/` | [Gemeinsamer Betatest](beta/BETA.md), [Beta 5](beta/BETA5.md), [Beta 6](beta/BETA6.md), [Beta 7 und bisherige Teile von Beta 8](beta/BETA7.md) |
-| `reviews/` | [Offene Punkte zu Beta 8](reviews/BETA8-OFFENE-PUNKTE.md) |
+| `reviews/` | [Offene Punkte zu Beta 8](reviews/BETA8-OFFENE-PUNKTE.md), [Freigabematrix](reviews/FREIGABEMATRIX.md) |
 | `ki-agenten/` | [Gemeinsame Aufgabenliste](ki-agenten/FREEBUFF.md), [Starttext](ki-agenten/FREEBUFF-START.txt) |
 
 ## Ablageregeln

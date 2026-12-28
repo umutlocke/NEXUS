@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · Freigabematrix
+
+Die 15 Abnahmekriterien sind für Windows und macOS getrennt mit Nachweisen, Lücken und Prioritäten erfasst. Die [Freigabematrix](docs/reviews/FREIGABEMATRIX.md) empfiehlt noch keine Freigabe für 1.0. Keine Änderung am Programm.
+
 ## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
 
 Separater Paketbau für Ubuntu x64 mit HTTPS-Proxy, Installationsskript, systemd-Diensten und täglicher Sicherung. Die API begrenzt Anfragen pro IP-Adresse. Lokale HTTPS-Probe, 237 Tests und Desktop-Abgleich bestanden. Der öffentliche Betrieb bleibt bis zur Einrichtung eines Hosts aus.
