@@ -2,7 +2,7 @@
 
 ## R2 und R7 · Prüfung unter Windows
 
-Ausgangspunkt 99153cc. Der Nutzer führte unter Windows einmal alle Tests und fünfmal tests/git.test.ts aus. R7 bestand in allen sechs Läufen. Rot war jedes Mal nur „R2: bricht bei geändertem Dateimodus nach der Bestätigung ab“. Ursache ist der Test: chmod ändert unter Windows kein Ausführungsrecht, dadurch blieb der Index unverändert und der Commit war zulässig. Mit core.fileMode=false ließ sich das unter Linux nachstellen. Der Test setzt den Modus jetzt mit git update-index --chmod=+x. core/ ist unverändert. Nächster Schritt ist der erneute Lauf unter Windows, danach J06.
+Ausgangspunkt 99153cc. Der Nutzer führte unter Windows einmal alle Tests und fünfmal tests/git.test.ts aus. R7 bestand in allen sechs Läufen. Rot war jedes Mal nur „R2: bricht bei geändertem Dateimodus nach der Bestätigung ab“. Ursache ist der Test: chmod ändert unter Windows kein Ausführungsrecht, dadurch blieb der Index unverändert und der Commit war zulässig. Mit core.fileMode=false ließ sich das unter Linux nachstellen. Der Test setzt den Modus jetzt mit git update-index --chmod=+x. core/ ist unverändert. Der erneute Lauf auf 53cc242 bestand unter Windows mit allen 225 Tests. Offen bleibt R7 unter macOS. Nächster Schritt ist J06.
 
 ## Struktur S1 bis S9 · Repository neu geordnet
 

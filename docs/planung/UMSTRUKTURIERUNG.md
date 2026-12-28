@@ -108,7 +108,7 @@ Doppelte oder ungenutzte Quelldateien wurden nicht gefunden.
 
 ### Verbleibende Punkte
 
-- Von R1 bis R7 sind nur noch Plattformprüfungen offen, siehe [Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+- Von R1 bis R7 ist nur noch die Prüfung von R7 unter macOS offen, siehe [Aufgabenliste](../ki-agenten/FREEBUFF.md#gegenprüfung-j01-bis-j05). Weitere ältere Befunde stehen in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Windows und macOS wurden nach der Umstrukturierung nicht getestet. Der Paketlauf auf GitHub startet durch diese Änderungen nicht von selbst und lässt sich über **Run workflow** auslösen.
 - Offene Branches mit Änderungen an den verschobenen Dokumenten vor der Weiterarbeit auf den neuen Stand bringen. Git ordnet die Umbenennungen in der Regel zu.
 - Alte Aufträge, die etwa `FREEBUFF.md` im Hauptverzeichnis nennen, finden den neuen Ort über die Tabelle in AGENTS.md.
