@@ -16,7 +16,7 @@ Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien 
 
 Die wichtigsten Gründe gegen eine Freigabe:
 
-1. **Rechte sind nicht vollständig durchgesetzt.** Codex kann trotz Verbot lokale Dateien lesen (S2). Das Delegationsrecht wirkt seit der Nacharbeit zu S1.
+1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 und S2 sind behoben. Offen sind die Prüfung auf macOS, der Lauf mit echten Modellen und die Entscheidung zu Aufträgen ohne Profil (S3).
 2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
 4. **Verbrauch, Sicherung und Notstopp sind offen** (K02, M03, M05).
@@ -55,7 +55,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
 | 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs` | Sicherung und Wiederherstellung (M03, A05) |
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
-| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Lesezugriff (S2), Aufträge ohne Profil (S3) |
+| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2), Aufträge ohne Profil (S3) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
@@ -96,7 +96,9 @@ Stand auf 7736f94: Abgefragt wurden `online`, `review`, `context`, `contact`, `f
 - Der Board-Lauf ohne Reviewer startete auch bei verbotenem Kontakt. `core/runner.ts` prüft Kontakt, Kontext und Review nur mit Reviewer.
 - Abweichende Projektrechte gelten nur bei Dateivorschlägen. Chat, Board und Direktauftrag nutzen allein die Positionsrichtlinie.
 
-**S2 · P0 · Codex kann lokale Dateien lesen.** Codex startet mit `--sandbox read-only`. SECURITY.md nennt selbst, dass Codex lokal lesbare Daten erreichen kann. Ein Verbot von „Dateien lesen“ ist damit technisch nicht durchgesetzt. Claude Code startet dagegen ohne Werkzeuge. Aus Code und Dokumentation abgeleitet, nicht live geprüft.
+**S2 · P0 · Codex kann lokale Dateien lesen. Unter Windows behoben am 28.12.2026.** Codex startet jetzt ohne Shell- und Bildwerkzeug. `npm run test:codex-tools` weist das mit einem lokalen Ersatz für das Modell nach. Vorher war in dieser Probe jede lokale Bilddatei lesbar. Restrisiken stehen in [SECURITY.md](../../SECURITY.md).
+
+Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt selbst, dass Codex lokal lesbare Daten erreichen kann. Ein Verbot von „Dateien lesen“ ist damit technisch nicht durchgesetzt. Claude Code startet dagegen ohne Werkzeuge. Aus Code und Dokumentation abgeleitet, nicht live geprüft.
 
 **S3 · P1 · Aufträge ohne Profil.** Ein Review über die Auswahl „Standard“ fragt keine Freigabe ab. Das ist dokumentiert und in der Oberfläche beschriftet. Es widerspricht aber dem Ziel minimaler Rechte und braucht eine Entscheidung.
 
@@ -126,7 +128,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 
 | Priorität | Aufgabe | Betrifft | Plattform | Bezug |
 |---|---|---|---|---|
-| P0 | Lesezugriff von Codex begrenzen oder das Recht klar als nicht durchsetzbar ausweisen | 12 | Beide | S2 |
+| P0 | Codex-Dateisperre mit `test:codex-tools` auf macOS prüfen | 12 | macOS | S2 |
 | P0 | Paketlauf wieder ermöglichen und den aktuellen Stand auf beiden Mac-Architekturen prüfen | 1 bis 15 | macOS | Q1 |
 | P0 | Echte CLI-Kette nach Kontingentfreigabe abnehmen | 3, 5, 11, 14 | Beide | A02 |
 | P0 | Zwei Praxisberichte, Abstimmung und Dateivorschlag persönlich abnehmen | 2, 6, 12 | Beide | A01, A04 |

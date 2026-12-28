@@ -22,7 +22,8 @@
     "test:ram": "npm run build && node --test tests/ram-checks.mjs && node tests/ram.mjs",
     "test:load": "npm run build && node tests/load.mjs",
     "start": "npm run build && electron .",
-    "smoke": "npm run build && node tests/smoke.mjs"
+    "smoke": "npm run build && node tests/smoke.mjs",
+    "test:codex-tools": "npm run build && node tests/codex-tools.mjs"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",

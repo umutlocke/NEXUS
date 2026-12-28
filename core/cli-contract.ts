@@ -6,7 +6,45 @@ export function modelArgs(model = '') {
   return value ? ['--model', value] : []
 }
 
-export function cliArgs(p: Provider, model?: string, level?: string) {
+// Ohne diese Sperren könnte Codex lokale Dateien lesen. Fehlt eine, startet kein Auftrag.
+const fileTools = ['shell_tool', 'unified_exec', 'view_image']
+// Weitere Werkzeuge und Kontoverbindungen, die ein Textauftrag nicht braucht.
+const extras = [
+  'apps',
+  'plugins',
+  'remote_plugin',
+  'hooks',
+  'browser_use',
+  'browser_use_external',
+  'computer_use',
+  'in_app_browser',
+  'image_generation',
+  'memories',
+  'tool_suggest',
+  'skill_mcp_dependency_install',
+  'workspace_dependencies',
+]
+
+/**
+ * Wählt aus `codex features list` die abzuschaltenden Funktionen. Codex bricht bei unbekannten
+ * Namen ab, daher zählen nur gelistete. Ohne vollständige Dateisperre ist das Ergebnis undefined.
+ */
+export function codexLocks(list: string) {
+  const known = new Set(
+    list
+      .split(/\r?\n/)
+      .flatMap((line) => /^(\w[\w.]*)\s.*\s(?:true|false)\s*$/.exec(line)?.[1] ?? []),
+  )
+  if (!fileTools.every((name) => known.has(name))) return undefined
+  return [...fileTools, ...extras.filter((name) => known.has(name))]
+}
+
+export function cliArgs(
+  p: Provider,
+  model?: string,
+  level?: string,
+  locks: readonly string[] = fileTools,
+) {
   const effort = level ? ['--effort', level] : []
   return p === 'codex'
     ? [
@@ -21,6 +59,7 @@ export function cliArgs(p: Provider, model?: string, level?: string) {
         '--web-search',
         'disabled',
         '--no-subagents',
+        ...locks.flatMap((name) => ['--disable', name]),
         '--skip-git-repo-check',
         '-',
       ]

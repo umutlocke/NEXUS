@@ -1,8 +1,12 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## N01 · Lesezugriff von Codex sperren
+
+Basis d89af87. S2 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Auf dem Mac `npm run test:codex-tools` ausführen, dort könnte die Shell ohne Sperre lesen. Bei A02 prüfen, ob echte Modelle mit den abgeschalteten Werkzeugen normal antworten. Entfernt eine künftige Codex-Version einen der drei Funktionsnamen, meldet NEXUS „Dateisperre nicht verfügbar“. Dann core/cli-contract.ts anpassen. Offen bleibt S3 (Aufträge ohne Profil).
+
 ## N01 · Delegationsrecht durchsetzen
 
-Basis 4a128b5. S1 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Der frühere Befund war beim Board zu streng: Ohne Prüfprofil tauschen die Profile keine Beiträge aus. Wer eine neue Agentenfunktion ergänzt, baut die Prüfung des zugehörigen Rechts ein und entfernt es aus `unusedRights` in shared/api.ts. Beide Entwickler müssen in ihren Profilen das Delegationsrecht setzen, wenn sie automatische Übergaben nutzen. Offen bleiben S2 (Lesezugriff von Codex) und S3 (Aufträge ohne Profil).
+Basis 4a128b5. S1 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Der frühere Befund war beim Board zu streng: Ohne Prüfprofil tauschen die Profile keine Beiträge aus. Wer eine neue Agentenfunktion ergänzt, baut die Prüfung des zugehörigen Rechts ein und entfernt es aus `unusedRights` in shared/api.ts. Beide Entwickler müssen in ihren Profilen das Delegationsrecht setzen, wenn sie automatische Übergaben nutzen.
 
 ## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
 

@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · Lesezugriff von Codex sperren
+
+Codex startet ohne Shell- und Bildwerkzeug sowie ohne Apps, Plugins, Hooks, Browser- und Computersteuerung. Bisher konnte ein Auftrag lokale Bilddateien lesen. Bietet die CLI diese Sperren nicht an, zeigt NEXUS „Dateisperre nicht verfügbar“ und startet keinen Auftrag. `npm run test:codex-tools` prüft die Sperre ohne Modellaufruf.
+
 ## N01 · Delegationsrecht durchsetzen
 
 **Vor der nächsten automatischen Übergabe Rechte prüfen.** „Aufgaben delegieren“ wirkt jetzt bei der automatischen Übergabe im Chat und beim Modellwechsel auf dem Board. Das Recht ist standardmäßig verboten, auch bei bestehenden Positionen. Wer diese Abläufe nutzt, stellt es unter **Agenten verwalten → Positionen & Rechte** auf „Vorher fragen“ oder „Erlauben“. Rechte ohne zugehörige Agentenfunktion und unwirksame Projektregeln sind in der Oberfläche gekennzeichnet.

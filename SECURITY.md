@@ -4,6 +4,12 @@ Im [Linux-Paket](deploy/team/README.md) bleibt der Teamdienst auf Loopback. Cadd
 
 Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).
 
+## N01 · Lesezugriff von Codex sperren
+
+NEXUS schaltet bei jedem Codex-Aufruf `shell_tool`, `unified_exec` und `view_image` ab. Dazu kommen, sofern vorhanden, Apps, Plugins, Hooks, Browser- und Computersteuerung, Bilderzeugung, Erinnerungen und nachladbare Werkzeuge. Die Namen gleicht der Hauptprozess vorher mit `codex features list` ab. Fehlt eine der drei Dateisperren, startet kein Auftrag. `--sandbox read-only` bleibt als zweite Schranke bestehen.
+
+Restrisiken: `apply_patch` ist in Codex fest eingebaut. Schreiben verhinderte die Sandbox in der Probe, die Fehlermeldung verrät aber, ob eine geratene Zeile in einer Datei vorkommt. Codex übernimmt außerdem die persönliche Datei `AGENTS.md` aus seinem Benutzerordner in den Auftrag. Neue Codex-Versionen können weitere Werkzeuge mitbringen. Nach einem Update `npm run test:codex-tools` ausführen. Der Test nutzt einen lokalen Ersatz für das Modell, ein leeres Codex-Profil und kein Kontingent.
+
 ## N01 · Delegationsrecht durchsetzen
 
 Als Delegation gilt, wenn die Ausgabe eines Agenten ohne weitere Benutzereingabe den Aufruf eines anderen Profils auslöst. Das betrifft die automatische Übergabe im Chat und den Modellwechsel auf dem Board. Die Verteilung unabhängiger Board-Schritte löst der Benutzer mit dem Start des Plans aus. Sie ist keine Delegation, und die Profile erhalten dabei keine fremden Beiträge. Die Weitergabe an ein Prüfprofil regeln die Rechte für Kontakt, Kontext und Review.
@@ -252,6 +258,6 @@ Die Regeln sind auf die zugeordneten Profile beschränkt. Der Benutzer kann weit
 - Das Tab-Limit beträgt sechs. Beim Schließen der App werden die verwalteten PTYs beendet. Eigenständig abgekoppelte Prozesse können weiterlaufen. „Auftrag stoppen“ betrifft nur den laufenden KI-Auftrag. NEXUS zeichnet Terminaldaten nicht in der SQLite-Historie auf. Die Shell selbst kann Befehle speichern.
 - Nur vertrauenswürdige lokale CLI-Installationen verwenden. Authentifizierung bleibt in der CLI. Keine Cookies, Tokens oder Zugangsdaten in der NEXUS-Datenbank.
 - Jeder Auftrag erfordert eine bewusste Benutzeraktion. Im Review geht der Auftrag an beide Anbieter und der Entwurf an den zweiten. Kontingente und Vertragsbedingungen der Konten gelten. Kein automatischer Wechsel auf API-Abrechnung.
-- Die erste Stufe ist für Textaufträge vorgesehen. Ein separates Arbeitsverzeichnis und schreibgeschützte Ausführung ersetzen keine vollständige Betriebssystem-Isolation. Codex kann lokal lesbare Daten erreichen. Keine vertraulichen Daten oder fremden, ungeprüften Anweisungen verwenden.
+- Die erste Stufe ist für Textaufträge vorgesehen. Ein separates Arbeitsverzeichnis und schreibgeschützte Ausführung ersetzen keine vollständige Betriebssystem-Isolation. Codex startet zusätzlich ohne Shell- und Bildwerkzeug, siehe „Lesezugriff von Codex sperren“. Keine vertraulichen Daten oder fremden, ungeprüften Anweisungen verwenden.
 - Die lokale Historie ist unverschlüsselt. Betriebssystemkonto schützen und nur bei geschlossener App sichern oder löschen.
 - Vor einer Produktivfreigabe sind insbesondere Prozessbaumabbruch, Rechteprüfung, Datenabfluss, manipulierte Ausgaben und Betriebssystemunterschiede gesondert zu prüfen.

@@ -4,7 +4,7 @@ import { spawn, execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { locateCli } from './cli-location'
 import type { Provider, Status } from '../shared/api'
-import { cliArgs, failureCause, missingOptions } from './cli-contract'
+import { cliArgs, codexLocks, failureCause, missingOptions } from './cli-contract'
 import { CliOutput } from './preview'
 
 const win = process.platform === 'win32'
@@ -120,7 +120,17 @@ export class Providers {
     const file = await locateCli(p, this.cwd, signal)
     signal?.throwIfAborted()
     const status = await this.checkFile(p, file, signal)
-    return { file, status }
+    if (p !== 'codex' || !file || !status.ready) return { file, status, locks: undefined }
+    const list = await command(file, ['features', 'list'], this.cwd, '', signal).catch(() => {
+      signal?.throwIfAborted()
+      return undefined
+    })
+    const locks = list?.code === 0 ? codexLocks(list.out) : undefined
+    return {
+      file,
+      locks,
+      status: locks ? status : { ...status, ready: false, label: 'Dateisperre nicht verfügbar' },
+    }
   }
   private async checkFile(
     p: Provider,
@@ -181,7 +191,7 @@ export class Providers {
   ) {
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const stream = new CliOutput(p, publish)
-    const { file, status } = await this.probeCli(p, signal)
+    const { file, status, locks } = await this.probeCli(p, signal)
     const name = p === 'codex' ? 'Codex' : 'Claude Code'
     if (!file || !status.ready) throw Error(name + ' ist nicht bereit: ' + status.label + '.')
     if (
@@ -191,7 +201,7 @@ export class Providers {
       throw Error('Denkstufe nicht verfügbar.')
     const { code, err } = await command(
       file,
-      cliArgs(p, model, level),
+      cliArgs(p, model, level, locks),
       this.cwd,
       prompt,
       signal,

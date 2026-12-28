@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cliArgs, failureCause, missingOptions } from '../core/cli-contract'
+import { cliArgs, codexLocks, failureCause, missingOptions } from '../core/cli-contract'
 import { Providers, parse } from '../core/providers'
 
 afterEach(() => {
@@ -76,4 +76,23 @@ it('nennt die Ursache auch bei unvollständigen Antworten', () => {
     result: 'Prompt is too long',
   }
   expect(() => parse('claude', JSON.stringify(claude))).toThrow('zu lang')
+})
+
+it('sperrt Dateiwerkzeuge von Codex und schaltet nur bekannte Funktionen ab', () => {
+  const row = (name: string, state = 'stable') => name.padEnd(40) + state.padEnd(19) + 'true'
+  const list = [row('apps'), row('neu', 'under development'), row('shell_tool')]
+  expect(codexLocks(list.join('\n'))).toBeUndefined()
+  expect(codexLocks('')).toBeUndefined()
+  const locks = codexLocks([...list, row('unified_exec'), row('view_image')].join('\r\n'))
+  expect(locks).toEqual(['shell_tool', 'unified_exec', 'view_image', 'apps'])
+  const args = cliArgs('codex', '', undefined, locks)
+  for (const name of locks!) expect(args[args.indexOf(name) - 1]).toBe('--disable')
+  expect(args.join(' ')).toContain('--sandbox read-only')
+})
+
+it('sperrt Dateiwerkzeuge auch ohne übergebene Liste', () => {
+  const args = cliArgs('codex').join(' ')
+  for (const name of ['shell_tool', 'unified_exec', 'view_image'])
+    expect(args).toContain('--disable ' + name)
+  expect(cliArgs('claude').join(' ')).toContain('--tools  --permission-mode')
 })
