@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Workbench Phase 1 · Paketprüfung bestanden
+
+[GitHub Actions 52280106443](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) für b1f76a6 bestätigt auf Windows x64, macOS arm64 und macOS x64 jeweils 230 bestandene Tests, zwölf RAM-Prüfungen, Lasttest, Beta-Ablauf und Paketstart mit Neustart. Die installierten Pakete bestanden Projektverwaltung, Rechte, Git, Ergebnisfilter und Navigation zu allen vier Quellen. R7 bestand in diesem Lauf einmal je Plattform. Die Pakete sind interne Testartefakte. Es gab keine Veröffentlichung als Release.
+
 ## Nachprüfung der Workbench
 
 Der separate Windows-Pakettest für Projekte bestand einschließlich Rechtewechsel, Dateikonflikt, Commit, Branchwechsel und Klonen.

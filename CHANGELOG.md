@@ -1,5 +1,9 @@
 # Änderungen
 
+## Workbench Phase 1 · Plattformprüfung abgeschlossen
+
+Die [Pakete von b1f76a6](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) für Windows x64, Apple Silicon und Intel-Macs bestanden die automatisierten Prüfungen einschließlich Neustart und Ergebnisnavigation. Die interne Versionsnummer bleibt 0.9.0-beta.7. J06 folgt separat.
+
 ## Workbench Phase 1 · Pakettests
 
 Die Pakettests verwenden aufgelöste temporäre Pfade und ein eigenes Testprofil für Projektrechte. Der Test für die Seitennavigation legt seine Daten in einer Transaktion an. Unter Windows bestanden Build, 230 Tests, zwölf RAM-Prüfungen und Lasttest. Die erneute Plattformprüfung folgt mit dem Push.

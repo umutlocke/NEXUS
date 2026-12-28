@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Workbench Phase 1 · Paketabnahme
+
+Der [zweite Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) zu b1f76a6 bestand für alle drei Plattformen. Die zugehörigen temporären GitHub-Artefakte sind [Windows x64](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18043529536), [Mac Apple Silicon](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18044850659) und [Mac Intel](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18044800896). Für den Zugriff mit einem berechtigten GitHub-Konto anmelden. Die Versionsnummer ist weiterhin 0.9.0-beta.7. Zur Unterscheidung von früheren Paketen auf die Laufnummer achten.
+
+Nächster Entwicklungspunkt bleibt J06. Die geplante Mehrfachprüfung von R7 auf dem Mac ist durch die Einzelprüfungen je Architektur noch nicht vollständig abgedeckt. Die visuelle Prüfung der übrigen Ansichten und der Vergleich des Renderer-Speichers bleiben offen.
+
 ## Workbench Phase 1 · Pakettests
 
 Ausgangspunkt 693f435. Der [erste Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52279215372) zeigte Windows-Kurzpfade im temporären Verzeichnis, ein Zeitlimit beim Anlegen von 78 Aufträgen und eine fehlende Testposition in der installierten Mac-App. Die Tests lösen temporäre Verzeichnisse nativ auf, bereiten den Datenbestand in einer Transaktion vor und legen die Position auch für Pakete an. Der simulierte Agentenvorschlag bleibt auf den Testhost beschränkt. Keine Änderung der Produktivberechtigungen oder Testzeitlimits. Nach dem Push die drei Plattformen separat prüfen.
