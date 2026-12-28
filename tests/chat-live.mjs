@@ -36,7 +36,7 @@ const app = await _electron.launch({
 })
 try {
   const page = await app.firstWindow()
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   await page.locator('.flow .ok').nth(1).waitFor({ timeout: 30000 })
   await page.getByRole('button', { name: 'Chats', exact: true }).click()
   await page

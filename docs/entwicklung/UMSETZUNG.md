@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## Workbench Phase 1 · 0.9.0-beta.7
+
+Die [Workbench](WORKBENCH.md) ergänzt Leitstand, Reviewvergleich, kompakte Aufgabenliste, untere Werkzeugleiste und lokale Ergebnisbibliothek. Die Suche zeigt Aufträge, Chatnachrichten, Aufgaben und aktuelle aktive Wissenseinträge. Treffer lassen sich Projekten zuordnen und am Ursprung öffnen. Kartendetails werden bei Bedarf geladen. Weitere Änderungen betreffen den Graphen und die Verarbeitung von Antwortströmen.
+
+Unter Windows mit Node 26.15.1 bestanden Build, 230 Tests in 30 Dateien, zwölf RAM-Prüfungen, Messreihe und Lasttest. Im lokalen Node-Test betrug der Heap nach Speicherbereinigung nach fünf Zyklen 10,68 MiB und nach 25 Zyklen 10,60 MiB. Daraus lässt sich keine Einsparung für die gesamte Electron-App ableiten. Die [Vergleichsmessung der Vorlage](RAM.md) ist getrennt ausgewiesen.
+
+Bestanden haben die Skripte smoke, board-ui, dashboard-ui, graph-ui, memory-ui, chat-ui, project-ui, profiles-ui, beta5-ui, manual-ui, beta-ui, beta-run und results-ui mit Testdaten. Board und Wissen bestanden nach Korrektur der Dialoge. Der neue Test prüft die Projektfilterung und alle vier Sprungziele auch im separaten Windows-x64-Programmpaket. Der Paketworkflow führt ihn nach der Installation aus. Keine Live-Anbieter. Offen bleiben die visuelle Prüfung beider Farbschemata bei verschiedenen Fenstergrößen und der Vergleich des Renderer-Speichers.
+
 ## R2 und R7 · Prüfung unter Windows
 
 Unter Windows bestanden auf 99153cc 224 von 225 Tests, der Modustest zu R2 war wegen einer plattformabhängigen Testvorbereitung rot. R7 bestand sechsmal. Nach der Testkorrektur bestehen Build und 225 Tests in 29 Dateien unter Linux, die 39 Git-Tests zusätzlich mit core.fileMode=false im Modustest. Auf 53cc242 bestanden auch unter Windows alle 225 Tests in 29 Dateien. Offen ist R7 unter macOS. Keine Modellaufrufe.

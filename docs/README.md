@@ -1,5 +1,7 @@
 # Projektübersicht
 
+Unter [Workbench](entwicklung/WORKBENCH.md) stehen Bedienung und Abnahme der Ergebnisbibliothek. [Speicherverbrauch](entwicklung/RAM.md) beschreibt die Messungen und ihre Grenzen.
+
 NEXUS ist eine lokale Desktop-App für die Zusammenarbeit mehrerer KI-Agenten. Einstieg und Bedienung stehen in der [README](../README.md), die Regeln für die Mitarbeit in [AGENTS.md](../AGENTS.md).
 
 ## Verzeichnisse

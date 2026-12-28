@@ -1,5 +1,11 @@
 # Sicherheitsgrenzen
 
+## Lokale Ergebnisse
+
+Die Ergebnisansicht zeigt dem Benutzer des geöffneten Profils auch private aktive Wissenseinträge. Wer den Bildschirm teilt, sollte die Vorschau vorher schließen. Die Suche erteilt Agenten keine Leserechte und sendet keine Inhalte an Modelle. Die Projektzuordnung gewährt keinen Dateizugriff.
+
+Der Hauptprozess prüft die IPC-Eingaben für `search-results`, `assign-project`, `task-cards` und `read-task`. Die Suche erhält den festen SQLite-Pfad des Profils und arbeitet in einem Worker mit Lesezugriff. Zuordnungen prüft und schreibt der Hauptprozess. Die Ergebnisse enthalten Text, der wie andere lokale Inhalte unvertrauenswürdig sein kann.
+
 ## Gegenprüfung J05 · R5 · Freigabegrenzen und Klonziel
 
 Projects.requireWrite prüft die Sitzungsfreigabe im Hauptprozess vor git-stage, git-commit, git-create-branch und git-switch-branch sowie vor Editor-Schreibzugriffen. Ohne Freigabe werden diese Aufrufe als schreibgeschützt abgewiesen; die UI sperrt die Schaltflächen und benennt, dass die Freigabe Editor und Git-Schreiben umfasst. Agentenrechte sind davon getrennt; Agenten liefern weiterhin nur Vorschläge. Beim Klonen bindet die native Auswahl den Zielordner an Pfad und Verzeichnisidentität. clone-repo akzeptiert nur den ausgewählten Pfad; Clones.run prüft Identität und Leerstand unmittelbar vor dem Start erneut und bricht bei einem ausgewechselten oder belegten Ziel ohne Git-Aufruf ab.

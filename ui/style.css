@@ -15,16 +15,6 @@ body {
     sans-serif;
 }
 .shell {
-  --bg: #0d0e12;
-  --side: #13151b;
-  --panel: #191c24;
-  --line: #292c36;
-  --muted: #a0a5b6;
-  --ink: #e5e7eb;
-  --accent: #b49aff;
-  --wash: #8b5cf61c;
-  --green: #47d796;
-  --warn: #edbb6b;
   color-scheme: dark;
   display: flex;
   height: 100vh;
@@ -32,15 +22,6 @@ body {
   color: var(--ink);
 }
 .light {
-  --bg: #fafafd;
-  --side: #f3f4f9;
-  --panel: white;
-  --line: #dddfe9;
-  --muted: #606679;
-  --ink: #202234;
-  --accent: #6740c8;
-  --green: #137452;
-  --warn: #925504;
   color-scheme: light;
 }
 button,
@@ -118,7 +99,7 @@ aside {
 }
 .new {
   background: var(--wash);
-  border: 1px solid #8b5cf646;
+  border: 1px solid var(--line);
   color: var(--accent);
   padding: 11px;
 }
@@ -251,11 +232,11 @@ footer {
 }
 .codex {
   background: #38bdf819;
-  color: #38bdf8;
+  color: var(--steel);
 }
 .claude {
   background: #f39a641a;
-  color: #ec9164;
+  color: var(--clay);
 }
 .badge {
   margin-left: auto;
@@ -274,7 +255,7 @@ i {
 }
 .working,
 .composer:focus-within {
-  border-color: #8b5cf6aa;
+  border-color: var(--accent);
 }
 .scroll {
   display: flex;
@@ -292,7 +273,7 @@ i {
   height: 54px;
   border-radius: 16px;
   background: var(--wash);
-  border: 1px solid #8b5cf639;
+  border: 1px solid var(--line);
 }
 .mark svg {
   width: 27px;
@@ -349,7 +330,7 @@ h1 {
 .msg input {
   width: 17px;
   height: 17px;
-  accent-color: #8b5cf6;
+  accent-color: var(--accent);
   cursor: pointer;
   flex: none;
   margin-top: 8px;
@@ -391,12 +372,12 @@ textarea {
   line-height: 1.5;
 }
 .primary {
-  background: #8050e7;
+  background: var(--ink);
   color: white;
   padding: 10px 15px;
 }
 .primary:hover:not(:disabled) {
-  background: #7040d5;
+  background: var(--ink);
   color: white;
 }
 .notice {
@@ -411,7 +392,7 @@ footer {
 }
 .stop,
 .failed {
-  color: #f87171;
+  color: var(--danger);
 }
 .spin,
 .running {

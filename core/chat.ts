@@ -46,7 +46,7 @@ export class Chat {
         'Bitte zwei bis maximal ' + input.chain.maxCalls + ' verschiedene Profile auswählen.',
       )
     const team = this.history.team.list()
-    const quote = input.reply ? bus.read(room.id).find((m) => m.id === input.reply) : undefined
+    const quote = input.reply ? bus.quote(room.id, input.reply) : undefined
     if (input.reply && !quote) throw Error('Antwortbezug ungültig.')
     const asks: string[] = []
     const allowed = new Map<string, Agent>()
@@ -162,14 +162,16 @@ export class Chat {
           const answer = await this.invoke(agent.provider, prompt, signal, () => {}, agent.model)
           if (signal.aborted) break
           const next = plan ? input.targets[visited.size] : undefined
-          const normalized = answer.trim().replace(/\s+/g, ' ').toLowerCase()
           bus.complete(job, agent, answer, next ? [next] : [])
-          if (next && answers.has(normalized)) {
-            bus.stop(input.id, 'Identische Antwort. Weitere Übergabe pausiert.', 'paused')
-            break
+          if (next) {
+            const normalized = answer.trim().replace(/\s+/g, ' ').toLowerCase()
+            if (answers.has(normalized)) {
+              bus.stop(input.id, 'Identische Antwort. Weitere Übergabe pausiert.', 'paused')
+              break
+            }
+            answers.add(normalized)
+            previous = { von: agent.name, text: answer.trim() }
           }
-          answers.add(normalized)
-          if (next) previous = { von: agent.name, text: answer.trim() }
         } catch (e) {
           if (signal.aborted) break
           bus.fail(job, e instanceof Error ? e.message : 'Anbieterfehler')

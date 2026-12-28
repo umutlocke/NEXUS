@@ -18,6 +18,8 @@ import {
   projectRight,
   id as projectId,
 } from '../shared/project'
+import { Worker } from 'node:worker_threads'
+import { lookupResults, assignment } from '../shared/results'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -329,8 +331,29 @@ else
     handle('create-source', file, (input) => projects.create(input))
     handle('entries', file, (ref) => projects.entries(ref))
     handle('source', file, (ref) => projects.source(ref))
+    let reader: Worker | undefined
+    handle('assign-project', assignment, (input) => history.assignProject(input))
+    handle(
+      'search-results',
+      lookupResults,
+      (input) =>
+        new Promise((resolve, reject) => {
+          void reader?.terminate()
+          const current = (reader = new Worker(join(__dirname, 'result-worker.js'), {
+            workerData: { path: join(base, 'nexus.sqlite'), input },
+          }))
+          current.once('message', resolve)
+          current.once('error', () => reject(Error('Lokale Suche fehlgeschlagen.')))
+          current.once('exit', () => {
+            if (reader === current) reader = undefined
+            reject(Error('Suche abgebrochen.'))
+          })
+        }),
+    )
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
+    handle('task-cards', z.undefined(), () => history.tasks.cards())
+    handle('read-task', z.uuid(), (id) => history.tasks.get(id))
     handle('tasks', z.undefined(), () => history.tasks.list())
     handle('save-task', saveTask, (data) => {
       if (runner.active) throw Error('Aufgabenlauf aktiv.')

@@ -1,8 +1,8 @@
 export const palette = {
-  Benutzer: '#c3a5ff',
-  Agent: '#57c9ff',
+  Benutzer: '#b59868',
+  Agent: '#448dc5',
   Position: '#f3b568',
-  Abteilung: '#f48abd',
+  Abteilung: '#c07862',
   Aufgabe: '#66ddb1',
   Projekt: '#9b92ff',
   Chat: '#6f9fff',

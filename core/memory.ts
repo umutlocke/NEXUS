@@ -21,13 +21,13 @@ export class Memory {
     const sql = words.length
       ? 'SELECT n.meta FROM note_index f JOIN notes n ON n.id=f.id WHERE n.archived=? AND note_index MATCH ? ORDER BY rank,n.updated DESC'
       : 'SELECT meta FROM notes WHERE archived=? ORDER BY updated DESC,rowid DESC'
-    return this.db
+    const rows = this.db
       .prepare(sql)
-      .all(
+      .iterate(
         Number(archived),
         ...(words.length ? [words.map((w) => '"' + w + '"*').join(' AND ')] : []),
       )
-      .map((r) => JSON.parse(String(r.meta)))
+    return Array.from(rows, (r) => JSON.parse(String(r.meta)))
   }
   read(id: string, version?: number): Note {
     const row = this.db
@@ -99,11 +99,16 @@ export class Memory {
   exportFile(input: unknown) {
     const refs = exportRefs.parse(input)
     const keep = new Set(refs.map((r) => r.id))
-    const items = refs.map(({ id, version }) => {
+    // Match JSON.stringify(..., null, 2) without retaining every revision until the end.
+    const header = '{\n  "format": "nexus-knowledge-1",\n  "items": [\n'
+    const footer = '\n  ]\n}'
+    const parts = [header]
+    let bytes = Buffer.byteLength(header) + Buffer.byteLength(footer)
+    for (const { id, version } of refs) {
       const n = this.read(id)
       if (n.version !== version) throw Error('Auswahl wurde geändert.')
       const { title, body, summary, tags, scope, source, links } = n
-      return {
+      const item = {
         id,
         title,
         body,
@@ -113,10 +118,14 @@ export class Memory {
         source,
         links: links.filter((k) => keep.has(k)),
       }
-    })
-    const json = JSON.stringify({ format: 'nexus-knowledge-1', items }, null, 2)
-    if (Buffer.byteLength(json) > maxBytes) throw Error('Über 5 MiB. Bitte Auswahl eingrenzen.')
-    return json
+      const separator = parts.length === 1 ? '' : ',\n'
+      const part = separator + JSON.stringify(item, null, 2).replace(/(^|\n)/g, '$1    ')
+      bytes += Buffer.byteLength(part)
+      if (bytes > maxBytes) throw Error('Über 5 MiB. Bitte Auswahl eingrenzen.')
+      parts.push(part)
+    }
+    parts.push(footer)
+    return parts.join('')
   }
   importFile(text: string) {
     if (Buffer.byteLength(text) > maxBytes) throw Error('Maximal 5 MiB.')

@@ -3,13 +3,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #0c1120;
-  color: #e3e9ff;
-  color-scheme: dark;
-  --muted: #a3afca;
-  --ink: #f3f6ff;
-  --line: #29344e;
-  --accent: #b8a0ff;
+  background: var(--bg);
+  color: var(--ink);
 }
 .network[hidden] {
   display: none;
@@ -28,7 +23,7 @@
 .network .tools {
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
-  background: #12192b;
+  background: var(--side);
   flex-wrap: wrap;
 }
 .tools strong {
@@ -37,9 +32,9 @@
 .network .tools label,
 .network select,
 .network .tools > input {
-  background: #0b1120;
+  background: var(--panel);
   border: 1px solid var(--line);
-  color: #bac6df;
+  color: var(--ink);
   border-radius: 8px;
   padding: 8px;
   font-size: 13px;
@@ -56,7 +51,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 48% 45%, #16213c, #090e1a 80%);
+  background: var(--bg);
 }
 .mapHost {
   position: absolute;
@@ -73,7 +68,7 @@
 .network .lookup,
 .network .pop {
   position: absolute;
-  background: #11192cf7;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 11px;
   box-shadow: 0 10px 28px #0003;
@@ -120,7 +115,7 @@
 .network .fact button {
   display: inline;
   padding: 5px 0;
-  color: #a6d9ff;
+  color: var(--steel);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -160,7 +155,7 @@
   gap: 8px 14px;
   max-width: 90%;
   font-size: 11px;
-  color: #b8c2de;
+  color: var(--muted);
   pointer-events: none;
 }
 .legend span {
@@ -174,7 +169,7 @@
   width: 100%;
   text-align: center;
   pointer-events: none;
-  color: #b5c3de;
+  color: var(--muted);
 }
 .network .filters input[type='number'] {
   width: 55px;
@@ -190,7 +185,7 @@
 }
 .network .tools select:first-child {
   font-weight: 600;
-  color: #e1dbff;
+  color: var(--ink);
 }
 .network .filters {
   max-height: 160px;
@@ -209,7 +204,7 @@
 .timeline {
   width: clamp(280px, 32%, 390px);
   border-left: 1px solid var(--line);
-  background: #12192b;
+  background: var(--side);
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -220,7 +215,7 @@
 .timeline input {
   min-width: 50px;
   flex: 1;
-  accent-color: #b498ff;
+  accent-color: var(--steel);
 }
 .timeline .controls {
   gap: 2px;
@@ -230,8 +225,8 @@
 }
 .timeline .selected,
 .network .tools .selected {
-  color: #c6aeff;
-  background: #27243f;
+  color: var(--steel);
+  background: var(--wash);
 }
 .timeline .chronicle {
   overflow: auto;
@@ -246,12 +241,12 @@
 }
 .chronicle .fact b {
   display: block;
-  color: #a6d9ff;
+  color: var(--steel);
   margin: 6px 0;
 }
 .chronicle .present {
-  background: #1b2846;
-  border: 1px solid #384970;
+  background: var(--wash);
+  border: 1px solid var(--line);
 }
 .network .mapArea {
   min-width: 0;

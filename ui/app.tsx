@@ -1,8 +1,11 @@
+import { Results } from './results'
+import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Blocks,
   Plus,
   FolderOpen,
   LayoutDashboard,
@@ -47,6 +50,7 @@ import { Dashboard } from './dashboard'
 import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
 import { Beta } from './beta'
+import './workbench.css'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
@@ -124,14 +128,17 @@ function App() {
   const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
-  const [terminal, showTerminal] = useState(false)
+  const [dock, setDock] = useState<'terminal' | 'links' | 'events' | null>(null)
+  const terminal = dock === 'terminal'
+  const [search, setSearch] = useState('')
+  const [split, setSplit] = useState(false)
   const [knowledge, attach] = useState<Request['knowledge']>()
-  const [page, navigate] = useState<'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library'>(
-    'home',
-  )
+  const [page, navigate] = useState<
+    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
+  >('home')
   const [direct, goTo] = useState('')
   function visit(next: typeof page, target = '') {
-    showTerminal(false)
+    setDock(null)
     goTo(target)
     navigate(next)
   }
@@ -183,10 +190,12 @@ function App() {
   const second = other(first)
   const review = (run?.mode ?? mode) === 'review'
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
-  const ready = providers[first].ready && (!review || providers[second].ready)
   const total = messages.reduce((n, m) => n + (chosen.includes(m.sender) ? m.body.length : 0), 0)
   const value = following ? question : prompt
   const participants: Provider[] = review ? [first, second] : [first]
+  const permissions = new Set<string>()
+  const term = search.trim().toLowerCase()
+  const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
   let blocked = ''
   for (const p of participants) {
     const saved = run?.cast?.[p]
@@ -213,21 +222,35 @@ function App() {
       blocked = 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
     if (review) checks.push('review')
-    if (following) checks.push('context')
+    if (following || knowledge?.length) checks.push('context')
+    for (const key of checks) if (role?.policy[key] === 'ask') permissions.add(rules[key])
     const denied = checks.find((key) => role?.policy[key] === 'deny')
     if (denied) {
       blocked = role?.name + ' verbietet die Aktion „' + rules[denied] + '“.'
       break
     }
   }
-  const enabled =
-    !blocked &&
-    ready &&
-    !!value.trim() &&
-    !busy &&
-    !active &&
-    !checking &&
-    (!following || (run?.state === 'done' && chosen.length > 0 && total <= contextLimit))
+  const unavailable = participants.find((p) => !providers[p].ready)
+  function startIssue() {
+    if (blocked) return blocked
+    if (checking) return 'Verbindungen werden geprüft …'
+    if (unavailable)
+      return (
+        names[unavailable] +
+        (local(unavailable)
+          ? ' starten und ein Modell laden.'
+          : ' in der CLI anmelden und Verbindung prüfen.')
+      )
+    if (busy) return 'Auftrag wird gestartet …'
+    if (active) return 'Ein Auftrag läuft bereits.'
+    if (following && run?.state !== 'done') return 'Auftrag noch nicht abgeschlossen.'
+    if (following && total > contextLimit) return 'Weniger Kontext auswählen.'
+    if (following && !chosen.length) return 'Nachrichten für die Folgefrage auswählen.'
+    if (!value.trim()) return following ? 'Folgefrage eingeben.' : 'Auftrag eingeben.'
+    return ''
+  }
+  const reason = startIssue()
+  const enabled = !reason
   function resetContext() {
     setFollowing(false)
     setChosen([])
@@ -250,7 +273,7 @@ function App() {
     attach(undefined)
     visit('home')
     if (key !== id) resetContext()
-    showTerminal(false)
+    setDock(null)
     if (key !== id) setMessages([])
     select(key)
     warn('')
@@ -287,6 +310,7 @@ function App() {
     }
   }
   function card(p: Provider, role: string) {
+    const completed = messages.some((m) => m.sender === p)
     const status = providers[p]
     const options = data!.team.agents.filter(
       (a) => a.provider === p && a.position && a.state === 'active',
@@ -297,7 +321,9 @@ function App() {
       <article className={active === p && run?.state === 'running' ? 'working' : ''}>
         <Avatar id={p} />
         <div>
-          <small>{role}</small>
+          <small className="roleLabel">
+            {p === first ? '01' : '02'} / {role}
+          </small>
           <strong>{names[p]}</strong>
           {old && (
             <small title={old.instructions}>
@@ -329,11 +355,19 @@ function App() {
           )}
         </div>
         <span
-          className={'badge ' + (status.ready ? 'ok' : '')}
-          title={status.version ? 'CLI ' + status.version : status.label}
+          className={'badge ' + ((run ? completed : status.ready) ? 'ok' : '')}
+          title={run ? undefined : status.version || status.label}
         >
           <i />
-          {status.label}
+          {run
+            ? completed
+              ? 'Fertig'
+              : run.state === 'running'
+                ? active === p
+                  ? 'Aktiv'
+                  : 'Wartet'
+                : 'Kein Ergebnis'
+            : status.label}
         </span>
       </article>
     )
@@ -346,7 +380,7 @@ function App() {
           data={data}
           close={() => openSkills(false)}
           insert={
-            page === 'home' && !terminal && (!run || following)
+            page === 'home' && (!run || following)
               ? (text) => {
                   if ((text + value).length > 12000) {
                     window.alert('Auftrag zu lang. Bitte kürzen.')
@@ -372,46 +406,66 @@ function App() {
       {sidebar && (
         <aside>
           <div className="brand">
-            <Workflow size={25} />
+            <svg width="26" height="25" viewBox="0 0 25 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 22V2h5l13 14V2h5v20h-5L6 8v14Z" />
+              <path d="M9 22v-8l7 8Z" fill="var(--clay)" />
+            </svg>
             NEXUS
           </div>
-          <button className="new" onClick={() => open('')}>
-            <Plus />
-            Neuer Auftrag
+          <div className="domain">Ausführen</div>
+          <button className={dash ? 'selected' : ''} onClick={() => visit('dash')}>
+            <LayoutDashboard /> Leitstand
           </button>
-          {(
-            [
-              ['dash', LayoutDashboard, 'Dashboard'],
-              ['chats', MessageSquare, 'Chats'],
-              ['board', Kanban, 'Aufgaben'],
-              ['graph', Network, 'Graph'],
-              ['library', BookOpen, 'Wissen'],
-            ] as const
-          ).map(([key, Icon, label]) => (
-            <button key={key} className={page === key ? 'selected' : ''} onClick={() => visit(key)}>
-              <Icon />
-              {label}
-            </button>
-          ))}
+          <button
+            className={'new' + (page === 'home' && !run ? ' selected' : '')}
+            onClick={() => open('')}
+          >
+            <Plus /> Neuer Auftrag
+          </button>
+          <button className={board ? 'selected' : ''} onClick={() => visit('board')}>
+            <Kanban /> Aufgaben
+          </button>
+          <button className={chats ? 'selected' : ''} onClick={() => visit('chats')}>
+            <MessageSquare /> Chats
+          </button>
+          <button className={page === 'results' ? 'selected' : ''} onClick={() => visit('results')}>
+            <Files /> Ergebnisse
+          </button>
+          <div className="domain">Kontext</div>
           <button onClick={() => setWorkspace(true)}>
-            <FolderOpen />
-            Projekte
+            <FolderOpen /> Projekte
           </button>
+          <button className={library ? 'selected' : ''} onClick={() => visit('library')}>
+            <BookOpen /> Wissen
+          </button>
+          <button className={graph ? 'selected' : ''} onClick={() => visit('graph')}>
+            <Network /> Graph
+          </button>
+          <div className="domain">System</div>
           <button onClick={() => openSkills(true)}>
-            <BookOpen />
-            Skills
+            <Blocks /> Skills
           </button>
           <button onClick={() => manage(true)}>
-            <Users />
-            Agenten verwalten
+            <Users /> Agenten verwalten
           </button>
           <h4>
             <History />
             Verlauf <span>{runs.length}</span>
           </h4>
+          {runs.length > 0 && (
+            <input
+              className="historySearch"
+              type="search"
+              aria-label="Verlauf durchsuchen"
+              placeholder="Verlauf durchsuchen"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          )}
           <nav>
             {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
-            {runs.map((r) => {
+            {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
+            {history.map((r) => {
               const Icon = indicators[r.state]
               return (
                 <button
@@ -444,10 +498,10 @@ function App() {
           </button>
           Arbeitsbereich <ChevronRight />
           <b>
-            {terminal
-              ? 'Terminal'
+            {page === 'results'
+              ? 'Ergebnisse'
               : dash
-                ? 'Dashboard'
+                ? 'Leitstand'
                 : library
                   ? 'Wissen'
                   : graph
@@ -461,28 +515,6 @@ function App() {
                           : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
-          <button
-            className={terminal ? 'selected' : ''}
-            onClick={() => {
-              loadTerminal(true)
-              showTerminal(!terminal)
-            }}
-          >
-            <Terminal />
-            {terminal
-              ? dash
-                ? 'Zum Dashboard'
-                : library
-                  ? 'Zum Wissen'
-                  : graph
-                    ? 'Zum Graph'
-                    : board
-                      ? 'Zum Board'
-                      : chats
-                        ? 'Zum Chat'
-                        : 'Zum Auftrag'
-              : 'Terminal'}
-          </button>
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
             Verbindungen prüfen
@@ -497,36 +529,65 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
-        {dash && !terminal && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}
+        {page === 'results' && (
+          <Results
+            jump={(hit) => {
+              if (hit.kind === 'Auftrag') open(hit.id)
+              else if (hit.kind === 'Chat') visit('chats', hit.room + '/' + hit.id)
+              else visit(hit.kind === 'Aufgabe' ? 'board' : 'library', hit.id)
+            }}
+          />
+        )}
+        {dash && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}
         {graph && (
           <Suspense fallback={<p>Graph wird geladen …</p>}>
-            <GraphView hidden={terminal} open={directChat} />
+            <GraphView hidden={false} open={directChat} />
           </Suspense>
         )}
         {chats && (
-          <Chats initial={direct} data={data} hidden={terminal} manage={() => manage(true)} />
+          <Chats
+            initial={direct.split('/')[0]}
+            target={direct.split('/')[1]}
+            data={data}
+            hidden={false}
+            manage={() => manage(true)}
+          />
         )}
-        {board && <Board initial={direct} data={data} hidden={terminal} />}
-        {library && <Library hidden={terminal} data={data} />}
-        <section hidden={terminal || page !== 'home'}>
-          <div className="bar">
+        {board && <Board initial={direct} data={data} hidden={false} />}
+        {library && <Library initial={direct} hidden={false} data={data} />}
+        <section hidden={page !== 'home'} className={'bench' + (run ? ' executionView' : '')}>
+          <div className="bar benchTitle">
+            {!run && <h1>Neuer Auftrag</h1>}
             {run ? (
               <h3>
                 {review ? 'Review' : 'Direkt'} · {states[run.state]}
               </h3>
             ) : (
-              <div className="tabs">
-                <button className={!review ? 'selected' : ''} onClick={() => setMode('direct')}>
+              <div className="tabs" role="group" aria-label="Auftragsmodus">
+                <button
+                  aria-pressed={!review}
+                  className={!review ? 'selected' : ''}
+                  onClick={() => setMode('direct')}
+                >
                   <MessageSquare />
                   Direkt
                 </button>
-                <button className={review ? 'selected' : ''} onClick={() => setMode('review')}>
+                <button
+                  aria-pressed={review}
+                  className={review ? 'selected' : ''}
+                  onClick={() => setMode('review')}
+                >
                   <Workflow />
                   Review
                 </button>
               </div>
             )}
             <div className="spacer" />
+            {run && review && (
+              <button aria-pressed={split} onClick={() => setSplit(!split)}>
+                {split ? 'Untereinander' : 'Nebeneinander'}
+              </button>
+            )}
             {run?.context && (
               <button
                 title={'Übernommen von ' + run.context.senders.map((s) => names[s]).join(', ')}
@@ -548,210 +609,318 @@ function App() {
                     </option>
                   ))}
                 </select>
-                <button onClick={() => setAuthor(second)}>
-                  <ArrowLeftRight />
-                  {review ? 'Rollen tauschen' : 'Anbieter wechseln'}
-                </button>
+                {!review && (
+                  <button onClick={() => setAuthor(second)}>
+                    <ArrowLeftRight /> Anbieter wechseln
+                  </button>
+                )}
               </>
             )}
           </div>
-          <div className="flow">
-            {card(first, review ? 'Entwurf' : 'Antwort')}
-            {review && (
-              <>
-                <ArrowRight />
-                {card(second, 'Prüfung')}
-              </>
-            )}
-          </div>
-          <div className="scroll">
-            {!run ? (
-              <div className="intro">
-                <div className="mark">{review ? <Workflow /> : <MessageSquare />}</div>
-                <h1>Woran möchtest du arbeiten?</h1>
-                <p>
-                  {review
-                    ? names[first] +
-                      ' erstellt einen Entwurf. ' +
-                      names[second] +
-                      ' prüft ihn anschließend.'
-                    : 'Dein Auftrag geht direkt an ' + names[first] + '.'}
-                </p>
-                <div className="templates">
-                  {templates.map(({ label, Icon, text }) => (
-                    <button
-                      key={label}
-                      onClick={() => {
-                        edit(text + prompt)
-                        area.current?.focus()
-                      }}
-                    >
-                      <Icon />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <>
-                {messages.map((m) => (
-                  <div
-                    className={'msg' + (chosen.includes(m.sender) ? ' included' : '')}
-                    key={m.sender}
-                  >
-                    {following && (
-                      <input
-                        type="checkbox"
-                        aria-label={'Nachricht von ' + names[m.sender] + ' übernehmen'}
-                        checked={chosen.includes(m.sender)}
-                        onChange={(e) => {
-                          const checked = e.target.checked
-                          setChosen((old) =>
-                            checked ? [...old, m.sender] : old.filter((s) => s !== m.sender),
-                          )
-                        }}
-                      />
+          <div className="benchBody">
+            <div className="surface">
+              <div className="flow">
+                {card(first, review ? 'Entwurf' : 'Antwort')}
+                {review && (
+                  <>
+                    {run ? (
+                      <ArrowRight />
+                    ) : (
+                      <div className="wire">
+                        <button
+                          title="Rollen tauschen"
+                          aria-label="Rollen tauschen"
+                          onClick={() => setAuthor(second)}
+                        >
+                          <ArrowLeftRight />
+                        </button>
+                      </div>
                     )}
-                    <Avatar id={m.sender} />
-                    <div>
-                      <b>
-                        {m.sender !== 'user' && run.cast?.[m.sender]
-                          ? run.cast[m.sender]!.name + ' · ' + names[m.sender]
-                          : names[m.sender]}
-                      </b>{' '}
-                      <small>{time(m.created)}</small>
-                      <p>{m.body}</p>
-                    </div>
-                  </div>
-                ))}
-                {run.state === 'running' &&
-                  active &&
-                  preview &&
-                  !messages.some((m) => m.sender === active) && (
-                    <div className="msg partial">
-                      <Avatar id={active} />
+                    {card(second, 'Prüfung')}
+                  </>
+                )}
+              </div>
+              {run && (
+                <div className={'scroll' + (split && review ? ' paired' : '')}>
+                  {messages.map((m) => (
+                    <div
+                      className={'msg' + (chosen.includes(m.sender) ? ' included' : '')}
+                      key={m.sender}
+                    >
+                      {following && (
+                        <input
+                          type="checkbox"
+                          aria-label={'Nachricht von ' + names[m.sender] + ' übernehmen'}
+                          checked={chosen.includes(m.sender)}
+                          onChange={(e) => {
+                            const checked = e.target.checked
+                            setChosen((old) =>
+                              checked ? [...old, m.sender] : old.filter((s) => s !== m.sender),
+                            )
+                          }}
+                        />
+                      )}
+                      <Avatar id={m.sender} />
                       <div>
-                        <b>{names[active]}</b> <small>Live-Vorschau · unvollständig</small>
-                        <p>{preview}</p>
+                        <b>
+                          {m.sender !== 'user' && run.cast?.[m.sender]
+                            ? run.cast[m.sender]!.name + ' · ' + names[m.sender]
+                            : names[m.sender]}
+                        </b>{' '}
+                        <small>{time(m.created)}</small>
+                        <p>{m.body}</p>
                       </div>
                     </div>
+                  ))}
+                  {run.state === 'running' &&
+                    active &&
+                    preview &&
+                    !messages.some((m) => m.sender === active) && (
+                      <div className="msg partial">
+                        <Avatar id={active} />
+                        <div>
+                          <b>{names[active]}</b> <small>Live-Vorschau · unvollständig</small>
+                          <p>{preview}</p>
+                        </div>
+                      </div>
+                    )}
+                  {run.state === 'running' && active && (
+                    <p className="line">
+                      <LoaderCircle className="spin" />
+                      {names[active]} arbeitet …
+                    </p>
                   )}
-                {run.state === 'running' && active && (
-                  <p className="line">
-                    <LoaderCircle className="spin" />
-                    {names[active]} arbeitet …
-                  </p>
-                )}
-                {run.error && <p className="hint">{run.error}</p>}
-                <div ref={bottom} />
-              </>
-            )}
-          </div>
-          {error && <p className="hint">{error}</p>}
-          {run && !following ? (
-            <div className="actions">
-              <button className="new" onClick={() => open('')}>
-                <Plus />
-                Neuer Auftrag
-              </button>
-              {run.state === 'done' && (
-                <button
-                  className="primary"
-                  disabled={!!active}
-                  onClick={() => {
-                    setFollowing(true)
-                    document.querySelector('.scroll')?.scrollTo(0, 0)
-                  }}
-                >
-                  <MessageSquare />
-                  Gespräch fortsetzen
-                </button>
+                  {run.error && <p className="hint">{run.error}</p>}
+                  <div ref={bottom} />
+                </div>
+              )}
+              {error && <p className="hint">{error}</p>}
+              {run && !following ? (
+                <div className="actions">
+                  <button className="new" onClick={() => open('')}>
+                    <Plus />
+                    Neuer Auftrag
+                  </button>
+                  {run.state === 'done' && (
+                    <button
+                      className="primary"
+                      disabled={!!active}
+                      onClick={() => {
+                        setFollowing(true)
+                        document.querySelector('.scroll')?.scrollTo(0, 0)
+                      }}
+                    >
+                      <MessageSquare />
+                      Gespräch fortsetzen
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {following && (
+                    <div className="contextBar">
+                      <span className={total > contextLimit ? 'failed' : ''}>
+                        {!chosen.length
+                          ? 'Oben Nachrichten auswählen'
+                          : chosen.length +
+                            ' ausgewählt · ' +
+                            total.toLocaleString('de-DE') +
+                            ' / 48.000 Zeichen'}
+                      </span>
+                      <button onClick={resetContext}>Abbrechen</button>
+                    </div>
+                  )}
+                  <div className="composer">
+                    <div className="bar">
+                      <label htmlFor="brief">{following ? 'Folgefrage' : 'Arbeitsauftrag'}</label>
+                      <div className="spacer" />
+                      <small>{value.length.toLocaleString('de-DE')} / 12.000</small>
+                    </div>
+                    <textarea
+                      id="brief"
+                      maxLength={12000}
+                      value={value}
+                      ref={area}
+                      onChange={(e) =>
+                        following ? setQuestion(e.target.value) : edit(e.target.value)
+                      }
+                      placeholder={
+                        following ? 'Stelle deine Folgefrage …' : 'Beschreibe deinen Auftrag …'
+                      }
+                      onKeyDown={(e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') void submit()
+                      }}
+                    />
+                    {!following && (
+                      <div className="templates">
+                        {templates.map(({ label, Icon, text }) => (
+                          <button
+                            key={label}
+                            disabled={text.length + prompt.length > 12000}
+                            onClick={() => {
+                              edit(text + prompt)
+                              area.current?.focus()
+                            }}
+                          >
+                            <Icon />
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {!following && (
+                    <div className="tray">
+                      <MemoryPicker
+                        team={data.team}
+                        ids={participants.map((p) => agents[p])}
+                        value={knowledge}
+                        change={attach}
+                      />
+                      <button onClick={() => openSkills(true)}>
+                        <Blocks /> Skill einfügen
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
-          ) : (
-            <>
-              {following && (
-                <div className="contextBar">
-                  <span className={total > contextLimit ? 'failed' : ''}>
-                    {!chosen.length
-                      ? 'Oben Nachrichten auswählen'
-                      : chosen.length +
-                        ' ausgewählt · ' +
-                        total.toLocaleString('de-DE') +
-                        ' / 48.000 Zeichen'}
-                  </span>
-                  <button onClick={resetContext}>Abbrechen</button>
-                </div>
+            <div className="checksPanel">
+              {run && !following ? (
+                <>
+                  <h2>Ablauf</h2>
+                  {(['user', ...participants] as const).map((sender, i) => {
+                    const item = messages.find((m) => m.sender === sender)
+                    const live = run.state === 'running' && sender === active
+                    return (
+                      <div key={sender} className="step">
+                        <span className={item ? 'done' : live ? 'stopped' : ''}>
+                          {item ? (
+                            <CircleCheck />
+                          ) : live ? (
+                            <LoaderCircle className="spin" />
+                          ) : (
+                            <CircleStop />
+                          )}
+                          {['Auftrag', review ? 'Entwurf' : 'Antwort', 'Prüfung'][i]}
+                        </span>
+                        <small>
+                          {item
+                            ? time(item.created)
+                            : live
+                              ? 'Aktiv'
+                              : run.state === 'running'
+                                ? 'Wartet'
+                                : 'Offen'}
+                        </small>
+                      </div>
+                    )
+                  })}
+                  <div className="railEnd">
+                    <small>
+                      {local(first) ? 'Lokale Verarbeitung' : 'Online-Auftrag'} · Textausgabe
+                    </small>
+                    <button onClick={() => visit('board')}>
+                      <Kanban /> Aufgaben öffnen
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2>Startprüfung</h2>
+                  <div className="domain">Verbindungen</div>
+                  {participants.map((p) => (
+                    <div key={p} className="step">
+                      {names[p]}
+                      <small className={providers[p].ready ? 'ok' : 'stopped'}>
+                        {providers[p].ready ? 'Bereit' : providers[p].label}
+                      </small>
+                    </div>
+                  ))}
+                  <div className="domain">Übertragung</div>
+                  <p>{local(first) ? 'Lokaler Dienst' : 'Online · Kontingentverbrauch möglich'}</p>
+                  <p>
+                    {review
+                      ? 'Auftrag und Kontext gehen an beide Anbieter. ' +
+                        names[second] +
+                        ' erhält auch den Entwurf.'
+                      : 'Empfänger für Auftrag und Kontext · ' + names[first]}
+                  </p>
+                  {!!knowledge?.length && <p>{knowledge.length} Wissenseinträge ausgewählt</p>}
+                  {!!permissions.size && (
+                    <p className="stopped">
+                      Rückfrage vor dem Start · {[...permissions].join(', ')}
+                    </p>
+                  )}
+                  <div className="railEnd">
+                    <p role="status" className={reason ? 'hint' : 'ok'}>
+                      {reason || 'Start möglich'}
+                    </p>
+                    <button className="primary" disabled={!enabled} onClick={submit}>
+                      {following ? 'Folgefrage senden' : review ? 'Review starten' : 'Senden'}
+                      <ArrowUp />
+                    </button>
+                  </div>
+                </>
               )}
-              {blocked && (
-                <p className="hint">
-                  <CircleAlert />
-                  {blocked}
-                </p>
-              )}
-              {!blocked && !ready && !checking && (
-                <p className="hint">
-                  <CircleAlert />
-                  {!providers[first].ready
-                    ? local(first)
-                      ? names[first] + ' starten und lokales Modell bereitstellen.'
-                      : names[first] + ' in der CLI anmelden und Verbindung prüfen.'
-                    : names[second] +
-                      ' für Reviews anmelden oder im Direktmodus mit ' +
-                      names[first] +
-                      ' starten.'}
-                </p>
-              )}
-              {!following && (
-                <MemoryPicker
-                  team={data.team}
-                  ids={participants.map((p) => agents[p])}
-                  value={knowledge}
-                  change={attach}
-                />
-              )}
-              <div className="composer">
-                <textarea
-                  maxLength={12000}
-                  value={value}
-                  ref={area}
-                  onChange={(e) => (following ? setQuestion(e.target.value) : edit(e.target.value))}
-                  placeholder={
-                    following ? 'Stelle deine Folgefrage …' : 'Beschreibe deinen Auftrag …'
-                  }
-                  onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') void submit()
-                  }}
-                />
-                <div className="bar">
-                  <small>{value.length.toLocaleString('de-DE')} / 12.000</small>
-                  <div className="spacer" />
-                  <button className="primary" disabled={!enabled} onClick={submit}>
-                    {following ? 'Folgefrage senden' : review ? 'Review starten' : 'Senden'}
-                    <ArrowUp />
-                  </button>
-                </div>
-              </div>
-              <small className="notice">
-                {following
-                  ? 'Auswahl und Frage an '
-                  : local(first)
-                    ? 'Lokal über '
-                    : 'Online über '}
-                {review ? 'beide Anbieter inkl. Entwurfsweitergabe' : names[first]} ·
-                {local(first) ? 'Lokaler Dienst' : 'Kontingentverbrauch möglich'}
-              </small>
-            </>
-          )}
+            </div>
+          </div>
         </section>
+        {dock === 'links' && (
+          <div className="dockInfo">
+            {Object.entries(providers).map(([key, status]) => (
+              <div key={key}>
+                <strong>{names[key as Provider]}</strong>
+                <small className={status.ready ? 'ok' : 'stopped'}>
+                  {status.label} {status.version}
+                </small>
+              </div>
+            ))}
+          </div>
+        )}
+        {dock === 'events' && (
+          <div className="dockInfo">
+            {!runs.length && <small>Noch keine Einzelaufträge.</small>}
+            {runs.slice(0, 4).map((r) => (
+              <button key={r.id} onClick={() => open(r.id)}>
+                <small>
+                  {time(r.created)} · {states[r.state]}
+                </small>
+                <b>{r.title}</b>
+              </button>
+            ))}
+          </div>
+        )}
         {loaded && (
           <Suspense fallback={<p>Terminal wird geladen …</p>}>
             <ConsolePanel visible={terminal} />
           </Suspense>
         )}
         <footer>
+          <button
+            aria-pressed={terminal}
+            onClick={() => {
+              loadTerminal(true)
+              setDock(terminal ? null : 'terminal')
+            }}
+          >
+            <Terminal />
+            {terminal ? 'Einklappen' : 'Terminal'}
+          </button>
+          <button
+            aria-pressed={dock === 'links'}
+            onClick={() => setDock(dock === 'links' ? null : 'links')}
+          >
+            Verbindungen
+          </button>
+          <button
+            aria-pressed={dock === 'events'}
+            onClick={() => setDock(dock === 'events' ? null : 'events')}
+          >
+            Verlauf
+          </button>
           <i className={active ? 'live' : ''} />
-          {active ? names[active] + ' aktiv' : 'Kein aktiver Auftrag'}
+          {active ? names[active] + ' aktiv' : 'Leerlauf'}
           <div className="spacer" />
           {active && (
             <button className="stop" onClick={() => api.stop().catch(fail)}>

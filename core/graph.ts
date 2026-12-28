@@ -1,10 +1,11 @@
 import { labels } from '../shared/models'
 import type { DatabaseSync } from 'node:sqlite'
 import { point, user, workspace, system, type Fact, type Point, type Atlas } from '../shared/graph'
+import type { Index } from '../shared/memory'
 import type { History } from './history'
-import type { Message, Provider } from '../shared/api'
+import type { Cast, Message, Provider, Run } from '../shared/api'
 import { other } from '../shared/api'
-import type { Letter, Receipt } from '../shared/chat'
+import type { Letter } from '../shared/chat'
 
 // Current relationships are deliberately separate from dated evidence.
 export function collect(db: DatabaseSync, h: History): Atlas {
@@ -42,19 +43,21 @@ export function collect(db: DatabaseSync, h: History): Atlas {
     for (const a of r.members)
       link(agents.get(a.id) ?? point('Agent', a.id, a.name), chat, 'Mitglied')
   }
-  const deliveries = new Map<string, Receipt[]>()
-  for (const d of db.prepare('SELECT * FROM deliveries ORDER BY rowid').all() as Receipt[]) {
-    const group = deliveries.get(d.message) ?? []
-    group.push(d)
-    deliveries.set(d.message, group)
-  }
-  for (const l of db.prepare('SELECT * FROM letters ORDER BY rowid').all() as Pick<
-    Letter,
-    'id' | 'room' | 'name' | 'sender' | 'kind' | 'created' | 'body' | 'project'
-  >[]) {
+  // The primary key starts with message. Read just this letter's recipients in delivery order.
+  const deliveries = db.prepare(
+    'SELECT target,state FROM deliveries WHERE message=? ORDER BY rowid',
+  )
+  const letters = db
+    .prepare(
+      `SELECT id,room,name,sender,kind,created,body,project FROM letters
+       WHERE kind IN ('message','handoff','answer') ORDER BY rowid`,
+    )
+    .iterate() as Iterable<
+    Pick<Letter, 'id' | 'room' | 'name' | 'sender' | 'kind' | 'created' | 'body' | 'project'>
+  >
+  for (const l of letters) {
     const r = rooms.get(l.room)!
     const from = l.sender === 'user' ? user : point('Agent', l.sender, l.name)
-    const targets = deliveries.get(l.id) ?? []
     const send = (to: Point, status?: string) =>
       facts.push({
         id: l.id + ':' + to.id,
@@ -69,41 +72,46 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         status,
       })
     if (l.kind === 'answer') send(user)
-    for (const d of targets)
+    for (const d of deliveries.iterate(l.id))
       send(
-        point('Agent', d.target, r.members.find((a) => a.id === d.target)?.name ?? 'Profil'),
-        d.state,
+        point(
+          'Agent',
+          String(d.target),
+          r.members.find((a) => a.id === d.target)?.name ?? 'Profil',
+        ),
+        String(d.state),
       )
   }
-  const runs = new Map(h.runs().map((r) => [r.id, r]))
-  const reviews = new Map(
-    db
-      .prepare('SELECT * FROM review_starts')
-      .all()
-      .map((row) => [String(row.run), Number(row.at)]),
-  )
-  const messages = db.prepare('SELECT * FROM messages ORDER BY rowid').all() as (Message & {
-    run_id: string
-  })[]
-  const reviewed = new Set(
-    messages
-      .filter((m) => m.sender !== 'user' && m.sender !== runs.get(m.run_id)?.author)
-      .map((m) => m.run_id),
-  )
+  type RunMessage = Message &
+    Pick<Run, 'id' | 'title' | 'mode' | 'author' | 'state'> & {
+      profiles: string | null
+      reviewAt: number | null
+      reviewed: number
+    }
+  const messages = db
+    .prepare(
+      `SELECT m.sender,m.created,m.body,r.id,r.title,r.mode,r.author,r.state,
+         a.profiles,s.at reviewAt,
+         EXISTS(SELECT 1 FROM messages x WHERE x.run_id=r.id AND x.sender NOT IN ('user',r.author)) reviewed
+       FROM messages m JOIN runs r ON r.id=m.run_id
+       LEFT JOIN run_agents a ON a.run=r.id LEFT JOIN review_starts s ON s.run=r.id
+       ORDER BY m.rowid`,
+    )
+    .iterate() as Iterable<RunMessage>
   for (const m of messages) {
-    const r = runs.get(m.run_id)!
+    const cast: Cast | undefined = m.profiles ? JSON.parse(m.profiles) : undefined
     const profile = (p: Provider) => {
-      const a = r.cast?.[p]
+      const a = cast?.[p]
       return a ? point('Agent', a.id, a.name) : point('Agent', 'default-' + p, labels[p])
     }
     const from = m.sender === 'user' ? user : profile(m.sender)
-    const to = m.sender === 'user' ? profile(r.author) : user
+    const to = m.sender === 'user' ? profile(m.author) : user
     const base = {
       at: m.created,
-      channel: r.title,
+      channel: m.title,
       text: m.body,
       project: 'local',
-      message: 'run:' + r.id + ':' + m.sender,
+      message: 'run:' + m.id + ':' + m.sender,
     }
     facts.push({
       ...base,
@@ -111,46 +119,47 @@ export function collect(db: DatabaseSync, h: History): Atlas {
       from,
       to,
       status:
-        m.sender === 'user' && r.state === 'failed' && !reviews.has(r.id)
+        m.sender === 'user' && m.state === 'failed' && m.reviewAt === null
           ? 'failed'
-          : m.sender === 'user' && r.state === 'running' && !reviews.has(r.id)
+          : m.sender === 'user' && m.state === 'running' && m.reviewAt === null
             ? 'running'
             : undefined,
-      relation: m.sender === 'user' ? 'Auftrag' : m.sender === r.author ? 'Entwurf' : 'Review',
+      relation: m.sender === 'user' ? 'Auftrag' : m.sender === m.author ? 'Entwurf' : 'Review',
     })
-    if (m.sender === r.author && r.mode === 'review' && (reviews.has(r.id) || reviewed.has(r.id)))
+    if (m.sender === m.author && m.mode === 'review' && (m.reviewAt !== null || m.reviewed))
       facts.push({
         ...base,
         id: base.message + ':review',
-        at: reviews.get(r.id) ?? m.created,
+        at: m.reviewAt ?? m.created,
         from,
-        to: profile(other(r.author)),
-        status: r.state === 'running' ? 'running' : r.state === 'failed' ? 'failed' : undefined,
+        to: profile(other(m.author)),
+        status: m.state === 'running' ? 'running' : m.state === 'failed' ? 'failed' : undefined,
         relation: 'Zur Prüfung',
       })
   }
-  const shared = h.memory.list().filter((n) => n.visible)
-  const notes = new Map(shared.map((n) => [n.id, add(point('Wissen', n.id, n.title))]))
-  for (const n of shared) {
+  const notes = new Map<string, Point>()
+  const visible = `FROM notes WHERE archived=0 AND json_extract(meta,'$.visible')=1
+    ORDER BY updated DESC,rowid DESC`
+  for (const { id } of db.prepare('SELECT id ' + visible).iterate())
+    notes.set(String(id), add(point('Wissen', String(id), '')))
+  for (const row of db.prepare('SELECT meta ' + visible).iterate()) {
+    const n: Index = JSON.parse(String(row.meta))
     const doc = notes.get(n.id)!
+    doc.name = n.title
     for (const id of n.links) if (notes.has(id)) link(doc, notes.get(id)!, 'Verweist auf')
     for (const tag of n.tags)
       link(doc, point('Tag', tag.toLowerCase(), '#' + tag.toLowerCase()), 'Markiert')
     if (n.scope === 'Projekt') link(doc, workspace, 'Gehört zu')
   }
-  const tasks = h.tasks.list()
-  const cards = new Map(
-    tasks.map((t) => [
-      t.id,
-      add({
-        ...point('Aufgabe', t.id, t.title),
-        state: t.state,
-        info: t.progress + ' % · ' + t.priority,
-      }),
-    ]),
-  )
-  for (const t of tasks) {
+  // Resolve forward dependencies without keeping results, plans and events for all cards.
+  const cards = new Map<string, Point>()
+  for (const { id } of db.prepare('SELECT id FROM tasks ORDER BY rowid DESC').iterate())
+    cards.set(String(id), add(point('Aufgabe', String(id), '')))
+  for (const t of h.tasks.entries()) {
     const card = cards.get(t.id)!
+    card.name = t.title
+    card.state = t.state
+    card.info = t.progress + ' % · ' + t.priority
     link(card, workspace, 'Gehört zu')
     const tags = (text: string) => [
       ...new Set(

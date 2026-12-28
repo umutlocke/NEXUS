@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## Workbench und Ergebnisbibliothek
+
+Die Kartenübersicht lädt über `task-cards` nur die benötigten Felder. Beim Öffnen und bei Versionswechseln lädt `read-task` die vollständige Aufgabe. Erst nach Übernahme der Formulardaten wird der Dialog sichtbar.
+
+`core/result-worker.ts` durchsucht die SQLite-Daten des lokalen Profils in Blöcken zu 64 Einträgen. Eine neue Suche beendet den bisherigen Worker. Der Cursor verwendet Zeitpunkt, Typ und ID. Die Oberfläche erhält höchstens 25 Vorschauen je Seite. Die Zuordnung in `result_projects` speichert Referenzen ohne Textkopien. Beim Vergessen eines Projekts entfernt SQLite seine Zuordnungen. Die Suche liest die Originaldaten erneut, weshalb die Laufzeit mit dem Bestand wachsen kann.
+
 ## Beta J05 · Branches
 
 core/git.ts ergänzt branches, createBranch, switchBranch und parseBranches. branches kombiniert den Status mit for-each-ref über refs/heads und liefert GitBranches (current, detached, commit, branches mit Name, Commit, current, Upstream). createBranch legt mit git branch --no-track -- <name> HEAD an, ohne zu wechseln. switchBranch prüft sauberen Status und wechselt mit git switch --no-guess; Status und Branchliste werden nach jeder Aktion frisch gelesen. shared/project.ts beschreibt GitBranch, GitBranches, GitBranchResult, gitBranchRequest und validBranchName. core/preload.ts und core/main.ts verbinden git-branches, git-create-branch und git-switch-branch; ui/workspace.tsx zeigt im Reiter Git die Branchliste, das Anlageformular und die Wechselaktion und prüft offene Editorentwürfe vor dem Wechsel.

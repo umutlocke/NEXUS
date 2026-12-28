@@ -74,7 +74,7 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
       fontFamily: 'Consolas, Menlo, monospace',
       fontSize: 14,
       scrollback: 5000,
-      theme: { background: '#0d0e12', foreground: '#e5e7eb', cursor: '#b49aff' },
+      theme: { background: '#111110', foreground: '#f2f1e9', cursor: '#91bfe8' },
     })
     const fit = new FitAddon()
     term.loadAddon(fit)

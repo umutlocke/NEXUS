@@ -78,6 +78,10 @@ export type Task = Form & {
     meter?: Meter
   })[]
 }
+export type TaskCard = Pick<
+  Task,
+  'id' | 'version' | 'title' | 'description' | 'state' | 'priority' | 'owner' | 'due' | 'progress'
+>
 export function scope(t: Form) {
   return JSON.stringify([
     t.title,

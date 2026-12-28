@@ -23,7 +23,7 @@ async function withApp(id, action) {
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     page.setDefaultTimeout(18000)
-    await page.getByText('Woran möchtest du arbeiten?').waitFor()
+    await page.locator('.composer textarea').waitFor()
     if (executablePath) assert.ok(await app.evaluate(({ app }) => app.isPackaged))
     const click = (name) => page.getByRole('button', { name, exact: true }).click()
     const agents = () => page.evaluate(async () => (await window.nexus.snapshot()).team.agents)

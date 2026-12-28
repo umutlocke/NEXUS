@@ -235,11 +235,15 @@ export interface Bridge extends ProjectApi {
   notes(input: { query?: string; archived?: boolean }): Promise<Index[]>
   readNote(input: { id: string; version?: number }): Promise<Note>
   editNote(input: Edit): Promise<Note | null>
+  searchResults(input: import('./results').Search): Promise<import('./results').Matches>
+  assignProject(input: import('./results').Assignment): Promise<void>
   dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>
   runTask(action: Action): Promise<void>
+  taskCards(): Promise<import('./tasks').TaskCard[]>
+  readTask(id: string): Promise<Task>
   tasks(): Promise<Task[]>
   saveTask(input: Save): Promise<Task>
   createRoom(input: { title: string; members: string[] }): Promise<string>

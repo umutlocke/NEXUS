@@ -170,7 +170,7 @@ export function Dashboard({ data, visit, manage }: Props) {
         <button onClick={() => refresh(retry + 1)}>Erneut versuchen</button>
       </div>
     )
-  if (!summary) return <p>Dashboard wird geladen …</p>
+  if (!summary) return <p>Leitstand wird geladen …</p>
   const { cards, usage, activity } = summary
   const filterCards = (target: Group) =>
     target === 'Alle' ? cards : cards.filter((c) => group(c) === target)
@@ -178,9 +178,13 @@ export function Dashboard({ data, visit, manage }: Props) {
   const active = data.team.agents.filter((a) => a.state === 'active')
   const providers = data.providers
   return (
-    <div className="dash" aria-label="Dashboard" role="region">
+    <div className="dash" aria-label="Leitstand" role="region">
       <div className="dashTop">
-        <h2>Dashboard</h2>
+        <h2>Leitstand</h2>
+        <small className="dashHealth">
+          {Object.values(providers).filter((p) => p.ready).length} / {Object.keys(providers).length}{' '}
+          Anbieter bereit
+        </small>
         <span>{data.active ? 'Aktiv · ' + labels[data.active] : 'Kein laufender Auftrag'}</span>
       </div>
       <div className="dashStats" aria-label="Aufgaben filtern" role="group">

@@ -74,7 +74,7 @@
   font-size: 13px;
 }
 .chats input {
-  accent-color: #8b5cf6;
+  accent-color: var(--steel);
 }
 .createChat {
   width: min(490px, 100%);

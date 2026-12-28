@@ -24,6 +24,7 @@ export class NetworkMap {
   private drag = ''
   private saved = new Map<string, { x: number; y: number }>()
   private selected = new Set<string>()
+  private themeChanges: MutationObserver
   private dots: HTMLCanvasElement
   private frame = 0
   private pulses: { from: string; to: string; start: number }[] = []
@@ -33,6 +34,9 @@ export class NetworkMap {
     private host: HTMLElement,
     h: Hooks,
   ) {
+    const theme = getComputedStyle(host)
+    let ink = theme.getPropertyValue('--ink').trim()
+    let paper = theme.getPropertyValue('--bg').trim()
     const r = (this.sigma = new Sigma(this.graph, host, {
       allowInvalidContainer: true,
       enableEdgeEvents: true,
@@ -45,8 +49,8 @@ export class NetworkMap {
         ctx.font = '500 13px Segoe UI, sans-serif'
         ctx.lineWidth = 4
         ctx.lineJoin = 'round'
-        ctx.strokeStyle = '#10172a'
-        ctx.fillStyle = '#e3ecff'
+        ctx.strokeStyle = paper
+        ctx.fillStyle = ink
         const x = d.x + d.size + 4,
           y = d.y + 4
         ctx.strokeText(d.label, x, y)
@@ -60,8 +64,15 @@ export class NetworkMap {
       maxCameraRatio: 8,
       hideLabelsOnMove: true,
       nodeReducer: (id, d) =>
-        this.selected.has(id) ? { ...d, highlighted: true, forceLabel: true, color: '#ffffff' } : d,
+        this.selected.has(id) ? { ...d, highlighted: true, forceLabel: true, color: ink } : d,
     }))
+    this.themeChanges = new MutationObserver(() => {
+      ink = theme.getPropertyValue('--ink').trim()
+      paper = theme.getPropertyValue('--bg').trim()
+      r.refresh()
+    })
+    const shell = host.closest('.shell')
+    if (shell) this.themeChanges.observe(shell, { attributes: true, attributeFilter: ['class'] })
     this.dots = document.createElement('canvas')
     this.dots.className = 'pulses'
     host.append(this.dots)
@@ -106,6 +117,7 @@ export class NetworkMap {
     window.removeEventListener('mouseup', this.release)
     window.removeEventListener('blur', this.release)
     cancelAnimationFrame(this.frame)
+    this.themeChanges.disconnect()
     this.dots.remove()
     this.sigma.kill()
   }
@@ -224,7 +236,7 @@ export class NetworkMap {
     canvas.width = w * 2
     canvas.height = h * 2
     const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#0c1120'
+    ctx.fillStyle = getComputedStyle(this.host).getPropertyValue('--bg').trim()
     ctx.fillRect(0, 0, w * 2, h * 2)
     for (const layer of this.host.querySelectorAll('canvas'))
       if (layer.width && layer.height) ctx.drawImage(layer, 0, 0, w * 2, h * 2)

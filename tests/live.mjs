@@ -13,7 +13,7 @@ const app = await launch()
 let original
 try {
   const page = await app.firstWindow()
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   await page.getByText('Wird geprüft …').first().waitFor({ state: 'hidden', timeout: 30000 })
   console.log(await page.locator('.flow').innerText())
   const start = page.getByText('Review starten')

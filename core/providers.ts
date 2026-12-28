@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { existsSync } from 'node:fs'
 import type { Provider, Status } from '../shared/api'
 import { modelId } from '../shared/api'
-import { Preview } from './preview'
+import { CliOutput } from './preview'
 
 const win = process.platform === 'win32'
 function locate(p: Provider) {
@@ -51,6 +51,7 @@ export function command(
   signal?: AbortSignal,
   ms = 10000,
   onChunk?: (chunk: string) => void,
+  capture = true,
 ) {
   return new Promise<{ out: string; err: string; code: number | null }>((resolve, reject) => {
     signal?.throwIfAborted()
@@ -60,7 +61,8 @@ export function command(
         delete env[key]
     }
     const child = spawn(file, args, { cwd, env, windowsHide: true, shell: false, detached: !win })
-    let out = '',
+    let received = 0,
+      out = '',
       err = '',
       failure = ''
     function cancel(reason: string) {
@@ -72,12 +74,14 @@ export function command(
     const timeout = setTimeout(() => cancel('Zeitlimit des CLI-Aufrufs erreicht.'), ms)
     signal?.addEventListener('abort', abort, { once: true })
     child.stdout.setEncoding('utf8').on('data', (data) => {
-      if (!failure) out += data
-      if (out.length > 2000000) cancel('Ausgabelimit erreicht.')
-      if (!failure) onChunk?.(data)
+      if (failure) return
+      received += data.length
+      if (received > 2000000) return cancel('Ausgabelimit erreicht.')
+      if (capture) out += data
+      onChunk?.(data)
     })
     child.stderr.setEncoding('utf8').on('data', (data) => {
-      if (err.length < 16000) err += data
+      if (err.length < 16000) err += data.slice(0, 16000 - err.length)
     })
     child.on('error', () => {
       failure = 'CLI konnte nicht gestartet werden.'
@@ -96,34 +100,9 @@ export function command(
 }
 
 export function parse(p: Provider, out: string): string {
-  try {
-    if (p === 'claude') {
-      const json = out
-        .trim()
-        .split(/\r?\n/)
-        .map((line) => JSON.parse(line))
-        .findLast((row) => row?.type === 'result')
-      if (
-        json.type === 'result' &&
-        json.subtype === 'success' &&
-        !json.is_error &&
-        typeof json.result === 'string'
-      )
-        return json.result
-    } else {
-      let answer: string | undefined
-      for (const line of out.trim().split(/\r?\n/)) {
-        const event = JSON.parse(line)
-        if (event.type === 'turn.failed') break
-        if (event.type === 'item.completed' && event.item?.type === 'agent_message')
-          answer = event.item.text
-        if (event.type === 'turn.completed' && typeof answer === 'string') return answer
-      }
-    }
-  } catch {
-    /* Kein Rohprotokoll in die Historie übernehmen. */
-  }
-  throw Error('Keine vollständige Textantwort. CLI-Version und Anmeldung prüfen.')
+  const stream = new CliOutput(p)
+  stream.push(out)
+  return stream.finish()
 }
 
 export function modelArgs(model = '') {
@@ -131,7 +110,6 @@ export function modelArgs(model = '') {
   return value ? ['--model', value] : []
 }
 
-import { usage } from './meter'
 export class Providers {
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
@@ -204,7 +182,7 @@ export class Providers {
     level?: import('../shared/models').Level,
   ) {
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
-    const preview = new Preview(p, publish)
+    const stream = new CliOutput(p, publish)
     const file = locate(p)
     const status = await this.probe(p, signal)
     if (
@@ -245,12 +223,18 @@ export class Providers {
             '--no-session-persistence',
           ]
     if (typeof level === 'string') args.splice(1, 0, '--effort', level)
-    const { code, out } = await command(file, args, this.cwd, prompt, signal, 180000, (chunk) =>
-      preview.push(chunk),
+    const { code } = await command(
+      file,
+      args,
+      this.cwd,
+      prompt,
+      signal,
+      180000,
+      (chunk) => stream.push(chunk),
+      false,
     )
     if (code !== 0)
       throw Error(p + ' beendet (Exit ' + code + '). Netzwerk, CLI-Version und Kontingent prüfen.')
-    report?.(usage(p, out))
-    return parse(p, out)
+    return stream.finish(report)
   }
 }

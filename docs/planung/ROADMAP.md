@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Ergänzung zur internen Beta 7
+
+[Workbench Phase 1](../entwicklung/WORKBENCH.md) ergänzt Leitstand, Listenansicht, lokale Ergebnisbibliothek und [Speicheroptimierungen](../entwicklung/RAM.md). Die Versionsnummer bleibt bei 0.9.0-beta.7. Die Git-Abnahme auf dem Mac und J06 bleiben eigenständige Schritte.
+
 ## Beta 8 · Git und Zusammenarbeit
 
 J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. J05 zeigt lokale Branches, legt sie an und wechselt nur bei sauberem Stand ohne versteckte Ablage. 207 Tests in 29 Dateien sichern den Stand. Als Nächstes folgt J06.

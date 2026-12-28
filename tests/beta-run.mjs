@@ -32,7 +32,7 @@ try {
   const page = await app.firstWindow()
   page.setDefaultTimeout(25000)
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   await page.getByText('Wird geprüft …').first().waitFor({ state: 'hidden', timeout: 35000 })
   const providers = await page.evaluate(async () => (await window.nexus.snapshot()).providers)
   for (const p of ['codex', 'claude']) {
@@ -111,7 +111,7 @@ try {
 const restart = await launch()
 try {
   const page = await restart.firstWindow()
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   const after = await read(page)
   assert.ok(JSON.stringify(after) === JSON.stringify(before), 'Historie nach Neustart verändert')
   console.log(live ? 'Live-Neustart OK' : 'Offline-Neustart OK')

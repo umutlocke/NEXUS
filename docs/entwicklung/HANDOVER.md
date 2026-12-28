@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Workbench Phase 1 · Integration unter Windows
+
+Ausgangspunkt war 21de97c mit den Windows-Prüfergebnissen über origin/main 53cc242. Die ZIP-Datei enthält einen älteren Projektstand. Der vollständige Patch scheiterte an den verschobenen Dokumenten. Deshalb wurden die Code- und Teständerungen gezielt übernommen und die Dokumentation in die aktuelle Struktur integriert. Das Skript `test:ram` fehlte im Patch und stammt aus der vollständigen Kopie. Die Git-Korrekturen R1 bis R7 bleiben erhalten.
+
+Beim schnellen Öffnen von Karten und Wissen waren Felder vor der Übernahme der Formulardaten bedienbar. Der erste Korrekturversuch beim Schließen reichte nicht aus. Jetzt werden die Dialoge erst nach dem Rendern der Daten geöffnet und beim Schließen direkt zurückgesetzt. Board, Wissen und alle vier Ergebnisziele bestanden anschließend. Die gepackte Windows-Testkopie bestand ebenfalls den neuen Test.
+
+Zum Nachstellen siehe [Workbench](WORKBENCH.md) und [Prüfergebnisse](UMSETZUNG.md). Nächster Schritt ist die Kontrolle der Plattformpakete und des Layouts bei kleinen Fenstern. J06 und die eigenständige R7-Abnahme am Mac bleiben getrennt. Keine neuen Modellaufrufe oder Änderungen an bestehenden Installern.
+
 ## R2 und R7 · Prüfung unter Windows
 
 Ausgangspunkt 99153cc. Der Nutzer führte unter Windows einmal alle Tests und fünfmal tests/git.test.ts aus. R7 bestand in allen sechs Läufen. Rot war jedes Mal nur „R2: bricht bei geändertem Dateimodus nach der Bestätigung ab“. Ursache ist der Test: chmod ändert unter Windows kein Ausführungsrecht, dadurch blieb der Index unverändert und der Commit war zulässig. Mit core.fileMode=false ließ sich das unter Linux nachstellen. Der Test setzt den Modus jetzt mit git update-index --chmod=+x. core/ ist unverändert. Der erneute Lauf auf 53cc242 bestand unter Windows mit allen 225 Tests. Offen bleibt R7 unter macOS. Nächster Schritt ist J06.

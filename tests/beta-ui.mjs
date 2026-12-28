@@ -20,7 +20,7 @@ try {
   page.setDefaultTimeout(15000)
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const panel = page.getByRole('dialog')
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   await page.evaluate(() =>
     window.nexus.editNote({ type: 'save', form: { title: 'Privater Test', body: 'VERTRAULICH' } }),
   )

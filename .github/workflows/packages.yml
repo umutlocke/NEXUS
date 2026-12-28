@@ -44,6 +44,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:load
+      - run: node --test tests/ram-checks.mjs
       - run: npm run test:beta
       - run: npm run package:${{ matrix.platform }}
         env:
@@ -66,6 +67,8 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           node tests/project-ui.mjs (Join-Path $dest 'NEXUS.exe')
           if ($LASTEXITCODE) { exit 1 }
+          node tests/results-ui.mjs (Join-Path $dest 'NEXUS.exe')
+          if ($LASTEXITCODE) { exit 1 }
           Get-FileHash -Algorithm SHA256 $setup.FullName | Format-List
       - name: macOS disk image and restart
         if: runner.os == 'macOS'
@@ -82,6 +85,7 @@ jobs:
           node tests/dashboard-ui.mjs "$RUNNER_TEMP/NEXUS.app/Contents/MacOS/NEXUS"
           node tests/beta5-ui.mjs "$RUNNER_TEMP/NEXUS.app/Contents/MacOS/NEXUS"
           node tests/project-ui.mjs "$RUNNER_TEMP/NEXUS.app/Contents/MacOS/NEXUS"
+          node tests/results-ui.mjs "$RUNNER_TEMP/NEXUS.app/Contents/MacOS/NEXUS"
           shasum -a 256 release/*.dmg
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

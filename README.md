@@ -40,13 +40,19 @@ Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automa
 
 [Grenzen und Abnahme](docs/beta/BETA5.md) · Der lokale Oberflächentest `node tests/manual-ui.mjs` läuft nach dem Build mit einer simulierten Zwischenablage.
 
-## Dashboard
+## Workbench
 
-Über die Seitenleiste **Dashboard** öffnen. Die fünf Zahlen filtern die Karten. **Entscheidungen** zeigt alle Karten, die auf dich warten, einschließlich Rückfragen und Pausen. Ein Klick öffnet die aktuelle Karte im Board. Der Systemstatus zeigt die letzte CLI-Prüfung. Bei Bedarf oben **Verbindungen prüfen** wählen.
+Unter **Ergebnisse** Aufträge, Aufgaben, Chats und Wissen lokal durchsuchen. Über **Ursprung öffnen** direkt zum Treffer wechseln. Eine Projektzuordnung dient als Filter. Aufgaben lassen sich als Board oder kompakte Liste anzeigen. Details stehen in der [Bedienungsanleitung](docs/entwicklung/WORKBENCH.md).
+
+`npm run test:results` prüft die vier Sprungziele mit Testdaten. `npm run test:ram` führt zwölf Prüfungen und eine lokale Messreihe aus.
+
+## Leitstand
+
+Über die Seitenleiste **Leitstand** öffnen. Die fünf Zahlen filtern die Karten. **Entscheidungen** zeigt alle Karten, die auf dich warten, einschließlich Rückfragen und Pausen. Ein Klick öffnet die aktuelle Karte im Board. Der Systemstatus zeigt die letzte CLI-Prüfung. Bei Bedarf oben **Verbindungen prüfen** wählen.
 
 **Verbrauch** summiert je Karte den letzten gespeicherten Aufgabenlauf. Direkte Aufträge, Reviews außerhalb des Boards und Chats fehlen in dieser Summe. Teilweise bekannte Beträge und fehlende Messungen sind gekennzeichnet. Die Anzeige dient der Orientierung und ersetzt keine Abrechnung.
 
-**Chats** listet bis zu vier zuletzt aktive Räume der letzten 24 Stunden. Ein Klick öffnet den gewählten Raum. Fehlgeschlagene oder unterbrochene Zustellungen zählen je Empfänger. Der **Chatgraph** verbindet die drei häufigsten Paare anhand bestätigter Zustellungen und Antworten. Er aktualisiert sich bei Änderungen und minütlich, solange das Dashboard sichtbar ist.
+**Chats** listet bis zu vier zuletzt aktive Räume der letzten 24 Stunden. Ein Klick öffnet den gewählten Raum. Fehlgeschlagene oder unterbrochene Zustellungen zählen je Empfänger. Der **Chatgraph** verbindet die drei häufigsten Paare anhand bestätigter Zustellungen und Antworten. Er aktualisiert sich bei Änderungen und minütlich, solange der Leitstand sichtbar ist.
 
 ## Positionen und Rechte festlegen
 

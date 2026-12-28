@@ -74,10 +74,10 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
-  const dash = page.getByRole('region', { name: 'Dashboard' })
+  const dash = page.getByRole('region', { name: 'Leitstand' })
   const draft = page.locator('.composer textarea')
   await draft.fill('Angefangener Entwurf')
-  await click('Dashboard')
+  await click('Leitstand')
   await dash.getByText('Dokumentation prüfen').waitFor()
   const totals = () => dash.locator('.dashStats strong').allTextContents()
   assert.deepEqual(await totals(), ['5', '1', '1', '1', '1'])
@@ -96,7 +96,7 @@ try {
   await dash.getByText('Projektplanung').click()
   await page.locator('.roomTitle h3').filter({ hasText: 'Projektplanung' }).waitFor()
   await page.getByText('Interner Beispieltext', { exact: true }).waitFor()
-  await click('Dashboard')
+  await click('Leitstand')
   await dash.getByRole('button', { name: /Entscheidungen/ }).click()
   assert.equal(
     await dash.getByRole('group', { name: 'Aufgabenliste' }).locator('.dashTask').count(),
@@ -108,7 +108,7 @@ try {
   await title.waitFor()
   assert.equal(await title.inputValue(), 'Dokumentation prüfen')
   await page.getByTitle('Aufgabe schließen').click()
-  await click('Dashboard')
+  await click('Leitstand')
   await page.evaluate(() =>
     window.nexus.saveTask({ form: { title: 'Live aktualisiert', state: 'Blockiert' } }),
   )

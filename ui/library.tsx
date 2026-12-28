@@ -6,7 +6,15 @@ import './library.css'
 import { maxBytes } from '../shared/memory'
 import { Download, Upload } from 'lucide-react'
 const api = window.nexus
-export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
+export function Library({
+  data,
+  hidden,
+  initial,
+}: {
+  initial?: string
+  data: Snapshot
+  hidden: boolean
+}) {
   const upload = useRef<HTMLInputElement>(null)
   const [catalog, all] = useState<Index[]>([])
   const [status, report] = useState('')
@@ -21,6 +29,19 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
   const [busy, lock] = useState(false)
   const [past, revision] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
+  const [editing, setEditing] = useState(false)
+  useEffect(() => {
+    if (editing && !dialog.current?.open) dialog.current?.showModal()
+  }, [editing])
+  function closeEditor() {
+    dialog.current?.close()
+    setEditing(false)
+    all([])
+    select(undefined)
+    set(blank())
+    revision(0)
+    warn('')
+  }
   const team = data.team
   const owners =
     form.scope === 'Agent'
@@ -48,6 +69,9 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
       clearTimeout(delay)
     }
   }, [query, archived, refresh])
+  useEffect(() => {
+    if (initial) void open(initial)
+  }, [initial])
   async function open(id?: string) {
     warn('')
     lock(true)
@@ -57,7 +81,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
       select(n)
       set(n ? fields(n) : blank())
       revision(0)
-      if (!dialog.current?.open) dialog.current?.showModal()
+      setEditing(true)
     } catch (e) {
       fail(e)
     } finally {
@@ -81,7 +105,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
               ? { ...form, archived: !form.archived, grants: [], visible: false }
               : form,
         })
-      dialog.current?.close()
+      closeEditor()
       reload((x) => x + 1)
     } catch (e) {
       fail(e)
@@ -191,7 +215,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
         </button>
         <small>{status || 'JSON · bis zu 500 Einträge und 5 MiB'}</small>
       </div>
-      {!dialog.current?.open && alert}
+      {!editing && alert}
       <div className="shelf">
         {shown.map((n) => (
           <button key={n.id} className="book" onClick={() => void open(n.id)}>
@@ -214,7 +238,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
             : 'Lege einen Eintrag an. Du bestimmst, welche Profile ihn verwenden dürfen.'}
         </p>
       )}
-      <dialog ref={dialog} onClose={() => warn('')}>
+      <dialog ref={dialog} onCancel={closeEditor}>
         <div className="bar">
           <h3>{current ? 'Eintrag bearbeiten' : 'Wissen festhalten'}</h3>
           <div className="spacer" />
@@ -227,6 +251,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
                 lock(true)
                 try {
                   const old = await api.readNote({ id: current.id, version })
+                  if (!dialog.current?.open) return
                   revision(version)
                   set({
                     ...fields(old),
@@ -247,7 +272,7 @@ export function Library({ data, hidden }: { data: Snapshot; hidden: boolean }) {
               ))}
             </select>
           )}
-          <button title="Eintrag schließen" onClick={() => dialog.current?.close()}>
+          <button title="Eintrag schließen" onClick={closeEditor}>
             <X />
           </button>
         </div>

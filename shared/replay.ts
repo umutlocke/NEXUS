@@ -17,6 +17,7 @@ function csv(s: string) {
   return '"' + safe.replaceAll('"', '""') + '"'
 }
 export function serialize(items: Fact[], format: Format) {
+  if (format === 'json') return JSON.stringify(items, null, 2)
   const rows = items.map((f) => [
     new Date(f.at).toISOString(),
     f.channel ?? '',
@@ -25,7 +26,6 @@ export function serialize(items: Fact[], format: Format) {
     f.relation,
     f.text,
   ])
-  if (format === 'json') return JSON.stringify(items, null, 2)
   if (format === 'csv')
     return (
       '\uFEFF' +

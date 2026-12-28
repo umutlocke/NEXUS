@@ -16,11 +16,13 @@ const labels = {
 
 export function Chats({
   initial,
+  target,
   data,
   hidden,
   manage,
 }: {
   initial?: string
+  target?: string
   data: Snapshot
   hidden: boolean
   manage: () => void
@@ -71,6 +73,10 @@ export function Chats({
     }
   }, [id, data])
   useEffect(() => {
+    if (target && id === initial && items.some((m) => m.id === target)) {
+      document.getElementById('letter-' + target)?.scrollIntoView({ block: 'center' })
+      return
+    }
     end.current?.scrollIntoView({ block: 'nearest' })
   }, [items.length, id, hidden])
   function open(next: string) {
@@ -250,7 +256,11 @@ export function Chats({
                 </p>
               )}
               {visible.map((m) => (
-                <div key={m.id} className="letter">
+                <div
+                  key={m.id}
+                  id={'letter-' + m.id}
+                  className={m.id === target ? 'letter resultTarget' : 'letter'}
+                >
                   <div className="bar">
                     <b>{m.name}</b>
                     <small>

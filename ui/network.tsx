@@ -49,13 +49,18 @@ export function Network({
   const [now, tick] = useState(Date.now)
   const [details, more] = useState(60)
   useEffect(() => {
-    if (tape || q.mode !== 'Live') return
+    if (hidden || tape || q.mode !== 'Live') return
     tick(Date.now())
     const timer = setInterval(() => tick(Date.now()), 10000)
     return () => clearInterval(timer)
-  }, [q.mode, tape])
-  const index = useMemo(() => view(data, initial).scene, [data])
+  }, [q.mode, tape, hidden])
   const filtered = useMemo(() => view(data, q, now), [data, q, now])
+  const globalSearch = !tape && (q.mode === 'Lokal' || q.focus.length > 0)
+  const needsIndex = q !== initial && (filters || (globalSearch && !!query))
+  const index = useMemo(
+    () => (needsIndex ? view(data, initial).scene.points : undefined),
+    [data, needsIndex],
+  )
   const full = useMemo(
     () => (tape ? replay(tape, count, q.messages) : filtered.scene),
     [tape, count, filtered, q.messages],
@@ -87,7 +92,11 @@ export function Network({
     map.current?.zoom(0)
   }
   function mode(name: Mode) {
-    setQ({ ...initial, mode: name, focus: name === 'Lokal' ? selection : [] })
+    setQ(
+      name === 'Global'
+        ? initial
+        : { ...initial, mode: name, focus: name === 'Lokal' ? selection : [] },
+    )
     choose('')
     map.current?.zoom(0)
   }
@@ -97,7 +106,7 @@ export function Network({
   const limited = scene.points.length < full.points.length || scene.edges.length < full.edges.length
   const kinds = [...new Set(scene.points.map((p) => p.kind))]
   const choices = (k: string) =>
-    index.points
+    (index ?? filtered.scene.points)
       .filter((p) => p.kind === k)
       .map((p) => (
         <option key={p.id} value={k === 'Projekt' ? p.id.slice(8) : p.id}>
@@ -114,9 +123,14 @@ export function Network({
           .flatMap((e) => e.items)
           .sort((a, b) => a.at - b.at)
       : [])
-  const results = (!tape && (q.mode === 'Lokal' || q.focus.length) ? index : full).points.filter(
-    (p) => p.name.toLowerCase().includes(query.toLowerCase()),
-  )
+  const results: Point[] = []
+  if (query) {
+    const term = query.toLowerCase()
+    for (const p of globalSearch && index ? index : full.points) {
+      if (p.name.toLowerCase().includes(term)) results.push(p)
+      if (results.length === 40) break
+    }
+  }
   function choose(id: string, multi = false) {
     more(60)
     context(undefined)
@@ -142,7 +156,7 @@ export function Network({
   const onChat = useRef(chat)
   onChat.current = chat
   useEffect(() => {
-    if (tape) return
+    if (hidden || tape) return
     let seq = 0,
       previous: Set<string> | undefined
     let timer: number | undefined
@@ -151,9 +165,15 @@ export function Network({
       try {
         const next = await api.graph()
         if (key !== seq) return
-        if (previous)
-          map.current?.pulse(next.facts.filter((f) => !previous!.has(f.id) && !!f.message))
-        previous = new Set(next.facts.map((f) => f.id))
+        const ids = new Set<string>()
+        const pulses: Fact[] = []
+        for (const fact of next.facts) {
+          if (!fact.message) continue
+          ids.add(fact.id)
+          if (previous && !previous.has(fact.id)) pulses.push(fact)
+        }
+        if (pulses.length) map.current?.pulse(pulses)
+        previous = ids
         replace(next)
       } catch (e) {
         warn(String(e))
@@ -172,7 +192,7 @@ export function Network({
       off()
       clearTimeout(timer)
     }
-  }, [tape])
+  }, [tape, hidden])
   useEffect(() => {
     try {
       const view = (map.current = new NetworkMap(host.current!, {
@@ -415,7 +435,7 @@ export function Network({
           {!!query && (
             <div className="lookup">
               {results.length
-                ? results.slice(0, 40).map((p) => (
+                ? results.map((p) => (
                     <button key={p.id} onClick={() => locate(p)}>
                       <i style={{ color: tint(p, scene) }} />
                       {p.name}

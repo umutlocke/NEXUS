@@ -64,9 +64,14 @@ export class MessageBus {
       .map((row) => ({ ...row, members: JSON.parse(String(row.members)) })) as Room[]
   }
   room(id: string) {
-    const room = this.rooms().find((r) => r.id === id)
+    const room = this.db.prepare('SELECT * FROM rooms WHERE id=?').get(id)
     if (!room) throw Error('Chat nicht gefunden.')
-    return room
+    return { ...room, members: JSON.parse(String(room.members)) } as Room
+  }
+  quote(room: string, id: string) {
+    return this.db
+      .prepare('SELECT sender,name,body FROM letters WHERE room=? AND id=?')
+      .get(room, id) as Pick<Letter, 'sender' | 'name' | 'body'> | undefined
   }
   has(id: string) {
     return !!this.db.prepare('SELECT 1 FROM letters WHERE id=?').get(id)
@@ -203,22 +208,22 @@ export class MessageBus {
       .prepare(
         'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.room=? ORDER BY d.rowid',
       )
-      .all(room) as Receipt[]
+      .iterate(room) as Iterable<Receipt>
     for (const r of receipts) {
       const list = groups.get(r.message) ?? []
       list.push(r)
       groups.set(r.message, list)
     }
-    return this.db
+    const letters = this.db
       .prepare(
         'SELECT l.*,p.plan FROM letters l LEFT JOIN chat_plans p ON p.task=l.id WHERE l.room=? ORDER BY l.rowid',
       )
-      .all(room)
-      .map((row) => ({
-        ...row,
-        plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
-        attachments: JSON.parse(String(row.attachments)),
-        receipts: groups.get(String(row.id)) ?? [],
-      })) as Letter[]
+      .iterate(room)
+    return Array.from(letters, (row) => ({
+      ...row,
+      plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
+      attachments: JSON.parse(String(row.attachments)),
+      receipts: groups.get(String(row.id)) ?? [],
+    })) as Letter[]
   }
 }

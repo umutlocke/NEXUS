@@ -1,3 +1,5 @@
+import { setupResults, assign } from './results'
+import type { Assignment } from '../shared/results'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
@@ -23,6 +25,7 @@ export class History {
     this.db = new DatabaseSync(path)
     this.db.exec(`
       PRAGMA foreign_keys=ON;
+      PRAGMA busy_timeout=1000;
       CREATE TABLE IF NOT EXISTS runs(
         id TEXT PRIMARY KEY, created INTEGER, title TEXT, author TEXT,
         mode TEXT, state TEXT, error TEXT DEFAULT ''
@@ -48,6 +51,10 @@ export class History {
     this.memory = new Memory(this.db, this.team)
     this.bus = new MessageBus(this.db)
     this.tasks = new Tasks(this.db)
+    setupResults(this.db)
+  }
+  assignProject(input: Assignment) {
+    assign(this.db, input)
   }
   private resolve(input: Request) {
     if (!input.context) return []

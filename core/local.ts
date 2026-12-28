@@ -12,8 +12,10 @@ async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   })
-  if (!response.ok || !response.body)
+  if (!response.ok || !response.body) {
+    await response.body?.cancel().catch(() => {})
     throw Error('Lokaler Dienst nicht verfügbar oder Zugriff verweigert.')
+  }
   return response
 }
 async function inspect(name: string, signal: AbortSignal) {
@@ -131,6 +133,7 @@ export async function localChat(
     }
   } finally {
     await reader.cancel().catch(() => {})
+    reader.releaseLock()
   }
   if (!done || !output.trim() || /<think(?:ing)?>/i.test(output))
     throw Error('Keine vollständige lokale Textantwort.')

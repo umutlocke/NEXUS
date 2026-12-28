@@ -231,3 +231,31 @@
     font-size: 22px;
   }
 }
+.dash .dashHealth {
+  font: 12px var(--mono);
+  color: var(--muted);
+  margin-left: 12px;
+}
+.dash .dashStats {
+  gap: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.dash .dashStats button {
+  border: none;
+  border-radius: 0;
+  background: none;
+  border-right: 1px solid var(--line);
+  height: 100%;
+}
+.dash .dashStats button:last-child {
+  border-right: 0;
+}
+.dash .dashStats button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--steel);
+  background: var(--wash);
+}
+.dash .dashPanel {
+  background: var(--panel);
+}

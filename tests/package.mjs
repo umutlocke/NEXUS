@@ -23,7 +23,7 @@ let app = await launch()
 try {
   const page = await app.firstWindow()
   page.setDefaultTimeout(20000)
-  await page.getByText('Woran möchtest du arbeiten?').waitFor()
+  await page.locator('.composer textarea').waitFor()
   assert.ok(await app.evaluate(({ app }) => app.isPackaged))
   const build = await page.evaluate(async () => (await window.nexus.snapshot()).build)
   assert.deepEqual(build, {

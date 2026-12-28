@@ -1,0 +1,518 @@
+/* Shared surfaces, status ink and geometry. Roles stay fixed when providers swap. */
+.shell {
+  --bg: #111110;
+  --side: #181816;
+  --panel: #1e1e1b;
+  --line: #33332e;
+  --muted: #afafa5;
+  --ink: #f2f1e9;
+  --steel: #91bfe8;
+  --clay: #ed9772;
+  --green: #78cc9e;
+  --warn: #efbd65;
+  --danger: #ff9097;
+  --accent: var(--steel);
+  --wash: color-mix(in srgb, var(--ink) 8%, transparent);
+  --radius: 5px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  accent-color: var(--steel);
+}
+.shell.light {
+  --bg: #f6f5f1;
+  --side: #eeede8;
+  --panel: #fffefa;
+  --line: #d7d6cd;
+  --ink: #1b1c19;
+  --muted: #616259;
+  --steel: #2a5d8e;
+  --clay: #a64b27;
+  --green: #186943;
+  --warn: #8a5300;
+  --danger: #af2c3d;
+}
+.shell
+  :is(
+    button,
+    input,
+    textarea,
+    select,
+    dialog,
+    .tabs,
+    .avatar,
+    .lane,
+    .execution,
+    .dashPanel,
+    .dashMap,
+    .composer,
+    .msg.included
+  ) {
+  border-radius: var(--radius);
+}
+.shell :is(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 1px;
+}
+.shell :is(.primary, .primary:hover:not(:disabled)) {
+  background: var(--ink);
+  color: var(--panel);
+}
+.shell .primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.shell .new {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.shell :is(.stop, .failed) {
+  color: var(--danger);
+}
+.shell .msg input {
+  accent-color: var(--steel);
+}
+.shell
+  :is(
+    time,
+    code,
+    pre,
+    footer,
+    .dashStats strong,
+    .dashPanel dd,
+    .step small,
+    .composer small,
+    .taskCard small
+  ) {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.shell :is(header, footer) {
+  flex-shrink: 0;
+  padding-inline: 16px;
+  gap: 7px;
+}
+.shell header {
+  height: 50px;
+  background: var(--panel);
+}
+.shell footer {
+  height: 39px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.shell footer button {
+  padding: 6px 8px;
+  font: 12px system-ui;
+}
+.shell footer i {
+  flex: none;
+  margin-left: 7px;
+}
+.shell button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--ink);
+}
+.shell aside {
+  width: clamp(190px, 17vw, 226px);
+  padding: 0 11px;
+  overflow: auto;
+}
+.shell .brand {
+  min-height: 50px;
+  height: 50px;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 2.8px;
+}
+.shell .brand svg {
+  color: var(--ink);
+}
+.domain,
+.shell aside h4,
+.roleLabel {
+  font: 600 11px/1.45 var(--mono);
+  letter-spacing: 1.15px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shell aside :is(.domain, h4) {
+  margin: 18px 9px 5px;
+}
+.shell aside > button {
+  justify-content: flex-start;
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 9px;
+  gap: 9px;
+  text-align: left;
+}
+.shell aside > button.selected {
+  color: var(--ink);
+  background: var(--wash);
+  box-shadow: inset 3px 0 var(--ink);
+  font-weight: 600;
+}
+.shell aside > button:hover {
+  color: var(--ink);
+  background: var(--wash);
+}
+.historySearch {
+  background: var(--bg);
+  color: var(--ink);
+  padding: 7px;
+  border: 1px solid var(--line);
+  width: 100%;
+}
+.shell nav {
+  min-height: 70px;
+  margin-top: 5px;
+}
+.shell .local {
+  padding-block: 12px;
+}
+.shell .bench {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  container-type: inline-size;
+}
+.benchTitle {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 20px;
+  flex-wrap: wrap;
+}
+.benchTitle :is(h1, h3) {
+  font-size: 21px;
+  color: var(--ink);
+  margin: 0 12px 0 0;
+  letter-spacing: -0.5px;
+}
+.benchTitle .selected {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.benchBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 23%, 300px);
+  flex: 1;
+  min-height: 430px;
+}
+.surface,
+.checksPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+}
+.surface {
+  background: var(--panel);
+}
+.bench .flow {
+  padding: 22px;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(var(--line) 0.85px, transparent 0.95px) 0 0/12px 12px var(--bg);
+  margin: 0;
+  gap: 0;
+  align-items: stretch;
+}
+.bench .flow article {
+  --role: var(--steel);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 15px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  border-top: 3px solid var(--role);
+}
+.bench .flow article:nth-of-type(2) {
+  --role: var(--clay);
+}
+.flow .roleLabel,
+.flow .avatar {
+  color: var(--role);
+}
+.flow .avatar {
+  background: color-mix(in srgb, var(--role) 11%, transparent);
+  grid-row: span 2;
+}
+.flow .badge {
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.flow .badge i {
+  flex: none;
+}
+.flow .badge:not(.ok) {
+  color: var(--warn);
+}
+.flow article strong {
+  font-size: 16px;
+}
+.flow .profileChoice {
+  width: 100%;
+  max-width: 240px;
+}
+.flow article.working {
+  border-color: var(--role);
+}
+.wire {
+  display: flex;
+  align-items: center;
+  width: clamp(48px, 6vw, 84px);
+}
+.wire::before,
+.wire::after {
+  content: '';
+  flex: 1;
+  background: var(--muted);
+  height: 1px;
+}
+.wire button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 9px;
+}
+.wire button svg {
+  transition: transform 0.18s ease;
+}
+.wire button:active svg {
+  transform: rotate(180deg);
+}
+.flow > svg {
+  align-self: center;
+  margin-inline: 12px;
+}
+.bench .composer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 24px;
+  gap: 14px;
+  border: 0;
+}
+.composer label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.bench .composer textarea {
+  flex: 1;
+  min-height: 100px;
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.bench textarea::placeholder {
+  color: var(--muted);
+}
+.bench .templates {
+  justify-content: start;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 5px;
+}
+.bench .templates button {
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.bench .templates button:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.tray,
+.bench .actions,
+.bench .contextBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 13px 20px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.tray > button,
+.tray .memoryPicker > button {
+  border: 1px solid var(--line);
+}
+.tray .memoryPicker {
+  flex: 1;
+  min-width: 145px;
+}
+.checksPanel {
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  padding: 20px;
+  gap: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.checksPanel h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.checksPanel .domain,
+.railEnd {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.step,
+.step span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.step svg {
+  width: 16px;
+  height: 16px;
+}
+.step small {
+  margin-left: auto;
+  text-align: right;
+}
+.railEnd {
+  margin-top: auto;
+  display: grid;
+  gap: 13px;
+}
+.railEnd .hint {
+  padding: 0;
+}
+.railEnd button {
+  border: 1px solid var(--line);
+  min-height: 39px;
+}
+.surface > .hint {
+  padding: 10px 20px;
+  overflow-wrap: anywhere;
+}
+.executionView .scroll {
+  padding: 0 18px;
+  min-height: 140px;
+}
+.executionView .composer {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.executionView .composer textarea {
+  min-height: 65px;
+}
+.executionView .paired {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+.paired > :not(.msg),
+.paired > .msg:first-child {
+  grid-column: 1/-1;
+}
+.paired .msg {
+  padding: 15px 10px;
+  display: block;
+}
+.paired .avatar {
+  display: none;
+}
+.paired .msg:nth-child(3) {
+  border-left: 1px solid var(--line);
+}
+.shell .console {
+  flex: 0 0 clamp(260px, 36vh, 460px);
+  border-top: 1px solid var(--line);
+  background: var(--side);
+}
+.shell .console .tools {
+  padding-block: 7px;
+}
+.shell .console .shellNote {
+  padding-block: 5px;
+}
+.shell .console .emptyTerm {
+  padding: 6px;
+}
+.dockInfo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: none;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.dockInfo > * {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+.dockInfo b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-height: 760px) {
+  .shell aside :is(.domain, h4) {
+    margin: 10px 9px 3px;
+  }
+  .shell aside > button {
+    padding-block: 7px;
+  }
+  .benchTitle {
+    padding-block: 10px;
+  }
+  .bench .flow {
+    padding-block: 13px;
+  }
+}
+@container (max-width:880px) {
+  .bench .flow {
+    padding-inline: 12px;
+  }
+  .bench .flow article {
+    padding: 11px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow .avatar {
+    display: none;
+  }
+  .checksPanel {
+    padding: 14px;
+    gap: 10px;
+  }
+  .bench .composer {
+    padding: 15px;
+    gap: 9px;
+  }
+  .bench .templates button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .bench .templates svg {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  .shell footer {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .shell footer button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

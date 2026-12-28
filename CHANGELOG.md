@@ -1,5 +1,12 @@
 # Änderungen
 
+## Workbench Phase 1 · interne Beta 7
+
+- Leitstand, Reviewvergleich, kompakte Aufgabenliste und ausklappbare Werkzeugleiste ergänzt.
+- Lokale Ergebnisse durchsuchen, nach Projekt filtern und direkt zur Quelle springen.
+- Kartendetails bei Bedarf laden und Antwortströme speicherschonender verarbeiten. Dialoge zeigen erst die geladenen Daten.
+- Unter Windows bestanden 230 Tests, zwölf RAM-Prüfungen, Lasttest und Desktop-Prüfungen einschließlich der Suche im Programmpaket. Die plattformübergreifende Paketprüfung und der visuelle Vergleich stehen bei der Integration noch aus. Details im [Protokoll](docs/entwicklung/UMSETZUNG.md).
+
 ## Beta J5 · R2 · Modustest unter Windows korrigiert
 
 Der Test für geänderte Dateimodi setzt den Modus direkt im Git-Index und hängt nicht mehr von chmod ab. Die App ist unverändert.

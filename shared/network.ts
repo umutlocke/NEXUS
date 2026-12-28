@@ -14,7 +14,7 @@ export function network(data: Atlas): Scene {
     waiting = new Set<string>(),
     errors = new Set<string>()
   const tasks = new Map<string, string>()
-  for (const item of [...data.links, ...data.facts]) {
+  function add(item: Fact) {
     const { from, to, status } = item
     nodes.set(from.id, from)
     nodes.set(to.id, to)
@@ -22,8 +22,9 @@ export function network(data: Atlas): Scene {
     if (status === 'queued' || status === 'paused') waiting.add(to.id)
     if (status === 'failed') errors.add(to.id)
     if (item.relation === 'Delegation') tasks.set(from.id, to.id)
-    if (from.id === to.id) continue
-    const [a, b] = [from.id, to.id].sort()
+    if (from.id === to.id) return
+    const a = from.id < to.id ? from.id : to.id
+    const b = from.id < to.id ? to.id : from.id
     const id = JSON.stringify([a, b])
     let edge = edges.get(id)
     if (!edge) {
@@ -33,6 +34,8 @@ export function network(data: Atlas): Scene {
     edge.items.push(item)
     edge.weight++
   }
+  for (const item of data.links) add(item)
+  for (const item of data.facts) add(item)
   for (const p of data.points) nodes.set(p.id, p)
   for (const [id, agent] of tasks) {
     const task = nodes.get(id)

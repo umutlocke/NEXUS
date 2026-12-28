@@ -57,8 +57,9 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
     if (mode === 'Wissen') return !f.at && includes(f.from) && includes(f.to)
     return includes(f.from) && includes(f.to)
   }
-  facts = facts.filter(match)
-  const selectedLinks = links.filter(match)
+  const unrestricted = mode === 'Global' && !agent && !q.project
+  if (!unrestricted) facts = facts.filter(match)
+  const selectedLinks = unrestricted ? links : links.filter(match)
   const extras: Fact[] = []
   for (const f of facts) {
     if ((q.messages && f.message) || f.relation === 'Entscheidung') {
@@ -73,9 +74,15 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
       ? []
       : mode === 'Wissen'
         ? data.points.filter((p) => p.kind === 'Wissen')
-        : data.points.filter(includes)
-  const scene = network({ points, links: selectedLinks, facts: [...facts, ...extras] })
-  let edges = scene.edges.filter((b) => b.weight >= q.strength)
+        : unrestricted
+          ? data.points
+          : data.points.filter(includes)
+  const scene = network({
+    points,
+    links: selectedLinks,
+    facts: extras.length ? facts.concat(extras) : facts,
+  })
+  let edges = q.strength <= 1 ? scene.edges : scene.edges.filter((b) => b.weight >= q.strength)
   const keep = new Set<string>()
   if (tag) {
     const area = new Set([tag])
@@ -105,20 +112,21 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
     scene.points = scene.points.filter((p) => keep.has(p.id))
   }
   scene.edges = edges
-  const visible = new Set(edges.flatMap((e) => e.items.map((f) => f.id)))
+  const visible = new Set<string>()
+  for (const edge of edges) for (const f of edge.items) visible.add(f.id)
   return { scene, facts: facts.filter((f) => visible.has(f.id)) }
 }
 // Retain the full index for lookup. Only materialize a bounded neighbourhood in WebGL.
 export function display(scene: Scene, priorities: string[], max = 500): Scene {
   if (scene.points.length <= max && scene.edges.length <= 3000) return scene
   const keep = new Set(priorities.slice(0, max))
-  const ranked = scene.edges.slice().sort((a, b) => b.weight - a.weight)
   const high = new Set(keep)
+  const priority = (e: Scene['edges'][number]) => Number(high.has(e.source) || high.has(e.target))
+  const ranked = scene.edges
+    .slice()
+    .sort((a, b) => (high.size && priority(b) - priority(a)) || b.weight - a.weight)
   const edges = [] as Scene['edges']
-  for (const edge of [
-    ...ranked.filter((e) => high.has(e.source) || high.has(e.target)),
-    ...ranked.filter((e) => !high.has(e.source) && !high.has(e.target)),
-  ]) {
+  for (const edge of ranked) {
     if (edges.length >= 3000) break
     if (keep.size + Number(!keep.has(edge.source)) + Number(!keep.has(edge.target)) > max) continue
     keep.add(edge.source)

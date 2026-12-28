@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus, X, CalendarDays, Search } from 'lucide-react'
-import { taskForm, fields, stages, type Form, type Task } from '../shared/tasks'
+import { taskForm, fields, stages, type Form, type Task, type TaskCard } from '../shared/tasks'
 import type { Snapshot } from '../shared/api'
 import './board.css'
 import { Routing } from './routing'
@@ -25,20 +25,23 @@ export function Board({
   hidden: boolean
   initial?: string
 }) {
-  const pending = useRef(initial)
-  const [tasks, set] = useState<Task[]>([])
-  const [id, choose] = useState('')
+  const [table, showTable] = useState(false)
+  const [compact, density] = useState(false)
+  const [tasks, set] = useState<TaskCard[]>([])
+  const [id, choose] = useState(initial ?? '')
   const [query, filter] = useState('')
   const [error, warn] = useState('')
-  const [form, change] = useState<Form>(taskForm.parse({ title: 'Neu' }))
+  const [form, change] = useState<Form>(() => taskForm.parse({ title: 'Neu' }))
   const [version, revision] = useState<number>()
   const dialog = useRef<HTMLDialogElement>(null)
-  const current = tasks.find((t) => t.id === id)
+  const [current, setCurrent] = useState<Task>()
+  const latest = tasks.find((t) => t.id === id)?.version
   const running = !!id && data.activeTask === id
   const dirty = current && JSON.stringify(fields(current)) !== JSON.stringify(form)
   const [note, setNote] = useState('')
   const [confirmed, confirmResult] = useState(false)
   const [following, follow] = useState(false)
+  const [editing, setEditing] = useState(false)
   useEffect(() => {
     if (current && current.version !== version && (following || running)) {
       change(fields(current))
@@ -60,16 +63,10 @@ export function Board({
     function load() {
       const key = ++seq
       void api
-        .tasks()
+        .taskCards()
         .then((list) => {
           if (key !== seq) return
           set(list)
-          if (pending.current) {
-            const target = list.find((t) => t.id === pending.current)
-            pending.current = undefined
-            if (target) open(target)
-            else warn('Aufgabe nicht mehr verfügbar.')
-          }
         })
         .catch(fail)
     }
@@ -80,7 +77,27 @@ export function Board({
       off()
     }
   }, [])
+  useEffect(() => {
+    if (!id || (current?.id === id && current.version === latest)) return
+    let alive = true
+    void api
+      .readTask(id)
+      .then((task) => {
+        if (!alive) return
+        setCurrent(task)
+        if (!current && !dialog.current?.open) open(task)
+      })
+      .catch((e) => {
+        if (!alive) return
+        if (!current) choose('')
+        fail(e)
+      })
+    return () => {
+      alive = false
+    }
+  }, [id, latest])
   function open(t?: Task) {
+    setEditing(true)
     warn('')
     setNote('')
     confirmResult(false)
@@ -88,15 +105,25 @@ export function Board({
     choose(t?.id ?? '')
     revision(t?.version)
     change(t ? fields(t) : { ...taskForm.parse({ title: 'Neu' }), title: '' })
-    dialog.current?.showModal()
   }
+  useEffect(() => {
+    if (editing && !dialog.current?.open) dialog.current?.showModal()
+  }, [editing])
   async function save() {
     try {
       await api.saveTask({ id: id || undefined, version, form })
-      dialog.current?.close()
+      closeEditor()
     } catch (e) {
       fail(e)
     }
+  }
+  function closeEditor() {
+    dialog.current?.close()
+    choose('')
+    setEditing(false)
+    setCurrent(undefined)
+    change(taskForm.parse({ title: 'Neu' }))
+    warn('')
   }
   const input = (key: keyof Form, label: string, max: number, lines = 2) => (
     <label>
@@ -109,8 +136,9 @@ export function Board({
       />
     </label>
   )
+  const term = query.toLowerCase()
   const filtered = tasks
-    .filter((t) => (t.title + ' ' + t.description).toLowerCase().includes(query.toLowerCase()))
+    .filter((t) => !term || (t.title + ' ' + t.description).toLowerCase().includes(term))
     .sort(
       (a, b) => rank[a.priority] - rank[b.priority] || (a.due || 'z').localeCompare(b.due || 'z'),
     )
@@ -119,6 +147,14 @@ export function Board({
       <div className="bar">
         <h2>Aufgaben</h2>
         <small>{filtered.length} Karten</small>
+        <div className="tabs">
+          <button aria-pressed={!table} onClick={() => showTable(false)}>
+            Board
+          </button>
+          <button aria-pressed={table} onClick={() => showTable(true)}>
+            Liste
+          </button>
+        </div>
         <div className="spacer" />
         <Search size={16} />
         <input
@@ -132,55 +168,102 @@ export function Board({
           Neue Aufgabe
         </button>
       </div>
-      <div className="lanes">
-        {columns.map((states, index) => {
-          const cards = filtered.filter((t) => states.includes(t.state))
-          return (
-            <div className="lane" key={index}>
-              <div className="bar">
-                <i />
-                {labels[index]}
-                <small>{cards.length}</small>
-              </div>
-              {cards.map((t) => (
-                <button className="taskCard" key={t.id} onClick={() => open(t)}>
-                  <small className={t.priority === 'Hoch' ? 'stopped' : ''}>
-                    {t.state} · {t.priority}
-                  </small>
-                  <strong>{t.title}</strong>
-                  <small>
+      {table ? (
+        <div className="taskList">
+          <div className="bar">
+            <button aria-pressed={compact} onClick={() => density(!compact)}>
+              Kompakt
+            </button>
+            <small>Nach Priorität und Fälligkeit</small>
+          </div>
+          <table className={compact ? 'compact' : ''}>
+            <thead>
+              <tr>
+                <th>Aufgabe</th>
+                <th>Status</th>
+                <th>Profil</th>
+                <th>Priorität</th>
+                <th>Fällig</th>
+                <th>Stand</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    <button onClick={() => choose(t.id)}>{t.title}</button>
+                  </td>
+                  <td
+                    className={
+                      t.state === 'Abgeschlossen'
+                        ? 'ok'
+                        : t.state === 'Blockiert'
+                          ? 'failed'
+                          : t.state === 'Wartet auf Benutzer'
+                            ? 'stopped'
+                            : ''
+                    }
+                  >
+                    {t.state}
+                  </td>
+                  <td>
                     {t.owner
                       ? (data.team.agents.find((a) => a.id === t.owner)?.name ?? 'Profil fehlt')
-                      : 'Automatische Zuweisung'}
-                  </small>
-                  <progress max={100} value={t.progress} />
-                  <small>
-                    {t.progress} %{' '}
-                    {t.due && (
-                      <>
-                        <CalendarDays size={13} /> {t.due}
-                      </>
-                    )}
-                  </small>
-                </button>
+                      : 'Automatisch'}
+                  </td>
+                  <td>{t.priority}</td>
+                  <td>{t.due || '–'}</td>
+                  <td>{t.progress} %</td>
+                </tr>
               ))}
-              {!cards.length && <p>Keine Aufgaben</p>}
-            </div>
-          )
-        })}
-      </div>
-      <dialog
-        ref={dialog}
-        className="taskDialog"
-        onClose={() => {
-          choose('')
-          warn('')
-        }}
-      >
+            </tbody>
+          </table>
+          {!filtered.length && <p>Keine passenden Aufgaben.</p>}
+        </div>
+      ) : (
+        <div className="lanes">
+          {columns.map((states, index) => {
+            const cards = filtered.filter((t) => states.includes(t.state))
+            return (
+              <div className="lane" key={index}>
+                <div className="bar">
+                  <i />
+                  {labels[index]}
+                  <small>{cards.length}</small>
+                </div>
+                {cards.map((t) => (
+                  <button className="taskCard" key={t.id} onClick={() => choose(t.id)}>
+                    <small className={t.priority === 'Hoch' ? 'stopped' : ''}>
+                      {t.state} · {t.priority}
+                    </small>
+                    <strong>{t.title}</strong>
+                    <small>
+                      {t.owner
+                        ? (data.team.agents.find((a) => a.id === t.owner)?.name ?? 'Profil fehlt')
+                        : 'Automatische Zuweisung'}
+                    </small>
+                    <progress max={100} value={t.progress} />
+                    <small>
+                      {t.progress} %{' '}
+                      {t.due && (
+                        <>
+                          <CalendarDays size={13} /> {t.due}
+                        </>
+                      )}
+                    </small>
+                  </button>
+                ))}
+                {!cards.length && <p>Keine Aufgaben</p>}
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <dialog ref={dialog} className="taskDialog" onCancel={closeEditor}>
         <div className="bar">
           <h2>{current ? 'Aufgabe bearbeiten' : 'Aufgabe anlegen'}</h2>
           <div className="spacer" />
-          <button title="Aufgabe schließen" onClick={() => dialog.current?.close()}>
+          <button title="Aufgabe schließen" onClick={closeEditor}>
             <X />
           </button>
         </div>
@@ -240,7 +323,7 @@ export function Board({
                         onClick={() =>
                           void api
                             .decide({ id, version: current.version, choice, note, confirmed })
-                            .then(() => dialog.current?.close())
+                            .then(closeEditor)
                             .catch(fail)
                         }
                       >
@@ -489,7 +572,7 @@ export function Board({
                 />
               </label>
             </div>
-            {tasks.some((t) => t.id !== id) && (
+            {editing && tasks.some((t) => t.id !== id) && (
               <details>
                 <summary>Voraussetzungen · {form.depends.length}</summary>
                 {tasks

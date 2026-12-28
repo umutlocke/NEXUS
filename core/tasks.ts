@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { saveTask, decision, scope, fields, type Task, type Trace } from '../shared/tasks'
+import { saveTask, decision, scope, fields } from '../shared/tasks'
+import type { Task, TaskCard, Trace } from '../shared/tasks'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
@@ -11,7 +12,14 @@ export class Tasks {
     db.exec(
       'CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL)',
     )
-    for (const t of this.list()) {
+    // Finish the read before changing rows. Only interrupted tasks need their full history.
+    const interrupted = db
+      .prepare(
+        "SELECT id FROM tasks WHERE json_extract(data,'$.checkpoint.active')=1 ORDER BY rowid DESC",
+      )
+      .all()
+    for (const row of interrupted) {
+      const t = this.get(String(row.id))
       const cp = t.checkpoint
       if (!cp?.active) continue
       if (cp.inFlight && t.meter) {
@@ -25,11 +33,26 @@ export class Tasks {
       )
     }
   }
+  *entries(): Generator<Task> {
+    for (const row of this.db.prepare('SELECT data FROM tasks ORDER BY rowid DESC').iterate())
+      yield read(row.data)
+  }
   list(): Task[] {
+    return Array.from(this.entries())
+  }
+  cards(): TaskCard[] {
     return this.db
-      .prepare('SELECT data FROM tasks ORDER BY rowid DESC')
-      .all()
-      .map((row) => read(row.data))
+      .prepare(
+        `SELECT id,version,json_extract(data,'$.title') title,
+          coalesce(json_extract(data,'$.description'),'') description,
+          coalesce(json_extract(data,'$.state'),'Backlog') state,
+          coalesce(json_extract(data,'$.priority'),'Normal') priority,
+          coalesce(json_extract(data,'$.owner'),'') owner,
+          coalesce(json_extract(data,'$.due'),'') due,
+          coalesce(json_extract(data,'$.progress'),0) progress
+         FROM tasks ORDER BY rowid DESC`,
+      )
+      .all() as TaskCard[]
   }
   get(id: string): Task {
     const row = this.db.prepare('SELECT data FROM tasks WHERE id=?').get(id)
@@ -99,7 +122,12 @@ export class Tasks {
     if (
       old?.state === 'Abgeschlossen' &&
       form.state !== 'Abgeschlossen' &&
-      this.list().some((t) => t.state === 'Abgeschlossen' && t.depends.includes(old.id))
+      this.db
+        .prepare(
+          `SELECT 1 FROM tasks WHERE json_extract(data,'$.state')='Abgeschlossen'
+            AND EXISTS (SELECT 1 FROM json_each(data,'$.depends') WHERE value=?) LIMIT 1`,
+        )
+        .get(old.id)
     )
       throw Error('Zuerst die abhängige Karte wieder öffnen.')
     if (
