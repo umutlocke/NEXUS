@@ -1155,8 +1155,7 @@ it('R2: bricht bei geändertem Dateimodus nach der Bestätigung ab', async () =>
   expect(staged.index.after).toEqual(['start.sh'])
   const preview = await module.previewCommit(id)
   const head = git(folder, 'rev-parse', 'HEAD').trim()
-  chmodSync(join(folder, 'start.sh'), 0o755)
-  git(folder, 'add', 'start.sh')
+  git(folder, 'update-index', '--chmod=+x', 'start.sh')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(
     module.commit({ id, message: 'Falscher Modus', reference: preview.reference, foreign: false, sensitive: false }),

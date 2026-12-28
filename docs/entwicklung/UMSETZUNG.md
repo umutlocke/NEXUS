@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## R2 und R7 · Prüfung unter Windows
+
+Unter Windows bestanden auf 99153cc 224 von 225 Tests, der Modustest zu R2 war wegen einer plattformabhängigen Testvorbereitung rot. R7 bestand sechsmal. Nach der Testkorrektur bestehen Build und 225 Tests in 29 Dateien unter Linux, die 39 Git-Tests zusätzlich mit core.fileMode=false im Modustest. Offen sind der erneute Lauf unter Windows und R7 unter macOS. Keine Modellaufrufe.
+
 ## Struktur S1 bis S9 · Repository neu geordnet
 
 Build, 207 Tests in 29 Dateien, zwölf Oberflächentests und der Lasttest bestanden vor und nach der Änderung unter Linux. Damit liefen auch die Oberflächentests zu J02 bis J05 erstmals vollständig. Windows und macOS stehen aus. Keine Modellaufrufe. [Bericht](../planung/UMSTRUKTURIERUNG.md)

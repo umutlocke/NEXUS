@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## R2 und R7 · Prüfung unter Windows
+
+Ausgangspunkt 99153cc. Der Nutzer führte unter Windows einmal alle Tests und fünfmal tests/git.test.ts aus. R7 bestand in allen sechs Läufen. Rot war jedes Mal nur „R2: bricht bei geändertem Dateimodus nach der Bestätigung ab“. Ursache ist der Test: chmod ändert unter Windows kein Ausführungsrecht, dadurch blieb der Index unverändert und der Commit war zulässig. Mit core.fileMode=false ließ sich das unter Linux nachstellen. Der Test setzt den Modus jetzt mit git update-index --chmod=+x. core/ ist unverändert. Nächster Schritt ist der erneute Lauf unter Windows, danach J06.
+
 ## Struktur S1 bis S9 · Repository neu geordnet
 
 Ausgangspunkt a87c844. Dokumente liegen unter `docs/`, das Vorschaubild unter `assets/`. Code, Tests, Skripte und Workflow sind unverändert. [Plan, Protokoll und Bericht](../planung/UMSTRUKTURIERUNG.md) nennen alle Pfade. Einstieg für alle Agenten ist AGENTS.md. Anschließend mit Freebuffs R1-Korrektur `675ff5e` zusammengeführt, dabei blieben beide Stände vollständig erhalten. Danach ebenso mit R2 bis R7 bis `2d0f53c`. Nächster Schritt ist die Plattformprüfung zu R7 unter Windows und macOS, danach J06. [Weitere Befunde](../reviews/BETA8-OFFENE-PUNKTE.md)

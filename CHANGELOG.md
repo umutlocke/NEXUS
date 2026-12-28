@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta J5 · R2 · Modustest unter Windows korrigiert
+
+Der Test für geänderte Dateimodi setzt den Modus direkt im Git-Index und hängt nicht mehr von chmod ab. Die App ist unverändert.
+
 ## Struktur · Repository neu geordnet
 
 Die Dokumentation liegt jetzt unter `docs/`, Bilder liegen unter `assets/`. Neu sind eine [Projektübersicht](docs/README.md) und CLAUDE.md. Die Funktionen der App sind unverändert. [Alle Verschiebungen](docs/planung/UMSTRUKTURIERUNG.md)
