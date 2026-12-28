@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · smoke-Test an Profilvorlagen anpassen
+
+tests/smoke.mjs spricht das Feld „Position“ eindeutig an. Unter Windows bestanden Build, 237 Tests in 32 Dateien und test:desktop mit memory-ui, board-ui, chat-ui, graph-ui und smoke. smoke bestand zusätzlich einzeln. macOS nicht geprüft, keine Modellaufrufe. Nächster Schritt ist die Übernahme des Branches in main.
+
 ## N01 · Freigabematrix
 
 Die [Freigabematrix](../reviews/FREIGABEMATRIX.md) bewertet Stand 7736f94. Unter Windows bestanden Build, 237 Tests in 32 Dateien, zwölf RAM-Prüfungen, Lasttest und 13 von 14 Oberflächen- und Ablaufskripten. `smoke` schlägt seit T3 wegen einer veralteten Feldauswahl fehl. Das Windows-Paket wurde gebaut, die entpackte App bestand package, profiles-ui und collab-ui. Keine Modellaufrufe, keine Prüfung auf macOS.

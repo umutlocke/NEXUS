@@ -58,7 +58,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Neun Rechte ohne Prüfstelle (S1), Codex-Lesezugriff (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt mit Mangel** · W | **Teilweise** · C | `harness`, `chat`, `beta-run` | CLI-Fehlertext wird verworfen (Q3). Echte Ausfälle live prüfen |
-| 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | `smoke` schlägt fehl (Q2), Handbuch N06, Anleitung zu Beta 8 |
+| 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
 
 Namen ohne Endung stehen für `tests/<Name>.test.ts`. Namen mit `-ui` oder `-run` stehen für `tests/<Name>.mjs`.
 
@@ -108,7 +108,7 @@ Positiv geprüft: Prozessisolation und Sandbox von Electron, strikte Prüfung de
 
 **Q1 · P0 · Keine aktuelle macOS-Prüfung.** Seit b1f76a6 änderten sich mit T1 bis T4b 47 Dateien. Der Lauf 52285653515 zu T1 startete laut [Übergabe](../entwicklung/HANDOVER.md) wegen des Abrechnungslimits nicht. Der Paketworkflow reagiert zudem nur auf wenige Pfade. Änderungen allein in `core/`, `ui/` oder `shared/` lösen ihn nicht aus.
 
-**Q2 · P1 · `smoke` schlägt auf main fehl.** Der Test bricht in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test greift auf das erste Feld zu. Eine temporäre Kopie mit angepasster Auswahl bestand vollständig. Es ist ein veralteter Test, kein App-Fehler. `npm run smoke` und `npm run test:desktop` sind bis zur Korrektur rot.
+**Q2 · P1 · `smoke` schlägt auf 7736f94 fehl. Auf diesem Branch behoben.** Der Test brach in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test griff auf das erste Feld zu. Es war ein veralteter Test, kein App-Fehler. Er wählt die Position jetzt über ihre Beschriftung. `smoke` und `npm run test:desktop` bestanden danach unter Windows. Auf main bleiben beide bis zur Übernahme dieses Branches rot.
 
 **Q3 · P1 · CLI-Version und Fehlertext.** Codex 0.167.0-alpha.3.2 lehnt drei der verwendeten Optionen ab (`--web-search`, `--no-subagents`, `--effort`). Die Statusprüfung meldet diese Version trotzdem als bereit. Scheitert der Aufruf, zeigt NEXUS nur den Exitcode und einen allgemeinen Hinweis, die Fehlerausgabe wird verworfen. Codex 0.180.0-alpha.5.1 und Claude Code 2.1.332 akzeptierten alle Optionen.
 
@@ -135,7 +135,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
-| P1 | `smoke` an die Profilvorlagen anpassen | 15 | Beide | Q2 |
+| P1 | Korrektur von `smoke` in main übernehmen | 15 | Beide | Q2 |
 | P1 | CLI-Version prüfen, bereinigten Fehlertext anzeigen, Codex im Paket finden | 3, 14 | Beide | Q3 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
 | P1 | Umgang mit Aufträgen ohne Profil entscheiden | 12 | Beide | S3 |
@@ -178,7 +178,7 @@ Windows 11 x64, Node 26.15.1, Stand 7736f94, ohne Modellaufrufe.
 | `node --test tests/ram-checks.mjs` | 12 von 12 bestanden |
 | `node tests/load.mjs` | Bestanden |
 | Oberflächen und Abläufe mit Testdaten | 13 von 14 Skripten bestanden: memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, profiles-ui, project-ui, beta-run, beta-ui, beta5-ui, manual-ui, results-ui, collab-ui |
-| `smoke` | **Fehlgeschlagen**, auch bei Wiederholung (Q2) |
+| `smoke` | **Fehlgeschlagen**, auch bei Wiederholung (Q2). Nach der Korrektur bestanden |
 | `npm run package:win` | Installer und entpackte App erzeugt |
 | Gepackte App | `package.mjs`, `profiles-ui` und `collab-ui` bestanden |
 | CLI-Optionen | Mit `--help` geprüft, keine Anfrage an ein Modell (Q3) |

@@ -43,7 +43,7 @@ try {
   await page.locator('.teamRow').first().waitFor()
   await click('Profile')
   await page.getByLabel('Agentenname').fill('Atlas')
-  await page.locator('.team select').first().selectOption({ label: 'Entwicklung' })
+  await page.getByLabel('Position', { exact: true }).selectOption({ label: 'Entwicklung' })
   await page.getByLabel('Rollenhinweise').fill('Technische Fragen knapp beantworten.')
   await page.getByLabel('Modellkennung').fill('test-model-1')
   await page.getByText('Profil anlegen').click()

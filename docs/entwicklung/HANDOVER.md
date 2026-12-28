@@ -2,7 +2,7 @@
 
 ## N01 · Freigabematrix
 
-Basis 7736f94, Branch `claude/n01-freigabematrix`. Nur Dokumentation geändert. Die [Freigabematrix](../reviews/FREIGABEMATRIX.md) empfiehlt noch keine Freigabe. Vorrang haben die Durchsetzung der Rechte, ein Paketlauf für den aktuellen Stand auf macOS und die Live-Abnahme A02. `smoke` muss an das Feld für Profilvorlagen angepasst werden. Die Verantwortlichen entscheiden über Aufträge ohne Profil und die Bedeutung von „gleichzeitig sichtbar“. J06 und T4 blieben unberührt.
+Basis 7736f94, Branch `claude/n01-freigabematrix`. Nur Dokumentation und tests/smoke.mjs geändert. Die [Freigabematrix](../reviews/FREIGABEMATRIX.md) empfiehlt noch keine Freigabe. Vorrang haben die Durchsetzung der Rechte, ein Paketlauf für den aktuellen Stand auf macOS und die Live-Abnahme A02. `smoke` wählt die Position jetzt über ihre Beschriftung und besteht wieder. Die Korrektur gelangt erst mit diesem Branch nach main. Die Verantwortlichen entscheiden über Aufträge ohne Profil und die Bedeutung von „gleichzeitig sichtbar“. J06 und T4 blieben unberührt.
 
 ## T4b · Linux-Paket und HTTPS für einen Hostinger-VPS vorbereiten
 

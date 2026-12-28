@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · smoke-Test an Profilvorlagen anpassen
+
+Der Desktop-Test wählt die Position über ihre Beschriftung statt über die Reihenfolge der Felder. Seit T3 schlug er deshalb fehl. Keine Änderung am Programm.
+
 ## N01 · Freigabematrix
 
 Die 15 Abnahmekriterien sind für Windows und macOS getrennt mit Nachweisen, Lücken und Prioritäten erfasst. Die [Freigabematrix](docs/reviews/FREIGABEMATRIX.md) empfiehlt noch keine Freigabe für 1.0. Keine Änderung am Programm.
