@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Funktionskatalog und gemeinsames Arbeiten
+
+T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau ab J06 bleibt erhalten.
+
 ## Ergänzung zur internen Beta 7
 
 [Workbench Phase 1](../entwicklung/WORKBENCH.md) ergänzt Leitstand, Listenansicht, lokale Ergebnisbibliothek und [Speicheroptimierungen](../entwicklung/RAM.md). Die Versionsnummer bleibt bei 0.9.0-beta.7. Die Git-Abnahme auf dem Mac und J06 bleiben eigenständige Schritte.

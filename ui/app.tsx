@@ -531,6 +531,7 @@ function App() {
         </header>
         {page === 'results' && (
           <Results
+            rooms={data.rooms}
             jump={(hit) => {
               if (hit.kind === 'Auftrag') open(hit.id)
               else if (hit.kind === 'Chat') visit('chats', hit.room + '/' + hit.id)

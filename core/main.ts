@@ -19,7 +19,7 @@ import {
   id as projectId,
 } from '../shared/project'
 import { Worker } from 'node:worker_threads'
-import { lookupResults, assignment } from '../shared/results'
+import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -332,6 +332,7 @@ else
     handle('entries', file, (ref) => projects.entries(ref))
     handle('source', file, (ref) => projects.source(ref))
     let reader: Worker | undefined
+    handle('bookmark', bookmark, (input) => history.bookmark(input))
     handle('assign-project', assignment, (input) => history.assignProject(input))
     handle(
       'search-results',

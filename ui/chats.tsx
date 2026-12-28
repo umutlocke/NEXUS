@@ -47,6 +47,37 @@ export function Chats({
   const [seconds, duration] = useState(180)
   const end = useRef<HTMLDivElement>(null)
   const room = rooms.find((r) => r.id === id)
+  const [query, search] = useState('')
+  const [filter, show] = useState('')
+  const [, redraw] = useState(0)
+  function remember(key: string, value: string) {
+    if (value) localStorage.setItem(key, value)
+    else localStorage.removeItem(key)
+    redraw((v) => v + 1)
+  }
+  const pinned = (key: string) => localStorage.getItem('pin:' + key) === '1'
+  function unread(r: typeof room) {
+    if (!r) return false
+    const seen = localStorage.getItem('read:' + r.id)
+    return seen === 'unread' || (!!r.latest && seen !== r.latest)
+  }
+  const matches = rooms
+    .filter((r) => {
+      const names = [r.title, ...r.members.map((m) => m.name)]
+      return (
+        names.some((n) => n.toLowerCase().includes(query.trim().toLowerCase())) &&
+        (!filter ||
+          (filter === 'direct' && r.members.length === 1) ||
+          (filter === 'group' && r.members.length > 1) ||
+          (filter === 'unread' && unread(r)) ||
+          (filter === 'pin' && pinned(r.id)))
+      )
+    })
+    .sort((a, b) => Number(pinned(b.id)) - Number(pinned(a.id)))
+  const last = items.at(-1)
+  useEffect(() => {
+    if (last && last.room === id && !hidden) remember('read:' + id, last.id)
+  }, [id, last?.id, hidden])
   const routing = route(text, room?.members ?? [])
   const conflict = chain && (routing.targets.length < 2 || routing.targets.length > maxCalls)
   const describe = (ids: string[]) =>
@@ -139,7 +170,22 @@ export function Chats({
           <Plus />
           Neuer Chat
         </button>
-        {rooms.map((r) => (
+        <input
+          aria-label="Chats und Mitglieder suchen"
+          placeholder="Chat oder Mitglied"
+          type="search"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select aria-label="Chats filtern" value={filter} onChange={(e) => show(e.target.value)}>
+          <option value="">Alle Chats</option>
+          <option value="pin">Angeheftet</option>
+          <option value="unread">Ungelesen</option>
+          <option value="direct">Direkt</option>
+          <option value="group">Gruppen</option>
+        </select>
+        {!matches.length && rooms.length > 0 && <small>Keine passenden Chats</small>}
+        {matches.map((r) => (
           <button
             key={r.id}
             className={id === r.id ? 'selected' : ''}
@@ -149,7 +195,9 @@ export function Chats({
           >
             {r.members.length === 1 ? <MessageSquare /> : <Users />}
             <span>
+              {pinned(r.id) ? '★ ' : ''}
               {r.title}
+              {unread(r) ? ' •' : ''}
               <small>{r.members.length === 1 ? 'Direkt' : r.members.length + ' Profile'}</small>
             </span>
           </button>
@@ -228,6 +276,18 @@ export function Chats({
               </button>
               <h3>{room.title}</h3>
               <div className="mentions">
+                <button onClick={() => remember('pin:' + id, pinned(id) ? '' : '1')}>
+                  {pinned(id) ? 'Lösen' : 'Anheften'}
+                </button>
+                <button
+                  onClick={() =>
+                    remember('read:' + id, unread(room) ? room.latest || 'empty' : 'unread')
+                  }
+                >
+                  {unread(room) ? 'Als gelesen markieren' : 'Als ungelesen markieren'}
+                </button>
+              </div>
+              <div className="mentions">
                 {room.members.map((m) => (
                   <button key={m.id} title={m.provider} onClick={() => address(m.name)}>
                     {mention(m.name)}
@@ -290,6 +350,22 @@ export function Chats({
                   )}
                   {m.kind === 'handoff' && <small className="route">Automatische Übergabe</small>}
                   <p>{m.body}</p>
+                  <div className="mentions" aria-label="Lokale Reaktionen">
+                    {['👍', '❤️', '✅'].map((symbol) => {
+                      const key = 'reaction:' + m.id
+                      const active = localStorage.getItem(key) === symbol
+                      return (
+                        <button
+                          key={symbol}
+                          title="Nur auf diesem Gerät"
+                          aria-pressed={active}
+                          onClick={() => remember(key, active ? '' : symbol)}
+                        >
+                          {symbol}
+                        </button>
+                      )
+                    })}
+                  </div>
                   {m.kind === 'manual' && !answered.has(m.id) && (
                     <button className="manualReply" onClick={() => showManual({ request: m })}>
                       Antwort einfügen

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Lokale Markierungen
+
+Der IPC-Kanal `bookmark` akzeptiert Ergebnistyp, UUID und einen booleschen Zustand. SQLite speichert ausschließlich Referenzen. Der Filter greift vor dem Blättern. Chatmarkierungen und einzelne Reaktionen liegen im lokalen Browserprofil. Sie sind keine Lesebestätigung für andere Personen.
+
 ## Lokale Ergebnisse
 
 Die Ergebnisansicht zeigt dem Benutzer des geöffneten Profils auch private aktive Wissenseinträge. Wer den Bildschirm teilt, sollte die Vorschau vorher schließen. Die Suche erteilt Agenten keine Leserechte und sendet keine Inhalte an Modelle. Die Projektzuordnung gewährt keinen Dateizugriff.

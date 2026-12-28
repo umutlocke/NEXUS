@@ -33,7 +33,13 @@ export const manualInput = z.discriminatedUnion('type', [
 export type ManualInput = z.infer<typeof manualInput>
 export type Post = z.infer<typeof chatInput>
 export type Member = Pick<Agent, 'id' | 'name' | 'position' | 'provider'>
-export type Room = { id: string; title: string; members: Member[]; created: number }
+export type Room = {
+  id: string
+  title: string
+  members: Member[]
+  created: number
+  latest?: string | null
+}
 export type Receipt = {
   message: string
   target: string

@@ -59,7 +59,9 @@ export class MessageBus {
   }
   rooms(): Room[] {
     return this.db
-      .prepare('SELECT * FROM rooms ORDER BY rowid DESC')
+      .prepare(
+        'SELECT rooms.*, (SELECT id FROM letters WHERE room=rooms.id ORDER BY rowid DESC LIMIT 1) latest FROM rooms ORDER BY rooms.rowid DESC',
+      )
       .all()
       .map((row) => ({ ...row, members: JSON.parse(String(row.members)) })) as Room[]
   }

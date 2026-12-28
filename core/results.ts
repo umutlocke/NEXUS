@@ -4,11 +4,23 @@ import { labels } from '../shared/models'
 
 const tables = { Auftrag: 'runs', Chat: 'letters', Aufgabe: 'tasks', Wissen: 'notes' }
 export function setupResults(db: DatabaseSync) {
-  db.exec(`CREATE TABLE IF NOT EXISTS result_projects(
+  db.exec(`CREATE TABLE IF NOT EXISTS result_bookmarks(kind TEXT NOT NULL,item TEXT NOT NULL,PRIMARY KEY(kind,item));
+ CREATE TRIGGER IF NOT EXISTS remove_note_bookmark AFTER DELETE ON notes
+ BEGIN DELETE FROM result_bookmarks WHERE kind='Wissen' AND item=OLD.id; END;
+ CREATE TABLE IF NOT EXISTS result_projects(
  kind TEXT NOT NULL, item TEXT NOT NULL, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
  PRIMARY KEY(kind,item));
  CREATE TRIGGER IF NOT EXISTS remove_note_project AFTER DELETE ON notes
  BEGIN DELETE FROM result_projects WHERE kind='Wissen' AND item=OLD.id; END;`)
+}
+export function mark(db: DatabaseSync, { kind, id, saved }: import('../shared/results').Bookmark) {
+  if (!db.prepare('SELECT 1 FROM ' + tables[kind] + ' WHERE id=?').get(id))
+    throw Error('Quelle fehlt.')
+  db.prepare(
+    saved
+      ? 'INSERT OR IGNORE INTO result_bookmarks VALUES(?,?)'
+      : 'DELETE FROM result_bookmarks WHERE kind=? AND item=?',
+  ).run(kind, id)
 }
 export function assign(db: DatabaseSync, { kind, id, project }: Assignment) {
   if (!db.prepare('SELECT 1 FROM ' + tables[kind] + ' WHERE id=?').get(id))
@@ -36,9 +48,12 @@ export function search(db: DatabaseSync, input: Search): Matches {
   const size = 25
   for (const kind of Object.keys(sources) as Hit['kind'][]) {
     if (input.kind && input.kind !== kind) continue
-    const sql = `SELECT s.*,coalesce(p.project,'') project FROM (${sources[kind]}) s
+    if (input.room && kind !== 'Chat') continue
+    const sql = `SELECT s.*,coalesce(p.project,'') project,b.item IS NOT NULL saved FROM (${sources[kind]}) s
+ LEFT JOIN result_bookmarks b ON b.kind=? AND b.item=s.id
  LEFT JOIN result_projects p ON p.kind=? AND p.item=s.id
- WHERE s.seq<? AND s.time>=? AND s.time<? AND (?='' OR coalesce(p.project,'none')=?) ORDER BY s.seq DESC LIMIT 64`
+ WHERE (NOT ? OR b.item IS NOT NULL) ${input.room ? 'AND s.room=?' : ''}
+ AND s.seq<? AND s.time>=? AND s.time<? AND (?='' OR coalesce(p.project,'none')=?) ORDER BY s.seq DESC LIMIT 64`
     const stmt = db.prepare(sql)
     let upper = Number.MAX_SAFE_INTEGER
     // Close the read cursor between batches so writes can proceed.
@@ -46,6 +61,9 @@ export function search(db: DatabaseSync, input: Search): Matches {
       let count = 0
       for (const r of stmt.iterate(
         kind,
+        kind,
+        Number(!!input.saved),
+        ...(input.room ? [input.room] : []),
         upper,
         input.from,
         input.until,
@@ -55,6 +73,7 @@ export function search(db: DatabaseSync, input: Search): Matches {
         upper = Number(r.seq)
         count++
         const hit: Hit = {
+          saved: !!r.saved,
           kind,
           id: String(r.id),
           time: Number(r.time),

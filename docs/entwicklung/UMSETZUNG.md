@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## T1 · Chats ordnen und Ergebnisse merken
+
+Chats nach Direktnachrichten, Gruppen, ungelesenen und angehefteten Räumen filtern. Suche über Titel und Mitgliedsnamen. Lokale Reaktionen und Lesemarken. Gespeicherte Treffer und Unterhaltungen werden vor der Seitenauswahl gefiltert. Windows-Build, 231 Tests, Ergebnisnavigation und Chatfilter nach Neuladen bestanden. Teamzugriff folgt getrennt.
+
 ## Workbench Phase 1 · Paketprüfung bestanden
 
 [GitHub Actions 52280106443](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) für b1f76a6 bestätigt auf Windows x64, macOS arm64 und macOS x64 jeweils 230 bestandene Tests, zwölf RAM-Prüfungen, Lasttest, Beta-Ablauf und Paketstart mit Neustart. Die installierten Pakete bestanden Projektverwaltung, Rechte, Git, Ergebnisfilter und Navigation zu allen vier Quellen. R7 bestand in diesem Lauf einmal je Plattform. Die Pakete sind interne Testartefakte. Es gab keine Veröffentlichung als Release.

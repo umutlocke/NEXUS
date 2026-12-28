@@ -1,5 +1,93 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+## Erweiterung aus dem Funktionskatalog
+
+128 Referenzfunktionen in 14 Modulen. Die IDs dienen zur Zuordnung. Anbieterpreise, Werbeaussagen und fremde Kontomodelle sind keine Vorgabe für NEXUS. Ein Modul mit vorhandenen Teilfunktionen gilt nicht als vollständig abgenommen. Priorität nach T1 ist gemeinsames Arbeiten mit vorbereiteter Cloud-Anbindung.
+
+### CH
+
+Lokale Chats, Zitate und Mehrfachadressierung existieren. T1 ergänzt Ordnung, Mitgliedersuche und lokale Reaktionen. Für Menschen zuerst Teamidentitäten einführen.
+
+CH-01 Einzel- und Gruppenchat · CH-02 Eingabearten · CH-03 Erwähnungen · CH-04 Rückfragekarten · CH-05 Aufgabenkarten · CH-06 Meldung bei fertiger Aufgabe · CH-07 Reaktionen und Sticker · CH-08 Übersetzung · CH-09 Chatliste ordnen · CH-10 Globale Suche · CH-11 Weiterleiten und Zitieren · CH-12 Gruppenverwaltung · CH-13 Kontakte finden · CH-14 Lesebestätigungen
+
+### AG
+
+Vorhandene Profile, Modellwahl und Teams weiterverwenden. Vorlagen und Laufübersicht vor Fernzugriff und paralleler Ausführung ergänzen.
+
+AG-01 Agent per Beschreibung · AG-02 Agent aus Vorlage · AG-03 Cloud-Agent mit eigener VM · AG-04 Lokaler Agent · AG-05 Fremd-Agenten · AG-06 Agententeams · AG-07 Agent Workspace · AG-08 Öffentliche Agentenseite · AG-09 Gedankengang ansehen · AG-10 Lauf stoppen und Nutzung sehen · AG-11 Parallele Aufgaben · AG-12 Modell-Router · AG-13 Proaktives Handeln
+
+### PA
+
+Persönliches Profil nur mit ausgewähltem Kontext nutzen. Stellvertretung separat freigeben.
+
+PA-01 Persönlicher Agent · PA-02 Name und Aussehen · PA-03 KI-Zwilling · PA-04 Aufgabenvorschläge · PA-05 Funktionsführer
+
+### ME
+
+Bestehendes Wissen und Graph nutzen. Gemeinsamen Kontext je Arbeitsbereich isolieren und Freigabe prüfen.
+
+ME-01 Persönliches Gedächtnis · ME-02 Gemeinsames Gedächtnis · ME-03 Memory-Karte · ME-04 Memory-Seiten bearbeiten · ME-05 Neuigkeiten im Gedächtnis · ME-06 Kontextgrenzen je Gruppe · ME-07 Beziehungsgraph
+
+### LO
+
+Workflow als versionierten Graph speichern. Zyklen, Laufgrenzen und menschliche Freigaben vor automatischen Auslösern testen.
+
+LO-01 Loop-Editor · LO-02 Eigene Loops speichern · LO-03 Gemeinsam bearbeiten · LO-04 Start per Erwähnung · LO-05 Mehrere Loops je Chat · LO-06 Schleifenwarnung · LO-07 Geplante Aufgaben · LO-08 Automationsvorlagen · LO-09 Verzweigungen und Freigaben · LO-10 Ereignis-Trigger · LO-11 Übergaben Mensch und Agent
+
+### ST
+
+Mit lokalen Entwürfen und Versionen beginnen. Hosting, Medienanbieter, Kosten und Veröffentlichung separat vereinbaren.
+
+ST-01 Websites und Web-Apps · ST-02 Elemente gezielt ändern · ST-03 Veröffentlichen · ST-04 Eigene Domain · ST-05 Versionen · ST-06 Web Admin: Statistik · ST-07 Web Admin: Nutzerkonten · ST-08 Web Admin: Secrets · ST-09 Datenexport der App · ST-10 Quellcode laden · ST-11 Vorschau teilen · ST-12 Folien · ST-13 Dokumente, PDF, Tabellen · ST-14 Bilder · ST-15 Video · ST-16 Musik und 3D · ST-17 Dashboards und Deep Research
+
+### DO
+
+Mit Teamdokumenten und Konflikterkennung beginnen. Kollaboratives Bearbeiten und Whiteboards brauchen zusätzliche Synchronisierung.
+
+DO-01 Gemeinsamer Editor · DO-02 Unterdokumente · DO-03 Rechte · DO-04 Zugriff anfragen · DO-05 Zugriff beim Teilen · DO-06 Suchen und Ersetzen · DO-07 Export · DO-08 Whiteboard · DO-09 Dateien und Medien einbetten
+
+### SP
+
+Lokale Suche, Versionen und Sprungziele vorhanden. T1 ergänzt Merker und Unterhaltungsfilter. Uploads und widerrufbare Links erfordern Speicher und Zugriffskontrolle.
+
+SP-01 Bibliothek · SP-02 Filter und Tabelle · SP-03 Upload · SP-04 Sprung zum Ursprung · SP-05 Versionskennzeichen · SP-06 Ablaufende Freigabelinks
+
+### MT
+
+Gerätefreigabe, Teilnehmerrechte und Einwilligung zur Aufnahme vor Medienübertragung prüfen.
+
+MT-01 Sprach- und Videoanrufe · MT-02 Meetings · MT-03 Aufnahme und Protokoll · MT-04 Bildschirm teilen · MT-05 Host-Rechte · MT-06 Chat und Reaktionen im Anruf · MT-07 Rauschunterdrückung · MT-08 Sprachgespräch mit Agent · MT-09 Videogespräch mit Agent · MT-10 Agent im Live-Meeting
+
+### MA
+
+Kontoverbindung und Entwürfe vor Versandregeln ergänzen. Kein automatischer Versand als Voreinstellung.
+
+MA-01 Mail im Chat · MA-02 Agenten-Postfach · MA-03 Labels · MA-04 Antworten im eigenen Ton · MA-05 Mail zu Aufgabe · MA-06 Weiterleitung nach Regeln · MA-07 Autonomiestufen
+
+### CO
+
+Lokale Skills und CLI-Anbindungen nutzen. Externe Dienste mit einzeln widerrufbaren Berechtigungen verbinden.
+
+CO-01 App-Konnektoren · CO-02 Rechte je Agent · CO-03 Eigene MCP-Dienste · CO-04 Skill-Bibliothek · CO-05 Schlüssel für Skills · CO-06 Kanäle · CO-07 Agent API · CO-08 Website-Widget · CO-09 Verbindungsprotokoll · CO-10 Freigabe je Agent für Fremd-Apps
+
+### DI
+
+Zuerst interne Vorlagen. Öffentliche Inhalte brauchen Moderation und eine ausdrückliche Veröffentlichung.
+
+DI-01 Öffentlicher Feed · DI-02 Themenfilter · DI-03 Remix und Fork · DI-04 Explore · DI-05 Melden
+
+### TE
+
+Priorität T2. Getrennter Teamarbeitsbereich mit individuellen Zugängen, Rollen und Konfliktschutz. Kostenfunktionen erst mit belastbarer Abrechnung.
+
+TE-01 Team-Arbeitsbereich · TE-02 Rollen · TE-03 Ausgabenlimits · TE-04 Gruppennutzung übernehmen · TE-05 Agentenbudgets und Analysen · TE-06 Zusätzliche Nutzung · TE-07 Enterprise
+
+### PL
+
+Windows und macOS vorhanden. Synchronisierung auf freigegebene Inhalte begrenzen. Weitere Plattformen und Identitätsanbieter getrennt prüfen.
+
+PL-01 Plattformen · PL-02 Anmeldung · PL-03 Onboarding · PL-04 Sprachen · PL-05 Darstellung · PL-06 Desktop-Extras · PL-07 Konto löschen und Daten
+
 Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler. Es gelten die Regeln in [AGENTS.md](../../AGENTS.md). Die Korrekturen R1 bis R7 stehen unten in der [Gegenprüfung](#gegenprüfung-j01-bis-j05), weitere Befunde in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 
 **Basis** [3827584](https://github.com/umutlocke/NEXUS/commit/3827584) · 0.9.0-beta.7 · Windows x64, macOS arm64 und x64. Das ist eine Lückenliste mit vorgeschlagener Reihenfolge. Die folgenden Betas sind Planung. Keine Freigabe für automatische Ausführung, Modellkosten oder Veröffentlichung.

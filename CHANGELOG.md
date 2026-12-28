@@ -1,5 +1,9 @@
 # Änderungen
 
+## T1 · Chats ordnen und Ergebnisse merken
+
+Chatfilter, Anheften, Lesestatus, lokale Reaktionen, Merker und Unterhaltungsfilter ergänzt. Build, 231 Tests und zwei UI-Läufe bestanden. Synchronisierung folgt in T2.
+
 ## Workbench Phase 1 · Plattformprüfung abgeschlossen
 
 Die [Pakete von b1f76a6](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) für Windows x64, Apple Silicon und Intel-Macs bestanden die automatisierten Prüfungen einschließlich Neustart und Ergebnisnavigation. Die interne Versionsnummer bleibt 0.9.0-beta.7. J06 folgt separat.

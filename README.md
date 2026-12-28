@@ -1,5 +1,7 @@
 # NEXUS
 
+Unter **Ergebnisse** einen Treffer mit **Merken** kennzeichnen und über **Gespeichert** wiederfinden. Der Filter **Unterhaltung** grenzt Chatnachrichten auf einen Raum ein. Unter **Chats** nach Mitgliedern suchen, Räume anheften und den Lesestatus setzen. Reaktionen sind lokal.
+
 Multi-Agent Operating Workspace
 
 [Gemeinsame Beta und Prüfschritte](docs/beta/BETA.md)

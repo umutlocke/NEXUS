@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## T1 · Chats ordnen und Ergebnisse merken
+
+Basis e9f3c83. Alle 128 IDs sind in der Arbeitsliste erfasst. T1 deckt Teile von CH-07, CH-09, CH-12, SP-01 und SP-02 ab. Die SQLite-Merker gelten für die Quelle und bleiben bei neuer Version erhalten. Lokale Chatmarkierungen gehören zum Gerät. Build, 231 Tests sowie chat-ui und results-ui bestanden. Als Nächstes folgt die Team-Synchronisierung.
+
 ## Workbench Phase 1 · Paketabnahme
 
 Der [zweite Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) zu b1f76a6 bestand für alle drei Plattformen. Die zugehörigen temporären GitHub-Artefakte sind [Windows x64](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18043529536), [Mac Apple Silicon](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18044850659) und [Mac Intel](https://github.com/umutlocke/NEXUS/actions/runs/52280106443/artifacts/18044800896). Für den Zugriff mit einem berechtigten GitHub-Konto anmelden. Die Versionsnummer ist weiterhin 0.9.0-beta.7. Zur Unterscheidung von früheren Paketen auf die Laufnummer achten.

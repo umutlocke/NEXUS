@@ -10,13 +10,28 @@ import {
 import { kinds, type Hit, type Matches, type Search } from '../shared/results'
 import type { Project } from '../shared/project'
 import './results.css'
-const empty = { query: '', agent: '', project: '', kind: '' as Search['kind'], from: '', to: '' }
+const empty = {
+  saved: false,
+  room: '',
+  query: '',
+  agent: '',
+  project: '',
+  kind: '' as Search['kind'],
+  from: '',
+  to: '',
+}
 function midnight(date: string, next = false) {
   const d = new Date(date + 'T00:00:00')
   if (next) d.setDate(d.getDate() + 1)
   return d.valueOf()
 }
-export function Results({ jump }: { jump: (hit: Hit) => void }) {
+export function Results({
+  rooms,
+  jump,
+}: {
+  rooms: import('../shared/chat').Room[]
+  jump: (hit: Hit) => void
+}) {
   const [filter, set] = useState(empty)
   const [pages, page] = useState<NonNullable<Search['before']>[]>([])
   const [projects, folders] = useState<Project[]>([])
@@ -64,13 +79,15 @@ export function Results({ jump }: { jump: (hit: Hit) => void }) {
     page([])
     select('')
   }
-  async function assign(project: string) {
+  async function assign(project?: string) {
     if (!hit) return
     save(true)
     try {
-      await window.nexus.assignProject({ id: hit.id, kind: hit.kind, project })
+      if (project === undefined)
+        await window.nexus.bookmark({ id: hit.id, kind: hit.kind, saved: !hit.saved })
+      else await window.nexus.assignProject({ id: hit.id, kind: hit.kind, project })
       refresh((r) => r + 1)
-      if (filter.project) page([])
+      if (filter.project || filter.saved) page([])
     } catch (e) {
       fail(e)
     } finally {
@@ -86,6 +103,9 @@ export function Results({ jump }: { jump: (hit: Hit) => void }) {
     <div className="results">
       <div className="resultBar">
         <h2>Ergebnisse</h2>
+        <button aria-pressed={filter.saved} onClick={() => change({ saved: !filter.saved })}>
+          {filter.saved ? '★' : '☆'} Gespeichert
+        </button>
         <button
           onClick={() => {
             page([])
@@ -112,11 +132,23 @@ export function Results({ jump }: { jump: (hit: Hit) => void }) {
         <select
           aria-label="Ergebnistyp"
           value={filter.kind}
-          onChange={(e) => change({ kind: e.target.value as Search['kind'] })}
+          onChange={(e) => change({ kind: e.target.value as Search['kind'], room: '' })}
         >
           <option value="">Alle Typen</option>
           {kinds.map((k) => (
             <option key={k}>{k}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Unterhaltung"
+          value={filter.room}
+          onChange={(e) => change({ room: e.target.value, kind: e.target.value ? 'Chat' : '' })}
+        >
+          <option value="">Alle Unterhaltungen</option>
+          {rooms.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.title}
+            </option>
           ))}
         </select>
         <input
@@ -195,6 +227,7 @@ export function Results({ jump }: { jump: (hit: Hit) => void }) {
                 onClick={() => select(r.kind + r.id)}
               >
                 <small>
+                  {r.saved ? '★ ' : ''}
                   {r.kind}
                   {r.version ? ' · v' + r.version : ''} ·{' '}
                   {new Date(r.time).toLocaleDateString('de-DE')}
@@ -221,6 +254,9 @@ export function Results({ jump }: { jump: (hit: Hit) => void }) {
               {hit.agent && <p>{hit.agent}</p>}
               <button className="primary" onClick={() => jump(hit)}>
                 <ArrowUpRight /> Ursprung öffnen
+              </button>
+              <button disabled={saving} onClick={() => void assign()}>
+                {hit.saved ? 'Merker entfernen' : 'Merken'}
               </button>
               <label>
                 <FolderOpen /> Projekt{' '}

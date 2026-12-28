@@ -1,4 +1,4 @@
-import { setupResults, assign } from './results'
+import { setupResults, assign, mark } from './results'
 import type { Assignment } from '../shared/results'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -52,6 +52,9 @@ export class History {
     this.bus = new MessageBus(this.db)
     this.tasks = new Tasks(this.db)
     setupResults(this.db)
+  }
+  bookmark(input: import('../shared/results').Bookmark) {
+    mark(this.db, input)
   }
   assignProject(input: Assignment) {
     assign(this.db, input)

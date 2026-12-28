@@ -93,6 +93,22 @@ it('blättert ohne Duplikate über mehrere Leseblöcke und begrenzt Vorschauen',
   }
   expect(ids.size).toBe(78)
 })
+it('filtert gespeicherte Nachrichten vor der Seitenauswahl nach Raum', () => {
+  const room = randomUUID(),
+    id = randomUUID()
+  db.prepare("INSERT INTO rooms VALUES(?, 'Zweiter Raum', '[]', 100)").run(room)
+  db.prepare(
+    "INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,task) VALUES(?,?,'user','Du','Markiert',101,'message','','normal',?)",
+  ).run(id, room, id)
+  const ref = { kind: 'Chat' as const, id, saved: true }
+  h.bookmark(ref)
+  h.bookmark(ref)
+  expect(find({ room, saved: true }).rows.map((r) => r.id)).toEqual([id])
+  expect(find({ room: randomUUID(), saved: true }).rows).toEqual([])
+  h.bookmark({ ...ref, saved: false })
+  expect(find({ saved: true }).rows).toEqual([])
+  expect(() => h.bookmark({ ...ref, id: randomUUID() })).toThrow()
+})
 it('weist ungültige Zuordnungen und überlange Anfragen ab', () => {
   expect(() => find({ query: 'x'.repeat(201) })).toThrow()
   expect(() => assignment.parse({ id: randomUUID(), project: '', kind: 'SQL' })).toThrow()

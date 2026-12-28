@@ -29,6 +29,7 @@ const api: Bridge = {
   readNote: (input) => ipcRenderer.invoke('read-note', input),
   editNote: (input) => ipcRenderer.invoke('edit-note', input),
   searchResults: (input) => ipcRenderer.invoke('search-results', input),
+  bookmark: (input) => ipcRenderer.invoke('bookmark', input),
   assignProject: (input) => ipcRenderer.invoke('assign-project', input),
   dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),

@@ -13,6 +13,22 @@
   padding: 16px 10px;
   background: var(--side);
 }
+.rooms input,
+.rooms select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 7px;
+  border-radius: 5px;
+}
+.mentions button[aria-pressed='true'],
+.resultBar button[aria-pressed='true'] {
+  color: var(--steel);
+  box-shadow: inset 0 0 0 1px var(--steel);
+}
 .rooms button {
   width: 100%;
   margin-bottom: 6px;
