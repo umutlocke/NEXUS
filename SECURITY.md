@@ -4,6 +4,10 @@ Im [Linux-Paket](deploy/team/README.md) bleibt der Teamdienst auf Loopback. Cadd
 
 Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).
 
+## N01 · Aufträge ohne Profil bestätigen
+
+Ohne Profil gibt es keine Position mit gespeicherten Rechten. Der Hauptprozess behandelt Online-Aufruf, Review und frühere Nachrichten dann immer als „Vorher fragen“. Das gilt auch für Folgefragen zu älteren Aufträgen und für den Anbieter ohne Profil in einem gemischten Review. Eine dauerhafte Freigabe ist nur über ein Profil möglich.
+
 ## N01 · Lesezugriff von Codex sperren
 
 NEXUS schaltet bei jedem Codex-Aufruf `shell_tool`, `unified_exec` und `view_image` ab. Dazu kommen, sofern vorhanden, Apps, Plugins, Hooks, Browser- und Computersteuerung, Bilderzeugung, Erinnerungen und nachladbare Werkzeuge. Die Namen gleicht der Hauptprozess vorher mit `codex features list` ab. Fehlt eine der drei Dateisperren, startet kein Auftrag. `--sandbox read-only` bleibt als zweite Schranke bestehen.
@@ -242,7 +246,7 @@ Pro Position gelten Regeln für Online-Modellaufrufe, die Teilnahme am Review un
 
 Historische Kopien bewahren die frühere Modellkennung. Bei Folgefragen prüft NEXUS den aktuellen Aktivitätsstatus, die Positions- und Anbieterzuordnung sowie die aktuellen Positionsregeln erneut. Ein Wechsel zu einem anderen Anbieter oder einer anderen Position erfordert einen neuen Auftrag. NEXUS wechselt bei Deaktivierung eines ausgewählten Profils nicht automatisch auf den Standardzugang.
 
-Die Regeln sind auf die zugeordneten Profile beschränkt. Der Benutzer kann weiterhin direkt ohne Profil arbeiten. Organisationseinheiten sind keine Zugriffsgrenzen. Die Regeln ersetzen weder Systemrechte noch Kostenbudgets. Es gibt keine Freigabeschalter für Dateiänderungen, Git oder Shell-Aufträge von Agenten in dieser Phase.
+Die Regeln sind auf die zugeordneten Profile beschränkt. Der Benutzer kann weiterhin direkt ohne Profil arbeiten, bestätigt aber jeden Start. Organisationseinheiten sind keine Zugriffsgrenzen. Die Regeln ersetzen weder Systemrechte noch Kostenbudgets. Es gibt keine Freigabeschalter für Dateiänderungen, Git oder Shell-Aufträge von Agenten in dieser Phase.
 
 ## Weitere Grenzen
 

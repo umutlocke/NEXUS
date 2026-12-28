@@ -12,6 +12,9 @@ const app = await launch()
 try {
   const page = await app.firstWindow()
   page.setDefaultTimeout(25000)
+  await app.evaluate(({ dialog }) => {
+    dialog.showMessageBoxSync = () => 1
+  })
   await page.getByText('Direkt', { exact: true }).click()
   await page.locator('textarea').fill('Was ist 13 mal 17? Nur die Zahl ausgeben.')
   await page.getByText('Senden', { exact: true }).click()

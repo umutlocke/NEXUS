@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import type { Request } from '../shared/api'
 
 const input: Request = { author: 'codex', mode: 'direct', prompt: 'PRIVAT' }
+const yes = () => true
 const stores: History[] = []
 function storage(path = ':memory:') {
   const db = new History(path)
@@ -18,7 +19,7 @@ afterEach(() => {
 })
 
 function seed(db: History, options: Request = input, text = 'FREIGABE') {
-  const id = db.begin(options)
+  const id = db.begin(options, yes)
   db.add(id, options.author, text)
   if (options.mode === 'review') db.add(id, 'claude', 'NICHT_WEITERGEBEN')
   db.finish(id, 'done')
@@ -40,6 +41,7 @@ async function ask(db: History, request: Request) {
     () => {
       if (!harness.active) finish()
     },
+    yes,
   )
   const id = harness.start(request, () => true)
   await done
@@ -75,6 +77,7 @@ it('verhindert Kontextwechsel, nicht vorhandene Quellen und manipulierte Auswahl
       return 'Fehler'
     },
     () => {},
+    yes,
   )
   for (const entry of [
     { ...req, author: 'claude' },
@@ -93,20 +96,23 @@ it('verhindert Kontextwechsel, nicht vorhandene Quellen und manipulierte Auswahl
 })
 it('schließt abgebrochene und noch laufende Aufträge aus', () => {
   const db = storage()
-  const source = db.begin(input)
+  const source = db.begin(input, yes)
   const next: Request = { ...input, context: { source, senders: ['user'] } }
-  expect(() => db.begin(next)).toThrow('abgeschlossene')
+  expect(() => db.begin(next, yes)).toThrow('abgeschlossene')
   db.finish(source, 'stopped')
-  expect(() => db.begin(next)).toThrow('abgeschlossene')
+  expect(() => db.begin(next, yes)).toThrow('abgeschlossene')
 })
 it('prüft das Zeichenlimit und speichert in zeitlicher Reihenfolge', () => {
   const db = storage()
   const source = seed(db, input, 'x'.repeat(48000))
-  expect(() => db.begin({ ...input, context: { source, senders: ['codex', 'user'] } })).toThrow(
-    '48.000',
-  )
+  expect(() =>
+    db.begin({ ...input, context: { source, senders: ['codex', 'user'] } }, yes),
+  ).toThrow('48.000')
   expect(db.runs()).toHaveLength(1)
-  const { selected } = db.beginWithContext({ ...input, context: { source, senders: ['codex'] } })
+  const { selected } = db.beginWithContext(
+    { ...input, context: { source, senders: ['codex'] } },
+    yes,
+  )
   expect(selected[0].body.length).toBe(48000)
 })
 it('erhält mehrere Zweige beim Neustart ohne implizite Übernahme älterer Texte', async () => {

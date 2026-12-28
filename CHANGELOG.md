@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · Aufträge ohne Profil bestätigen
+
+Aufträge mit der Auswahl **Standard** fragen jetzt vor dem Start nach. Der Dialog nennt jeden Anbieter und jede Aktion. Bei Ablehnung wird nichts gesendet und kein Auftrag gespeichert. Wer den Dialog vermeiden möchte, verwendet ein Profil, dessen Position die Aktionen erlaubt.
+
 ## N01 · Lesezugriff von Codex sperren
 
 Codex startet ohne Shell- und Bildwerkzeug sowie ohne Apps, Plugins, Hooks, Browser- und Computersteuerung. Bisher konnte ein Auftrag lokale Bilddateien lesen. Bietet die CLI diese Sperren nicht an, zeigt NEXUS „Dateisperre nicht verfügbar“ und startet keinen Auftrag. `npm run test:codex-tools` prüft die Sperre ohne Modellaufruf.

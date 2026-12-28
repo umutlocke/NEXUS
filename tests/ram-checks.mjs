@@ -131,7 +131,7 @@ test('Graph erhält Reviewstatus und zeigt keine privaten Notizen', (t) => {
   const db = database(t)
   db.memory.edit({ type: 'save', form: { title: 'Privat', body: 'Geheim' } })
   db.memory.edit({ type: 'save', form: { title: 'Sichtbar', visible: true, body: 'Geheim' } })
-  const run = db.begin({ author: 'codex', mode: 'review', prompt: 'Frage' })
+  const run = db.begin({ author: 'codex', mode: 'review', prompt: 'Frage' }, () => true)
   db.add(run, 'codex', 'Entwurf')
   assert.equal(db.graph().facts[0].status, 'running')
   db.beginReview(run)

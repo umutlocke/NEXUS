@@ -381,3 +381,43 @@ it('fragt vor einem geplanten Modellwechsel nach dem Delegationsrecht', async ()
   await agreed.start()
   expect(agreed.models).toEqual(['modell-0', 'modell-2', 'modell-1', 'modell-2'])
 })
+
+it('fragt bei Aufträgen ohne Profil vor jedem Anbieter und startet ohne Zustimmung nichts', () => {
+  db = new History(':memory:')
+  const asked: string[][] = []
+  const decide = (answer: boolean) => (items: string[]) => {
+    asked.push(items)
+    return answer
+  }
+  const review = { author: 'codex', mode: 'review', prompt: 'Frage' } as const
+  expect(() => db!.begin(review, decide(false))).toThrow('nicht freigegeben')
+  expect(() => db!.begin(review)).toThrow('nicht freigegeben')
+  expect(db.runs()).toEqual([])
+  expect(asked).toHaveLength(1)
+  for (const p of ['codex', 'claude'])
+    for (const action of [rules.online, rules.review])
+      expect(asked[0]).toContain('Ohne Profil · ' + p + ' · CLI-Standard — ' + action)
+  const run = db.begin({ ...review, mode: 'direct' }, decide(true))
+  expect(asked[1]).toEqual(['Ohne Profil · codex · CLI-Standard — ' + rules.online])
+  db.add(run, 'codex', 'Antwort')
+  db.finish(run, 'done')
+  const context = { source: run, senders: ['codex' as const] }
+  expect(() => db!.begin({ ...review, mode: 'direct', context }, decide(false))).toThrow(
+    'nicht freigegeben',
+  )
+  expect(asked[2].at(-1)).toContain(rules.context)
+})
+
+it('fragt im gemischten Review nur für den Anbieter ohne Profil', () => {
+  const [agent] = crew(['deny'])
+  const asked: string[][] = []
+  db!.begin(
+    { author: 'claude', mode: 'review', prompt: 'Frage', agents: { claude: agent } },
+    (items) => {
+      asked.push(items)
+      return true
+    },
+  )
+  expect(asked).toHaveLength(1)
+  expect(asked[0].every((line) => line.startsWith('Ohne Profil · codex'))).toBe(true)
+})

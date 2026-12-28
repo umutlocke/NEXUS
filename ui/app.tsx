@@ -203,7 +203,11 @@ function App() {
   for (const p of participants) {
     const saved = run?.cast?.[p]
     const wanted = run ? saved?.id : agents[p]
+    const checks: (keyof Policy)[] = local(p) ? [] : ['online']
+    if (review) checks.push('review')
+    if (following || knowledge?.length) checks.push('context')
     if (!wanted) {
+      for (const key of checks) permissions.add(rules[key])
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
       continue
     }
@@ -223,9 +227,6 @@ function App() {
     const role = data.team.positions.find((r) => r.id === current.position)
     if (local(p) && !providers[p].models?.some((m) => m.name === (saved ?? current).model))
       blocked = 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
-    const checks: (keyof Policy)[] = local(p) ? [] : ['online']
-    if (review) checks.push('review')
-    if (following || knowledge?.length) checks.push('context')
     for (const key of checks) if (role?.policy[key] === 'ask') permissions.add(rules[key])
     const denied = checks.find((key) => role?.policy[key] === 'deny')
     if (denied) {

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · Aufträge ohne Profil bestätigen
+
+core/roster.ts sammelt die Rückfragen für Anbieter ohne Profil zusammen mit denen der Profile, es erscheint höchstens ein Dialog. Die Startprüfung kündigt ihn an. Zwei neue Unit-Tests prüfen Ablehnung, Folgefrage und gemischtes Review. beta-run prüft zusätzlich die Ablehnung in der App. Die Live-Skripte bestätigen den Dialog selbst, sie laufen weiter nur mit `--use-quota`. Unter Windows bestanden Build, 271 Tests in 34 Dateien, zwölf RAM-Prüfungen, smoke, memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, beta-run, beta-ui, manual-ui, profiles-ui und results-ui. Keine Modellaufrufe, Live-Skripte und macOS nicht ausgeführt.
+
 ## N01 · Lesezugriff von Codex sperren
 
 Gemessen mit Codex 0.180.0 unter Windows und einem lokalen Testserver anstelle des Modells. Ohne Sperren las `view_image` eine Bilddatei außerhalb des Arbeitsordners. Textdateien wies das Werkzeug ab, Shell-Befehle lehnte Codex auf diesem Rechner mangels Freigabe ab. Mit den Sperren aus core/cli-contract.ts sind Shell und Bildwerkzeug nicht mehr vorhanden, die Antwort wird weiter korrekt ausgewertet. tests/codex-tools.mjs enthält die Probe mit Gegenprobe. Sie benötigt eine installierte Codex-CLI und gehört nicht zum Standardtest. Zwei neue Unit-Tests. Unter Windows bestanden Build, 269 Tests in 34 Dateien, zwölf RAM-Prüfungen, smoke, board-ui, chat-ui, beta-run und profiles-ui. Das Paket wurde gebaut und bestand den Pakettest. Kein echter Modellaufruf mit den neuen Optionen, macOS nicht geprüft.

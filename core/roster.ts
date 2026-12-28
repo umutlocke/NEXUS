@@ -5,6 +5,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { validateNames } from '../shared/profiles'
 import {
+  type Provider,
   profileImport,
   initialPolicy,
   policy,
@@ -215,6 +216,19 @@ export class Roster {
     )
       throw Error('Lokales Profil mit Modellkennung erforderlich.')
     const asks: string[] = []
+    const required = (provider: Provider) => {
+      const checks: (keyof Policy)[] = local(provider) ? [] : ['online']
+      if (input.mode === 'review') checks.push('review')
+      if (input.context || input.knowledge?.length) checks.push('context')
+      return checks
+    }
+    // Ohne Profil gibt es keine Position mit Rechten. Jede Aktion braucht dann eine Rückfrage.
+    for (const p of input.mode === 'review' ? [input.author, other(input.author)] : [input.author])
+      if (!cast[p]) {
+        if (input.knowledge?.length) throw Error('Für alle Empfänger ein Profil auswählen.')
+        for (const check of required(p))
+          asks.push('Ohne Profil · ' + p + ' · CLI-Standard — ' + rules[check])
+      }
     for (const agent of Object.values(cast)) {
       const current = team.agents.find((a) => a.id === agent.id)
       const role = team.positions.find((r) => r.id === agent.position)
@@ -222,10 +236,7 @@ export class Roster {
         throw Error(agent.name + ' ist deaktiviert oder archiviert.')
       if (!role || current.position !== agent.position || current.provider !== agent.provider)
         throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
-      const checks: (keyof Policy)[] = local(agent.provider) ? [] : ['online']
-      if (input.mode === 'review') checks.push('review')
-      if (input.context || input.knowledge?.length) checks.push('context')
-      for (const check of checks) {
+      for (const check of required(agent.provider)) {
         const value = this.rights.level(role, null, check)
         if (value === 'deny')
           throw Error(role.name + ' verbietet die Aktion „' + rules[check] + '“.')

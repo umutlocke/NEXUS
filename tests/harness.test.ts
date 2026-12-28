@@ -17,9 +17,14 @@ function setup(invoke: Invoke) {
   const completed = new Promise<void>((resolve) => {
     finish = resolve
   })
-  const harness = new Harness(store, invoke, () => {
-    if (!harness.active) finish()
-  })
+  const harness = new Harness(
+    store,
+    invoke,
+    () => {
+      if (!harness.active) finish()
+    },
+    () => true,
+  )
   return { harness, completed }
 }
 
@@ -108,9 +113,9 @@ it('weist leere und zu große Antworten ab', async () => {
 it('stellt die SQLite-Historie nach Neustart ohne erneute Ausführung wieder her', () => {
   const path = join(mkdtempSync(join(tmpdir(), 'nexus-db-')), 'db.sqlite')
   store = new History(path)
-  const done = store.begin(review)
+  const done = store.begin(review, () => true)
   store.finish(done, 'done')
-  const interrupted = store.begin(review)
+  const interrupted = store.begin(review, () => true)
   store.close()
   store = new History(path)
   expect(store.runs().map((r) => [r.id, r.state])).toEqual([

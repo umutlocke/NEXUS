@@ -73,8 +73,8 @@ export class History {
       throw Error('Kontext ist länger als 48.000 Zeichen.')
     return selected
   }
-  begin(input: Request) {
-    return this.beginWithContext(input).id
+  begin(input: Request, approve?: (details: string[]) => boolean) {
+    return this.beginWithContext(input, approve).id
   }
   beginWithContext(input: Request, approve?: (details: string[]) => boolean) {
     const id = randomUUID()

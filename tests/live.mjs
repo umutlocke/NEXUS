@@ -13,6 +13,9 @@ const app = await launch()
 let original
 try {
   const page = await app.firstWindow()
+  await app.evaluate(({ dialog }) => {
+    dialog.showMessageBoxSync = () => 1
+  })
   await page.locator('.composer textarea').waitFor()
   await page.getByText('Wird geprüft …').first().waitFor({ state: 'hidden', timeout: 30000 })
   console.log(await page.locator('.flow').innerText())

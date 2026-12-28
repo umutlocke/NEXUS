@@ -16,7 +16,7 @@ Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien 
 
 Die wichtigsten Gründe gegen eine Freigabe:
 
-1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 und S2 sind behoben. Offen sind die Prüfung auf macOS, der Lauf mit echten Modellen und die Entscheidung zu Aufträgen ohne Profil (S3).
+1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 bis S3 sind behoben. Offen sind die Prüfung auf macOS und der Lauf mit echten Modellen.
 2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
 4. **Verbrauch, Sicherung und Notstopp sind offen** (K02, M03, M05).
@@ -55,7 +55,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
 | 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs` | Sicherung und Wiederherstellung (M03, A05) |
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
-| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2), Aufträge ohne Profil (S3) |
+| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
@@ -100,7 +100,7 @@ Stand auf 7736f94: Abgefragt wurden `online`, `review`, `context`, `contact`, `f
 
 Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt selbst, dass Codex lokal lesbare Daten erreichen kann. Ein Verbot von „Dateien lesen“ ist damit technisch nicht durchgesetzt. Claude Code startet dagegen ohne Werkzeuge. Aus Code und Dokumentation abgeleitet, nicht live geprüft.
 
-**S3 · P1 · Aufträge ohne Profil.** Ein Review über die Auswahl „Standard“ fragt keine Freigabe ab. Das ist dokumentiert und in der Oberfläche beschriftet. Es widerspricht aber dem Ziel minimaler Rechte und braucht eine Entscheidung.
+**S3 · P1 · Aufträge ohne Profil. Behoben am 28.12.2026.** NEXUS fragt jetzt vor jedem Start ohne Profil nach. Auf 7736f94 startete ein Review über die Auswahl „Standard“ ohne Freigabedialog.
 
 **S4 · P0 · Lokale Daten.** Die SQLite-Daten sind unverschlüsselt. Sicherung und Migration (M03), Umgang mit Geheimnissen (M04) und manipulierte Inhalte (M06) sind offen.
 
@@ -139,7 +139,6 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
-| P1 | Umgang mit Aufträgen ohne Profil entscheiden | 12 | Beide | S3 |
 | P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht testen | 4 | Beide | L03 |
 | P1 | Eingriff in einen laufenden Chat | 6 | Beide | Neu |
 | P1 | Gemeinsame Grenzen für Chat und Board | 13 | Beide | M07 |

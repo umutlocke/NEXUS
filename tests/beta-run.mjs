@@ -40,6 +40,24 @@ try {
     assert.equal(providers[p].label === 'Offline-Test', !live)
   }
   const input = page.locator('.composer textarea')
+  // Aufträge ohne Profil fragen vor dem Start. Ohne Zustimmung darf nichts laufen.
+  const answer = (choice) =>
+    app.evaluate(({ dialog }, value) => {
+      dialog.showMessageBoxSync = (_window, options) => {
+        globalThis.freigabe = options.detail
+        return value
+      }
+    }, choice)
+  await answer(0)
+  await click('Direkt')
+  await page.getByText(/Rückfrage vor dem Start · Internetzugriff/).waitFor()
+  await input.fill('Nicht senden')
+  await click('Senden')
+  await page.getByText(/Auftrag nicht freigegeben/).waitFor()
+  assert.equal((await read(page)).runs.length, 0)
+  assert.match(await app.evaluate(() => globalThis.freigabe), /Ohne Profil · codex · CLI-Standard/)
+  console.log('Ablehnung ohne Profil OK')
+  await answer(1)
   const ask = async (review) => {
     await click(review ? 'Review' : 'Direkt')
     await input.fill('Berechne 13 mal 17. Antworte nur mit der Zahl. Keine Werkzeuge.')

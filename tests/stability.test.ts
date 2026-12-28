@@ -16,7 +16,7 @@ it('verteilt Vorschauen ohne erneuten Abruf aller Modelle und Verläufe', async 
         return 'Fertig'
       },
       full,
-      undefined,
+      () => true,
       preview,
     )
     h.start({ mode: 'direct', prompt: 'Start', author: 'codex' }, () => true)

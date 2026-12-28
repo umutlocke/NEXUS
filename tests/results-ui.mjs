@@ -14,7 +14,7 @@ try {
   const project = h.projects.add(profile)[0]
   h.tasks.save({ form: { title: 'Testkarte', result: 'Kartenfund' } })
   h.memory.edit({ type: 'save', form: { title: 'Testnotiz', body: 'Wissensfund' } })
-  const run = h.begin({ author: 'codex', mode: 'direct', prompt: 'Testauftrag' })
+  const run = h.begin({ author: 'codex', mode: 'direct', prompt: 'Testauftrag' }, () => true)
   h.add(run, 'codex', 'Antwortfund')
   h.finish(run, 'done')
   const agent = { id: randomUUID(), name: 'Test', provider: 'codex', position: null }

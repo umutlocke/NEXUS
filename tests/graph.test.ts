@@ -87,7 +87,7 @@ it('verknüpft Schritte, Prüfung und Entscheidung mit stabilen IDs', async () =
   expect(facts.at(-1)?.to.state).toBe('Abgeschlossen')
 })
 it('erhält getrennte Standardanbieter im Review', () => {
-  const id = db.begin({ prompt: 'Test', author: 'codex', mode: 'review' })
+  const id = db.begin({ prompt: 'Test', author: 'codex', mode: 'review' }, () => true)
   db.add(id, 'codex', 'Entwurf')
   expect(db.graph().facts.some((f) => f.relation === 'Zur Prüfung')).toBe(false)
   db.beginReview(id)
@@ -96,7 +96,7 @@ it('erhält getrennte Standardanbieter im Review', () => {
 })
 import { network } from '../shared/network'
 it('bündelt Gegenrichtungen ohne die Reihenfolge zu verlieren', () => {
-  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' })
+  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' }, () => true)
   db.add(id, 'codex', 'Antwort')
   const scene = network(db.graph())
   expect(scene.edges).toHaveLength(1)
@@ -127,7 +127,7 @@ it('trennt Aufbau, Tags, Abhängigkeiten und lokale Umgebung', () => {
 })
 it('berücksichtigt Zeitgrenzen, Typ und Stärke und blendet aktuelle Struktur aus', () => {
   team()
-  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' })
+  const id = db.begin({ prompt: 'Frage', author: 'codex', mode: 'direct' }, () => true)
   db.add(id, 'codex', 'Antwort')
   const data = db.graph()
   expect(view(data, { ...initial, end: '2000-01-01' }).scene.points).toHaveLength(0)
@@ -155,7 +155,7 @@ it('begrenzt die Zeichenfläche und hält gesuchte Punkte bei 5000 Kanten sichtb
 import { snapshot, replay, serialize } from '../shared/replay'
 it('wiederholt chronologisch ohne aktuelle Beziehungen, spätere Antworten oder Schreibzugriffe', () => {
   team()
-  const id = db.begin({ prompt: 'Test', author: 'codex', mode: 'direct' })
+  const id = db.begin({ prompt: 'Test', author: 'codex', mode: 'direct' }, () => true)
   db.add(id, 'codex', 'Spätere Nachricht')
   const atlas = db.graph()
   const tape = snapshot(atlas.facts)
@@ -168,7 +168,10 @@ it('wiederholt chronologisch ohne aktuelle Beziehungen, spätere Antworten oder 
   expect(db.graph()).toEqual(atlas)
 })
 it('exportiert nur gewählte Ereignisse und behandelt Fremdtext als Daten', () => {
-  db.begin({ prompt: '=1+2\n<script>alert(1)</script>', author: 'claude', mode: 'direct' })
+  db.begin(
+    { prompt: '=1+2\n<script>alert(1)</script>', author: 'claude', mode: 'direct' },
+    () => true,
+  )
   const tape = snapshot(db.graph().facts)
   expect(JSON.parse(serialize(tape, 'json'))).toEqual(tape)
   expect(serialize(tape, 'html')).not.toContain('<script>')

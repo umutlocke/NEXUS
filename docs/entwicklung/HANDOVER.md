@@ -1,8 +1,12 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## N01 · Aufträge ohne Profil bestätigen
+
+Basis 5b40ceb. Umut hat für S3 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) die Nachfrage vor dem Start gewählt. S1 bis S3 sind damit umgesetzt. Neue Tests mit `History.begin` oder `Harness` ohne Profil müssen eine Zustimmung übergeben, Oberflächentests den nativen Dialog ersetzen. Als Nächstes stehen ein Paketlauf auf macOS und die Live-Abnahme A02 an.
+
 ## N01 · Lesezugriff von Codex sperren
 
-Basis d89af87. S2 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Auf dem Mac `npm run test:codex-tools` ausführen, dort könnte die Shell ohne Sperre lesen. Bei A02 prüfen, ob echte Modelle mit den abgeschalteten Werkzeugen normal antworten. Entfernt eine künftige Codex-Version einen der drei Funktionsnamen, meldet NEXUS „Dateisperre nicht verfügbar“. Dann core/cli-contract.ts anpassen. Offen bleibt S3 (Aufträge ohne Profil).
+Basis d89af87. S2 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Auf dem Mac `npm run test:codex-tools` ausführen, dort könnte die Shell ohne Sperre lesen. Bei A02 prüfen, ob echte Modelle mit den abgeschalteten Werkzeugen normal antworten. Entfernt eine künftige Codex-Version einen der drei Funktionsnamen, meldet NEXUS „Dateisperre nicht verfügbar“. Dann core/cli-contract.ts anpassen.
 
 ## N01 · Delegationsrecht durchsetzen
 
