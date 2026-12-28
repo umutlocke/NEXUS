@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Teamsynchronisierung
+
+Ein NEXUS-Desktop bleibt mit seinem privaten Profil lokal. Der Teamserver läuft als separater Node-Prozess mit eigener SQLite-Datei. Ein Server bedient einen Arbeitsbereich. Der Renderer erhält Textdaten über die geprüfte IPC-Brücke. Der Hauptprozess sendet an den bestätigten Endpunkt. Die Datenformen stehen in `shared/collab.ts`. Die UI fragt den Server nur bei geöffnetem Dialog regelmäßig ab. Schreibvorgänge prüfen ID und erwartete Version in einer SQL-Anweisung. Ein gelöschter Datensatz behält ID und Versionszähler, damit veraltete Clients ihn nicht erneut einfügen.
+
 ## Workbench und Ergebnisbibliothek
 
 Die Kartenübersicht lädt über `task-cards` nur die benötigten Felder. Beim Öffnen und bei Versionswechseln lädt `read-task` die vollständige Aufgabe. Erst nach Übernahme der Formulardaten wird der Dialog sichtbar.

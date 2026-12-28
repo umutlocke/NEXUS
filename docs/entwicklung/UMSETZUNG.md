@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
+
+Windows-Build, 234 Tests in 31 Dateien und zwölf RAM-Prüfungen bestanden. tests/collab-ui.mjs prüfte mit zwei isolierten App-Profilen Aufgabenzuweisung, Ersetzen, Versionskonflikt, Kopie, gezielte Übernahme einer privaten Vorschau und Trennen. Die gepackte Windows-App bestand denselben Test sowie results-ui. Tests ohne externe Dienste. Serverneustart, Rollen, Widerruf und konkurrierende Schreibvorgänge sind automatisiert geprüft. Kein aktuelles Mac-Paket und kein öffentlicher Server. [Bedienung und Grenzen](TEAMBEREICH.md).
+
 ## T1 · Chats ordnen und Ergebnisse merken
 
 Chats nach Direktnachrichten, Gruppen, ungelesenen und angehefteten Räumen filtern. Suche über Titel und Mitgliedsnamen. Lokale Reaktionen und Lesemarken. Gespeicherte Treffer und Unterhaltungen werden vor der Seitenauswahl gefiltert. Windows-Build, 231 Tests, Ergebnisnavigation und Chatfilter nach Neuladen bestanden. Teamzugriff folgt getrennt.

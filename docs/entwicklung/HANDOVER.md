@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
+
+Basis c0abeea. Auf ausdrücklichen Wunsch hat der gemeinsame Arbeitsbereich Vorrang. Der separate Server läuft auf Loopback und kann hinter einem HTTPS-Proxy betrieben werden. Es wurde keine Infrastruktur gebucht oder öffentlich bereitgestellt. Die erste UI-Prüfung fand nach dem Befüllen das Textfeld nicht mehr eindeutig. Mit expliziter Beschriftung bestanden der Zwei-Profil-Test und die Windows-Paketprüfung. GitHub startete den [T1-Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52285653515) wegen Abrechnung oder Ausgabenlimit nicht. Keine Kontoeinstellungen geändert. Als Nächstes gemeinsame Vorlagen und Austausch im Team prüfen.
+
 ## T1 · Chats ordnen und Ergebnisse merken
 
 Basis e9f3c83. Alle 128 IDs sind in der Arbeitsliste erfasst. T1 deckt Teile von CH-07, CH-09, CH-12, SP-01 und SP-02 ab. Die SQLite-Merker gelten für die Quelle und bleiben bei neuer Version erhalten. Lokale Chatmarkierungen gehören zum Gerät. Build, 231 Tests sowie chat-ui und results-ui bestanden. Als Nächstes folgt die Team-Synchronisierung.

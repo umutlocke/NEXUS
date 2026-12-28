@@ -1,0 +1,46 @@
+# Gemeinsamer Arbeitsbereich
+
+## Bedienung
+
+Unter **Kontext → Teambereich** die Serveradresse und den eigenen Schlüssel eingeben. Im Windows- oder Mac-Dialog den Zielserver prüfen. Beide Personen brauchen dieselbe Serveradresse und jeweils einen eigenen Schlüssel.
+
+1. **Neuer Eintrag** öffnet einen lokalen Entwurf. Dokument, Aufgabe, Wissen, Ergebnis oder Agentenprofil wählen. Aufgaben können einer Person zugewiesen und als erledigt markiert werden.
+2. Unter **Ergebnisse → Vorschau ins Team übernehmen** kommen nur Titel und sichtbarer Ausschnitt in den Entwurf. Beides vor dem Teilen prüfen. Das Original bleibt privat. Der Ausschnitt kann gekürzt sein.
+3. **Im Team speichern** überträgt den Entwurf an alle Mitglieder. Agentenprofile und Wissen sind reine Texte. NEXUS führt sie nicht aus. Gemeinsame Aufgaben starten keine Modellaufrufe.
+4. **Abgleichen** ruft den aktuellen Stand ab. Das sichtbare Teamfenster fragt zusätzlich alle 15 Sekunden nach Änderungen. Eine neue Fassung überschreibt einen offenen Entwurf nicht. Bei Konflikten den Serverstand laden oder den eigenen Entwurf als Kopie bearbeiten und anschließend speichern.
+5. Die Suche findet Titel, Inhalte, Bearbeiter und Zuständige. **Suchen und ersetzen** ändert alle wörtlichen Treffer im Entwurf. **Markdown exportieren** speichert eine lokale Kopie.
+6. **Trennen** entfernt den Sitzungsschlüssel aus dem Hauptprozess. Das Schließen der Ansicht beendet den regelmäßigen Abruf. Die Verbindung bleibt bis zum Trennen, Neuladen oder Beenden verfügbar.
+
+## Test auf einem Rechner
+
+Im Repository mit Node 26 und installierten Abhängigkeiten ausführen. Für einen isolierten Funktionstest mit temporären Daten reichen die beiden Befehle.
+
+```sh
+npm run build
+node tests/collab-ui.mjs
+```
+
+Der Test erstellt zwei getrennte App-Profile, einen lokalen Server und Testschlüssel. Er prüft Konflikte und die Freigabe eines gekürzten Eintrags. Er entfernt seine Testdaten nach dem Lauf.
+
+## Eigenen Server vorbereiten
+
+Der Server ist ein separates Node-Programm im Repository. Er läuft unabhängig vom Electron-Desktop. Für einen dauerhaften Betrieb auf einem eigenen Host einen privaten Datenordner außerhalb des Repositorys verwenden. Das folgende Beispiel setzt ein vorhandenes Elternverzeichnis voraus. Den Unterordner einmalig neu anlegen lassen. Unter Windows PowerShell gegebenenfalls `npm.cmd` verwenden.
+
+```sh
+npm ci
+npm run build
+node dist/core/team-server.js init ../nexus-team "Unser Team" "Umut" "Bruder"
+node dist/core/team-server.js serve ../nexus-team
+```
+
+Die erste Schlüsseldatei `nexus-access-1.key` gehört dem Inhaber, die zweite dem Mitglied. Jedem ausschließlich den eigenen Schlüssel über einen vertraulichen Weg geben. Nach sicherer Aufbewahrung die Schlüsseldateien aus dem Datenordner entfernen. Der Server benötigt nur `nexus-members.json` und `team.sqlite`. Niemals Desktop-Datenbanken, Schlüsseldateien oder private Entwürfe auf GitHub ablegen.
+
+Auf dem Serverrechner ist die Adresse `http://127.0.0.1:3971`. Dieser lokale Testzugang funktioniert auf keinem zweiten Gerät. Für zwei Rechner auf dem Host einen HTTPS-Reverse-Proxy mit eigener Domain und gültigem Zertifikat vor den Dienst setzen. Nur POST auf `/v1/team` weiterleiten. Den internen Port auf Loopback belassen. Keine Anfrageinhalte oder Authorization-Header protokollieren. Zugriffe und Anfrageraten am Proxy begrenzen. Die App akzeptiert für entfernte Ziele ausschließlich HTTPS und folgt keinen Weiterleitungen.
+
+## Betrieb und Grenzen
+
+- Ein Serverprozess für einen Arbeitsbereich. Bis zu 100 aktive Einträge mit je 12.000 Zeichen. Der gesamte aktive Textbestand wird bei jedem Abgleich gelesen. Die Versionsnummer schützt gegen Überschreiben. Ältere Fassungen werden nicht als Verlauf aufbewahrt.
+- Inhaber können lesen, schreiben und löschen. Mitglieder können lesen und schreiben. Leser dürfen nur lesen. Alle sehen sämtliche Teamtexte. In der Mitgliederdatei kann der Betreiber die Rolle auf `Leser` setzen oder eine Person entfernen. Die Datei wird bei jeder Anfrage gelesen. Mindestens ein Inhaber muss bleiben. Bereits gelesene Kopien bleiben auf dem anderen Gerät verfügbar.
+- Teamdaten liegen im Klartext in SQLite. Den Dienst mit einem eingeschränkten Betriebssystemkonto ausführen. Ordnerrechte, Verschlüsselung des Datenträgers, Sicherung und Wiederherstellung vor dem Betrieb prüfen. Bei gestopptem Server Datenbank und Mitgliederdatei gemeinsam sichern.
+- Keine automatische Freigabe privater Daten, kein Echtzeit-Schreiben am selben Absatz und keine dauerhafte Offline-Warteschlange. Bei Verbindungsverlust Entwurf offen lassen oder als Markdown sichern. Vor erneutem Speichern abgleichen.
+- Ein produktiver Cloud-Dienst, Domain, Zertifikat, externe Anmeldung, Wiederherstellung und Kostenüberwachung sind nicht eingerichtet. Die Tests verwenden ausschließlich Loopback.

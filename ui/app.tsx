@@ -1,3 +1,4 @@
+import { Collab } from './collab'
 import { Results } from './results'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
@@ -125,6 +126,7 @@ function App() {
   const [sidebar, toggle] = useState(true)
   const [managing, manage] = useState(false)
   const [workspace, setWorkspace] = useState(false)
+  const [shared, share] = useState<{ title: string; body: string } | null>()
   const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
@@ -375,6 +377,7 @@ function App() {
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
       {workspace && <Workspace data={data} close={() => setWorkspace(false)} />}
+      {shared !== undefined && <Collab seed={shared} close={() => share(undefined)} />}
       {skillOpen && (
         <Skills
           data={data}
@@ -432,6 +435,10 @@ function App() {
             <Files /> Ergebnisse
           </button>
           <div className="domain">Kontext</div>
+          <button onClick={() => share(null)}>
+            <Users />
+            Teambereich
+          </button>
           <button onClick={() => setWorkspace(true)}>
             <FolderOpen /> Projekte
           </button>
@@ -531,6 +538,7 @@ function App() {
         </header>
         {page === 'results' && (
           <Results
+            share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
             rooms={data.rooms}
             jump={(hit) => {
               if (hit.kind === 'Auftrag') open(hit.id)

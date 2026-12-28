@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  teamConnect: (login) => ipcRenderer.invoke('team-connect', login),
+  teamExchange: (command) => ipcRenderer.invoke('team-exchange', command),
+  teamDisconnect: () => ipcRenderer.invoke('team-disconnect'),
   cloneRepo: (input) => ipcRenderer.invoke('clone-repo', input),
   cancelClone: () => ipcRenderer.invoke('cancel-clone'),
   pickCloneTarget: () => ipcRenderer.invoke('pick-clone-target'),

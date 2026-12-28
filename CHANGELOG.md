@@ -1,5 +1,9 @@
 # Änderungen
 
+## T2 · Gemeinsame Arbeitsbereiche und Synchronisierung vorbereiten
+
+Teambereich mit eigenem Server, drei Rollen, gemeinsamer Aufgabenliste, Texteditor, Suche, Ersetzen, Markdown-Export und Versionskonflikten. Unter Windows bestanden 234 Tests, zwölf RAM-Prüfungen und der Zwei-Profil-Test. Der Betrieb auf zwei physischen Geräten und Mac-Pakete bleiben offen.
+
 ## T1 · Chats ordnen und Ergebnisse merken
 
 Chatfilter, Anheften, Lesestatus, lokale Reaktionen, Merker und Unterhaltungsfilter ergänzt. Build, 231 Tests und zwei UI-Läufe bestanden. Synchronisierung folgt in T2.

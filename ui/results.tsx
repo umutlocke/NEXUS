@@ -26,9 +26,11 @@ function midnight(date: string, next = false) {
   return d.valueOf()
 }
 export function Results({
+  share,
   rooms,
   jump,
 }: {
+  share: (hit: Hit) => void
   rooms: import('../shared/chat').Room[]
   jump: (hit: Hit) => void
 }) {
@@ -258,6 +260,7 @@ export function Results({
               <button disabled={saving} onClick={() => void assign()}>
                 {hit.saved ? 'Merker entfernen' : 'Merken'}
               </button>
+              <button onClick={() => share(hit)}>Vorschau ins Team übernehmen …</button>
               <label>
                 <FolderOpen /> Projekt{' '}
                 <select

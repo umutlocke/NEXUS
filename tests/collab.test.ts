@@ -1,0 +1,108 @@
+import { it, expect, afterEach } from 'vitest'
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { createTeamServer, setup } from '../core/team-server'
+import { exchange } from '../core/collab'
+import { access, type Command, type Draft } from '../shared/collab'
+const people = [
+  { name: 'Ada', role: 'Inhaber' as const },
+  { name: 'Bob', role: 'Mitglied' as const },
+  { name: 'Carla', role: 'Leser' as const },
+]
+const draft = (): Draft => ({
+  id: randomUUID(),
+  title: 'Gemeinsam',
+  kind: 'Aufgabe',
+  body: 'Test',
+  version: 0,
+  owner: 'Bob',
+  done: false,
+})
+let server: ReturnType<typeof createTeamServer>, root: string
+async function start(dir: string) {
+  server = createTeamServer(dir)
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  if (typeof address !== 'object' || !address) throw Error()
+  return 'http://127.0.0.1:' + address.port
+}
+async function stop() {
+  const closing = once(server, 'close')
+  server.close()
+  server.closeAllConnections()
+  await closing
+}
+afterEach(async () => {
+  if (server?.listening) await stop()
+  if (root) rmSync(root, { recursive: true, force: true, maxRetries: 5 })
+})
+it('synchronisiert zwei Mitglieder, verhindert Überschreiben und hält gelöschte IDs gesperrt', async () => {
+  root = mkdtempSync(join(tmpdir(), 'nexus-collab-'))
+  const dir = join(root, 'space')
+  const keys = setup(dir, 'Werkstatt', people)
+  let origin = await start(dir)
+  const send = (i: number, command: Command = { action: 'read' }) =>
+    exchange({ origin, token: keys[i], command })
+  const item = draft()
+  expect((await send(0, { action: 'write', item })).items[0]).toMatchObject({
+    version: 1,
+    editor: 'Ada',
+  })
+  expect((await send(1)).items[0].owner).toBe('Bob')
+  const race = await Promise.allSettled(
+    [0, 1].map((i) =>
+      send(i, { action: 'write', item: { ...item, version: 1, body: 'Änderung ' + i } }),
+    ),
+  )
+  expect(race.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
+  expect(race.find((x) => x.status === 'rejected')?.reason.message).toMatch(/Versionskonflikt/)
+  await stop()
+  origin = await start(dir)
+  expect((await send(2)).items[0].version).toBe(2)
+  const remove = { action: 'remove' as const, id: item.id, version: 2 }
+  await expect(send(1, remove)).rejects.toThrow(/Berechtigung/)
+  await expect(send(2, { action: 'write', item: draft() })).rejects.toThrow(/Berechtigung/)
+  await expect(send(0, { ...remove, version: 1 })).rejects.toThrow(/Versionskonflikt/)
+  expect((await send(0, remove)).items).toHaveLength(0)
+  await expect(send(1, { action: 'write', item })).rejects.toThrow(/Versionskonflikt/)
+})
+it('trennt Rollen, prüft Zuweisungen und widerruft Schlüssel ohne Neustart', async () => {
+  root = mkdtempSync(join(tmpdir(), 'nexus-revoke-'))
+  const dir = join(root, 'space')
+  const keys = setup(dir, 'Team', people)
+  const origin = await start(dir)
+  const read = { origin, token: keys[1], command: { action: 'read' as const } }
+  expect(JSON.stringify(await exchange(read))).not.toContain('digest')
+  await expect(
+    exchange({ ...read, command: { action: 'write', item: { ...draft(), owner: 'Fremd' } } }),
+  ).rejects.toThrow(/Zuweisung/)
+  const file = join(dir, 'nexus-members.json')
+  const data = JSON.parse(readFileSync(file, 'utf8'))
+  data.users.splice(1, 1)
+  writeFileSync(file, JSON.stringify(data))
+  await expect(exchange(read)).rejects.toThrow(/widerrufen/)
+})
+it('verwirft unsichere Zieladressen und eingeschleuste Felder', () => {
+  for (const origin of [
+    'http://example.org',
+    'https://a@b.test',
+    'https://example.org?token=a',
+    'file:///tmp',
+    'https://example.org/some',
+  ]) {
+    expect(
+      access.safeParse({ origin, token: 'a'.repeat(43), command: { action: 'read' } }).success,
+    ).toBe(false)
+  }
+  expect(
+    access.safeParse({
+      origin: 'https://example.org',
+      token: 'a'.repeat(43),
+      command: { action: 'write', item: { ...draft(), role: 'Inhaber' } },
+    }).success,
+  ).toBe(false)
+})

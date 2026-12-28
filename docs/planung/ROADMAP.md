@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textbereich. Für den Betrieb über das Internet sind Host, HTTPS-Endpunkt und ein Abnahmetest zwischen zwei Geräten offen. Weitere Schritte sind die Übernahme gemeinsamer Agentenvorlagen und die Zusammenarbeit an Dokumenten.
+
 ## Funktionskatalog und gemeinsames Arbeiten
 
 T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau ab J06 bleibt erhalten.

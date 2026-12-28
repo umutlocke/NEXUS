@@ -229,6 +229,9 @@ import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 import type { ProjectApi } from './project'
 export interface Bridge extends ProjectApi {
+  teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
+  teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
+  teamDisconnect(): Promise<void>
   onPreview(callback: (text: string) => void): () => void
   importNotes(text: string): Promise<number>
   exportNotes(refs: { id: string; version: number }[]): Promise<string>

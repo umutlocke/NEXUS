@@ -44,6 +44,9 @@ CLAUDE.local.md
 Thumbs.db
 desktop.ini
 
+nexus-members.json
+nexus-access-*.key
+team.sqlite*
 # Temporär
 *.tmp
 *.bak

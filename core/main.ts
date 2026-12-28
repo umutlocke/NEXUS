@@ -1,3 +1,5 @@
+import { connection, command, type Login } from '../shared/collab'
+import { exchange } from './collab'
 import { app, BrowserWindow, ipcMain, session, dialog, clipboard } from 'electron'
 import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -91,7 +93,7 @@ else
     win.webContents.on('will-prevent-unload', (event) => {
       if (
         dialog.showMessageBoxSync(win, {
-          message: 'Ungespeicherten Dateientwurf verwerfen?',
+          message: 'Ungespeicherten Entwurf verwerfen?',
           buttons: ['Zurück', 'Verwerfen'],
           defaultId: 0,
           cancelId: 0,
@@ -194,6 +196,41 @@ else
         return fn(parsed.data)
       })
     }
+    let login: Login | undefined
+    win.webContents.on('did-start-navigation', () => {
+      login = undefined
+    })
+    handle('team-connect', connection, async (input) => {
+      if (
+        dialog.showMessageBoxSync(win, {
+          type: 'question',
+          message: 'Persönlichen Teamschlüssel an diesen Server senden?',
+          detail: new URL(input.origin).origin,
+          buttons: ['Abbrechen', 'Verbinden'],
+          defaultId: 0,
+          cancelId: 0,
+        }) !== 1
+      )
+        throw Error('Verbindung abgebrochen.')
+      login = input
+      try {
+        const state = await exchange({ ...input, command: { action: 'read' } })
+        if (login !== input) throw Error('Verbindung beendet.')
+        return state
+      } catch (error) {
+        if (login === input) login = undefined
+        throw error
+      }
+    })
+    handle('team-disconnect', z.undefined(), () => {
+      login = undefined
+    })
+    handle('team-exchange', command, async (command) => {
+      const current = login
+      if (!current) return null
+      const state = await exchange({ ...current, command })
+      return login === current ? state : null
+    })
     const terminals = new Terminals(shellDirectory, (event) => {
       if (!win.isDestroyed() && !win.webContents.isDestroyed())
         win.webContents.send('terminal-output', event)

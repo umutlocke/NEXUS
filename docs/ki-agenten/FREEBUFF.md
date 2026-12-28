@@ -1,5 +1,7 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+T2 deckt Teile von TE-01, TE-02, ME-02, LO-11, DO-01, DO-06 und DO-07 ab. Getrennte App-Profile wurden am lokalen Server geprüft. Vollständige Echtzeitbearbeitung, Rechte je Dokument, Cloud-Betrieb und weitere Plattformen bleiben offen. [Einrichtung und Test](../entwicklung/TEAMBEREICH.md).
+
 ## Erweiterung aus dem Funktionskatalog
 
 128 Referenzfunktionen in 14 Modulen. Die IDs dienen zur Zuordnung. Anbieterpreise, Werbeaussagen und fremde Kontomodelle sind keine Vorgabe für NEXUS. Ein Modul mit vorhandenen Teilfunktionen gilt nicht als vollständig abgenommen. Priorität nach T1 ist gemeinsames Arbeiten mit vorbereiteter Cloud-Anbindung.
