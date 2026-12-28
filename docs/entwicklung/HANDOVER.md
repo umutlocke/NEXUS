@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Workbench Phase 1 · Pakettests
+
+Ausgangspunkt 693f435. Der [erste Paketlauf](https://github.com/umutlocke/NEXUS/actions/runs/52279215372) zeigte Windows-Kurzpfade im temporären Verzeichnis, ein Zeitlimit beim Anlegen von 78 Aufträgen und eine fehlende Testposition in der installierten Mac-App. Die Tests lösen temporäre Verzeichnisse nativ auf, bereiten den Datenbestand in einer Transaktion vor und legen die Position auch für Pakete an. Der simulierte Agentenvorschlag bleibt auf den Testhost beschränkt. Keine Änderung der Produktivberechtigungen oder Testzeitlimits. Nach dem Push die drei Plattformen separat prüfen.
+
 ## Workbench Phase 1 · Integration unter Windows
 
 Ausgangspunkt war 21de97c mit den Windows-Prüfergebnissen über origin/main 53cc242. Die ZIP-Datei enthält einen älteren Projektstand. Der vollständige Patch scheiterte an den verschobenen Dokumenten. Deshalb wurden die Code- und Teständerungen gezielt übernommen und die Dokumentation in die aktuelle Struktur integriert. Das Skript `test:ram` fehlte im Patch und stammt aus der vollständigen Kopie. Die Git-Korrekturen R1 bis R7 bleiben erhalten.

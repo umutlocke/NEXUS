@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## Nachprüfung der Workbench
+
+Der separate Windows-Pakettest für Projekte bestand einschließlich Rechtewechsel, Dateikonflikt, Commit, Branchwechsel und Klonen.
+
+Bei 930 × 660 und 1280 × 840 Pixeln zeigte die Ergebnisansicht mit Testdaten im hellen und dunklen Design keinen horizontalen Überlauf. Die übrigen Ansichten sind damit nicht vollständig visuell abgenommen.
+
+Nach dem ersten Paketlauf wurden Testpfade, Rechteprofil und Datenvorbereitung korrigiert. Der lokale Windows-Build, 230 Tests, zwölf RAM-Prüfungen, Messreihe und Lasttest bestanden erneut. Änderungen an den beiden Pakettests für Projekte und Ergebnisse lösen künftig den Paketworkflow aus.
+
 ## Workbench Phase 1 · 0.9.0-beta.7
 
 Die [Workbench](WORKBENCH.md) ergänzt Leitstand, Reviewvergleich, kompakte Aufgabenliste, untere Werkzeugleiste und lokale Ergebnisbibliothek. Die Suche zeigt Aufträge, Chatnachrichten, Aufgaben und aktuelle aktive Wissenseinträge. Treffer lassen sich Projekten zuordnen und am Ursprung öffnen. Kartendetails werden bei Bedarf geladen. Weitere Änderungen betreffen den Graphen und die Verarbeitung von Antwortströmen.

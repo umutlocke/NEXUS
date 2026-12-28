@@ -1,5 +1,9 @@
 # Änderungen
 
+## Workbench Phase 1 · Pakettests
+
+Die Pakettests verwenden aufgelöste temporäre Pfade und ein eigenes Testprofil für Projektrechte. Der Test für die Seitennavigation legt seine Daten in einer Transaktion an. Unter Windows bestanden Build, 230 Tests, zwölf RAM-Prüfungen und Lasttest. Die erneute Plattformprüfung folgt mit dem Push.
+
 ## Workbench Phase 1 · interne Beta 7
 
 - Leitstand, Reviewvergleich, kompakte Aufgabenliste und ausklappbare Werkzeugleiste ergänzt.

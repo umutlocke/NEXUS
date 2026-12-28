@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-const profile = await mkdtemp(join(tmpdir(), 'nexus-project-ui-'))
+import { realpathSync } from 'node:fs'
+const profile = realpathSync.native(await mkdtemp(join(tmpdir(), 'nexus-project-ui-')))
 const root = join(profile, 'sample')
 await mkdir(join(root, 'src'), { recursive: true })
 const file = join(root, 'src', 'demo.ts')
@@ -42,7 +43,8 @@ await writeFile(join(root, 'alt-name.txt'), 'Inhalt\n')
 git('add', '-A')
 git('commit', '-q', '-m', 'Basis')
 const executablePath = process.argv[2] ? resolve(process.argv[2]) : undefined
-if (!executablePath) {
+// The permissions UI needs a position even when the packaged app has no test adapter.
+{
   const { History } = await import('../dist/core/history.js')
   const db = new History(join(profile, 'nexus.sqlite'))
   const position = db.team.save({

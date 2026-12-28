@@ -60,12 +60,23 @@ it('liefert für die Navigation Raum und genaue Chatnachricht', () => {
   expect(find({ until: 101 }).rows).toHaveLength(0)
 })
 it('blättert ohne Duplikate über mehrere Leseblöcke und begrenzt Vorschauen', () => {
-  for (let i = 0; i < 78; i++) {
-    const id = h.begin({ author: 'codex', mode: 'direct', prompt: 'Test' })
-    h.add(id, 'codex', 'x'.repeat(2500) + 'Zielwort' + 'y'.repeat(3000))
-    h.finish(id, 'done')
+  // Keep the pagination fixture independent of per-commit disk latency on CI.
+  const run = db.prepare(
+    "INSERT INTO runs(id,created,title,author,mode,state) VALUES(?,990,'Test','codex','direct','done')",
+  )
+  const message = db.prepare("INSERT INTO messages VALUES(?,'codex',?,990)")
+  db.exec('BEGIN')
+  try {
+    for (let i = 0; i < 78; i++) {
+      const id = randomUUID()
+      run.run(id)
+      message.run(id, 'x'.repeat(2500) + 'Zielwort' + 'y'.repeat(3000))
+    }
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
   }
-  db.exec('UPDATE runs SET created=990')
   let before: Search['before']
   const ids = new Set<string>()
   for (let i = 0; i < 4; i++) {

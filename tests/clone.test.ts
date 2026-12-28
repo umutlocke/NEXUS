@@ -23,7 +23,7 @@ const roots: string[] = []
 let db: History | undefined
 
 function temp(prefix = 'nexus-clone-') {
-  const dir = mkdtempSync(join(tmpdir(), prefix))
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), prefix)))
   roots.push(dir)
   return dir
 }
