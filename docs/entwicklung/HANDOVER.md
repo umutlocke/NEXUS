@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## T4a · Teamdaten sichern und Zugänge erneuern
+
+Basis 7378ec6. SQLite-Online-Sicherung und Wiederherstellung in getrenntem Ordner geprüft. Windows-Build und 236 Tests bestanden. Kein Server angemietet. Nächster Schritt ist das abgetrennte Linux-Paket. Freebuff bearbeitet J06. Für Claude ist die N01-Nachweismatrix als getrennter Review vorgeschlagen.
+
 ## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
 
 Basis 2616d64. Server und Desktop gemeinsam aktualisieren. Der Chat ist für alle Teammitglieder sichtbar und hält die letzten 100 Nachrichten. Lokale Agenten erhalten beim Übernehmen einer Teamvorlage keine Position oder Freigabe. Die zuvor gleichnamigen CSS-Klassen beider Dialoge sind getrennt. Build und 235 Tests bestanden. Zwei-Profile-Test auch im Windows-Programmpaket bestanden. Für den externen Test fehlen Host und HTTPS-Adresse. GitHub Actions ist wegen der Kontomeldung weiterhin ungeprüft.

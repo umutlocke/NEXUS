@@ -1,5 +1,9 @@
 # Änderungen
 
+## T4a · Teamdaten sichern und Zugänge erneuern
+
+Betriebsprüfung, Sicherung und Zugangserneuerung für den Teamserver. Build und 236 Tests bestanden. Der öffentliche Betrieb bleibt offen.
+
 ## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
 
 Teamchat mit Suche und Übernahme als Aufgabe hinzugefügt. Lokale Vorlagen sowie gemeinsame Textvorlagen lassen sich vor dem Anlegen prüfen. Windows-Build, 235 Tests, Teamabgleich und Profilaustausch bestanden. Ausstehend sind der geräteübergreifende Betrieb und der Mac-Pakettest.

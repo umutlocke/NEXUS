@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## T4a · Teamdaten sichern und Zugänge erneuern
+
+Die neue Wartungs-CLI sichert laufende Teamdaten, prüft das Format und wechselt einzelne Schlüssel. Die Probe widerrief den alten Zugang, stellte einen Chat mit neuem Zugang wieder her und wies eine beschädigte Kopie sowie einen bereits belegten Zielpfad ab. Build und 236 Tests in 32 Dateien bestanden. Die Prüfung umfasst den Teamserver, keine privaten App-Profile.
+
 ## T3 · Teamchat, Aufgabenübergabe und Agentenvorlagen
 
 Die Teamnachrichten verwenden serverseitige Absender. Aus einer Nachricht lässt sich eine gemeinsame Aufgabe vorbereiten. Ein gespeichertes Agentenprofil öffnet Name und Hinweise im lokalen Editor. Neue Profile bieten Redaktion, Codeprüfung und Projektplanung als Vorlage. Windows-Build und 235 Tests in 31 Dateien bestanden. collab-ui lief in der Entwicklung und mit der gepackten EXE. profiles-ui bestand mit Neustart. Der separate unsignierte Installer wurde gebaut, ohne die bestehende Installation zu ersetzen. SHA-256 `ACC36F5C28DE9A3699AC67083C9912AD28A06266DFBB2F0D7C9196B200F77742`. Ein Test über zwei Geräte und die erneute Mac-Prüfung stehen aus.

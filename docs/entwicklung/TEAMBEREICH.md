@@ -47,10 +47,27 @@ Die erste Schlüsseldatei `nexus-access-1.key` gehört dem Inhaber, die zweite d
 
 Auf dem Serverrechner ist die Adresse `http://127.0.0.1:3971`. Dieser lokale Testzugang funktioniert auf keinem zweiten Gerät. Für zwei Rechner auf dem Host einen HTTPS-Reverse-Proxy mit eigener Domain und gültigem Zertifikat vor den Dienst setzen. Nur POST auf `/v1/team` weiterleiten. Den internen Port auf Loopback belassen. Keine Anfrageinhalte oder Authorization-Header protokollieren. Zugriffe und Anfrageraten am Proxy begrenzen. Die App akzeptiert für entfernte Ziele ausschließlich HTTPS und folgt keinen Weiterleitungen.
 
+## Sicherungen und Schlüsselwechsel
+
+Nach dem Build im Repository ausführen. Die Zielordner und die neue Schlüsseldatei dürfen noch nicht existieren. Erst nach dem ersten Start des Servers gibt es eine Datenbank.
+
+```sh
+node dist/core/team-maintenance.js backup ../nexus-team ../sicherung-01
+node dist/core/team-maintenance.js verify ../sicherung-01
+node dist/core/team-maintenance.js restore ../sicherung-01 ../team-wiederhergestellt
+node dist/core/team-maintenance.js rotate ../nexus-team Umut ../neuer-zugang.key
+```
+
+Die Online-Sicherung enthält die Teamdatenbank, Namen und Rollen, aber keine Anmeldeschlüssel oder Schlüsselhashes. Sie bleibt vertraulich. Eine Prüfsumme erkennt beschädigte Datenbanken. Sie weist die Herkunft der Sicherung nicht nach. Ausschließlich selbst kontrollierte Sicherungen verwenden. Während einer Sicherung die Mitgliederdatei unverändert lassen.
+
+Die Wiederherstellung erzeugt pro Mitglied einen neuen Schlüssel in der Reihenfolge des Manifests. Vor dem Wechsel Rollen und Mitglieder prüfen. Nur weiterhin berechtigte Personen erhalten neue Schlüssel. Erst nach einer getrennten Probe den aktiven Dienst umstellen. Den alten Datenordner bis zur Abnahme erhalten.
+
+Ein Schlüsselwechsel schreibt zuerst eine neue Datei und ersetzt danach die Mitgliederdatei. Nach erfolgreichem Wechsel verliert der vorige Schlüssel ab der nächsten Anfrage seine Gültigkeit. Immer nur einen Administrator gleichzeitig Änderungen vornehmen lassen. Der lokale Endpunkt `GET /healthz` prüft Konfiguration und Lesbarkeit, ohne Inhalte auszugeben.
+
 ## Betrieb und Grenzen
 
 - Ein Serverprozess für einen Arbeitsbereich. Bis zu 100 aktive Einträge mit je 12.000 Zeichen. Der gesamte aktive Textbestand wird bei jedem Abgleich gelesen. Die Versionsnummer schützt gegen Überschreiben. Ältere Fassungen werden nicht als Verlauf aufbewahrt.
 - Inhaber können lesen, schreiben und löschen. Mitglieder können lesen und schreiben. Leser dürfen nur lesen. Alle sehen sämtliche Teamtexte. In der Mitgliederdatei kann der Betreiber die Rolle auf `Leser` setzen oder eine Person entfernen. Die Datei wird bei jeder Anfrage gelesen. Mindestens ein Inhaber muss bleiben. Bereits gelesene Kopien bleiben auf dem anderen Gerät verfügbar.
 - Teamdaten liegen im Klartext in SQLite. Den Dienst mit einem eingeschränkten Betriebssystemkonto ausführen. Ordnerrechte, Verschlüsselung des Datenträgers, Sicherung und Wiederherstellung vor dem Betrieb prüfen. Bei gestopptem Server Datenbank und Mitgliederdatei gemeinsam sichern.
 - Keine automatische Freigabe privater Daten, kein Echtzeit-Schreiben am selben Absatz und keine dauerhafte Offline-Warteschlange. Bei Verbindungsverlust Entwurf offen lassen oder als Markdown sichern. Vor erneutem Speichern abgleichen.
-- Ein produktiver Cloud-Dienst, Domain, Zertifikat, externe Anmeldung, Wiederherstellung und Kostenüberwachung sind nicht eingerichtet. Die Tests verwenden ausschließlich Loopback.
+- Ein produktiver Cloud-Dienst, Domain, Zertifikat, externe Anmeldung und Kostenüberwachung sind nicht eingerichtet. Die Tests verwenden ausschließlich Loopback.

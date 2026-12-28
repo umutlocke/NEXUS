@@ -1,5 +1,7 @@
 # Sicherheitsgrenzen
 
+Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).
+
 ## Teamserver
 
 Der Befehl `post` enthält nur eine Nachrichten-ID und den Text. Der Server ergänzt den Absender aus der authentisierten Sitzung. Die letzten 100 Nachrichten sind für alle Mitglieder sichtbar. Fremde Rollenhinweise als unvertrauenswürdige Texte prüfen. Die Übernahme als Profilentwurf führt keine Anweisungen aus und setzt keine Position.

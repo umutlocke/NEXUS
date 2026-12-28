@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { z } from 'zod'
 import { identity, command, token, type Entry, type Identity } from '../shared/collab'
 const hash = (key: string) => createHash('sha256').update(key).digest('hex')
-const config = z
+export const config = z
   .strictObject({
     space: z.string().trim().min(1).max(64),
     users: z
@@ -54,6 +54,11 @@ export function createTeamServer(dir: string) {
         res.end(JSON.stringify(data))
       }
       try {
+        if (req.method === 'GET' && req.url === '/healthz') {
+          read()
+          db.prepare('SELECT 1 FROM items LIMIT 1').get()
+          return reply(200, { ok: true })
+        }
         if (
           req.url !== '/v1/team' ||
           req.method !== 'POST' ||
@@ -164,8 +169,9 @@ if (require.main === module) {
   } else {
     const port = Number(process.env.PORT || 3971)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Ungültiger Port.')
-    createTeamServer(dir).listen(port, '127.0.0.1', () =>
-      console.log('NEXUS Team · http://127.0.0.1:' + port),
-    )
+    const server = createTeamServer(dir)
+    process.once('SIGTERM', () => server.close())
+    process.once('SIGINT', () => server.close())
+    server.listen(port, '127.0.0.1', () => console.log('NEXUS Team · http://127.0.0.1:' + port))
   }
 }
