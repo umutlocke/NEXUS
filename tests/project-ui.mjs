@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 const profile = realpathSync.native(await mkdtemp(join(tmpdir(), 'nexus-project-ui-')))
 const root = join(profile, 'sample')
 await mkdir(join(root, 'src'), { recursive: true })
@@ -149,6 +149,8 @@ try {
         ),
         create: await call(() => window.nexus.gitCreateBranch({ id, name: 'gesperrt' })),
         switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
+        fetch: await call(() => window.nexus.gitFetch(id)),
+        pull: await call(() => window.nexus.gitPull(id)),
       }
     },
     { id: lockedId },
@@ -279,6 +281,94 @@ try {
   assert.equal(git('branch', '--show-current').trim(), 'main')
   assert.equal(git('stash', 'list').trim(), '')
   assert.equal((await branchTitle.textContent()).trim(), 'main')
+  const remote = join(profile, 'remote.git')
+  runGit(profile, 'init', '-q', '--bare', '-b', 'main', remote)
+  const second = join(profile, 'zweit')
+  runGit(root, 'remote', 'add', 'origin', remote)
+  runGit(root, 'push', '-q', '-u', 'origin', 'main')
+  runGit(profile, 'clone', '-q', remote, second)
+  const syncPane = page.locator('.workspace .git .sync')
+  const refreshGit = () => gitPane.getByRole('button', { name: 'Git-Status aktualisieren' }).click()
+  const fetchButton = syncPane.getByRole('button', { name: 'Abrufen', exact: true })
+  const pullButton = syncPane.getByRole('button', { name: 'Fast-forward', exact: true })
+  const missing = join(profile, 'fehlt.git')
+  git('remote', 'set-url', 'origin', missing)
+  await refreshGit()
+  await syncPane.getByText(/Remote: origin · .*fehlt\.git$/).waitFor()
+  await syncPane.getByText('Branch: main · Upstream: origin/main', { exact: true }).waitFor()
+  await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
+  assert.ok(await pullButton.isDisabled())
+  git('remote', 'set-url', 'origin', remote)
+  await refreshGit()
+  await syncPane.getByText(/Remote: origin · .*remote\.git$/).waitFor()
+  await writeFile(join(second, 'remote.txt'), 'vom Remote\n')
+  runGit(second, 'add', '-A')
+  runGit(second, 'commit', '-q', '-m', 'Remote-Änderung')
+  runGit(second, 'push', '-q', 'origin', 'main')
+  const remoteHead = runGit(second, 'rev-parse', 'HEAD').trim()
+  const localBefore = git('rev-parse', 'HEAD').trim()
+  await refreshGit()
+  await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
+  assert.equal(existsSync(join(root, 'remote.txt')), false)
+  assert.ok(await pullButton.isDisabled())
+  await fetchButton.click()
+  await syncPane.getByText('Abweichung: ↑0 ↓1 · Fast-forward möglich', { exact: true }).waitFor()
+  await syncPane.getByText('Abgerufen · ↑0 ↓1 · Fast-forward möglich', { exact: true }).waitFor()
+  assert.equal(existsSync(join(root, 'remote.txt')), false)
+  assert.equal(git('rev-parse', 'HEAD').trim(), localBefore)
+  assert.ok(await pullButton.isEnabled())
+  await pullButton.click()
+  await syncPane.getByText(/Fast-forward ausgeführt: [0-9a-f]{7} → [0-9a-f]{7}/).waitFor()
+  assert.equal(await readFile(join(root, 'remote.txt'), 'utf8'), 'vom Remote\n')
+  await click('Dateien')
+  await page.getByRole('button', { name: 'remote.txt', exact: true }).waitFor()
+  await click('Git')
+  assert.equal(git('rev-parse', 'HEAD').trim(), remoteHead)
+  assert.equal(git('rev-list', '--merges', 'HEAD').trim(), '')
+  assert.equal(git('stash', 'list').trim(), '')
+  assert.equal(git('status', '--porcelain').trim(), '')
+  await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
+  assert.ok(await pullButton.isDisabled())
+  await writeFile(join(root, 'lokal.txt'), 'lokal\n')
+  git('add', 'lokal.txt')
+  git('commit', '-q', '-m', 'Lokal')
+  const localHead = git('rev-parse', 'HEAD').trim()
+  await writeFile(join(second, 'remote2.txt'), 'Remote 2\n')
+  runGit(second, 'add', '-A')
+  runGit(second, 'commit', '-q', '-m', 'Remote 2')
+  runGit(second, 'push', '-q', 'origin', 'main')
+  await refreshGit()
+  await syncPane.getByText('Abweichung: ↑1 ↓0 · lokal voraus', { exact: true }).waitFor()
+  await fetchButton.click()
+  await syncPane
+    .getByText('Abweichung: ↑1 ↓1 · divergiert – keine automatische Zusammenführung', {
+      exact: true,
+    })
+    .waitFor()
+  await syncPane
+    .getByText('Abgerufen · ↑1 ↓1 · divergiert – keine automatische Zusammenführung', {
+      exact: true,
+    })
+    .waitFor()
+  assert.ok(await pullButton.isDisabled())
+  const divergence = await page.evaluate(
+    async ({ id }) => {
+      try {
+        await window.nexus.gitPull(id)
+        return ''
+      } catch (e) {
+        return e.message
+      }
+    },
+    { id: lockedId },
+  )
+  assert.match(divergence, /auseinandergelaufen|Zusammenführung/)
+  assert.equal(git('rev-parse', 'HEAD').trim(), localHead)
+  assert.equal(git('branch', '--show-current').trim(), 'main')
+  assert.equal(await readFile(join(root, 'lokal.txt'), 'utf8'), 'lokal\n')
+  assert.equal(existsSync(join(root, 'remote2.txt')), false)
+  assert.equal(git('status', '--porcelain').trim(), '')
+  assert.equal(git('stash', 'list').trim(), '')
   await click('Rechte')
   const rightSelect = page.getByLabel('Test: Dateien löschen')
   await rightSelect.waitFor()
@@ -444,7 +534,7 @@ try {
   await click('Zurück')
   await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
   console.log(
-    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches und Klonen OK',
+    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches, Abrufen, Fast-forward und Klonen OK',
   )
 } finally {
   await app.close()
