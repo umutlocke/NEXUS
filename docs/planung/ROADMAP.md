@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+J06 ergänzt den Git-Reiter um die Anzeige von Remote, Upstream und Abweichung vor jedem Netzwerkzugriff sowie um Abrufen und Fast-forward ohne automatische Zusammenführung. Divergenz und ungesicherte Änderungen stoppen ohne Verlust. Als Nächstes folgt J07 (Push). R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.
+
 T4b bereitet ein eigenständiges Serverpaket für Ubuntu x64 mit HTTPS und täglicher Sicherung vor. Die nächste Abnahme T4c setzt einen tatsächlich bereitgestellten Host und eine passende Domain voraus. Bis dahin bleibt der öffentliche Betrieb aus.
 
 T4a ergänzt Sicherung, Wiederherstellung und Schlüsselwechsel des Teamservers. T4b bündelt den separaten Dienst für einen Server. Der lokale Profilumzug M03 bleibt getrennt.
@@ -10,19 +12,19 @@ T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textberei
 
 T3 ergänzt den Austausch im Team und die geprüfte Übernahme lokaler Agentenvorlagen. Vor der Abnahme auf zwei Geräten denselben Server- und Desktopstand verwenden.
 
-T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau ab J06 bleibt erhalten.
+T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau wird mit J07 fortgesetzt.
 
 ## Ergänzung zur internen Beta 7
 
-[Workbench Phase 1](../entwicklung/WORKBENCH.md) ergänzt Leitstand, Listenansicht, lokale Ergebnisbibliothek und [Speicheroptimierungen](../entwicklung/RAM.md). Die Versionsnummer bleibt bei 0.9.0-beta.7. Die Git-Abnahme auf dem Mac und J06 bleiben eigenständige Schritte.
+[Workbench Phase 1](../entwicklung/WORKBENCH.md) ergänzt Leitstand, Listenansicht, lokale Ergebnisbibliothek und [Speicheroptimierungen](../entwicklung/RAM.md). Die Versionsnummer bleibt bei 0.9.0-beta.7. Die Git-Abnahme auf dem Mac (R7) bleibt ein eigenständiger Schritt.
 
 ## Beta 8 · Git und Zusammenarbeit
 
-J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. J05 zeigt lokale Branches, legt sie an und wechselt nur bei sauberem Stand ohne versteckte Ablage. 207 Tests in 29 Dateien sichern den Stand. Als Nächstes folgt J06.
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. J05 zeigt lokale Branches, legt sie an und wechselt nur bei sauberem Stand ohne versteckte Ablage. J06 zeigt Remote, Upstream und Abweichung vor jedem Abruf, holt den Remote-Stand und erlaubt nur sauberen Fast-forward ohne Zusammenführung; Divergenz stoppt ohne Verlust. 277 Tests in 34 Dateien sichern den Stand. Als Nächstes folgt J07.
 
 ## Übergabe nach Beta 7
 
-[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. J01 bis J05 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
+[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. J01 bis J06 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
@@ -196,17 +198,17 @@ Wir prüfen zuerst den Auftragsablauf einschließlich Abbruch und Neustart (A). 
 
 **Stand 25.12.2026** Der erste Windows-Review mit echten Anbietern und anschließendem Neustart ist bestanden. Der Live-Abbruch und die Abnahme unter macOS sind noch offen.
 
-| Phase | Ergebnis und Abnahmekriterium |
-|---|---|
-| 0 | Spezifikation sichern, Risiken und CLI-Verträge dokumentieren |
-| 1 | Desktop startet lokal, Historie übersteht Neustart |
-| 2a | Direkter Textauftrag und automatisches Review mit realen CLI-Prozessen, Stopp und Fehlerbehandlung |
-| 2b | Streaming, Sitzungsverwaltung, getrennte Benutzerterminals mit PTY |
-| 3 | Positionen und Agenten unabhängig verwalten, Rechte durchsetzen und Besetzung wechseln |
-| 4 | Persistente Nachrichtenwarteschlange, Threads und Gruppenchat mit Deduplizierung |
-| 5 | Kontrollierte Delegation, Freigaben, Budgets, Pause und Checkpoints |
-| 6 | Graph aus tatsächlichen Ereignissen, Filter und nebenwirkungsfreies Replay |
-| 7 | Abgeschirmte Wissensbereiche, Suche, Quellen und Versionierung |
-| 8 | Fehlertests, Lasttests, Windows- und macOS-Pakete und Installationsprüfung |
+| Phase | Ergebnis und Abnahmekriterium                                                                      |
+| ----- | -------------------------------------------------------------------------------------------------- |
+| 0     | Spezifikation sichern, Risiken und CLI-Verträge dokumentieren                                      |
+| 1     | Desktop startet lokal, Historie übersteht Neustart                                                 |
+| 2a    | Direkter Textauftrag und automatisches Review mit realen CLI-Prozessen, Stopp und Fehlerbehandlung |
+| 2b    | Streaming, Sitzungsverwaltung, getrennte Benutzerterminals mit PTY                                 |
+| 3     | Positionen und Agenten unabhängig verwalten, Rechte durchsetzen und Besetzung wechseln             |
+| 4     | Persistente Nachrichtenwarteschlange, Threads und Gruppenchat mit Deduplizierung                   |
+| 5     | Kontrollierte Delegation, Freigaben, Budgets, Pause und Checkpoints                                |
+| 6     | Graph aus tatsächlichen Ereignissen, Filter und nebenwirkungsfreies Replay                         |
+| 7     | Abgeschirmte Wissensbereiche, Suche, Quellen und Versionierung                                     |
+| 8     | Fehlertests, Lasttests, Windows- und macOS-Pakete und Installationsprüfung                         |
 
 Für die Produktfreigabe gilt Abschnitt 19 der [Spezifikation](PROJECT_SPEC.md). Als Nächstes auf beiden Plattformen Direktauftrag, Review, Abbruch und Neustart mit echten Anbietern prüfen. Dabei nur für den Test freigegebene Inhalte verwenden und keine privaten Ausgaben im Repository speichern.

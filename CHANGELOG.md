@@ -1,5 +1,9 @@
 # Änderungen
 
+## Beta 8 · J06 · Fetch und Pull
+
+Der Reiter **Git** zeigt im Bereich **Remote und Abgleich** Remote-Adresse, Upstream und Abweichung, bevor ein Netzbefehl läuft. **Abrufen** holt den Remote-Stand und aktualisiert die Abweichung; **Fast-forward** übernimmt nur einen sauberen, konfliktfreien Vorsprung ohne Merge-Commit und ohne Ablage. Divergenz, ungesicherte Änderungen und Kollisionen mit ignorierten Dateien stoppen ohne Verlust. Abrufen und Fast-forward benötigen **Bearbeiten erlauben** und sind während Klon oder Agentenauftrag gesperrt. Build und 277 Tests in 34 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. R7 bleibt bis zur Windows/macOS-Wiederholungsprüfung teilweise.
+
 ## N01 · Aufträge ohne Profil bestätigen
 
 Aufträge mit der Auswahl **Standard** fragen jetzt vor dem Start nach. Der Dialog nennt jeden Anbieter und jede Aktion. Bei Ablehnung wird nichts gesendet und kein Auftrag gespeichert. Wer den Dialog vermeiden möchte, verwendet ein Profil, dessen Position die Aktionen erlaubt.

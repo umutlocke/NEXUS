@@ -18,7 +18,7 @@ Multi-Agent Operating Workspace
 
 ## Neu in Beta 8
 
-Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Vormerken, Commit und Branchwechsel setzen die Sitzungsfreigabe **Bearbeiten erlauben** voraus, die Editor und Git-Schreiben im Hauptprozess umfasst; Agenten liefern weiterhin nur Vorschläge. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen wie `.env`, `.env.production`, `.npmrc` oder Schlüsseldateien, auch in Unterordnern und bei Umbenennungen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Namensfilter ist kein vollständiger Geheimnisschutz. Die Bestätigung ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand gebunden; fremde Teilvormerkungen bleiben erhalten, der echte Index wird nie zurückgesetzt. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe, Änderungen und ignorierte lokale Dateien blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. [Git-Ansicht, Explorer und Grenzen](docs/beta/BETA7.md)
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Vormerken, Commit, Branches sowie Abrufen und Fast-forward setzen die Sitzungsfreigabe **Bearbeiten erlauben** voraus, die Editor und Git-Schreiben im Hauptprozess umfasst; Agenten liefern weiterhin nur Vorschläge. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen wie `.env`, `.env.production`, `.npmrc` oder Schlüsseldateien, auch in Unterordnern und bei Umbenennungen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Namensfilter ist kein vollständiger Geheimnisschutz. Die Bestätigung ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand gebunden; fremde Teilvormerkungen bleiben erhalten, der echte Index wird nie zurückgesetzt. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe, Änderungen und ignorierte lokale Dateien blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. Der Bereich **Remote und Abgleich** zeigt Remote-Adresse, Upstream und Abweichung vor jedem Netzwerkzugriff. **Abrufen** holt den konfigurierten Remote-Stand; **Fast-forward** übernimmt ihn nur bei sauberem Stand ohne Zusammenführung, Merge-Commit oder Ablage. Divergenz, ungesicherte Änderungen und Kollisionen mit ignorierten Dateien stoppen ohne Verlust. Push folgt mit J07. [Git-Ansicht, Explorer und Grenzen](docs/beta/BETA7.md)
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](docs/beta/BETA7.md)
 
@@ -76,11 +76,11 @@ Unten rechts **Beta-Test → Berichte vergleichen** wählen. Über **Bericht B l
 
 Für 0.9.0-beta.7 den [geprüften GitHub-Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52145068403) öffnen. Unter **Artifacts** je nach Rechner `NEXUS-win-x64`, `NEXUS-mac-arm64` oder `NEXUS-mac-x64` herunterladen und die ZIP-Datei entpacken.
 
-| System | Befehl nach `npm ci` | Ergebnis unter `release` |
-|---|---|---|
-| Windows x64 | `npm.cmd run package:win` | NSIS-Installer für das Benutzerkonto |
-| macOS auf Apple Silicon | `npm run package:mac` | DMG für arm64 |
-| macOS auf Intel | `npm run package:mac` | DMG für x64 |
+| System                  | Befehl nach `npm ci`      | Ergebnis unter `release`             |
+| ----------------------- | ------------------------- | ------------------------------------ |
+| Windows x64             | `npm.cmd run package:win` | NSIS-Installer für das Benutzerkonto |
+| macOS auf Apple Silicon | `npm run package:mac`     | DMG für arm64                        |
+| macOS auf Intel         | `npm run package:mac`     | DMG für x64                          |
 
 Die [GitHub-Paketprüfung](https://github.com/umutlocke/NEXUS/actions/workflows/packages.yml) erstellt die drei Varianten auf getrennten Systemen. Nach einem erfolgreichen Job liegen die Testpakete sieben Tage bei den Artefakten des jeweiligen Laufs. Über **Run workflow** lässt sich ein neuer Lauf auslösen. Binärdateien und lokale Benutzerdaten gehören nicht in die Git-Historie.
 
