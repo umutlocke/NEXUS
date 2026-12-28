@@ -32,6 +32,7 @@ import type {
   GitCommitPreview,
   GitIndexDiff,
   GitStatus,
+  GitSyncInfo,
   ProjectRight,
 } from '../shared/project'
 import './workspace.css'
@@ -63,6 +64,21 @@ const lineClass = (line: string) =>
           : ''
 const changeTitle = (change: GitChange) =>
   change.original ? `${change.original} → ${change.path}` : change.path
+const syncText = (status: GitStatus | undefined, info: GitSyncInfo) => {
+  if (info.detached || !info.branch) return 'losgelöster Stand'
+  if (!info.remote) return 'kein Remote eingerichtet'
+  if (!info.url) return 'Remote-Adresse ungültig oder enthält Zugangsdaten'
+  if (!info.hasUpstream) return 'kein Upstream – Fast-forward nicht verfügbar'
+  if (!status) return 'Abweichung wird geladen …'
+  if (status.ahead > 0 && status.behind > 0)
+    return 'divergiert – keine automatische Zusammenführung'
+  if (status.behind > 0)
+    return status.changes.length
+      ? 'Fast-forward durch ungesicherte Änderungen blockiert'
+      : 'Fast-forward möglich'
+  if (status.ahead > 0) return 'lokal voraus'
+  return 'auf dem neuesten Stand'
+}
 const levels: Record<Permission, string> = {
   ask: 'Vorher fragen',
   allow: 'Erlauben',
@@ -127,6 +143,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [branches, setBranches] = useState<GitBranches>()
   const [branchInput, setBranchInput] = useState('')
   const [status, setStatus] = useState<GitStatus>()
+  const [sync, setSync] = useState<GitSyncInfo>()
+  const [syncNotice, setSyncNotice] = useState('')
   const [diff, setDiff] = useState<{ change: GitChange; side: GitDiffSide; data: GitDiff }>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
   const selected = profiles.find((a) => a.id === agent)
@@ -172,9 +190,14 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   }
   async function refreshGit(key: string, keep?: typeof diff) {
     try {
-      const [next, nextBranches] = await Promise.all([api.gitStatus(key), api.gitBranches(key)])
+      const [next, nextBranches, nextSync] = await Promise.all([
+        api.gitStatus(key),
+        api.gitBranches(key),
+        api.gitSync(key),
+      ])
       setStatus(next)
       setBranches(nextBranches)
+      setSync(nextSync)
       if (!keep) return setDiff(undefined)
       const change = next.changes.find((c) => c.path === keep.change.path)
       if (!change || !allows(change, keep.side)) return setDiff(undefined)
@@ -183,6 +206,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     } catch (e) {
       setStatus(undefined)
       setBranches(undefined)
+      setSync(undefined)
       setDiff(undefined)
       throw e
     }
@@ -201,6 +225,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
       setCommitPreview(undefined)
       setAckForeign(false)
       setAckSensitive(false)
+      setSyncNotice('')
       void run(() => refreshGit(id, undefined))
     }
     if (next === 'rights' && id) void run(async () => setOverrides(await api.projectRights()))
@@ -234,6 +259,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setLastCommit(undefined)
     setBranches(undefined)
     setBranchInput('')
+    setSync(undefined)
+    setSyncNotice('')
     await browse('', key)
     if (tab === 'git' && key) await refreshGit(key, undefined)
     if (tab === 'rights' && key) setOverrides(await api.projectRights())
@@ -314,6 +341,30 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
         : [],
     ),
   ).sort()
+  const syncAhead = sync?.hasUpstream && status ? status.ahead : 0
+  const syncBehind = sync?.hasUpstream && status ? status.behind : 0
+  const syncWarn =
+    !!sync &&
+    ((!!sync.remote && !sync.url) ||
+      (sync.hasUpstream && !!status && status.ahead > 0 && status.behind > 0) ||
+      (sync.hasUpstream &&
+        !!status &&
+        status.behind > 0 &&
+        status.ahead === 0 &&
+        status.changes.length > 0))
+  const canPull =
+    !!sync &&
+    !!project?.writable &&
+    !busy &&
+    !cloning &&
+    !dirty &&
+    !sync.detached &&
+    sync.hasUpstream &&
+    !!sync.url &&
+    syncAhead === 0 &&
+    syncBehind > 0 &&
+    !!status &&
+    status.changes.length === 0
   const toggleChoice = (item: string) =>
     setChosen((list) =>
       list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item],
@@ -416,6 +467,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     const result = await api.gitSwitchBranch({ id, name })
     setStatus(result.status)
     setBranches(result.branches)
+    setSync(await api.gitSync(id))
+    setSyncNotice('')
     setDiff(undefined)
     setChosen([])
     setIndexInfo(undefined)
@@ -427,6 +480,53 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     setLastCommit(undefined)
     open('')
     await browse('', id)
+  }
+  async function fetchRemote() {
+    if (busy) return
+    setSyncNotice('')
+    const result = await api.gitFetch(id)
+    setStatus(result.status)
+    setSync(result.info)
+    setSyncNotice(
+      result.info.hasUpstream
+        ? `Abgerufen · ↑${result.status.ahead} ↓${result.status.behind} · ${syncText(result.status, result.info)}`
+        : 'Abgerufen · Remote-Stand aktualisiert.',
+    )
+  }
+  async function pullFastForward() {
+    if (busy) return
+    if (dirty)
+      throw Error('Ungespeicherter Entwurf. Erst speichern oder verwerfen, dann Fast-forward.')
+    setSyncNotice('')
+    try {
+      const result = await api.gitPull(id)
+      setStatus(result.status)
+      setSync(result.info)
+      setBranches(await api.gitBranches(id))
+      setDiff(undefined)
+      setChosen([])
+      setIndexInfo(undefined)
+      setOwnStaged([])
+      setCommitOpen(false)
+      setCommitPreview(undefined)
+      setAckForeign(false)
+      setAckSensitive(false)
+      setLastCommit(undefined)
+      setSyncNotice(
+        result.updated
+          ? `Fast-forward ausgeführt: ${result.previous.slice(0, 7)} → ${result.commit.slice(0, 7)}`
+          : result.status.ahead > 0
+            ? 'Lokal voraus – nichts übernommen.'
+            : 'Bereits auf dem neuesten Stand.',
+      )
+      open('')
+      await browse('', id)
+    } catch (e) {
+      try {
+        await refreshGit(id, undefined)
+      } catch {}
+      throw e
+    }
   }
   async function startClone() {
     if (cloning || busy || !cloneSource.trim() || !cloneTarget) return
@@ -718,6 +818,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         setCommitPreview(undefined)
                         setAckForeign(false)
                         setAckSensitive(false)
+                        setSyncNotice('')
                         void run(() => refreshGit(id, diff))
                       }}
                     >
@@ -726,16 +827,78 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   </div>
                   {!project.writable ? (
                     <small className="warnText">
-                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sind
-                      erst nach „Bearbeiten erlauben“ möglich. Die Freigabe gilt für Editor und
-                      Git-Schreiben in dieser Sitzung; Agenten liefern weiterhin nur Vorschläge.
+                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sowie
+                      Abrufen und Fast-forward sind erst nach „Bearbeiten erlauben“ möglich. Die
+                      Freigabe gilt für Editor und Git-Schreiben in dieser Sitzung; Agenten liefern
+                      weiterhin nur Vorschläge.
                     </small>
                   ) : (
                     <small>
-                      Freigegeben: Editor und Git-Schreiben (Vormerken, Commit, Branches) für diese
-                      Sitzung.
+                      Freigegeben: Editor und Git-Schreiben (Vormerken, Commit, Branches, Abrufen,
+                      Fast-forward) für diese Sitzung.
                     </small>
                   )}
+                  <section className="sync" aria-label="Remote und Abgleich">
+                    <div className="bar">
+                      <b>Remote und Abgleich</b>
+                      <small>Ziel vor jedem Abruf sichtbar</small>
+                    </div>
+                    {!sync ? (
+                      <small>Remote wird geladen …</small>
+                    ) : (
+                      <>
+                        <small title={sync.url ?? undefined}>
+                          {`Remote: ${sync.remote ?? 'kein Remote eingerichtet'}${
+                            sync.remote && sync.url ? ' · ' + sync.url : ''
+                          }`}
+                        </small>
+                        {sync.remote && !sync.url && (
+                          <small className="warnText">
+                            {sync.remoteError ??
+                              'Remote-Adresse ungültig oder enthält Zugangsdaten.'}
+                          </small>
+                        )}
+                        <small>
+                          {`Branch: ${sync.branch ?? 'losgelöster Stand'}${
+                            sync.detached
+                              ? ''
+                              : ' · Upstream: ' + (sync.upstream ?? 'kein Upstream')
+                          }`}
+                        </small>
+                        <small className={syncWarn ? 'warnText' : ''}>
+                          {sync.hasUpstream && status
+                            ? `Abweichung: ↑${status.ahead} ↓${status.behind} · ${syncText(status, sync)}`
+                            : `Abgleich: ${syncText(status, sync)}`}
+                        </small>
+                        <div className="stageBar">
+                          <button
+                            disabled={busy || !project.writable || !sync.remote || !sync.url}
+                            onClick={() => void run(fetchRemote)}
+                          >
+                            Abrufen
+                          </button>
+                          <button
+                            disabled={busy || !project.writable || !canPull}
+                            title={
+                              !sync.hasUpstream
+                                ? 'Kein Upstream eingerichtet.'
+                                : syncAhead > 0 && syncBehind > 0
+                                  ? 'Branch ist divergiert. Keine automatische Zusammenführung.'
+                                  : dirty
+                                    ? 'Ungespeicherten Entwurf zuerst speichern oder verwerfen.'
+                                    : syncBehind === 0
+                                      ? 'Kein Fast-forward nötig.'
+                                      : 'Nur sauberer Fast-forward ohne Zusammenführung.'
+                            }
+                            onClick={() => void run(pullFastForward)}
+                          >
+                            Fast-forward
+                          </button>
+                        </div>
+                        {syncNotice && <small role="status">{syncNotice}</small>}
+                      </>
+                    )}
+                  </section>
                   <section className="branches" aria-label="Lokale Branches">
                     <div className="bar">
                       <GitBranch />

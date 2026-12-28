@@ -237,7 +237,8 @@
   font-style: normal;
   opacity: 0.65;
 }
-.workspace .git .branches {
+.workspace .git .branches,
+.workspace .git .sync {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -250,8 +251,12 @@
   border-radius: 8px;
   background: var(--panel);
 }
-.workspace .git .branches small {
+.workspace .git .branches small,
+.workspace .git .sync small {
   overflow-wrap: anywhere;
+}
+.workspace .git .sync .stageBar button {
+  padding: 5px 8px;
 }
 .workspace .git .branchList {
   display: flex;
