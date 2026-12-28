@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## N01 · Delegationsrecht durchsetzen
+
+Basis 4a128b5. S1 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Der frühere Befund war beim Board zu streng: Ohne Prüfprofil tauschen die Profile keine Beiträge aus. Wer eine neue Agentenfunktion ergänzt, baut die Prüfung des zugehörigen Rechts ein und entfernt es aus `unusedRights` in shared/api.ts. Beide Entwickler müssen in ihren Profilen das Delegationsrecht setzen, wenn sie automatische Übergaben nutzen. Offen bleiben S2 (Lesezugriff von Codex) und S3 (Aufträge ohne Profil).
+
 ## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
 
 Basis 340616d. Q3 der [Freigabematrix](../reviews/FREIGABEMATRIX.md) ist umgesetzt. Neue CLI-Argumente nur in core/cli-contract.ts ergänzen, dann prüft NEXUS sie automatisch mit. Unbekannte Fehler zeigen weiter den Exitcode und einen allgemeinen Hinweis. Bei der Live-Abnahme A02 echte Fehlermeldungen mit der Einordnung vergleichen.

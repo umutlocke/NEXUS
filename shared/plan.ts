@@ -63,7 +63,10 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
     const rank = (id: string) =>
       tiers.indexOf(config?.pool.find((p) => p.id === id)?.tier ?? 'medium')
     const next =
-      config?.vote === 'switch' && !step.review && !t.owner
+      config?.vote === 'switch' &&
+      !step.review &&
+      !t.owner &&
+      step.role.policy.delegation !== 'deny'
         ? pool
             .filter(
               (x) =>

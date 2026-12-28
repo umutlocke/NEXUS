@@ -118,7 +118,7 @@ function setup(invoke: Invoke, approve = () => true) {
     type: 'position',
     name: 'Technik',
     unit: null,
-    policy: { online: 'ask', review: 'allow', context: 'ask' },
+    policy: { online: 'ask', review: 'allow', context: 'ask', delegation: 'allow' },
   })
   const ids = ['Atlas', 'Beta', 'Gamma'].map((name) =>
     db.team.save({

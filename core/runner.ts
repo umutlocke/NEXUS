@@ -80,6 +80,8 @@ export class TaskRunner {
         throw Error(exhausted + ' · Grenzen vor der Fortsetzung prüfen.')
     }
     const questions = new Set<string>()
+    // Nur der vorab geplante Modellwechsel gibt einen Schritt an ein anderes Profil ab.
+    const delegates = new Set(steps.filter((s) => s.alternative).map((s) => s.agent.id))
     for (const { agent, role } of participants) {
       const requireRight = (key: keyof Policy) => {
         const value = this.db.rights.level(role, null, key)
@@ -87,6 +89,7 @@ export class TaskRunner {
         if (value === 'ask') questions.add(agent.name + ' · ' + rules[key])
       }
       if (!local(agent.provider)) requireRight('online')
+      if (delegates.has(agent.id)) requireRight('delegation')
       if (task.reviewer) {
         requireRight('review')
         requireRight('contact')

@@ -41,7 +41,13 @@ const position = db.team.save({
   type: 'position',
   name: 'Planung',
   unit: null,
-  policy: { online: 'allow', review: 'allow', contact: 'allow', context: 'allow' },
+  policy: {
+    online: 'allow',
+    review: 'allow',
+    contact: 'allow',
+    context: 'allow',
+    delegation: 'allow',
+  },
 })
 const [owner, reviewer] = ['Atlas', 'Beta'].map((name) =>
   db.team.save({ type: 'agent', name, position, model: '', instructions: '', provider: 'codex' }),

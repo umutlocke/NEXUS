@@ -126,30 +126,33 @@ try {
   const commitButton = page.getByRole('button', { name: 'Commit ausführen', exact: true })
   const headBefore = git('rev-parse', 'HEAD').trim()
   const lockedId = await page.evaluate(async () => (await window.nexus.projects())[0].id)
-  const denied = await page.evaluate(async ({ id }) => {
-    const call = async (fn) => {
-      try {
-        await fn()
-        return ''
-      } catch (e) {
-        return e.message
+  const denied = await page.evaluate(
+    async ({ id }) => {
+      const call = async (fn) => {
+        try {
+          await fn()
+          return ''
+        } catch (e) {
+          return e.message
+        }
       }
-    }
-    return {
-      stage: await call(() => window.nexus.gitStage({ id, paths: ['plan.txt'] })),
-      commit: await call(() =>
-        window.nexus.gitCommit({
-          id,
-          message: 'x',
-          reference: '00000000-0000-4000-8000-000000000000',
-          foreign: false,
-          sensitive: false,
-        }),
-      ),
-      create: await call(() => window.nexus.gitCreateBranch({ id, name: 'gesperrt' })),
-      switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
-    }
-  }, { id: lockedId })
+      return {
+        stage: await call(() => window.nexus.gitStage({ id, paths: ['plan.txt'] })),
+        commit: await call(() =>
+          window.nexus.gitCommit({
+            id,
+            message: 'x',
+            reference: '00000000-0000-4000-8000-000000000000',
+            foreign: false,
+            sensitive: false,
+          }),
+        ),
+        create: await call(() => window.nexus.gitCreateBranch({ id, name: 'gesperrt' })),
+        switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
+      }
+    },
+    { id: lockedId },
+  )
   for (const message of Object.values(denied)) assert.match(message, /schreibgeschützt/)
   await page.getByLabel('Vormerken: plan.txt', { exact: true }).check()
   assert.ok(await page.getByRole('button', { name: 'Vormerken', exact: true }).isDisabled())
@@ -279,6 +282,16 @@ try {
   await click('Rechte')
   const rightSelect = page.getByLabel('Test: Dateien löschen')
   await rightSelect.waitFor()
+  assert.equal(
+    await page
+      .locator('.workspace .rights section')
+      .first()
+      .locator('.rule')
+      .filter({ hasText: 'hier ohne Wirkung' })
+      .count(),
+    11,
+  )
+  if (process.env.RIGHTS_PREVIEW) await page.screenshot({ path: process.env.RIGHTS_PREVIEW })
   assert.equal(await page.getByLabel('Test: Dateien lesen').inputValue(), 'default')
   await rightSelect.selectOption('allow')
   await page.waitForFunction(async () => {

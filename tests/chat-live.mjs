@@ -13,7 +13,13 @@ const position = db.team.save({
   type: 'position',
   name: 'Test',
   unit: null,
-  policy: { online: 'allow', context: 'allow', review: 'allow', contact: 'allow' },
+  policy: {
+    online: 'allow',
+    context: 'allow',
+    review: 'allow',
+    contact: 'allow',
+    delegation: 'allow',
+  },
 })
 const marker = 'NEXUS-' + randomUUID().slice(0, 8).toUpperCase()
 const agents = ['codex', 'claude'].map((provider, i) => {

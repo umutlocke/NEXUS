@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · Delegationsrecht durchsetzen
+
+**Vor der nächsten automatischen Übergabe Rechte prüfen.** „Aufgaben delegieren“ wirkt jetzt bei der automatischen Übergabe im Chat und beim Modellwechsel auf dem Board. Das Recht ist standardmäßig verboten, auch bei bestehenden Positionen. Wer diese Abläufe nutzt, stellt es unter **Agenten verwalten → Positionen & Rechte** auf „Vorher fragen“ oder „Erlauben“. Rechte ohne zugehörige Agentenfunktion und unwirksame Projektregeln sind in der Oberfläche gekennzeichnet.
+
 ## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
 
 Fehlt der installierten Codex- oder Claude-CLI eine benötigte Option, zeigt NEXUS „CLI aktualisieren“ statt „Bereit“ und startet keinen Auftrag. Bei fehlgeschlagenen Aufrufen nennt die App bekannte Ursachen wie Kontingent, Anmeldung, Modell, Netzwerk oder eine zu alte CLI.

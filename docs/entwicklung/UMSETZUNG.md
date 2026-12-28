@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · Delegationsrecht durchsetzen
+
+core/chat.ts verlangt das Delegationsrecht von jedem Profil einer automatischen Übergabe außer dem letzten. shared/plan.ts plant ohne dieses Recht keinen Modellwechsel, core/runner.ts prüft es vor Start und Fortsetzung. Bestehende Positionen behalten „verboten“. Eine automatische Freigabe gibt es nicht, da ein bewusstes Verbot nicht vom Standardwert zu unterscheiden ist. Sechs neue Tests, bestehende Tests für Übergabe und Modellwechsel erteilen das Recht nun ausdrücklich. Unter Windows bestanden Build, 267 Tests in 34 Dateien, zwölf RAM-Prüfungen sowie smoke, memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, beta-run, manual-ui, profiles-ui und project-ui. Keine Modellaufrufe, macOS nicht geprüft.
+
 ## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
 
 Die Prüfung vergleicht die Argumente, die NEXUS tatsächlich verwendet, mit der lokalen CLI-Hilfe. Eine feste Mindestversion gibt es nicht. Scheitert der Hilfeaufruf, gilt die CLI als nicht bereit. Codex 0.180.0 und Claude Code 2.1.332 wurden als bereit erkannt, Codex 0.167.0 als zu aktualisieren. Strukturierte Meldungen haben bei der Fehlereinordnung Vorrang vor stderr. 16 neue Tests. Unter Windows bestanden Build, 261 Tests in 34 Dateien, zwölf RAM-Prüfungen sowie smoke, memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, beta-run, manual-ui und profiles-ui. Keine Modellaufrufe. Echte Kontingent-, Anmelde- und Netzwerkfehler sowie macOS sind nicht geprüft.

@@ -74,7 +74,7 @@ export function Routing({
               {!form.reviewer ? 'Bitte oben ein Prüfprofil wählen. ' : ''}
               Das Prüfprofil erhält den Kurzgrund. Bei Ablehnung hält der Plan an.{' '}
               {config.vote === 'switch' &&
-                'Ein stärker eingestuftes Ersatzmodell erhält bei Zustimmung den Schritt samt Beschreibung, Kriterien und Skills. Feste Zuständigkeit verhindert den Wechsel.'}
+                'Ein stärker eingestuftes Ersatzmodell erhält bei Zustimmung den Schritt samt Beschreibung, Kriterien und Skills. Feste Zuständigkeit oder ein Verbot von „Aufgaben delegieren“ beim Arbeitsprofil verhindert den Wechsel.'}
             </small>
           )}
           {agents.map((a) => {

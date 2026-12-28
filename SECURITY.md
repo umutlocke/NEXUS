@@ -4,6 +4,12 @@ Im [Linux-Paket](deploy/team/README.md) bleibt der Teamdienst auf Loopback. Cadd
 
 Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).
 
+## N01 · Delegationsrecht durchsetzen
+
+Als Delegation gilt, wenn die Ausgabe eines Agenten ohne weitere Benutzereingabe den Aufruf eines anderen Profils auslöst. Das betrifft die automatische Übergabe im Chat und den Modellwechsel auf dem Board. Die Verteilung unabhängiger Board-Schritte löst der Benutzer mit dem Start des Plans aus. Sie ist keine Delegation, und die Profile erhalten dabei keine fremden Beiträge. Die Weitergabe an ein Prüfprofil regeln die Rechte für Kontakt, Kontext und Review.
+
+Acht der 15 Rechte haben noch keine Agentenfunktion und keine Prüfstelle: Dateien anlegen und löschen, Terminal, Programme starten, Git, Abhängigkeiten installieren, Wissen bearbeiten und kostenpflichtige Modelle. Kontingentaufrufe steuert das Recht für Online-Modelle. Die Liste steht in shared/api.ts, ein Test vergleicht sie mit den Prüfstellen. Abweichende Projektregeln gelten nur für Dateivorschläge, da Chats, Aufgaben und Direktaufträge keinem Projekt zugeordnet sind.
+
 ## N01 · CLI-Version prüfen und Fehlerursachen anzeigen
 
 NEXUS ordnet Fehlerausgaben der CLI im Hauptprozess festen Texten zu. Der Originaltext wird weder angezeigt noch gespeichert, da er Pfade, Kontodaten oder Auftragsinhalte enthalten kann. Fehlt eine benötigte Option, darunter `--sandbox` oder `--tools`, startet kein Auftrag.
@@ -94,7 +100,7 @@ Nur der native Ordnerdialog registriert Verzeichnisse. IPC akzeptiert für Datei
 
 ## Beta H2 · Prüfentscheidung, Modellwechsel und Pausen ausführen
 
-Der Hauptprozess prüft den vollständigen Plan inklusive Alternative sowie Online-, Kontakt-, Kontext- und Reviewrechte vor Start und Fortsetzung. Nur die vorab geplante Alternative kann übernehmen. Modelltexte dürfen weder Adressen noch Profilkennungen vorgeben. Antrag und Stimme werden als Daten ausgewertet und lokal protokolliert. Eine solche Modellentscheidung ist keine Benutzerfreigabe.
+Der Hauptprozess prüft den vollständigen Plan inklusive Alternative sowie Online-, Kontakt-, Kontext- und Reviewrechte vor Start und Fortsetzung. Profile mit geplanter Alternative benötigen das Recht „Aufgaben delegieren“. Ist es verboten, plant NEXUS keine Alternative. Nur die vorab geplante Alternative kann übernehmen. Modelltexte dürfen weder Adressen noch Profilkennungen vorgeben. Antrag und Stimme werden als Daten ausgewertet und lokal protokolliert. Eine solche Modellentscheidung ist keine Benutzerfreigabe.
 
 ## Beta G3 · Modellwahl und begrenzte Hochstufung je Schritt
 
@@ -210,7 +216,7 @@ Die Main-IPC prüft Eingaben, Version, aktive Profile, Räume und Abnahme. Artef
 
 ## 4d
 
-Automatische Übergabe ist zunächst aus. Die Empfängerfolge wird vor der Ausführung anhand der Nachricht geprüft. Online-, Kontakt-, Kontext- und Review-Rechte gelten für alle Schritte. Pro Profil ist nur ein Aufruf erlaubt. Die Obergrenze liegt bei acht und das Gesamtzeitlimit bei maximal 900 Sekunden. Das Limit je CLI-Prozess bleibt zusätzlich bestehen. Duplizierte Antworten pausieren weitere Schritte. Limits betreffen CLI-Aufrufe, keine garantierten Token- oder Geldbeträge.
+Automatische Übergabe ist zunächst aus. Die Empfängerfolge wird vor der Ausführung anhand der Nachricht geprüft. Online-, Kontakt-, Kontext- und Review-Rechte gelten für alle Schritte. Jedes Profil außer dem letzten benötigt „Aufgaben delegieren“. Pro Profil ist nur ein Aufruf erlaubt. Die Obergrenze liegt bei acht und das Gesamtzeitlimit bei maximal 900 Sekunden. Das Limit je CLI-Prozess bleibt zusätzlich bestehen. Duplizierte Antworten pausieren weitere Schritte. Limits betreffen CLI-Aufrufe, keine garantierten Token- oder Geldbeträge.
 
 ## 4c
 

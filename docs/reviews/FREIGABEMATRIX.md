@@ -16,7 +16,7 @@ Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien 
 
 Die wichtigsten Gründe gegen eine Freigabe:
 
-1. **Rechte wirken nur teilweise.** Von 15 einstellbaren Rechten fragt der Code sechs ab. „Aufgaben delegieren: verboten“ verhindert eine Delegation nicht (S1).
+1. **Rechte sind nicht vollständig durchgesetzt.** Codex kann trotz Verbot lokale Dateien lesen (S2). Das Delegationsrecht wirkt seit der Nacharbeit zu S1.
 2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
 4. **Verbrauch, Sicherung und Notstopp sind offen** (K02, M03, M05).
@@ -55,7 +55,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
 | 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs` | Sicherung und Wiederherstellung (M03, A05) |
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
-| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Neun Rechte ohne Prüfstelle (S1), Codex-Lesezugriff (S2) |
+| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Lesezugriff (S2), Aufträge ohne Profil (S3) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
@@ -87,7 +87,9 @@ Token- und Kostengrenzen greifen erst nach einer Antwort. Fehlen Kostenwerte bei
 
 ### Sicherheit
 
-**S1 · P0 · Rechte ohne Wirkung.** Abgefragt werden `online`, `review`, `context`, `contact`, `filesRead` und `filesEdit`. Keine Prüfstelle haben `filesCreate`, `filesDelete`, `terminal`, `processes`, `git`, `installation`, `delegation`, `knowledge` und `paidModels`. Oberfläche und [SECURITY.md](../../SECURITY.md) führen sie als geltende Rechte, M01 steht auf „fertig“.
+**S1 · P0 · Rechte ohne Wirkung. Behoben am 28.12.2026.** Das Delegationsrecht gilt jetzt für die automatische Übergabe im Chat und den Modellwechsel auf dem Board. Acht Rechte ohne Agentenfunktion und unwirksame Projektregeln sind in der Oberfläche gekennzeichnet. Der Befund zum Board war zu streng: Ohne Prüfprofil verteilt der Benutzer unabhängige Schritte, die Profile tauschen keine Beiträge aus.
+
+Stand auf 7736f94: Abgefragt wurden `online`, `review`, `context`, `contact`, `filesRead` und `filesEdit`. Keine Prüfstelle haben `filesCreate`, `filesDelete`, `terminal`, `processes`, `git`, `installation`, `delegation`, `knowledge` und `paidModels`. Oberfläche und [SECURITY.md](../../SECURITY.md) führen sie als geltende Rechte, M01 steht auf „fertig“.
 
 - Für die meisten dieser Rechte gibt es noch keine Agentenfunktion, die zu sperren wäre.
 - Für `delegation` gibt es sie. Mit simulierten Anbietern liefen ein Board-Plan und eine Chat-Kette durch, obwohl Delegation und kostenpflichtige Modelle verboten waren.
@@ -124,7 +126,6 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 
 | Priorität | Aufgabe | Betrifft | Plattform | Bezug |
 |---|---|---|---|---|
-| P0 | Delegation, Kontakt und Projektrechte in Chat und Board durchsetzen. Wirkungslose Rechte in der Oberfläche kennzeichnen oder ausblenden | 12 | Beide | S1, M01 |
 | P0 | Lesezugriff von Codex begrenzen oder das Recht klar als nicht durchsetzbar ausweisen | 12 | Beide | S2 |
 | P0 | Paketlauf wieder ermöglichen und den aktuellen Stand auf beiden Mac-Architekturen prüfen | 1 bis 15 | macOS | Q1 |
 | P0 | Echte CLI-Kette nach Kontingentfreigabe abnehmen | 3, 5, 11, 14 | Beide | A02 |

@@ -2,7 +2,7 @@ import { local } from '../shared/models'
 import type { History } from './history'
 import type { Invoke } from './harness'
 import type { Agent, Provider, Policy } from '../shared/api'
-import { rules } from '../shared/api'
+import { rules, rightsHint } from '../shared/api'
 import { chatInput, type Post } from '../shared/chat'
 import { route } from '../shared/routing'
 
@@ -75,10 +75,14 @@ export class Chat {
       if (relay || input.chain) checks.push('contact')
       if (quote || input.chain) checks.push('context')
       if (input.chain && receives) checks.push('review')
+      // Jede Antwort außer der letzten löst ohne weitere Eingabe den Aufruf des nächsten Profils aus.
+      if (input.chain && receives && id !== input.targets.at(-1)) checks.push('delegation')
       for (const key of checks) {
         const value = this.history.rights.level(role, null, key)
         if (value === 'deny')
-          throw Error(agent.name + ' darf diese Aktion nicht ausführen: ' + rules[key])
+          throw Error(
+            agent.name + ' darf diese Aktion nicht ausführen: ' + rules[key] + '. ' + rightsHint,
+          )
         if (value === 'ask')
           asks.push(
             agent.name +

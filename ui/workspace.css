@@ -229,6 +229,14 @@
   gap: 4px;
   font-size: 12px;
 }
+.workspace .rights .rule > span {
+  overflow: visible;
+  white-space: normal;
+}
+.workspace .rights .rule em {
+  font-style: normal;
+  opacity: 0.65;
+}
 .workspace .git .branches {
   display: flex;
   flex: none;

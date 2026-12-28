@@ -6,6 +6,7 @@ import {
   initialPolicy,
   modelId,
   rules,
+  unusedRights,
   type Agent,
   type Team,
   type Position,
@@ -377,7 +378,10 @@ export function TeamEditor({
               <h3>Rechte für alle zugeordneten Profile</h3>
               {(Object.keys(rules) as (keyof Policy)[]).map((key) => (
                 <label key={key} className="rule">
-                  {rules[key]}
+                  <span>
+                    {rules[key]}
+                    {unusedRights.includes(key) && <em> · noch ohne Funktion</em>}
+                  </span>
                   <select
                     value={position.policy[key]}
                     onChange={(e) =>
@@ -394,9 +398,12 @@ export function TeamEditor({
                 </label>
               ))}
               <small>
-                Freigaben gelten jeweils für einen Auftrag; die übrigen Rechte sind ohne Freigabe
-                verboten. Abweichende Regeln je Projekt stehen im Projektfenster unter „Rechte“.
-                Profile erhalten keinen Zugriff auf das Benutzerterminal.
+                „Noch ohne Funktion“ heißt: Agenten haben diese Fähigkeit bisher nicht, die
+                Einstellung bewirkt nichts. „Aufgaben delegieren“ gilt für die automatische Übergabe
+                im Chat und den Modellwechsel bei Aufgaben. Freigaben gelten jeweils für einen
+                Auftrag; die übrigen Rechte sind ohne Freigabe verboten. Abweichende Regeln je
+                Projekt stehen im Projektfenster unter „Rechte“. Profile erhalten keinen Zugriff auf
+                das Benutzerterminal.
               </small>
               <button className="primary" disabled={busy || !position.name.trim()}>
                 {position.id ? 'Position speichern' : 'Position anlegen'}
@@ -565,7 +572,10 @@ export function TeamEditor({
                   <dl>
                     {(Object.keys(rules) as (keyof Policy)[]).map((key) => (
                       <div key={key}>
-                        <dt>{rules[key]}</dt>
+                        <dt>
+                          {rules[key]}
+                          {unusedRights.includes(key) && <em> · noch ohne Funktion</em>}
+                        </dt>
                         <dd data-right={role.policy[key]}>
                           {
                             { ask: 'Vorher fragen', deny: 'Verboten', allow: 'Erlaubt' }[

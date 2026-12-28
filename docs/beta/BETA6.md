@@ -2,7 +2,7 @@
 
 ## Einrichten
 
-1. Unter **Agenten verwalten** aktive Profile mit Position für Bearbeitung und Prüfung einrichten. Für den Wechsel ein drittes Profil mit anderer Modellkennung oder anderem Anbieter vorsehen. Kontakt, Kontext und Review müssen zulässig sein.
+1. Unter **Agenten verwalten** aktive Profile mit Position für Bearbeitung und Prüfung einrichten. Für den Wechsel ein drittes Profil mit anderer Modellkennung oder anderem Anbieter vorsehen. Kontakt, Kontext und Review müssen zulässig sein. Für einen Modellwechsel braucht das Arbeitsprofil zusätzlich das Recht **Aufgaben delegieren**.
 2. Unter **Aufgaben** eine Karte mit Akzeptanzkriterien und einem eigenen **Prüfprofil** anlegen. **Automatische Modellwahl** einschalten. **Nur lokal** gilt für alle Beteiligten. Onlineprofile nur nach bewusster Freigabe zulassen.
 3. Arbeitsprofile auswählen und ihre Leistung selbst einstufen. Einfache Schritte bevorzugen sparsame Profile. Für eine höhere Denkstufe im selben Profil **Denkstufe anpassen** aktivieren, sofern unterstützt.
 4. **Abstimmung vor Erhöhung** wählen. Ohne Abstimmung bleibt das bisherige Verhalten erhalten. **Nur Denkstufe** befragt das Prüfprofil vor einer Erhöhung. **Modellwechsel erlauben** bevorzugt bei einer Anfrage die nächste höhere verfügbare Leistungsklasse mit anderem Modell. Ohne passende Alternative bleibt die Erhöhung im selben Profil möglich. Ein fester Verantwortlicher schließt Modellwechsel aus.

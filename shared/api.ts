@@ -88,6 +88,20 @@ export const rules: Record<Right, string> = {
   knowledge: 'Wissen bearbeiten',
   paidModels: 'Kostenpflichtige Modelle verwenden',
 }
+/** Rechte ohne zugehörige Agentenfunktion. Mit der ersten Prüfstelle hier entfernen. */
+export const unusedRights: readonly Right[] = [
+  'filesCreate',
+  'filesDelete',
+  'terminal',
+  'processes',
+  'git',
+  'installation',
+  'knowledge',
+  'paidModels',
+]
+/** Abweichungen je Projekt gelten nur für Dateivorschläge. Chats und Aufgaben haben kein Projekt. */
+export const proposalRights: readonly Right[] = ['online', 'context', 'filesRead', 'filesEdit']
+export const rightsHint = 'Ändern unter „Agenten verwalten“ → „Positionen & Rechte“.'
 export const lifecycle = z.enum(['active', 'inactive', 'archived'])
 export type Unit = { id: string; name: string; parent: string | null }
 export type Position = {

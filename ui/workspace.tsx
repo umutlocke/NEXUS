@@ -11,7 +11,14 @@ import {
   LockOpen,
   Undo2,
 } from 'lucide-react'
-import { rightKeys, rules, type Permission, type Right, type Snapshot } from '../shared/api'
+import {
+  proposalRights,
+  rightKeys,
+  rules,
+  type Permission,
+  type Right,
+  type Snapshot,
+} from '../shared/api'
 import { labels, local } from '../shared/models'
 import { sensitivePath, validBranchName } from '../shared/project'
 import type {
@@ -604,7 +611,10 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                 >
                   Dateien
                 </button>
-                <button className={tab === 'git' ? 'selected' : ''} onClick={() => switchTab('git')}>
+                <button
+                  className={tab === 'git' ? 'selected' : ''}
+                  onClick={() => switchTab('git')}
+                >
                   Git
                 </button>
                 <button
@@ -716,8 +726,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   </div>
                   {!project.writable ? (
                     <small className="warnText">
-                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sind erst
-                      nach „Bearbeiten erlauben“ möglich. Die Freigabe gilt für Editor und
+                      Schreibgeschützt: Vormerken, Commit, Branch anlegen und Branchwechsel sind
+                      erst nach „Bearbeiten erlauben“ möglich. Die Freigabe gilt für Editor und
                       Git-Schreiben in dieser Sitzung; Agenten liefern weiterhin nur Vorschläge.
                     </small>
                   ) : (
@@ -1034,7 +1044,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   <div className="scroll">
                     <small>
                       Abweichende Regeln für dieses Projekt. Ohne Abweichung gilt die Position. Ohne
-                      Freigabe bleibt ein Recht verboten.
+                      Freigabe bleibt ein Recht verboten. Projektregeln wirken nur bei
+                      Dateivorschlägen. Für Chats, Aufgaben und Direktaufträge gilt die Position.
                     </small>
                     {data.team.positions.map((role) => (
                       <section key={role.id}>
@@ -1045,7 +1056,10 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                           )
                           return (
                             <label key={action} className="rule">
-                              {rules[action]}
+                              <span>
+                                {rules[action]}
+                                {!proposalRights.includes(action) && <em> · hier ohne Wirkung</em>}
+                              </span>
                               <select
                                 aria-label={role.name + ': ' + rules[action]}
                                 disabled={busy}

@@ -159,6 +159,7 @@ await withApp('receiver', async ({ page, app, click, agents }) => {
       'deny',
     ],
   )
+  assert.equal(await page.locator('.rule').filter({ hasText: 'noch ohne Funktion' }).count(), 8)
   await page.getByLabel('Name der Position').fill('Qualitätsprüfung')
   await page.getByLabel('Aufgabenbeschreibung').fill('Nur lokal abnehmen')
   await page.getByLabel('Internetzugriff für Online-Modelle').selectOption('deny')

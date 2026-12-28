@@ -25,7 +25,13 @@ function setup(invoke: Invoke = async () => 'OK') {
     type: 'position',
     name: 'Test',
     unit: null,
-    policy: { online: 'allow', review: 'allow', contact: 'allow', context: 'allow' },
+    policy: {
+      online: 'allow',
+      review: 'allow',
+      contact: 'allow',
+      context: 'allow',
+      delegation: 'allow',
+    },
   })
   const pool = (['ollama', 'codex', 'claude'] as const).map((provider, i) => ({
     id: db.team.save({

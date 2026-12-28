@@ -1,13 +1,26 @@
 import { it, expect, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { History } from '../core/history'
 import { Roster } from '../core/roster'
 import { Proposals } from '../core/proposals'
+import { Chat } from '../core/chat'
+import { TaskRunner } from '../core/runner'
+import { plan } from '../shared/plan'
 import type { Invoke } from '../core/harness'
-import { initialPolicy, rightKeys, rules, teamAction, type Policy } from '../shared/api'
+import {
+  initialPolicy,
+  proposalRights,
+  rightKeys,
+  rules,
+  teamAction,
+  unusedRights,
+  type Permission,
+  type Policy,
+} from '../shared/api'
 import { projectRight } from '../shared/project'
 
 let root = ''
@@ -215,4 +228,156 @@ it('lässt Agenten keine Rechte erweitern', async () => {
     projectRight.safeParse({ project: a.id, role: position, action: 'filesEdit', policy: null })
       .success,
   ).toBe(true)
+})
+
+it('kennzeichnet genau die Rechte ohne Prüfstelle als wirkungslos', () => {
+  const source = (name: string) =>
+    readFileSync(new URL('../core/' + name + '.ts', import.meta.url), 'utf8')
+  const all = ['roster', 'chat', 'runner', 'proposals'].map(source).join('\n')
+  const checked = (text: string) => rightKeys.filter((key) => text.includes("'" + key + "'"))
+  expect(checked(all)).toEqual(rightKeys.filter((key) => !unusedRights.includes(key)))
+  expect(checked(source('proposals')).sort()).toEqual([...proposalRights].sort())
+})
+
+function crew(levels: Permission[]) {
+  db = new History(':memory:')
+  return levels.map((delegation, i) => {
+    const position = db!.team.save({
+      type: 'position',
+      name: 'Rolle ' + i,
+      unit: null,
+      policy: {
+        ...initialPolicy,
+        online: 'allow',
+        review: 'allow',
+        context: 'allow',
+        contact: 'allow',
+        delegation,
+      },
+    })
+    return db!.team.save({
+      type: 'agent',
+      name: 'Profil' + i,
+      provider: 'claude',
+      position,
+      model: 'modell-' + i,
+      instructions: '',
+    }) as string
+  })
+}
+
+function relay(levels: Permission[], approve = true) {
+  const ids = crew(levels)
+  const asked: string[][] = []
+  let calls = 0
+  let finish!: () => void
+  const done = new Promise<void>((resolve) => (finish = resolve))
+  const chat = new Chat(
+    db!,
+    async () => 'Antwort ' + ++calls,
+    () => {
+      if (!chat.active) finish()
+    },
+    (items) => {
+      asked.push(items)
+      return approve
+    },
+    () => true,
+  )
+  const room = chat.create('Team', ids)
+  const start = () =>
+    chat.start({
+      room,
+      id: randomUUID(),
+      targets: ids,
+      priority: 'normal',
+      body: 'Frage',
+      chain: { maxCalls: 3, seconds: 30 },
+    })
+  return { start, done, asked, room, calls: () => calls }
+}
+
+it('sperrt die automatische Übergabe ohne Delegationsrecht vor dem ersten Aufruf', () => {
+  const { start, room, asked, calls } = relay(['allow', 'deny', 'allow'])
+  expect(start).toThrow(/Profil1.*Aufgaben delegieren.*Positionen & Rechte/)
+  expect(calls()).toBe(0)
+  expect(asked).toEqual([])
+  expect(db!.bus.read(room)).toEqual([])
+})
+
+it('verlangt das Delegationsrecht nicht vom letzten Profil der Übergabe', async () => {
+  const { start, done, asked, calls } = relay(['allow', 'allow', 'deny'])
+  start()
+  await done
+  expect(calls()).toBe(3)
+  expect(asked).toEqual([])
+})
+
+it('fragt vor der Delegation und startet ohne Zustimmung nichts', () => {
+  const { start, asked, calls } = relay(['ask', 'allow', 'allow'], false)
+  expect(start).toThrow('nicht freigegeben')
+  expect(asked[0].filter((line) => line.includes(rules.delegation))).toHaveLength(1)
+  expect(calls()).toBe(0)
+})
+
+function board(delegation: Permission, answers: string[], approve = true) {
+  const [worker, strong, reviewer] = crew([delegation, 'deny', 'deny'])
+  const asked: string[][] = []
+  const models: string[] = []
+  const runner = new TaskRunner(
+    db!,
+    async (_, __, ___, ____, model) => {
+      models.push(model ?? '')
+      return answers[models.length - 1]
+    },
+    () => {},
+    (items) => {
+      asked.push(items)
+      return approve
+    },
+    () => true,
+  )
+  const pool = [
+    { id: worker, tier: 'low', effort: false },
+    { id: strong, tier: 'high', effort: false },
+  ]
+  const task = db!.tasks.save({
+    form: {
+      title: 'Kurztext',
+      criteria: 'Abnahme',
+      reviewer,
+      routing: { localOnly: false, vote: 'switch', pool },
+    },
+  })
+  const steps = plan(task, db!.team.list(), () => true)
+  const start = () =>
+    runner.start({
+      type: 'start',
+      id: task.id,
+      version: task.version,
+      plan: JSON.stringify(steps),
+    })
+  return { steps, start, asked, models }
+}
+const raise = '{"nexus":"raise","reason":"Komplex"}'
+const agree = '{"nexus":"approve","reason":"Nötig"}'
+
+it('plant ohne Delegationsrecht keinen Modellwechsel', async () => {
+  const { steps, start, asked, models } = board('deny', ['Fertig', 'Geprüft'])
+  expect(steps[0].alternative).toBeUndefined()
+  await start()
+  expect(models).toEqual(['modell-0', 'modell-2'])
+  expect(asked).toEqual([])
+})
+
+it('fragt vor einem geplanten Modellwechsel nach dem Delegationsrecht', async () => {
+  const denied = board('ask', [], false)
+  expect(denied.steps[0].alternative?.agent.name).toBe('Profil1')
+  await expect(denied.start()).rejects.toThrow('Freigabe abgelehnt')
+  expect(denied.asked).toEqual([['Profil0 · ' + rules.delegation]])
+  expect(denied.models).toEqual([])
+  db!.close()
+  const agreed = board('ask', [raise, agree, 'Fertig', 'Geprüft'])
+  await agreed.start()
+  expect(agreed.models).toEqual(['modell-0', 'modell-2', 'modell-1', 'modell-2'])
 })
