@@ -9,7 +9,7 @@ it('bricht bereits die laufende CLI-Prüfung ab und startet kein Modell', async 
   // Node ersetzt ausschließlich in diesem Test die CLI. --version läuft als echter Prozess.
   vi.stubEnv('NEXUS_CODEX', process.execPath)
   const providers = new Providers(process.cwd())
-  const probe = vi.spyOn(providers, 'probe')
+  const probe = vi.spyOn(providers, 'probeCli')
   const stop = new AbortController()
   const run = providers.invoke('codex', 'Test', stop.signal, vi.fn())
   stop.abort(new Error('Benutzer-Stopp'))

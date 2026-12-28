@@ -1,5 +1,9 @@
 # Änderungen
 
+## N01 · Codex aus dem Microsoft Store finden
+
+NEXUS findet unter Windows die Codex-App aus dem Microsoft Store jetzt selbst. Das gilt auch für das installierte Programm und nach Updates der Codex-App. `NEXUS_CODEX` und der Suchpfad behalten Vorrang. `NEXUS.cmd` setzt die Variable nicht mehr. Eine bereits gebaute Fassung einmal mit `npm start` neu bauen.
+
 ## N01 · smoke-Test an Profilvorlagen anpassen
 
 Der Desktop-Test wählt die Position über ihre Beschriftung statt über die Reihenfolge der Felder. Seit T3 schlug er deshalb fehl. Keine Änderung am Programm.

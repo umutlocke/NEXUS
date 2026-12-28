@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## N01 · Codex aus dem Microsoft Store finden
+
+core/cli-location.ts übernimmt die Programmsuche aus core/providers.ts und NEXUS.cmd. Der Paketordner wird bei jeder Prüfung neu ermittelt, da Store-Updates ihn wechseln. Modellaufrufe verwenden genau die zuvor geprüfte Datei. Acht neue Tests prüfen Reihenfolge, Update, fremde Pakete, Plattformen und Stopp. Unter Windows bestanden Build, 245 Tests in 33 Dateien und smoke. Vor Ergänzung der Tests bestanden mit demselben Programmcode auch board-ui, chat-ui, graph-ui, memory-ui, beta-run, manual-ui, profiles-ui und der Pakettest. Die gepackte App meldete Codex 0.180.0 ohne NEXUS_CODEX als bereit. Keine Modellaufrufe, macOS nur simuliert.
+
 ## N01 · smoke-Test an Profilvorlagen anpassen
 
 tests/smoke.mjs spricht das Feld „Position“ eindeutig an. Unter Windows bestanden Build, 237 Tests in 32 Dateien und test:desktop mit memory-ui, board-ui, chat-ui, graph-ui und smoke. smoke bestand zusätzlich einzeln. macOS nicht geprüft, keine Modellaufrufe. Nächster Schritt ist die Übernahme des Branches in main.
@@ -617,7 +621,7 @@ Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anm
 
 ### Betrieb und Fehlerdiagnose
 
-- Die Anwendung sucht native Programme in ~/.local/bin und PATH, auf macOS zusätzlich in /opt/homebrew/bin und /usr/local/bin. Der Windows-Starter prüft auch das installierte Codex-App-Paket. Bei Bedarf vor dem Start NEXUS_CODEX oder NEXUS_CLAUDE auf einen absoluten, vertrauenswürdigen Programmpfad setzen. Windows-Shellskripte sind keine unterstützten CLI-Programme.
+- Die Anwendung sucht native Programme in ~/.local/bin und PATH, auf macOS zusätzlich in /opt/homebrew/bin und /usr/local/bin. Unter Windows prüft sie zuletzt das installierte Codex-App-Paket. Bei Bedarf vor dem Start NEXUS_CODEX oder NEXUS_CLAUDE auf einen absoluten, vertrauenswürdigen Programmpfad setzen. Windows-Shellskripte sind keine unterstützten CLI-Programme.
 - Bei „Kontotyp prüfen“ die CLI-Anmeldung kontrollieren. API-Schlüssel und unbekannte Authentifizierungsarten werden für diesen Ablauf abgelehnt. Keine automatische Ersatzanfrage. Bei einem Fehler bleiben bereits abgeschlossene Antworten erhalten.
 - Maximal ein laufender Auftrag, zwei aufeinanderfolgende CLI-Modellprozesse, 180 Sekunden pro Modellprozess, 12.000 Zeichen Eingabe und 48.000 Zeichen je Antwort. Die Anzahl interner Modellschritte der jeweiligen CLI ist damit nicht gemessen. Keine feste Kostenobergrenze.
 - Die Datei nexus.sqlite liegt im Electron-Benutzerverzeichnis, normalerweise unter %APPDATA%/nexus oder ~/Library/Application Support/nexus. Die Sicherung bei geschlossener App erstellen. Ein neuer Auftrag übernimmt keinen früheren Gesprächskontext.
@@ -628,7 +632,8 @@ Der Stand umfasst Teile beider Phasen. Der Desktop startet lokal, prüft die Anm
 |---|---|
 | core/main.ts und core/preload.ts | Fenster, isolierte Brücke, IPC-Prüfung und Lebenszyklus |
 | shared/api.ts | Typen und Eingabeschema |
-| core/providers.ts | Programmsuche, Kontoprüfung, Prozessstart, Zeitlimit und Antwortauswertung |
+| core/cli-location.ts | Programmsuche einschließlich Codex-App aus dem Microsoft Store |
+| core/providers.ts | Kontoprüfung, Prozessstart, Zeitlimit und Antwortauswertung |
 | core/harness.ts | Reihenfolge, Übergabe und Stopp |
 | core/history.ts | SQLite, Transaktion beim Start und Wiederherstellung |
 | ui/app.tsx und ui/style.css | Auftragsansicht, Verlauf und Darstellung |

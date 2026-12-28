@@ -66,7 +66,7 @@ Namen ohne Endung stehen für `tests/<Name>.test.ts`. Namen mit `-ui` oder `-run
 
 **1 · Start.** Aus 7736f94 wurde lokal ein Windows-Paket gebaut. Die entpackte App bestand Start und Neustart. Der Installer wurde erzeugt, aber nicht ausgeführt. Die Pakete sind unter Windows unsigniert und auf macOS nur ad hoc signiert, nicht notarisiert.
 
-**3 · Anbieter.** Anbindungen bestehen für Codex, Claude Code, Ollama und LM Studio. Die installierte App findet Codex nur über den Suchpfad oder `NEXUS_CODEX`. `NEXUS.cmd` setzt diese Variable, das Paket nicht. Auf dem Prüfrechner meldete die App ohne die Variable „CLI fehlt“.
+**3 · Anbieter.** Anbindungen bestehen für Codex, Claude Code, Ollama und LM Studio. Auf 7736f94 fand die installierte App Codex nur über den Suchpfad oder `NEXUS_CODEX` und meldete auf dem Prüfrechner sonst „CLI fehlt“. Seit der Nacharbeit vom 28.12.2026 findet sie unter Windows auch die Codex-App aus dem Microsoft Store (`cli-location`).
 
 **4 · Sichtbarkeit.** Beide Anbieterkarten sind gleichzeitig sichtbar, Reviewergebnisse lassen sich nebeneinander stellen ([ui/app.tsx](../../ui/app.tsx)). Ob das Kriterium auch gleichzeitiges Arbeiten verlangt, müssen die Verantwortlichen festlegen. Derzeit läuft anwendungsweit höchstens ein Anbieter.
 
@@ -108,7 +108,7 @@ Positiv geprüft: Prozessisolation und Sandbox von Electron, strikte Prüfung de
 
 **Q1 · P0 · Keine aktuelle macOS-Prüfung.** Seit b1f76a6 änderten sich mit T1 bis T4b 47 Dateien. Der Lauf 52285653515 zu T1 startete laut [Übergabe](../entwicklung/HANDOVER.md) wegen des Abrechnungslimits nicht. Der Paketworkflow reagiert zudem nur auf wenige Pfade. Änderungen allein in `core/`, `ui/` oder `shared/` lösen ihn nicht aus.
 
-**Q2 · P1 · `smoke` schlägt auf 7736f94 fehl. Auf diesem Branch behoben.** Der Test brach in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test griff auf das erste Feld zu. Es war ein veralteter Test, kein App-Fehler. Er wählt die Position jetzt über ihre Beschriftung. `smoke` und `npm run test:desktop` bestanden danach unter Windows. Auf main bleiben beide bis zur Übernahme dieses Branches rot.
+**Q2 · P1 · `smoke` schlug auf 7736f94 fehl. Behoben mit f54082e.** Der Test brach in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test griff auf das erste Feld zu. Es war ein veralteter Test, kein App-Fehler. Er wählt die Position jetzt über ihre Beschriftung. `smoke` und `npm run test:desktop` bestanden danach unter Windows.
 
 **Q3 · P1 · CLI-Version und Fehlertext.** Codex 0.167.0-alpha.3.2 lehnt drei der verwendeten Optionen ab (`--web-search`, `--no-subagents`, `--effort`). Die Statusprüfung meldet diese Version trotzdem als bereit. Scheitert der Aufruf, zeigt NEXUS nur den Exitcode und einen allgemeinen Hinweis, die Fehlerausgabe wird verworfen. Codex 0.180.0-alpha.5.1 und Claude Code 2.1.332 akzeptierten alle Optionen.
 
@@ -135,8 +135,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
-| P1 | Korrektur von `smoke` in main übernehmen | 15 | Beide | Q2 |
-| P1 | CLI-Version prüfen, bereinigten Fehlertext anzeigen, Codex im Paket finden | 3, 14 | Beide | Q3 |
+| P1 | CLI-Version prüfen, bereinigten Fehlertext anzeigen | 3, 14 | Beide | Q3 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
 | P1 | Umgang mit Aufträgen ohne Profil entscheiden | 12 | Beide | S3 |
 | P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht testen | 4 | Beide | L03 |

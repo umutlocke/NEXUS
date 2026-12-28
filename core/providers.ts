@@ -1,27 +1,13 @@
 import { local } from '../shared/models'
 import { discover, localChat } from './local'
 import { spawn, execFile } from 'node:child_process'
-import { join, delimiter, isAbsolute } from 'node:path'
-import { homedir } from 'node:os'
-import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { locateCli } from './cli-location'
 import type { Provider, Status } from '../shared/api'
 import { modelId } from '../shared/api'
 import { CliOutput } from './preview'
 
 const win = process.platform === 'win32'
-function locate(p: Provider) {
-  const override = process.env['NEXUS_' + p.toUpperCase()]
-  if (override && isAbsolute(override)) return override
-  const dirs = [
-    join(homedir(), '.local', 'bin'),
-    ...(process.env.PATH ?? '').split(delimiter),
-    ...(win ? [] : ['/opt/homebrew/bin', '/usr/local/bin']),
-  ]
-  return dirs
-    .filter((d) => isAbsolute(d))
-    .map((d) => join(d, win ? p + '.exe' : p))
-    .find((f) => existsSync(f))
-}
 
 function terminate(child: ReturnType<typeof spawn>) {
   if (!child.pid) return
@@ -131,7 +117,19 @@ export class Providers {
         return { ready: false, version: '', label: 'Nicht erreichbar', models: [] }
       }
     }
-    const file = locate(p)
+    return (await this.probeCli(p, signal)).status
+  }
+  async probeCli(p: Provider, signal?: AbortSignal) {
+    const file = await locateCli(p, this.cwd, signal)
+    signal?.throwIfAborted()
+    const status = await this.checkFile(p, file, signal)
+    return { file, status }
+  }
+  private async checkFile(
+    p: Provider,
+    file: string | undefined,
+    signal?: AbortSignal,
+  ): Promise<Status> {
     let version = ''
     if (!file) return { version, ready: false, label: 'CLI fehlt' }
     try {
@@ -183,8 +181,7 @@ export class Providers {
   ) {
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const stream = new CliOutput(p, publish)
-    const file = locate(p)
-    const status = await this.probe(p, signal)
+    const { file, status } = await this.probeCli(p, signal)
     if (
       level !== undefined &&
       (!status.effort || typeof level !== 'string' || !['low', 'medium', 'high'].includes(level))
