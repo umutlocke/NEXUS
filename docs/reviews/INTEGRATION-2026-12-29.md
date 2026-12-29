@@ -46,3 +46,42 @@ Beim Prüfen fielen drei Fehler im Push auf. Je ein Test in `tests/hostile-git.t
 1. **Fremdes Programm.** `remote.origin.receivepack` aus der Projektkonfiguration wurde beim Push ausgeführt. NEXUS lehnt solche Projekte jetzt ab.
 2. **Anderes Ziel.** Mit `pushurl` ging der Push an eine andere Adresse als bestätigt. Vorschau, Bindung und Kontrolle nutzen jetzt das tatsächliche Push-Ziel. Mehrere Ziele werden abgelehnt.
 3. **Unsichtbare Zeichen** in Commit-Nachrichten konnten die Vorschau verfälschen. Sie werden jetzt sichtbar ersetzt.
+
+## Prüfergebnisse
+
+Geprüfter Stand: 0e35539. Danach kamen nur Dokumente hinzu.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build und TypeScript | Bestanden |
+| `npm test` unter Windows | 376 Tests in 46 Dateien bestanden, Zeitlimit 5 Sekunden je Test |
+| RAM-Prüfungen | 12 bestanden |
+| Oberfläche und Abläufe unter Windows | 22 von 22 Läufen bestanden: Last, Smoke, Projekte mit Push, manipulierte Inhalte, Notstopp, Sicherung, Schlüssel, Wissen, Board, Chats, lange Chats, Graph, Ergebnisse, Verbindungen, Verbrauch, Profile, Leitstand, manuelle Übergabe, Beta 5, Beta-Ablauf, Beta-Bericht, Teambereich |
+| GitHub Actions, Windows x64 | Bestanden, einschließlich Installation und Neustart des Pakets |
+| GitHub Actions, macOS x64 | Bestanden, einschließlich Paket. Erster erfolgreicher Lauf seit T1 |
+| GitHub Actions, macOS arm64 | Nicht gelaufen. GitHub stellte in 15 Minuten keinen Rechner bereit, wie schon in Lauf 21 |
+
+Die Läufe in GitHub Actions gehören zu [Paketlauf 52606241271](https://github.com/umutlocke/NEXUS/actions/runs/52606241271). Der Lauf auf macOS x64 bestätigt auch die Erkennung übrig gebliebener Prozesse aus 9337191.
+
+Nicht geprüft: echte Modellaufrufe, Push zu einem echten Git-Server, mehrstündiger Dauerlauf und die Bedienung des Notstopps auf macOS.
+
+## Projektstand
+
+Fertig sind Git bis zum Push (J01 bis J07), Rechte und Projektgrenzen (M01, M02), Anbieterfähigkeiten und Verbrauch (K01, K02). Sicherung, Geheimnisse, Notstopp und Schutz vor manipulierten Inhalten (M03 bis M06) sind unter Windows abgenommen. Teilweise umgesetzt sind M08, K06, K13 und K15. Eine Freigabe für 1.0 ist noch nicht möglich, die Gründe stehen in der [Freigabematrix](FREIGABEMATRIX.md).
+
+## Offene Fehler und Risiken
+
+| Punkt | Bedeutung | Nächster Schritt |
+|---|---|---|
+| J08 nicht veröffentlicht | Bereits geleistete Arbeit könnte verloren gehen oder doppelt entstehen | Entwickler klären, wo sie liegt. Danach zuweisen |
+| macOS arm64 | Aktueller Stand dort nicht belegt | Lauf wiederholen, sobald GitHub einen Rechner bereitstellt |
+| Limits bei gleichzeitigen Starts | Ein Verbrauchslimit kann überschritten werden | M07b |
+| Worktrees und M06 | Die Sperre für Git-Daten außerhalb des Projekts verhindert J09 zunächst | J09a, Entwurf vorher abstimmen |
+| Gleiche Schemanummer in mehreren Branches | Ein Profil aus einem Branch kann im anderen unbrauchbar sein | Nur Testprofile verwenden, Nummer bei der Integration vergeben |
+| Überlast bei Git-Tests | NEXUS 3 beobachtete bei extremer Last abgebrochene Tests | Beobachten. Kein pauschal höheres Zeitlimit |
+| Git LFS | Projekte mit eigenen Filterprogrammen sind für Schreibzugriffe gesperrt | Freigabe je Projekt durch die Entwickler entscheiden |
+| `main` ohne Schutzregeln | Direkte Pushes bleiben technisch möglich | [Empfehlung](../entwicklung/BRANCH-STRATEGIE.md#empfohlene-schutzregeln-für-main) prüfen |
+
+## Nächste Schritte
+
+Die Aufgabenverteilung und die empfohlene Reihenfolge stehen in der [Koordination](../ki-agenten/KOORDINATION.md), die Startprompts in den dort verlinkten Aufträgen. Kein Agent beginnt ohne Freigabe eines Entwicklers.
