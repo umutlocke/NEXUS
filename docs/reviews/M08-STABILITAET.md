@@ -10,6 +10,8 @@ M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
 
 **Nachtrag vom 29.12.2026.** D1 und D2 sind behoben. Die Werte vor und nach der Änderung stehen unter [Lange Chats nach der Optimierung](#lange-chats-nach-der-optimierung). Die übrigen Tabellen zeigen den Stand 72ec82b.
 
+**Nachtrag vom 30.12.2026.** D3 und D5 sind behoben, siehe [Leitstand und Graph nach der Optimierung](#leitstand-und-graph-nach-der-optimierung) und [Verlorene Antworten des Teamservers](#verlorene-antworten-des-teamservers).
+
 ## Datenmengen
 
 | Daten | Stufe 1 | Stufe 2 | Stufe 4 |
@@ -112,17 +114,62 @@ Im Datenkern dauert das Lesen des sichtbaren Ausschnitts auf allen Stufen 0,6 ms
 
 **Geändertes Verhalten.** Wer ältere Nachrichten liest, wird bei einer neuen Antwort nicht mehr ans Ende gezogen. Lange Chats haben dafür die Schaltflächen „Zum Anfang“ und „Zu den neuesten Nachrichten“. Die Freebuff-Übergabe zeigt zuerst die letzten 100 Nachrichten, ältere folgen auf Klick.
 
+## Leitstand und Graph nach der Optimierung
+
+Vorher ist 1b2f06a, nachher M08b (4c2a582). Beide Stände lasen Kopien desselben Profils, abwechselnd gemessen. Das Profil ist dichter als in M08a: über 40.000 Nachrichten, 5.000 Aufgaben mit Abhängigkeiten, 4.000 verknüpfte Notizen. Der Graph hat damit 50.800 Einträge und 28.476 Verbindungen.
+
+| Hauptprozess, Median | Vorher | Nachher |
+|---|---:|---:|
+| Graph lesen | 252 bis 300 ms | 170 bis 203 ms |
+| Graph für die Übertragung aufbereiten | 52 bis 61 ms | rund 30 ms |
+| Übertragene Menge | 48,5 MiB | 17,7 MiB |
+| Leitstand lesen | 186 bis 224 ms | 100 bis 111 ms |
+
+Im Fenster wurden bei offener Ansicht 50 Aufgaben im Abstand von 200 ms gespeichert. Angegeben sind beide Läufe.
+
+| Wert | Leitstand vorher | nachher | Graph vorher | nachher |
+|---|---:|---:|---:|---:|
+| Ansicht öffnen | 245 / 378 ms | 282 / 154 ms | 842 / 994 ms | 549 / 375 ms |
+| Hauptprozess blockiert, Summe | 13,3 / 15,8 s | 2,4 / 2,3 s | 14,7 / 17,4 s | 1,6 / 1,3 s |
+| Prozessorzeit des Hauptprozesses | 13,6 / 15,7 s | 3,2 / 2,8 s | 16,9 / 19,6 s | 2,8 / 2,6 s |
+| Speichern, Median | 65 / 126 ms | 3 / 3 ms | 5 / 4 ms | 3 / 3 ms |
+| Speichern, längster Wert | 158 / 235 ms | 137 / 104 ms | 849 / 1.396 ms | 529 / 451 ms |
+| Fenster blockiert, Summe | 0 | 0 | 6,8 / 7,9 s | 1,0 / 1,1 s |
+| Heap des Fensters | 14 MiB | 13 bis 14 MiB | 131 MiB | 70 / 46 MiB |
+
+Ein Vergleich aller 50.800 Einträge einschließlich der nachgeladenen Texte ergab keinen Unterschied zum alten Stand. Bei großen Beständen erscheinen fremde Änderungen etwas später, weil die Pause zwischen zwei Aktualisierungen mit der Lesedauer wächst. Ein einzelner Lesevorgang blockiert den Hauptprozess bei dieser Datenmenge weiterhin für bis zu 0,4 Sekunden.
+
+## Verlorene Antworten des Teamservers
+
+In `tests/stress/recovery.mjs` gehen über 15 Neustarts 30 Antworten nach dem Speichern verloren. Vorher endete jede Wiederholung mit „Versionskonflikt“. Jetzt erkennt NEXUS alle 30 als eigene Änderung, weiterhin ohne Dubletten. Eine Änderung mit anderem Inhalt, von einem anderen Mitglied oder mit neuerer Version bleibt ein Konflikt.
+
+## Große Ordner und Notizbestände
+
+Projekt mit rund 22.000 versionierten Dateien, 1.000 geänderten und 3.000 neuen. 4.000 Notizen. Gemessen im Fenster, während zwei Dauerläufe liefen.
+
+| Vorgang | Median | Hauptprozess längstens blockiert |
+|---|---:|---:|
+| Ordner mit 2.000 Dateien lesen | 58 ms | 60 ms |
+| Ordner in 40 Ebenen Tiefe | 8 ms | 18 ms |
+| Git-Status mit 3.900 Änderungen | 700 ms | 20 ms |
+| Notizen durchsuchen | 55 ms | 23 ms |
+| **Ansicht „Wissen“ öffnen** | **3.192 ms** | 23 ms |
+
+Die Ansicht „Wissen“ zeichnet alle Einträge auf einmal. Ein geprüfter Vorschlag senkt das auf rund 0,3 Sekunden, siehe [V2 in der Übergabe](../uebergaben/M08.md#v2--ansicht-wissen-zeichnet-alle-notizen-uilibrarytsx).
+
+<!-- DAUERLAUF -->
+
 ## Auffälligkeiten
 
 | Kennung | Priorität | Befund | Ursache und Empfehlung |
 |---|---|---|---|
 | D1 | P1, behoben | Lange Chats reagieren träge und brauchen viel Speicher. Ab etwa 5.000 Nachrichten ist es beim Tippen spürbar. | [ui/chats.tsx](../../ui/chats.tsx) zeichnet bei jedem Zeichen alle Nachrichten neu und sucht für jede Antwort die Bezugsnachricht in der ganzen Liste. Zuerst die Nachrichtenliste vom Eingabefeld trennen und Bezüge über eine Zuordnung nach ID auflösen. Danach nur sichtbare Nachrichten darstellen oder seitenweise laden. |
 | D2 | P1, behoben | Eine Nachricht an vier Profile löste in einer Einzelmessung fünf Aktualisierungen aus. Jede lädt den ganzen Chat neu, auf Stufe 4 sind das 8,4 MiB. | Nur neue oder geänderte Nachrichten nachladen oder Aktualisierungen zusammenfassen. |
-| D3 | P2 | Leitstand und Graph lesen im Hauptprozess. Auf Stufe 4 ist er dabei 111 und 138 ms belegt. Der Graph überträgt 25,9 MiB, weil alle Nachrichtentexte enthalten sind. | Texte erst bei Auswahl laden. Alternativ in den vorhandenen Hintergrundprozess der Ergebnissuche verlagern. |
+| D3 | P2, behoben | Leitstand und Graph lesen im Hauptprozess. Auf Stufe 4 ist er dabei 111 und 138 ms belegt. Der Graph überträgt 25,9 MiB, weil alle Nachrichtentexte enthalten sind. | Texte erst bei Auswahl laden. Alternativ in den vorhandenen Hintergrundprozess der Ergebnissuche verlagern. |
 | D4 | P2 | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
-| D5 | P2 | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
+| D5 | P2, behoben | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
 
-D1 und D2 sind mit D1a und D1b behoben. D3 bis D5 sind nur dokumentiert.
+D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offen.
 
 **Kein Befund.** Direkt nach dem Verlassen eines langen Chats sind dessen DOM-Knoten kurz noch vorhanden. Nach 1,5 Sekunden sind sie freigegeben. Eine erste Messung mit stetigem Anstieg lag an Elementverweisen der Testautomatisierung. Aus demselben Grund beginnt die Speichertabelle erst bei Durchlauf 5. Davor stand ein erhöhter Wert von 96.559 Knoten, der danach nicht wieder auftrat. Seine genaue Ursache wurde nicht untersucht.
 
@@ -143,7 +190,9 @@ D1 und D2 sind mit D1a und D1b behoben. D3 bis D5 sind nur dokumentiert.
 npm run test:stress
 ```
 
-Der Lauf dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich über 1 GB Arbeitsspeicher. Die Skripte liegen unter `tests/stress/` und laufen nicht im Standardtest.
+Einzeln nach dem Build: `node tests/stress/live.mjs` (Ansichten bei laufenden Änderungen), `node tests/stress/files.mjs` (große Ordner und Notizen), `node tests/stress/soak.mjs` (Dauerlauf).
+
+Der Lauf von `test:stress` dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich über 1 GB Arbeitsspeicher. Die Skripte liegen unter `tests/stress/` und laufen nicht im Standardtest.
 
 | Variable | Wirkung |
 |---|---|
@@ -151,6 +200,7 @@ Der Lauf dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich übe
 | `NEXUS_STRESS_PROFILES` | Ordner mit vorbereiteten Profilen je Stufe für den Vergleich zweier Stände |
 | `NEXUS_STRESS_ROUNDS` | Durchläufe für den Speicher, Vorgabe 30 |
 | `NEXUS_STRESS_STREAMS` | Aufträge mit Verbindungsabbruch, Vorgabe 600, durch sechs teilbar |
+| `NEXUS_SOAK_MINUTES`, `NEXUS_SOAK_PAUSE`, `NEXUS_SOAK_LOG` | Dauer des Dauerlaufs in Minuten (Vorgabe 3), Pause je Zyklus in ms, Datei für laufende Messwerte |
 | `NEXUS_REPORT` | Datei für die Messwerte. Bei `test:stress` überschreibt sie jedes Skript, daher einzeln verwenden. |
 
 Zeiten sind Messwerte und keine Testgrenzen. Der Test schlägt fehl bei verlorenen Datensätzen, falschen Zuständen, verbliebenen Prozessen oder dauerhaft wachsendem Speicher.

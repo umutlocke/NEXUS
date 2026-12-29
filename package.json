@@ -25,7 +25,7 @@
     "test:secrets": "npm run build && node tests/secrets-ui.mjs",
     "test:backup": "npm run build && node tests/backup-ui.mjs",
     "test:load": "npm run build && node tests/load.mjs",
-    "test:stress": "npm run build && node tests/stress/scale.mjs && node --expose-gc tests/stress/recovery.mjs && node tests/stress/ui.mjs && node tests/stress/live.mjs",
+    "test:stress": "npm run build && node tests/stress/scale.mjs && node --expose-gc tests/stress/recovery.mjs && node tests/stress/ui.mjs",
     "start": "npm run build && electron .",
     "smoke": "npm run build && node tests/smoke.mjs",
     "test:codex-tools": "npm run build && node tests/codex-tools.mjs"
