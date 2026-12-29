@@ -1,5 +1,9 @@
 # Änderungen
 
+## D1a · Chatverlauf in Ausschnitten lesen
+
+Der Datenkern liest einen Chat oder Thread jetzt in Ausschnitten von höchstens 121 Nachrichten. Bei 10.000 Nachrichten dauert das 0,6 statt 49 ms und überträgt 0,1 statt 8,4 MiB. Die Oberfläche nutzt den Weg ab D1b. Build und 328 Tests in 43 Dateien bestanden.
+
 ## M08a · Belastungstests und erster Stabilitätsbericht
 
 Neuer Test `npm run test:stress` für bis zu 200 Projekte, 400 Agenten, 4.000 Aufgaben und 20.000 Chatnachrichten sowie für Verbindungsabbrüche und Abstürze. Keine bestätigten Datensätze verloren, kein Speicherleck gefunden. Sehr lange Chats reagieren träge (D1, D2). Der Anwendungscode ist unverändert. Build und 323 Tests in 42 Dateien bestanden. M08 bleibt teilweise offen. [Bericht](docs/reviews/M08-STABILITAET.md)

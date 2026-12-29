@@ -99,6 +99,11 @@ if (!scenario) {
     assert.equal(measure('Aufgabenkarten', () => h.tasks.cards()).length, size.tasks)
     const letters = measure('Langen Chat lesen', () => h.bus.read(room))
     assert.equal(letters.length, size.letters / 2)
+    const part = measure('Chatfenster lesen', () => h.bus.window({ room }))
+    assert.equal(part.letters.at(-1).id, letters.at(-1).id)
+    measure('Chatfenster in der Mitte', () =>
+      h.bus.window({ room, anchor: letters[letters.length >> 1].id }),
+    )
     measure('Leitstand', () => h.dashboard())
     const atlas = measure('Graph lesen', () => h.graph())
     measure('Graphansicht berechnen', () => display(view(atlas, initial).scene, []))
@@ -128,6 +133,7 @@ if (!scenario) {
     const payload = {
       snapshotMiB: mib(JSON.stringify(snapshot).length),
       chatMiB: mib(JSON.stringify(letters).length),
+      windowMiB: mib(JSON.stringify(part).length),
       graphMiB: mib(JSON.stringify(atlas).length),
     }
     const start = performance.now()

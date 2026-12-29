@@ -284,6 +284,8 @@ Das neue Kontaktrecht gilt auf beiden Seiten einer Weitergabe. Die Kontextfreiga
 
 create-room, read-room und post verwenden die geprüfte IPC-Brücke. Vor einer Anfrage gelten Profilstatus, CLI-Anmeldung, Online- und gegebenenfalls Kontextrecht. Die Raumhistorie bleibt lokal.
 
+`read-window` nimmt nur Raum-ID, optional eine Nachricht des Threads und einen Bezugspunkt an. Die Menge legt der Hauptprozess fest. Eine Nachricht aus einem anderen Raum wird als Thread abgewiesen.
+
 ## 4a
 
 Offene Zustellungen werden nach Neustart pausiert. Das Lesen führt keine Aufrufe aus. Keine Garantie einer genau einmaligen externen Verarbeitung nach Prozessabbruch.

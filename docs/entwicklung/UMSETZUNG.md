@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## D1a · Chatverlauf in Ausschnitten lesen
+
+`MessageBus.window` liefert Nachrichten um einen Bezugspunkt, vom Anfang oder vom Ende. Zitatvorschau, Empfängerstatus und beantwortete Freebuff-Übergaben sind enthalten. Threads ermittelt SQLite über die Bezüge. Der neue IPC-Kanal heißt `read-window`, `read-room` bleibt erhalten.
+
+Die Abfragepläne nutzen die vorhandenen Indizes für Raum und Bezug. Ein weiterer Index oder eine Migration war nicht nötig. Gebremst haben Einzelabfragen der Empfänger je Nachricht, sie sind zu einer Abfrage zusammengefasst.
+
+Build und 328 Tests in 43 Dateien bestanden. Die neuen Tests vergleichen das Blättern in beide Richtungen und jeden Thread mit dem bisherigen vollständigen Verlauf. Weiter mit D1b in der Oberfläche.
+
 ## M08a · Belastungstests und erster Stabilitätsbericht
 
 Drei Skripte unter `tests/stress/` prüfen Datenmengen, Abbrüche und das echte Electron-Fenster mit künstlichen Daten. Der [Bericht](../reviews/M08-STABILITAET.md) enthält Messwerte, fünf Befunde (D1 bis D5) und Grenzen.

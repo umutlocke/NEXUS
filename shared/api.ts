@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Room, Letter, Post } from './chat'
+import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
 export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
 export type Provider = z.infer<typeof provider>
@@ -280,6 +280,7 @@ export interface Bridge extends ProjectApi {
   saveTask(input: Save): Promise<Task>
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
+  readWindow(input: RoomWindow): Promise<RoomPage>
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>

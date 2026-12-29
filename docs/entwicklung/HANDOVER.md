@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## D1a · Chatverlauf in Ausschnitten lesen
+
+Basis 7889220. Neu sind `window` in core/bus.ts, der Kanal `read-window` und tests/window.test.ts. In core/main.ts kam nur eine Zeile hinzu, damit M05, J07 und J08 kaum berührt werden. Schema unverändert. Bezugspunkte sind Nachrichten-IDs und keine Zeilennummern, weil das Löschen von Verläufen die Datenbank neu aufbaut. Weiter mit D1b in ui/chats.tsx.
+
 ## M08a · Belastungstests und erster Stabilitätsbericht
 
 Basis 72ec82b. Nur neue Dateien unter `tests/stress/`, das Skript `test:stress` und Dokumentation. Die Tests laufen nicht in `npm test`. Der [Bericht](../reviews/M08-STABILITAET.md) nennt die Befunde D1 bis D5 mit Empfehlungen. Nächster Schritt für M08 ist D1 in ui/chats.tsx, danach D2. Vorher mit allen abstimmen, die am Chat arbeiten.

@@ -37,7 +37,7 @@ import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
-import { chatInput, roomInput, manualInput } from '../shared/chat'
+import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
@@ -593,6 +593,7 @@ else
       return id
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
+    handle('read-window', roomWindow, (input) => history.bus.window(input))
     handle('manual-chat', manualInput, async (input) => {
       const id = history.bus.manual(input)
       notify()
