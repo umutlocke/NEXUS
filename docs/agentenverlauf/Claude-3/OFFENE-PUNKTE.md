@@ -18,7 +18,8 @@ Stand 29.12.2026 nach [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/
 | Punkt | Aufgabe | Nächster Schritt |
 |---|---|---|
 | **Notstopp auf macOS nicht bedient.** `emergency-ui` lief dort nie dokumentiert | [M05](Aufgaben/M05.md) | Auf einem Mac ausführen |
-| **Push-Tests an der Zeitgrenze.** Auf [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)) überschritten unter Windows in vier vollständigen Läufen 3, 1, 2 und 0 Tests fünf Sekunden, während andere Sitzungen liefen. Betroffen: zwei J07-Tests in `tests/clone.test.ts` und der Test zum Push-Ziel in `tests/hostile-git.test.ts` | J07, [J06](Aufgaben/J06.md) | Vorbereitung und Git-Aufrufe kürzen, kein pauschal höheres Limit. Noch nicht beauftragt |
+| **Integration der Push-Tests.** Fertig in [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63)), nicht in `main`. macOS und Actions nicht geprüft | [J07](Aufgaben/J07.md) | Pull Request öffnen, er startet Actions auf allen Plattformen |
+| **Seltene Ausreißer bei Git-Tests.** Einzelne Tests brauchten zwei bis drei Sekunden länger, während andere Sitzungen liefen. In acht Läufen mit Protokoll nicht nachstellbar, Ursache nicht belegt | [J07](Aufgaben/J07.md) | Beobachten, kein pauschal höheres Limit |
 | **Extreme Überlast.** In einem von fünf Läufen brachen 32 von 70 Git-Tests ab. Nach der letzten Kürzung nicht wiederholt | [J06](Aufgaben/J06.md) | Beobachten, kein pauschal höheres Limit |
 | **Weniger Git-Aufrufe in `syncState`.** Würde App und Tests unter Windows beschleunigen | [J06](Aufgaben/J06.md) | Vorschlag an J09, dem `core/git.ts` derzeit gehört |
 | **Gepacktes Programm** nicht selbst geprüft | alle | Durch Paketlauf 27 auf allen drei Plattformen abgedeckt |

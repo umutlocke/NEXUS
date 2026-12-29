@@ -21,6 +21,8 @@ tags: [nexus, agentenverlauf, claude-3]
 | F4 | `EPERM` beim Aufräumen | Folge von F3: Nach dem Abbruch lief noch Git im Testordner | Entfällt mit F3 | [[Git-Verlauf/a4b4b8093f6d]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/a4b4b8093f6d56635d2c12f6dae8eb1242eb71f2)) |
 | F5 | `emergency-ui` bleibt hängen | Der Test wartete auf einen echten Klick in der Rückfrage | Der Test antwortet selbst und prüft, dass die Rückfrage erscheint | [[Git-Verlauf/a6beff31e402]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/a6beff31e402cc774606d50a867ae53dd182dcac)) |
 
+F6 · Der Test zur Push-Bestätigung prüfte Branch und HEAD nicht wirklich, weil die Bestätigung schon vorher verfiel. Die Schutzprüfung selbst war vorhanden. Getrennte Tests in [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63)), siehe [J07](Aufgaben/J07.md).
+
 ## Fehlgeschlagene Wege
 
 - **Zeitüberschreitung lokal nachstellen (F1).** Auch unter Plattenlast brauchte der alte Test höchstens 2,4 Sekunden. Der Nachweis kam erst durch Lauf 20.

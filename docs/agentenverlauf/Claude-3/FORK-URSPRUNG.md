@@ -42,6 +42,7 @@ Zeitüberschreitung in `tests/retention.test.ts` aus Lauf 18 klären: Ursache, t
 |---|---|---|
 | M04b | lokal `claude/ci-loeschtest`, direkt nach `main` veröffentlicht | [[Git-Verlauf/973d79916e31]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/973d79916e3191744d2fe2309242de5b7526cc62)) |
 | M05 und J06 | `claude/ci-fixes-19` | [[Git-Verlauf/44c9e1e80189]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/44c9e1e80189d0bb72d8074960eb1a028dcafd3d)) |
+| J07 | `claude/j07-testlaufzeit` | [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)) |
 | Ab der Integration | `claude/l01-oberflaeche`, enthält auch diese Dokumentation | [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)) |
 
 Der Push von M04b nach `main` entsprach den damaligen Regeln und dem Auftrag. Seit der [Branch-Strategie](../../entwicklung/BRANCH-STRATEGIE.md) vom selben Abend pusht Claude 3 nur auf den eigenen Aufgabenbranch.

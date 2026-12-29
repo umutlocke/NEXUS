@@ -48,3 +48,7 @@ Alle Einträge vom 29.12.2026, Uhrzeiten in MEZ. Die Vorgeschichte steht im [Urs
 Auftrag zur rückwirkenden und fortlaufenden Dokumentation. L01 wurde nicht begonnen. Der Build bestand. In vier Testläufen fielen drei Push-Tests zeitweise durch Zeitüberschreitung aus, siehe [Offene Punkte](OFFENE-PUNKTE.md). Geändert wurde nur Dokumentation.
 
 Währenddessen endete Lauf [27](https://github.com/umutlocke/NEXUS/actions/runs/52619493296) zum Hauptstand [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)) auf allen drei Plattformen erfolgreich, erstmals auch auf Apple Silicon mit der korrigierten Prozesserkennung.
+
+## 23:06 · Push-Tests, [J07](Aufgaben/J07.md)
+
+Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der Push-Bestätigung auf. [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63)) trennt die Fälle und schließt die Lücke, auf eigenem Branch.

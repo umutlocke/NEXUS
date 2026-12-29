@@ -52,3 +52,9 @@ NEXUS 1 berichtete, der Nutzer habe die Zeitlimits an Claude 3 übertragen. Das 
 ## E7 · Actions nicht künstlich auslösen
 
 Der Workflow reagierte damals nur auf bestimmte Dateien. Keine davon wurde nur dafür geändert. Der fehlende Lauf wurde gemeldet.
+
+## E8 · Push-Abläufe trennen
+
+[J07](Aufgaben/J07.md) · [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63))
+
+Ein Test prüft nur noch einen Push-Ablauf. Das senkt die Laufzeit und verhindert, dass ein früher Fehlschlag spätere Prüfungen verdeckt. `core/git-remote.ts` blieb unverändert, weil die Datei J09 gehört.
