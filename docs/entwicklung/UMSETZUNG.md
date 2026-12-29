@@ -24,6 +24,8 @@ Unter Windows bestanden Build, 357 Tests in 46 Dateien, zwölf RAM-Prüfungen, d
 
 Grenzen: macOS, das gepackte Programm und Netzabrufe von echten Servern sind nicht geprüft. Ob ein Modell eingebetteten Anweisungen inhaltlich folgt, kann NEXUS nicht verhindern. Nächster Schritt ist M07.
 
+Vorübergehend: Die 20 Sekunden gelten pauschal für drei Git-Testdateien, bis die gekürzten Tests aus `claude/ci-fixes-19` integriert sind. Danach entfällt die Erhöhung. Die Bestätigung durch GitHub Actions steht aus. Zuständig ist NEXUS 3, die Vorgaben stehen in [HANDOVER.md](HANDOVER.md).
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Der Test legte 300 Datensätze einzeln an. Jeder Eintrag war eine eigene Transaktion mit eigenem Schreibvorgang auf die Platte.

@@ -12,6 +12,14 @@ Basis 973d799. Neu sind core/git-program.ts und shared/text.ts. Schema und IPC-K
 
 Offen für die Verantwortlichen ist, ob Projekte mit Git LFS eine ausdrückliche Freigabe je Projekt erhalten sollen. Als Nächstes folgt M07.
 
+**Testzeitlimits an NEXUS 3 übergeben.** tests/clone.test.ts, tests/git.test.ts und tests/hostile-git.test.ts haben vorübergehend 20 statt 5 Sekunden je Test (`vi.setConfig`). Diese Zeitlimits ändert nur noch die Sitzung NEXUS 3 auf `claude/ci-fixes-19`, damit keine parallelen Änderungen entstehen. Vorgaben des Nutzers, sobald die optimierten Tests integriert sind:
+
+- Die pauschale Erhöhung in allen drei Dateien entfernen.
+- Die optimierten Tests zusammen mit den Sicherheitsprüfungen aus M06 unter Last prüfen.
+- Möglichst bei fünf Sekunden bleiben. Ein höheres Limit nur für einzelne Tests mit nachgewiesenem Bedarf und Begründung.
+- Keine Sicherheitsprüfung abschwächen.
+- Die Bestätigung durch GitHub Actions in UMSETZUNG.md festhalten.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Basis 973d799. Geändert ist nur tests/retention.test.ts. Größere Testdaten in einer Transaktion anlegen, da jeder einzelne Schreibvorgang auf den Windows-Rechnern von GitHub ein Vielfaches kostet.
