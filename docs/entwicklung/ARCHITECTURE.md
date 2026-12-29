@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## M03 · Schema und Profilsicherung
+
+core/schema.ts hält die Schemaversion des lokalen Profils in `PRAGMA user_version`. core/history.ts richtet alle Speichermodule in einer Transaktion ein. core/backup.ts nutzt die Backup-Schnittstelle von SQLite, die einen konsistenten Stand liefert und Zeilennummern erhält. Darauf beruht die Reihenfolge in Listen. Das Manifest wird zuletzt geschrieben, eine abgebrochene Sicherung ist dadurch ungültig. Teamserver und Desktop-Profil haben getrennte Formate.
+
 ## K02b · Grenzen vor dem nächsten Start
 
 Im einzigen Desktop-Hauptprozess folgen Prüfung und Eintrag synchron. Profil, Projekt oder „ohne Projekt“ und die Grenze je Auftrag gelten gleichzeitig. Die Auftrags-ID gruppiert Entwurf und Prüfung, alle Ziele einer Chatnachricht oder alle Versuche derselben Aufgabenkarte inklusive Wiederaufnahme. Jeder Dateivorschlag ist ein eigener Auftrag.

@@ -1,5 +1,11 @@
 # Sicherheitsgrenzen
 
+## M03 · Profilsicherungen
+
+Eine Sicherung enthält alle lokalen Aufträge, Chats, Aufgaben, Notizen, Rechte und Projektpfade unverschlüsselt. Sie ist so vertraulich wie das Profil selbst und gehört weder in ein Repository noch in einen geteilten Ordner. Projektdateien und Anmeldedaten der CLI sind nicht enthalten. Verschlüsselung und Aufbewahrung folgen mit M04.
+
+Die Prüfsumme erkennt Übertragungs- und Speicherfehler. Sie beweist keine Herkunft, denn wer die Datenbank ändert, kann auch das Manifest ändern. Nur eigene Sicherungen zurückspielen. Eine wiederhergestellte Kopie bringt ihre damaligen Rechte mit. Die Sitzungsfreigabe zum Bearbeiten eines Projekts wird nicht gespeichert.
+
 ## K02b · Grenzen und Auswertung
 
 usage-overview und usage-save nutzen die geschützte Desktopbrücke mit strikter Eingabeprüfung. Die Übersicht liefert Summen und maximal 50 Versuche ohne Nutztexte oder interne Auftrags-IDs. Regeln werden nur für vorhandene Projekt-IDs und definierte Bereiche angenommen. Während eines Modellauftrags sind Änderungen gesperrt. Die Grenzen gelten für das lokale Profil. Externe Terminals und persönliche Anbieter-Sitzungen liegen außerhalb der Erfassung.

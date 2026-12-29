@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## M03b · Profil sichern, prüfen und getrennt wiederherstellen
+
+Eine Sicherung ist ein Ordner mit `nexus.sqlite` und `manifest.json` (Format, Zeitpunkt, App- und Schemaversion, Größe, SHA-256). Die Prüfung umfasst Manifest, Größe, Prüfsumme, SQLite-Integrität, NEXUS-Tabellen und Schemaversion. Beim Zurückspielen wird die Kopie zusätzlich geöffnet und aktualisiert. Schlägt etwas fehl, entfernt NEXUS nur den dafür neu angelegten Ordner.
+
+Getestet mit einem künstlichen Altprofil aus 0.3.0 vom Upgrade bis zur Wiederherstellung, mit einem geöffneten Profil samt Wissen, Projektpfad und Verbrauchsregel sowie mit elf Schadensfällen. Dabei blieb die aktive Datei jeweils bytegleich. Build und 309 Tests in 38 Dateien unter Windows bestanden, ebenso der Desktop-Test. Keine Modellaufrufe.
+
+Grenzen: Projektdateien und Browserdaten der Oberfläche (Entwürfe, angeheftete Chats, Darstellung, Beta-Testliste) sind nicht enthalten. Voller Datenträger, Rechteentzug und Absturz während des Schreibens gehören zu A05 und sind nicht simuliert. macOS ist nicht geprüft.
+
 ## Integration K02c und M03a
 
 400633c und 9612f0d zusammengeführt. Beide Einträge in Änderungsprotokoll, Umsetzung und Übergabe erhalten. Verbrauch und Regeln werden gemeinsam mit dem Profilschema eingerichtet.

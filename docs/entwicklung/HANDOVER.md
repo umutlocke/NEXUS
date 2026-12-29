@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M03b · Profil sichern, prüfen und getrennt wiederherstellen
+
+Basis 99e2e10. core/backup.ts enthält `saveProfile`, `verifyProfile`, `restoreProfile` und `backupBeforeUpgrade`. Die Sicherung vor dem Upgrade greift nur, wenn `schema` in core/schema.ts steigt. Neue Tabellen über `CREATE TABLE IF NOT EXISTS` sind automatisch enthalten, `model_calls` und `usage_rules` damit auch. Schlägt die Sicherung vor dem Upgrade fehl, startet NEXUS nicht und zeigt den Grund. Das Profil bleibt dann unverändert. Dies betrifft auch ein bereits beschädigtes Altprofil. Als Nächstes folgt M03c mit den IPC-Aufrufen und der Bedienung.
+
 ## Integration K02c und M03a
 
 400633c und 9612f0d zusammengeführt. Beide Einträge in Änderungsprotokoll, Umsetzung und Übergabe erhalten. Verbrauch und Regeln werden gemeinsam mit dem Profilschema eingerichtet.

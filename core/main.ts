@@ -24,6 +24,7 @@ import {
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
+import { backupBeforeUpgrade, database } from './backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
 import { Providers } from './providers'
@@ -48,7 +49,8 @@ else
     try {
       mkdirSync(cwd, { recursive: true })
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
-      history = new History(join(base, 'nexus.sqlite'))
+      await backupBeforeUpgrade(base, app.getVersion())
+      history = new History(join(base, database))
     } catch (error) {
       dialog.showErrorBox(
         'NEXUS · Speicher nicht verfügbar',
@@ -393,7 +395,7 @@ else
         new Promise((resolve, reject) => {
           void reader?.terminate()
           const current = (reader = new Worker(join(__dirname, 'result-worker.js'), {
-            workerData: { path: join(base, 'nexus.sqlite'), input },
+            workerData: { path: join(base, database), input },
           }))
           current.once('message', resolve)
           current.once('error', () => reject(Error('Lokale Suche fehlgeschlagen.')))

@@ -1,5 +1,9 @@
 # Änderungen
 
+## M03b · Profil sichern, prüfen und getrennt wiederherstellen
+
+Der Hauptprozess kann das lokale Profil auch bei geöffneter App konsistent sichern, eine Sicherung prüfen und in einen neuen Ordner zurückspielen. Vor einer Schemamigration legt NEXUS automatisch eine Sicherung unter `backups/vor-schema-1` im Profilordner an. Defekte, unvollständige, fremde oder neuere Sicherungen werden abgewiesen. Das aktive Profil ist nie ein Ziel. Build und 309 Tests in 38 Dateien bestanden. Weiter mit M03c für die Bedienung.
+
 ## Integration K02c und M03a
 
 400633c und 9612f0d zusammengeführt. Beide Einträge in Änderungsprotokoll, Umsetzung und Übergabe erhalten. Verbrauch und Regeln werden gemeinsam mit dem Profilschema eingerichtet. Build, 294 Tests in 37 Dateien und der Windows-Leitstandtest mit erneutem Öffnen des Profils bestanden. K03 benötigt M04.
