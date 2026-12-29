@@ -33,7 +33,7 @@ tags:
 
 - Bereich `docs/agentenverlauf/Freebuff-2/` mit [[INDEX]], [[FORK-URSPRUNG]], [[CHRONIK]], [[ENTSCHEIDUNGEN]], [[FEHLER-UND-LOESUNGEN]], [[OFFENE-PUNKTE]], [[Aufgaben/J08]], [[Aufgaben/Fork-Dokumentation]], [[Uebergaben/2026-12-29-j08-und-doku]] und [[Anhang/README]].
 - Eigenständige Rekonstruktion [[NEXUS-2]].
-- J08-Patchbeilage unter `Anhang/j08-konflikte.patch.gz.b64` (Wiederherstellung des Baums `32b487af376a` auf Basis [[Git-Verlauf/a18dc69f91e5]]).
+- J08-Patchbeilage unter `Anhang/j08-konflikte.patch.gz.b64.part1` bis `.part4` (Wiederherstellung des Baums `32b487af376a` auf Basis [[Git-Verlauf/a18dc69f91e5]]).
 - Verknüpfung mit Hauptchat [[NEXUS 1]], Aufgabe [[J08]], Nachbaraufgaben [[J07]], [[J09]], [[J10]] und den tatsächlichen Commits.
 
 ## Exportprüfung

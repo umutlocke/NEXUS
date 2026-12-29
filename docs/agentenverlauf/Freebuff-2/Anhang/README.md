@@ -12,7 +12,7 @@ tags:
 
 # Anhang · J08-Patchbeilage
 
-`j08-konflikte.patch.gz.b64` enthält den vollständigen J08-Commit [[Git-Verlauf/ee4e4b1be2a4]] als `git format-patch` gegen den Basiscommit [[Git-Verlauf/a18dc69f91e5]], gzip-komprimiert und Base64-kodiert.
+`j08-konflikte.patch.gz.b64.part1` bis `.part4` enthalten zusammen den vollständigen J08-Commit [[Git-Verlauf/ee4e4b1be2a4]] als `git format-patch` gegen den Basiscommit [[Git-Verlauf/a18dc69f91e5]], gzip-komprimiert und Base64-kodiert. Die Aufteilung in vier Teile war für den Upload über die GitHub-Integration nötig; aneinandergehängt ergeben sie die ursprüngliche Beilagendatei.
 
 ## Warum als Beilage?
 
@@ -21,7 +21,7 @@ Der Branch `freebuff/j08-konflikte` wurde in der Freebuff-Cloud erstellt. Ein di
 ## Prüfsummen
 
 - Patch (`j08-konflikte.patch`): `b10980077e47c61cf904d5ed7a1a6166821251261420349aca7679ab24583ef3`
-- Beilagendatei (`j08-konflikte.patch.gz.b64`): `b6226e953d592302d6020e20bdc86b24c06cbe038d5a738c733c830f0f0e064c`
+- Beilagendatei (`j08-konflikte.patch.gz.b64`, aneinandergehängt): `b6226e953d592302d6020e20bdc86b24c06cbe038d5a738c733c830f0f0e064c`
 
 ## Wiederherstellung
 
@@ -29,8 +29,9 @@ Der Branch `freebuff/j08-konflikte` wurde in der Freebuff-Cloud erstellt. Ein di
 # 1. Auf den Basiscommit wechseln
 git switch -c j08-pruefung a18dc69f91e56acdedeb6c31cc610fbdddc1ccd4
 
-# 2. Beilage dekodieren (Linux/macOS; unter Windows z. B. mit Git Bash)
-base64 -d j08-konflikte.patch.gz.b64 | gzip -d > j08-konflikte.patch
+# 2. Teile zusammenfügen und dekodieren (Linux/macOS; unter Windows z. B. mit Git Bash)
+cat j08-konflikte.patch.gz.b64.part* | base64 -d | gzip -d > j08-konflikte.patch
+# Gegenprobe: sha256sum j08-konflikte.patch muss die oben genannte Summe ergeben
 
 # 3. Patch übernehmen und Index aktualisieren
 git apply j08-konflikte.patch
