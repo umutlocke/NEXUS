@@ -41,6 +41,7 @@ import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
+import { onboardingAction } from '../shared/onboarding'
 import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
@@ -697,6 +698,20 @@ else
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       history.team.save(action)
       notify()
+    })
+    handle('onboarding', onboardingAction, (action) => {
+      if (action.type === 'pick-folder') {
+        const folder = dialog.showOpenDialogSync(win, {
+          title: 'Projektordner für die Einrichtung wählen',
+          properties: ['openDirectory', 'createDirectory'],
+        })?.[0]
+        return folder ? history.onboarding.addFolder(folder) : history.onboarding.read()
+      }
+      if (action.type !== 'apply') return history.onboarding.act(action)
+      if (active()) throw Error('Vor der Übernahme den laufenden Auftrag abschließen oder stoppen.')
+      const result = history.onboarding.act(action)
+      notify()
+      return result
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
       ...runtime,
