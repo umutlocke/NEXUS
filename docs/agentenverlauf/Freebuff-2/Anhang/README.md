@@ -44,6 +44,33 @@ git write-tree
 
 `git apply` ändert nur den Arbeitsbaum; `git add -A` ist für die Baumprüfung nötig. Alternativ kann der Patch mit `git am j08-konflikte.patch` als Commit übernommen werden – dabei können Committer-Datum und Commit-ID abweichen; der Baum bleibt `32b487af376a99746dbfe799b9347876f5543187`.
 
+## Zweite Beilage · Übertragung auf `main` 1b2f06a
+
+`j08-main.patch.gz.b64.part1` bis `.part3` enthalten zusammen den Patch der J08-Änderungen gegenüber [[Git-Verlauf/1b2f06a08466]] (Quelldateien in `core/`, `shared/`, `tests/`, `ui/`). Er stellt den Code-Stand von [[Git-Verlauf/3685adebc3a3]] her; die Dokumentation liegt direkt auf dem Branch.
+
+- Patch (`j08-main.patch`): `f9d42467cc1182036d96917dfe1cbc9f274c4dee60f6c1b8a2b25f73c574ad50`
+- Beilagendatei (`j08-main.patch.gz.b64`, aneinandergehängt): `c9cb88b32c059ab2ed98a93fb396e05699e564767c1a51a7a689f5ebccec9b1c`
+- Enthaltene Dateien (10): `core/git.ts`, `core/main.ts`, `core/preload.ts`, `shared/project.ts`, `tests/git.test.ts`, `tests/project-ui.mjs`, `ui/conflict.tsx` (neu), `ui/git-tab.tsx`, `ui/workspace.css`, `ui/workspace.tsx`
+
+Wiederherstellung:
+
+```sh
+# 1. Auf den main-Stand wechseln
+git switch -c j08-main-pruefung 1b2f06a08466865d04d24885e10e315c9e15215f
+
+# 2. Teile zusammenfügen und dekodieren
+cat j08-main.patch.gz.b64.part* | base64 -d | gzip -d > j08-main.patch
+# Gegenprobe: sha256sum j08-main.patch muss die oben genannte Summe ergeben
+
+# 3. Patch anwenden
+git apply j08-main.patch
+git add -A
+
+# 4. Ergebnis prüfen
+git diff --cached 3685adebc3a3 -- core shared tests ui
+# Erwartet: keine Ausgabe
+```
+
 ## Metadaten des ursprünglichen Commits
 
 - Commit: `ee4e4b1be2a4fccea6bde5a643bf172c0b3ac88a`
