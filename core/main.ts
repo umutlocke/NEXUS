@@ -10,7 +10,15 @@ import { probeAll, geminiVersion } from './extensions'
 import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
+import { Worktrees } from './worktrees'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
+import {
+  worktreeCreateRequest,
+  worktreeCompareRequest,
+  worktreeAdoptRequest,
+  worktreeRemovePreviewRequest,
+  worktreeRemoveRequest,
+} from '../shared/worktrees'
 import {
   proposeFile,
   changeFile,
@@ -190,6 +198,10 @@ else
       'git-fetch',
       'git-pull',
       'git-push',
+      'worktree-create',
+      'worktree-adopt',
+      'worktree-remove-preview',
+      'worktree-remove',
       'run-task',
       'post',
       'start',
@@ -391,7 +403,7 @@ else
       })?.[0]
     handle('profile-backup', profileAction, async (action): Promise<ProfileResult | null> => {
       if (active()) throw Error('Auftrag zuerst beenden.')
-      if (copying) throw Error('Eine Sicherung läuft bereits.')
+      if (copying) throw Error('Es läuft bereits eine Sicherung.')
       // Copy and check run to the end before the window may close.
       copying = true
       try {
@@ -511,6 +523,7 @@ else
     const projects = history.projects
     const git = new Git(projects)
     const clones = new Clones(projects)
+    const worktrees = new Worktrees(history.inspect((db) => db), projects, history.team)
     let cloneTargetPick: BoundTarget | undefined
     const rights = history.rights
     handle('pick-clone-target', z.undefined(), () => {
@@ -605,6 +618,32 @@ else
       projects.requireWrite(input.id)
       return git.push(input)
     })
+    handle('worktree-list', projectId, (project) => worktrees.list(project))
+    handle('worktree-compare', worktreeCompareRequest, (input) => worktrees.compare(input))
+    handle('worktree-create', worktreeCreateRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.create(input)
+    })
+    handle('worktree-adopt', worktreeAdoptRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.adopt(input)
+    })
+    handle('worktree-remove-preview', worktreeRemovePreviewRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.previewRemove(input)
+    })
+    handle('worktree-remove', worktreeRemoveRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.remove(input)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -620,6 +659,7 @@ else
     })
     handle('forget-project', projectId, (id) => {
       rights.forget(id)
+      worktrees.forget(id)
       return projects.forget(id)
     })
     handle('permit-project', projectId, (id) =>
