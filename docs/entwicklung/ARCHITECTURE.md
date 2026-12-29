@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## M04 · Geheimnisse
+
+core/secrets.ts verwaltet Referenzen in SQLite und verschlüsselte Dateien im Profilordner. Die Systemfunktion wird als `Vault` übergeben, Tests nutzen einen Ersatz. shared/secrets.ts enthält Anbieterliste, Statusform und Erkennung bekannter Schlüsselformate für Fehlertexte und Exporte.
+
 ## M03 · Schema und Profilsicherung
 
 core/schema.ts hält die Schemaversion des lokalen Profils in `PRAGMA user_version`. core/history.ts richtet alle Speichermodule in einer Transaktion ein. core/backup.ts nutzt die Backup-Schnittstelle von SQLite, die einen konsistenten Stand liefert und Zeilennummern erhält. Darauf beruht die Reihenfolge in Listen. Das Manifest wird zuletzt geschrieben, eine abgebrochene Sicherung ist dadurch ungültig. Teamserver und Desktop-Profil haben getrennte Formate.

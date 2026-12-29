@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { editNote, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
 import type { Roster } from './roster'
+import { safeExport } from '../shared/secrets'
 
 import { fileSchema, exportRefs, maxBytes, fields } from '../shared/memory'
 export class Memory {
@@ -125,7 +126,7 @@ export class Memory {
       parts.push(part)
     }
     parts.push(footer)
-    return parts.join('')
+    return safeExport(parts.join(''))
   }
   importFile(text: string) {
     if (Buffer.byteLength(text) > maxBytes) throw Error('Maximal 5 MiB.')

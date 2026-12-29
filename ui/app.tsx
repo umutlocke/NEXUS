@@ -899,7 +899,7 @@ function App() {
             </div>
           </div>
         </section>
-        {dock === 'links' && <Connections providers={providers} />}
+        {dock === 'links' && <Connections providers={providers} active={!!active} />}
         {dock === 'backup' && <Backup active={!!active} />}
         {dock === 'events' && (
           <div className="dockInfo">

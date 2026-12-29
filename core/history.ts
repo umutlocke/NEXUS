@@ -14,6 +14,7 @@ import { collect } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
+import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
 export class History {
   readonly usage: UsageLog
@@ -58,12 +59,16 @@ export class History {
       this.tasks = new Tasks(this.db)
       setupResults(this.db)
       this.usage = new UsageLog(this.db)
+      setupSecrets(this.db)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
     } catch (error) {
       // Closing rolls back whatever is still open.
       this.db.close()
       throw error
     }
+  }
+  secrets(dir: string, vault: Vault) {
+    return new Secrets(this.db, dir, vault)
   }
   bookmark(input: import('../shared/results').Bookmark) {
     mark(this.db, input)

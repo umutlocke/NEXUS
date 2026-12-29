@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## M04a · API-Schlüssel im Systemspeicher
+
+Verschlüsselte Dateien liegen im Profilordner unter `secrets`, die Tabelle `secret_refs` enthält nur Anbieter, zufällige Kennung und Zeitpunkt. Der Unit-Test nutzt einen Ersatzspeicher. Er prüft Datenbank, Status, Sicherung und Wiederherstellung, gesperrten Speicher, defekte und vertauschte Dateien, Ersetzen, Entfernen und Fehlertexte.
+
+`tests/secrets-ui.mjs` nutzt einen künstlichen Schlüssel und den echten Schlüsselspeicher von Windows. Nach Neustart ließ sich die Datei entschlüsseln. Der Schlüssel stand weder in der Oberfläche noch in einer Datei des Profils. Die Zwischenablage ist im Test ersetzt.
+
+Build und 319 Tests in 41 Dateien unter Windows bestanden, dazu secrets-ui, manual-ui, profiles-ui, graph-ui, capabilities-ui, backup-ui und beta-ui. Keine Modell- oder Netzaufrufe. Nicht geprüft sind macOS-Schlüsselbund und gepackte App. Nächster Schritt ist M04b für Aufbewahrung und Löschung.
+
 ## M03c · Profilsicherung in der App bedienen
 
 Der Desktop-Test startet NEXUS mit einem künstlichen Altprofil aus 0.3.0. Er prüft die automatische Sicherung vor dem Upgrade, den Abbruch im Dialog, Sichern, Prüfen und Zurückspielen. Danach öffnet er die wiederhergestellte Kopie neben dem laufenden Original und vergleicht Aufträge und Team. Eine beschädigte Sicherung wird abgewiesen, das aktive Profil bleibt bytegleich. Schließen während einer Sicherung hinterlässt einen vollständigen Ordner. Die Darstellung wurde bei 930 × 660 geprüft.

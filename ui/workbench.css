@@ -473,6 +473,18 @@
   padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
+.keys > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.keys span {
+  min-width: 110px;
+}
+.keys button {
+  border: 1px solid var(--line);
+}
 .backupInfo {
   max-height: 36vh;
   overflow: auto;

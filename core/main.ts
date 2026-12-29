@@ -1,6 +1,6 @@
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
-import { app, BrowserWindow, ipcMain, session, dialog, clipboard } from 'electron'
+import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
 import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -26,6 +26,7 @@ import {
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
+import { redact, safeExport, slot, slots } from '../shared/secrets'
 import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
@@ -183,7 +184,7 @@ else
       }
     }
     function handle<T>(channel: string, shape: z.ZodType<T>, fn: (arg: T) => unknown) {
-      ipcMain.handle(channel, (e, ...args) => {
+      ipcMain.handle(channel, async (e, ...args) => {
         if (
           e.sender !== win.webContents ||
           e.senderFrame !== win.webContents.mainFrame ||
@@ -194,7 +195,12 @@ else
         const parsed = shape.safeParse(args[0])
         if (!parsed.success)
           throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
-        return fn(parsed.data)
+        try {
+          return await fn(parsed.data)
+        } catch (error) {
+          // Electron logs handler errors and passes the text to the renderer.
+          throw Error(redact(error instanceof Error ? error.message : 'Unbekannter Fehler.'))
+        }
       })
     }
     let login: Login | undefined
@@ -229,6 +235,7 @@ else
     handle('team-exchange', command, async (command) => {
       const current = login
       if (!current) return null
+      safeExport(JSON.stringify(command))
       const state = await exchange({ ...current, command })
       return login === current ? state : null
     })
@@ -297,6 +304,57 @@ else
         copying = false
         if (quitting) notify()
       }
+    })
+    const secrets = history.secrets(join(base, 'secrets'), {
+      // Without a real key store, Linux would only obfuscate the text.
+      available: async () =>
+        (process.platform !== 'linux' ||
+          safeStorage.getSelectedStorageBackend() !== 'basic_text') &&
+        (await safeStorage.isAsyncEncryptionAvailable()),
+      encrypt: (text) => safeStorage.encryptStringAsync(text),
+      decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
+    })
+    handle('secret-states', z.undefined(), () => secrets.list())
+    // The renderer names the provider only. The key goes from the clipboard to the main process.
+    handle('secret-save', slot, async (name) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const copied = await clipboard.readText()
+      const key = copied.trim()
+      await secrets.check(name, key)
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · API-Schlüssel',
+        message: 'Schlüssel für ' + slots[name] + ' aus der Zwischenablage übernehmen?',
+        detail:
+          'Er endet auf ' +
+          key.slice(-4) +
+          '. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems, ersetzt einen vorhandenen Schlüssel und leert danach die Zwischenablage. API-Aufträge rechnet der Anbieter getrennt vom Abo ab.',
+        buttons: ['Abbrechen', 'Übernehmen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) {
+        await secrets.save(name, key)
+        if ((await clipboard.readText()) === copied) clipboard.clear()
+      }
+      return secrets.list()
+    })
+    handle('secret-remove', slot, (name) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · API-Schlüssel',
+        message: 'Schlüssel für ' + slots[name] + ' aus NEXUS entfernen?',
+        detail: 'Beim Anbieter bleibt er gültig, bis du ihn dort widerrufst.',
+        buttons: ['Abbrechen', 'Entfernen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) secrets.remove(name)
+      return secrets.list()
     })
     const projects = history.projects
     const git = new Git(projects)
@@ -500,12 +558,12 @@ else
       return id
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
-    handle('manual-chat', manualInput, (input) => {
+    handle('manual-chat', manualInput, async (input) => {
       const id = history.bus.manual(input)
       notify()
       if (input.type === 'request') {
         try {
-          clipboard.writeText(input.body)
+          await clipboard.writeText(input.body)
           return { id, copied: true }
         } catch {
           return { id, copied: false }

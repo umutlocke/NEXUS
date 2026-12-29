@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 
 /** Increase with every change to stored tables or data. Profiles before M03 carry 0. */
-export const schema = 2
+export const schema = 3
 
 export function readSchema(db: DatabaseSync) {
   return Number(db.prepare('PRAGMA user_version').get()?.user_version)

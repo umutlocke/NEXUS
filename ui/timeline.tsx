@@ -1,3 +1,4 @@
+import { saveText } from './beta-download'
 import { useEffect, useRef, useState } from 'react'
 import { Play, Pause, StepBack, StepForward, Download } from 'lucide-react'
 import type { Fact } from '../shared/graph'
@@ -36,14 +37,7 @@ export function Timeline({
     seek(n)
   }
   function save() {
-    const url = URL.createObjectURL(
-      new Blob([serialize(tape, format)], { type: 'application/octet-stream' }),
-    )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'NEXUS-Zeitleiste.' + format
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
+    saveText(serialize(tape, format), 'NEXUS-Zeitleiste.' + format, 'application/octet-stream')
   }
   const events = tape.slice(0, count).filter((f) => !chat || !!f.message)
   const current = tape[count - 1]

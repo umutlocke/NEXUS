@@ -1,5 +1,9 @@
 # Änderungen
 
+## M04a · API-Schlüssel im Systemspeicher
+
+Unter **Verbindungen → API-Schlüssel** übernimmt NEXUS einen Schlüssel für OpenAI oder Anthropic aus der Zwischenablage und verschlüsselt ihn mit dem Schlüsselspeicher des Systems. SQLite, Profilsicherungen und Oberfläche enthalten ihn nicht. Ohne lesbaren Schlüssel startet der zugehörige Adapter nicht. Exporte und Teameinträge mit erkennbaren Schlüsseln werden gestoppt. Schema 3. Die Kopiermeldung im manuellen Chat wartet jetzt auf den tatsächlichen Kopiervorgang. Build und 319 Tests in 41 Dateien bestanden. API-Aufträge folgen mit K03 und K04.
+
 ## M03c · Profilsicherung in der App bedienen
 
 In der Fußleiste gibt es den Bereich **Sicherung** mit **Jetzt sichern**, **Sicherung prüfen** und **In neuen Ordner**. Die Ordner werden in nativen Dialogen gewählt. Beim Schließen des Fensters wartet NEXUS auf eine laufende Sicherung. M03 ist damit unter Windows umgesetzt. Build, 313 Tests in 40 Dateien und der neue Test `npm run test:backup` bestanden, auch mit dem gepackten Windows-Programm. Weiter mit M04.

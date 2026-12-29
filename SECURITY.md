@@ -4,6 +4,14 @@ K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je been
 
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
 
+## M04 · API-Schlüssel
+
+Die Oberfläche nennt nur den Anbieter. Der Hauptprozess liest den Schlüssel aus der Zwischenablage, prüft das Format, zeigt im nativen Dialog die letzten vier Zeichen und leert danach die Zwischenablage. Der Renderer erhält weder den Schlüssel noch Teile davon oder die Kennung der Datei. Windows schützt den Inhalt über DPAPI, macOS über den Schlüsselbund. Unter Linux lehnt NEXUS den unverschlüsselten Ersatzspeicher ab.
+
+Anbieter und Kennung sind Teil des verschlüsselten Inhalts, vertauschte Dateien weist NEXUS ab. Profilsicherungen enthalten nur die Referenz. Nach einer Wiederherstellung ist der Schlüssel neu zu hinterlegen. Fehler aus IPC-Aufrufen werden vor Anzeige und Konsole um bekannte Schlüsselformate bereinigt.
+
+Restrisiken: Programme unter demselben Benutzerkonto können DPAPI-Daten entschlüsseln. Der Windows-Zwischenablageverlauf oder dessen Cloud-Abgleich kann eine Kopie behalten. Die Exportprüfung erkennt gängige Formate (OpenAI, Anthropic, GitHub, AWS, Google, Slack, PEM), keine beliebigen Passwörter. Sie prüft weder Aufträge an Modelle noch Git-Commits oder Profilsicherungen.
+
 ## M03 · Profilsicherungen
 
 Eine Sicherung enthält alle lokalen Aufträge, Chats, Aufgaben, Notizen, Rechte und Projektpfade unverschlüsselt. Sie ist so vertraulich wie das Profil selbst und gehört weder in ein Repository noch in einen geteilten Ordner. Projektdateien und Anmeldedaten der CLI sind nicht enthalten. Verschlüsselung und Aufbewahrung folgen mit M04. Der IPC-Kanal `profile-backup` nimmt nur die drei Aktionen Sichern, Prüfen und Wiederherstellen an, nie einen Pfad.

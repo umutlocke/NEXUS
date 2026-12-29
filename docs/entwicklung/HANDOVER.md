@@ -1,5 +1,21 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M04a · API-Schlüssel im Systemspeicher
+
+Basis b94a94f. **Schnittstelle für K03 und K04:** `history.secrets(...)` wird in core/main.ts einmal erzeugt. Ein Adapter erreicht den Schlüssel nur über
+
+```ts
+await secrets.use('openai', (key) => fetch(url, { headers: { Authorization: 'Bearer ' + key }, redirect: 'error', signal }))
+```
+
+- `use` bricht vor dem Aufruf ab, wenn der Speicher gesperrt, die Datei defekt oder kein Schlüssel hinterlegt ist. Den vollständigen Abruf samt Lesen des Datenstroms innerhalb von `use` ausführen, damit auch späte Fehler bereinigt werden.
+- Den Schlüssel nicht zurückgeben, nicht in Feldern halten und nicht an `command` oder Umgebungsvariablen weiterreichen.
+- `secrets.list()` liefert den Zustand für die Verbindungsprüfung. `hinterlegt` heißt nur, dass die Datei vorhanden ist, nicht dass der Anbieter den Schlüssel akzeptiert.
+- `connections.api.enabled` bleibt `false`, bis K03 die ausdrückliche Aktivierung umsetzt.
+- K05 braucht eine Bindung an die Zieladresse. Dafür `slot` erweitern und das Ziel in den verschlüsselten Inhalt aufnehmen, so wie heute den Anbieter.
+
+Neue Exporte über `saveText` in ui/beta-download.ts oder `safeExport` führen. Zwischenablage und `safeStorage` sind in Electron 45 asynchron, die synchronen Varianten von `safeStorage` sind veraltet.
+
 ## M03c · Profilsicherung in der App bedienen
 
 Basis a18dc69. K13a hat die Schemaversion bereits auf 2 erhöht, der Desktop-Test liest die Nummer deshalb aus core/schema.ts. Der Kanal `profile-backup` nimmt nur `save`, `verify` oder `restore` an. Pfade wählt allein der Hauptprozess über native Dialoge. Während eines Auftrags ist der Bereich gesperrt. NEXUS wechselt nach dem Zurückspielen nicht selbst das Profil, sondern zeigt den Startparameter `--user-data-dir`. Ein dauerhafter Wechsel des aktiven Profils ist nicht vorgesehen und wäre eine eigene Entscheidung.
