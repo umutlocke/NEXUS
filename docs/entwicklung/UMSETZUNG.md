@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## D1b · Lange Chats ohne Verzögerung
+
+Die Nachrichtenliste liegt jetzt in `ui/letters.tsx`. Sie hält höchstens 121 Nachrichten, lädt in beide Richtungen nach und stellt die Position selbst wieder her. Tippen zeichnet sie nicht neu. Die Auftragsliste der Seitenleiste ist ebenfalls eine eigene Komponente, weil sie bei jeder Chatnachricht vollständig neu gezeichnet wurde.
+
+Unter Windows bestanden auf Basis von M06 Build, 358 Tests in 46 Dateien, letters-ui, chat-ui, manual-ui, results-ui und hostile-ui. Zwölf RAM-Prüfungen und zwölf weitere Oberflächentests bestanden zuvor auf Basis von M05. Vorher und nachher sind mit denselben Profilen gemessen, siehe [Bericht](../reviews/M08-STABILITAET.md#lange-chats-nach-der-optimierung). Keine Modellaufrufe.
+
+Nicht geprüft sind macOS und das gepackte Programm. Offen für M08 bleiben außerdem ein mehrstündiger Lauf und D3 bis D5.
+
 ## M06 · Manipulierte Inhalte
 
 Zuerst entstanden die Angriffe als Tests, dann die Korrekturen. Gegen den Stand vor M06 schlugen sie wie folgt fehl:

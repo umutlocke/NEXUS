@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## D1b · Lange Chats ohne Verzögerung
+
+Mit M05 (973d799) und M06 (30a831e) zusammengeführt, keine Konflikte. Geändert sind ui/chats.tsx, ui/manual.tsx, die Auftragsliste in ui/app.tsx und neu ui/letters.tsx. Dateien von J07 und J08 sind nicht betroffen.
+
+Wer den Chat erweitert: `Letters` ist mit `memo` abgeschirmt. Aktionen laufen über die Referenz `actions`, sonst zeichnet jedes Zeichen im Eingabefeld die Liste neu. Der vollständige Verlauf ist nur noch über `readRoom` verfügbar und nicht mehr im Zustand von `Chats`.
+
+Gefundene Fehler im eigenen Entwurf: Wer schneller scrollte als nachgeladen wurde, galt am Ende des geladenen Teils als „am Ende“ und sprang. letters-ui deckt das ab. Bei Messungen beachten: Ein verstecktes Fenster zeichnet nur etwa einmal je Sekunde. Das verfälschte Zeiten um bis zu eine Sekunde. tests/stress/ui.mjs zeigt das Fenster deshalb außerhalb des Bildschirms.
+
 ## M06 · Manipulierte Inhalte
 
 Basis 973d799. Neu sind core/git-program.ts und shared/text.ts. Schema und IPC-Kanäle sind unverändert.

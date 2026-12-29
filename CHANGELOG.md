@@ -1,5 +1,9 @@
 # Änderungen
 
+## D1b · Lange Chats ohne Verzögerung
+
+Chats laden nur noch den sichtbaren Ausschnitt und beim Scrollen weitere Nachrichten. Bei 10.000 Nachrichten sinken das Öffnen von 2,6 Sekunden auf 33 ms, das Tippen von 159 auf unter 1 ms und der Speicher des Fensters von 1.036 auf 220 MiB. Neu sind „Zum Anfang“ und „Zu den neuesten Nachrichten“. Beim Lesen älterer Nachrichten springt die Ansicht nicht mehr ans Ende. D1 und D2 aus M08a sind damit behoben. Build und Tests bestanden. [Messwerte](docs/reviews/M08-STABILITAET.md#lange-chats-nach-der-optimierung)
+
 ## M06 · Manipulierte Inhalte
 
 Fremde Inhalte lösen in NEXUS weder Programme noch Freigaben aus. Die wichtigste Korrektur betrifft Projektordner aus fremder Hand: Bisher konnte deren Git-Konfiguration schon beim Anzeigen des Status eigene Programme starten. NEXUS schaltet sie jetzt ab und sperrt Vormerken, Branchwechsel, Abrufen und Fast-forward, wenn sie davon abhängen. Projekte mit Git LFS oder eigenen Verbindungseinstellungen in der Projektkonfiguration brauchen für diese Schritte das eigene Terminal. Namen und Importe mit unsichtbaren Steuerzeichen weist NEXUS ab. Sicherungen mit fremden Datenbank-Auslösern lassen sich nicht zurückspielen. Neuer Test `npm run test:hostile`. Build und 357 Tests in 46 Dateien bestanden. Weiter mit M07.
