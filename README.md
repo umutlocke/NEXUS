@@ -1,5 +1,17 @@
 # NEXUS
 
+## Verbrauch und Grenzen
+
+Öffne **Leitstand → Verbrauch & Grenzen**. Wähle das gesamte lokale Profil, ein Projekt oder „Ohne Projekt“. Der Anzeigezeitraum filtert die Summen und die letzten 50 Versuche. „Je Auftrag“ legt eine Regel für jeden einzelnen Auftrag fest. Aufgabenkarten behalten zusätzlich ihre eigenen Laufgrenzen.
+
+1. Wähle den Bereich und gegebenenfalls den Limitzeitraum. Alle Zeitfenster laufen rückwärts ab jetzt.
+2. Trage Grenzen für Aufrufe, Token oder USD ein. 0 lässt die jeweilige Größe unbegrenzt.
+3. Klicke **Grenzen speichern**. Bei einer Sperre prüfe alle zutreffenden Bereiche. Eine pausierte Aufgabenkarte kann nach Anpassung fortgesetzt werden.
+
+**Beispiel** — 20 Aufrufe im gesamten Profil über die letzten 24 Stunden und 3 je Auftrag. Entwurf und Prüfung zählen zusammen als zwei Aufrufe desselben Auftrags. Verweigerte Starts zählen nicht. Ein laufender Aufruf kann Token- und Kostengrenzen überschreiten. Bei fehlenden Werten sperrt das jeweilige aktive Limit den nächsten Start. Ein USD-Limit setzt Kostenmeldungen voraus, die derzeit nur Claude Code unterstützt. USD sind gemeldete Werte und keine Abrechnung.
+
+Die Zählung beginnt mit K02. Sie umfasst Versuche der NEXUS-Adapter einschließlich Abbruch und Fehler. Terminalbefehle, manuelle Übergaben und lokales Rechnen ohne Modell bleiben außen vor. Die separate Kartenübersicht zeigt nur den letzten Aufgabenlauf. Projekte gelten ab der Zuordnung über die Ergebnissuche für folgende Aufgabenläufe, Fortsetzungen und Antworten auf zugeordnete Nachrichten. Dateivorschläge verwenden direkt das Dateiprojekt. Neue Einzelaufträge ohne Zuordnung zählen unter „Ohne Projekt“. Die Protokolle und Regeln gelten nur für das aktuelle Geräteprofil.
+
 ## Anbieter prüfen
 
 Unter **Verbindungen → Funktionen** zeigt NEXUS für Codex, Claude Code, Ollama und LM Studio die Anmeldung, Modellwahl, Denkstufen und möglichen Messwerte. Nach einem Update **Verbindungen prüfen** wählen. CLI-Kennungen bleiben gespeichert. Ob das Konto ein bestimmtes Modell nutzen darf, entscheidet der Anbieter beim Auftrag. Ohne passende Denkstufe bleibt der Modellstandard aktiv.

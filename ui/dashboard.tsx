@@ -1,3 +1,4 @@
+import { UsagePanel } from './usage'
 import { labels } from '../shared/models'
 import { useEffect, useState } from 'react'
 import {
@@ -41,7 +42,7 @@ function Consumption({ usage: u }: { usage: Summary['usage'] }) {
     <div className="dashPanel">
       <h3>
         <Gauge />
-        Verbrauch
+        Letzte Aufgabenläufe
       </h3>
       {!u.plans ? (
         <p>Noch keine Messwerte aus Aufgabenläufen.</p>
@@ -206,6 +207,7 @@ export function Dashboard({ data, visit, manage }: Props) {
           )
         })}
       </div>
+      <UsagePanel data={data} tick={retry} />
       <div className="dashGrid">
         <div className="dashStack">
           <div className="dashPanel" role="group" aria-label="Aufgabenliste">

@@ -1,0 +1,80 @@
+.usagePanel {
+  max-width: 1220px;
+  margin: 0 auto 18px;
+  font-size: 14px;
+}
+.usagePanel summary {
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.usagePanel summary small {
+  margin-left: 12px;
+  font-weight: 400;
+}
+.usagePanel fieldset,
+.usageFilters,
+.usageNumbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.usagePanel legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.usagePanel label,
+.usageNumbers > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.usagePanel :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+}
+.usageNumbers strong {
+  color: var(--ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.usagePanel p {
+  line-height: 1.55;
+}
+.usagePanel [role='alert'] {
+  font-weight: bold;
+  color: var(--ink);
+}
+.usageRows {
+  overflow: auto;
+  max-height: 300px;
+  margin-top: 8px;
+}
+.usageRows table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.usageRows th,
+.usageRows td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px;
+  overflow-wrap: anywhere;
+  min-width: 70px;
+}
+.usageRows th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
