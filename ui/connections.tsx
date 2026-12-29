@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Provider, Snapshot } from '../shared/api'
 import { capabilities, connections } from '../shared/capabilities'
 import { labels, type Level } from '../shared/models'
@@ -9,6 +10,7 @@ export function levelNames(levels: Level[]) {
 }
 
 export function Connections({ providers }: { providers: Snapshot['providers'] }) {
+  const [version, setVersion] = useState<string>()
   return (
     <section className="dockInfo providerInfo" aria-label="Anbieterfähigkeiten">
       {(Object.keys(labels) as Provider[]).map((p) => {
@@ -68,6 +70,25 @@ export function Connections({ providers }: { providers: Snapshot['providers'] })
           </div>
         )
       })}
+      <div className="providerNote">
+        <button
+          disabled={version === '…'}
+          onClick={async () => {
+            setVersion('…')
+            try {
+              setVersion((await window.nexus.geminiVersion()) || 'Kein npm-Paket gefunden')
+            } catch {
+              setVersion('Prüfung fehlgeschlagen')
+            }
+          }}
+        >
+          Gemini CLI lokal prüfen
+        </button>
+        <small>
+          {version && version + ' · '}Nur Installationsprüfung. Gemini und OpenRouter sind für
+          Aufträge deaktiviert.
+        </small>
+      </div>
       <small className="providerNote">
         Fortsetzung mit ausgewähltem Kontext · Keine dauerhafte Anbietersitzung ·{' '}
         {connections.api.name} derzeit deaktiviert

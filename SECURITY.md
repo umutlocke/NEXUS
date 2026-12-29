@@ -1,5 +1,7 @@
 # Sicherheitsgrenzen
 
+K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
+
 ## M03 · Profilsicherungen
 
 Eine Sicherung enthält alle lokalen Aufträge, Chats, Aufgaben, Notizen, Rechte und Projektpfade unverschlüsselt. Sie ist so vertraulich wie das Profil selbst und gehört weder in ein Repository noch in einen geteilten Ordner. Projektdateien und Anmeldedaten der CLI sind nicht enthalten. Verschlüsselung und Aufbewahrung folgen mit M04.

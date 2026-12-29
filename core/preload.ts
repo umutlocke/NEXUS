@@ -39,6 +39,7 @@ const api: Bridge = {
   assignProject: (input) => ipcRenderer.invoke('assign-project', input),
   usageOverview: (q) => ipcRenderer.invoke('usage-overview', q),
   saveUsageRule: (r) => ipcRenderer.invoke('usage-save', r),
+  geminiVersion: () => ipcRenderer.invoke('gemini-version'),
   dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),

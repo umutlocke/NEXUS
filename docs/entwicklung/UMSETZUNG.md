@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## K06a · Erweiterbare Verbindungsprüfung
+
+Ab 474c7d2 prüft NEXUS registrierte Anbieter mit isolierten Fehlern und Zeitlimit. Verbindungen bietet eine freiwillige npm-Prüfung für Gemini. Build, 311 Tests und capabilities-ui bestanden. Keine Modellaufrufe. Gemini bleibt bis zur Prüfung der Werkzeug- und Kontogrenzen deaktiviert. OpenRouter nach M04/K05 prüfen. Details in SECURITY.md.
+
 ## M03b · Profil sichern, prüfen und getrennt wiederherstellen
 
 Eine Sicherung ist ein Ordner mit `nexus.sqlite` und `manifest.json` (Format, Zeitpunkt, App- und Schemaversion, Größe, SHA-256). Die Prüfung umfasst Manifest, Größe, Prüfsumme, SQLite-Integrität, NEXUS-Tabellen und Schemaversion. Beim Zurückspielen wird die Kopie zusätzlich geöffnet und aktualisiert. Schlägt etwas fehl, entfernt NEXUS nur den dafür neu angelegten Ordner.

@@ -259,6 +259,7 @@ export interface Bridge extends ProjectApi {
   assignProject(input: import('./results').Assignment): Promise<void>
   usageOverview(query: import('./usage').UsageQuery): Promise<import('./usage').Overview>
   saveUsageRule(rule: import('./usage').Rule): Promise<void>
+  geminiVersion(): Promise<string>
   dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
   pauseTask(id: string): Promise<void>

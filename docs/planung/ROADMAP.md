@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## K06a · Erweiterbare Verbindungsprüfung
+
+Ab 474c7d2 prüft NEXUS registrierte Anbieter mit isolierten Fehlern und Zeitlimit. Verbindungen bietet eine freiwillige npm-Prüfung für Gemini. Build, 311 Tests und capabilities-ui bestanden. Keine Modellaufrufe. Gemini bleibt bis zur Prüfung der Werkzeug- und Kontogrenzen deaktiviert. OpenRouter nach M04/K05 prüfen. Details in SECURITY.md.
+
 ## Geplante Erweiterungen der Modellwahl
 
 Die folgenden drei Funktionen sind geplant. Die Kennungen und Abnahmekriterien stehen in der [Arbeitsliste](../ki-agenten/FREEBUFF.md#modellbewertung-budget-und-profilwechsel).

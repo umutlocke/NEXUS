@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## K06a · Erweiterbare Verbindungsprüfung
+
+Ab 474c7d2 prüft NEXUS registrierte Anbieter mit isolierten Fehlern und Zeitlimit. Verbindungen bietet eine freiwillige npm-Prüfung für Gemini. Build, 311 Tests und capabilities-ui bestanden. Keine Modellaufrufe. Gemini bleibt bis zur Prüfung der Werkzeug- und Kontogrenzen deaktiviert. OpenRouter nach M04/K05 prüfen. Details in SECURITY.md.
+
 ## M03b · Profil sichern, prüfen und getrennt wiederherstellen
 
 Basis 99e2e10. core/backup.ts enthält `saveProfile`, `verifyProfile`, `restoreProfile` und `backupBeforeUpgrade`. Die Sicherung vor dem Upgrade greift nur, wenn `schema` in core/schema.ts steigt. Neue Tabellen über `CREATE TABLE IF NOT EXISTS` sind automatisch enthalten, `model_calls` und `usage_rules` damit auch. Schlägt die Sicherung vor dem Upgrade fehl, startet NEXUS nicht und zeigt den Grund. Das Profil bleibt dann unverändert. Dies betrifft auch ein bereits beschädigtes Altprofil. Als Nächstes folgt M03c mit den IPC-Aufrufen und der Bedienung.

@@ -5,6 +5,7 @@ import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
+import { probeAll, geminiVersion } from './extensions'
 import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
@@ -173,13 +174,7 @@ else
       providers = { codex: pending, claude: pending, ollama: pending, studio: pending }
       notify()
       try {
-        const [codex, claude, ollama, studio] = await Promise.all([
-          provider.probe('codex'),
-          provider.probe('claude'),
-          provider.probe('ollama'),
-          provider.probe('studio'),
-        ])
-        providers = { codex, claude, ollama, studio }
+        providers = await probeAll((p, s) => provider.probe(p, s))
       } finally {
         checking = false
         notify()
@@ -410,6 +405,7 @@ else
       if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
       history.usage.save(r)
     })
+    handle('gemini-version', z.undefined(), () => geminiVersion())
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
     handle('task-cards', z.undefined(), () => history.tasks.cards())
