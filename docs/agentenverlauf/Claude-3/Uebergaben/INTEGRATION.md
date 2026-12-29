@@ -5,13 +5,13 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06]
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
 # Integrationsverantwortlicher
 
-**Status:** Bereit zur Integration. Der Branch `claude/l01-oberflaeche` enthält bisher nur Dokumentation und keinen Anwendungscode.
+**Status:** Bereit zur Integration. Der Branch `claude/l01-oberflaeche` enthält jetzt [L01](../Aufgaben/L01.md) und die Dokumentation von Claude 3. Texte für zentrale Dokumente zu L01 stehen in der [Übergabedatei](../../../uebergaben/L01.md).
 
 Vorschläge für zentrale Dokumente, die Claude 3 nicht selbst ändert:
 

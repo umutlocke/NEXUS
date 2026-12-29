@@ -5,13 +5,13 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06, L01]
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
 # Offene Punkte
 
-Stand 29.12.2026 nach [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)). Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
+Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 
 ## Aus der eigenen Arbeit
 
@@ -24,9 +24,20 @@ Stand 29.12.2026 nach [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/
 | **Weniger Git-Aufrufe in `syncState`.** Würde App und Tests unter Windows beschleunigen | [J06](Aufgaben/J06.md) | Vorschlag an J09, dem `core/git.ts` derzeit gehört |
 | **Gepacktes Programm** nicht selbst geprüft | alle | Durch Paketlauf 27 auf allen drei Plattformen abgedeckt |
 
+## Aus L01
+
+| Punkt | Nächster Schritt |
+|---|---|
+| **Schemanummer 5** ist auf `claude/m07-ressourcen` ebenfalls vergeben | Integration vergibt die endgültige Nummer |
+| **macOS und Actions** nicht geprüft | Pull Request öffnen, er startet Actions |
+| **Vorleseprogramm** nicht ausprobiert, nur Beschriftungen, Fokus und Tastatur | Von Hand mit Windows-Sprachausgabe oder VoiceOver prüfen |
+| **Leseposition in Chats** springt im Test `letters-ui` zeitweise, auch ohne L01 | Dem Zuständigen für Chats melden |
+| **Zeitlimits der Git-Tests.** Unter starker Last scheiterten 6 bis 10 von 400 Tests, auf dem Hauptstand ebenso. Mit 30 Sekunden bestanden alle | Branch aus [J07](Aufgaben/J07.md) integrieren |
+| **K03** soll in der Einrichtung nicht von selbst erscheinen | Nach der Integration bewusst entscheiden |
+
 ## Nächste Aufgabe
 
-**L01** ist Claude 3 zugewiesen und nicht begonnen. Umfang und Grenzen stehen im [Auftrag](../../ki-agenten/AUFTRAG-CLAUDE-3.md). Der Start braucht die Freigabe eines Entwicklers.
+L03 und L11 folgen laut Nutzer in getrennten Branches. Nichts davon ist begonnen.
 
 ## Erledigt seit dem letzten Bericht
 

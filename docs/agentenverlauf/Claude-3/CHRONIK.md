@@ -5,13 +5,13 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06]
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
 # Chronik
 
-Alle Einträge vom 29.12.2026, Uhrzeiten in MEZ. Die Vorgeschichte steht im [Ursprung](FORK-URSPRUNG.md).
+Einträge ab dem 29.12.2026, Uhrzeiten in MEZ. Die Vorgeschichte steht im [Ursprung](FORK-URSPRUNG.md).
 
 ## 19:01 bis 19:09 · Löschtest, [M04b](Aufgaben/M04b.md)
 
@@ -52,3 +52,9 @@ Währenddessen endete Lauf [27](https://github.com/umutlocke/NEXUS/actions/runs/
 ## 23:06 · Push-Tests, [J07](Aufgaben/J07.md)
 
 Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der Push-Bestätigung auf. [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63)) trennt die Fälle und schließt die Lücke, auf eigenem Branch.
+
+## Ab 23:40 · Erststart und Vorlagen, [L01](Aufgaben/L01.md)
+
+- Der Nutzer beauftragt L01 vollständig, ohne Zusammenführung mit `main`.
+- **23:42** [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a)) enthält L01a: Vorlagen als Daten, Speicherung und gemeinsame Übernahme.
+- **30.12.2026** [[Git-Verlauf/6e52ae8e088c]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6e52ae8e088c3e7606c919f07470aba6951c11f3)) enthält L01b und L01c: Assistent mit acht Schritten, Wiederaufnahme nach Neustart und eigene Vorlagen. Oberfläche und Tests lassen sich nur zusammen sinnvoll prüfen und liegen deshalb in einem Commit.

@@ -5,7 +5,7 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06]
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
@@ -23,8 +23,13 @@ tags: [nexus, agentenverlauf, claude-3]
 
 F6 · Der Test zur Push-Bestätigung prüfte Branch und HEAD nicht wirklich, weil die Bestätigung schon vorher verfiel. Die Schutzprüfung selbst war vorhanden. Getrennte Tests in [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63)), siehe [J07](Aufgaben/J07.md).
 
+F7 · Der neue Oberflächentest schien zu hängen. Ein unsichtbares Testfenster zeichnet nur einmal pro Sekunde, jeder Klick dauert dadurch rund zwei Sekunden. Das betrifft alle Oberflächentests, nicht die App. Siehe [L01](Aufgaben/L01.md).
+
+F8 · `letters-ui` meldet zeitweise einen Sprung der Leseposition um rund 148 Pixel. Unter Last scheiterten 5 von 11 Läufen mit L01 und 6 von 10 auf [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)). Ursache nicht untersucht, nicht Teil von L01.
+
 ## Fehlgeschlagene Wege
 
+- **Testfenster beschleunigen (F7).** Vier Startoptionen gegen die Drosselung, `setBackgroundThrottling` und eine simulierte Aktivierung änderten nichts. Der Test läuft ungekürzt und dauert knapp drei Minuten.
 - **Zeitüberschreitung lokal nachstellen (F1).** Auch unter Plattenlast brauchte der alte Test höchstens 2,4 Sekunden. Der Nachweis kam erst durch Lauf 20.
 - **Künstliche Prozessorlast als Vergleich (F3).** Die Last wirkte fast nur im ersten Durchgang. Aussagekräftig wurde erst die Begrenzung auf feste Prozessorkerne.
 - **Hilfsfunktion `cloneOf` entfernen.** Die Tests aus J07 benutzen sie. Vor der Veröffentlichung mit unveränderter Signatur wiederhergestellt.

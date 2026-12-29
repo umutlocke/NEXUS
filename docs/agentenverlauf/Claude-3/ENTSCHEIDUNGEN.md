@@ -5,7 +5,7 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06]
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
@@ -58,3 +58,21 @@ Der Workflow reagierte damals nur auf bestimmte Dateien. Keine davon wurde nur d
 [J07](Aufgaben/J07.md) · [[Git-Verlauf/12d6bb756df8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63))
 
 Ein Test prüft nur noch einen Push-Ablauf. Das senkt die Laufzeit und verhindert, dass ein früher Fehlschlag spätere Prüfungen verdeckt. `core/git-remote.ts` blieb unverändert, weil die Datei J09 gehört.
+
+## E9 · Einrichtung als Angebot, nicht als Sperre
+
+[L01](Aufgaben/L01.md)
+
+Der Assistent erscheint bei leerem Profil als Hinweis über der Startseite und öffnet sich als normale Ansicht. Ein vorgeschaltetes Fenster hätte vorhandene Wege blockiert.
+
+## E10 · Vorlagen können nichts erlauben
+
+[L01](Aufgaben/L01.md) · [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a))
+
+Das Schema der Vorlagen kennt keine Felder für Rechte, Anbieter und Modelle. Damit hängt die Grenze nicht an der Sorgfalt beim Schreiben einer Vorlage.
+
+## E11 · Einrichtung in der Datenbank speichern
+
+[L01](Aufgaben/L01.md) · [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a))
+
+Eine eigene Datei hätte die Schemanummer nicht berührt, wäre aber in Profilsicherungen verloren gegangen. Die Übernahme läuft mit in derselben Transaktion.
