@@ -147,6 +147,14 @@ function setup(invoke: Invoke, approve = () => true) {
   const post: Post = { room, id: randomUUID(), targets: ids, priority: 'normal', body: 'Frage' }
   return { chat, room, post, ids, done, position }
 }
+it('pauses pending recipients when an order reaches its limit', async () => {
+  const { chat, room, post, done } = setup(async () => 'ok')
+  db.usage.save({ scope: 'each', hours: 0, calls: 1, tokens: 0, usd: 0 })
+  chat.start(post)
+  await done
+  expect(db.bus.read(room)[0].receipts.map((r) => r.state)).toEqual(['done', 'paused', 'paused'])
+  expect(db.usage.totals().calls).toBe(1)
+})
 it('trennt mehrere Profile desselben Providers und erhält Teilergebnisse', async () => {
   const { chat, post, room, done } = setup(async (_, prompt) => {
     if (prompt.includes('Beta')) throw Error('Fehler')

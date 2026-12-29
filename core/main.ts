@@ -5,6 +5,7 @@ import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
+import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
@@ -401,6 +402,11 @@ else
           })
         }),
     )
+    handle('usage-overview', usageQuery, (q) => history.usage.overview(q))
+    handle('usage-save', usageRule, (r) => {
+      if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
+      history.usage.save(r)
+    })
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
     handle('task-cards', z.undefined(), () => history.tasks.cards())

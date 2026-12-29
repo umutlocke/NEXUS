@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## K02b · Grenzen vor dem nächsten Start
+
+Im einzigen Desktop-Hauptprozess folgen Prüfung und Eintrag synchron. Profil, Projekt oder „ohne Projekt“ und die Grenze je Auftrag gelten gleichzeitig. Die Auftrags-ID gruppiert Entwurf und Prüfung, alle Ziele einer Chatnachricht oder alle Versuche derselben Aufgabenkarte inklusive Wiederaufnahme. Jeder Dateivorschlag ist ein eigener Auftrag.
+
+Eine Regel pro Bereich speichert Aufrufe, Token und gemeldete USD. Null deaktiviert den jeweiligen Grenzwert. Das Zeitfenster läuft ab Startzeit rückwärts über 1, 24, 168 oder 720 Stunden oder umfasst alle Einträge. Fehlende Messwerte sperren den nächsten passenden Versuch bei aktivem Limit. Ohne USD-Unterstützung ist schon der erste Start mit Geldlimit gesperrt. Bereits laufende Aufrufe können Grenzen überschreiten. Reservierungen und Kalenderbudgets folgen in K14.
+
 ## K02a · Lokales Verbrauchsprotokoll
 
 Die Tabelle model_calls erhält pro gestartetem Adapterversuch eine Zeile. Aufträge, Chatnachrichten und Aufgaben verwenden ihre jeweilige ID, Dateivorschläge eine eigene zufällige ID. Projektbezug beim Start aus Aufgabe, fortgesetztem Auftrag, beantworteter Nachricht oder Datei übernehmen. Spätere Änderungen schreiben die Historie nicht um.

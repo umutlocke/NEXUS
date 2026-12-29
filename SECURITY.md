@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## K02b · Grenzen und Auswertung
+
+usage-overview und usage-save nutzen die geschützte Desktopbrücke mit strikter Eingabeprüfung. Die Übersicht liefert Summen und maximal 50 Versuche ohne Nutztexte oder interne Auftrags-IDs. Regeln werden nur für vorhandene Projekt-IDs und definierte Bereiche angenommen. Während eines Modellauftrags sind Änderungen gesperrt. Die Grenzen gelten für das lokale Profil. Externe Terminals und persönliche Anbieter-Sitzungen liegen außerhalb der Erfassung.
+
 ## K02a · Lokale Verbrauchsdaten
 
 Das Desktopprofil speichert für Adapterversuche IDs, Quelle, Anbieter, angeforderte Modellkennung, Start, Dauer, Status und gemeldete Token und USD. Das Protokoll enthält weder Auftragstexte noch Antworten, Dateipfade oder Fehlertexte. Lokale Modellkennungen können vertraulich sein. Die Daten bleiben im Profil und werden nicht an den Teamserver übertragen.

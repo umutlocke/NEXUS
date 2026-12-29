@@ -3,6 +3,18 @@ import type { Invoke } from './harness'
 import type { Source, Reading, Totals } from '../shared/usage'
 import type { Usage } from '../shared/tasks'
 
+import { usageRule, usageQuery, type Overview, type Rule, type UsageQuery } from '../shared/usage'
+import { reportsUsd } from '../shared/capabilities'
+export class UsagePause extends Error {}
+function reason(rule: Rule, t: Totals) {
+  if (rule.calls && t.calls >= rule.calls) return 'Aufruflimit erreicht'
+  if (rule.tokens && t.missingTokens) return 'Tokenverbrauch unbekannt'
+  if (rule.usd && t.missingUsd) return 'Kosten unbekannt'
+  if (rule.tokens && t.tokens >= rule.tokens) return 'Tokenlimit erreicht'
+  if (rule.usd && t.usd >= rule.usd) return 'Kostenlimit erreicht'
+  return ''
+}
+
 type Context = { source: Source; item: string; project?: string; onStart?: () => void }
 export class UsageLog {
   constructor(private db: DatabaseSync) {
@@ -10,6 +22,7 @@ export class UsageLog {
  id INTEGER PRIMARY KEY, source TEXT NOT NULL,item TEXT NOT NULL,project TEXT NOT NULL,
  provider TEXT NOT NULL,model TEXT NOT NULL,started INTEGER NOT NULL,ms INTEGER,
  state TEXT NOT NULL,tokens INTEGER,usd REAL);
+ CREATE TABLE IF NOT EXISTS usage_rules(scope TEXT PRIMARY KEY,hours INTEGER NOT NULL,calls INTEGER NOT NULL,tokens INTEGER NOT NULL,usd REAL NOT NULL);
  CREATE INDEX IF NOT EXISTS calls_project ON model_calls(project,started);
  CREATE INDEX IF NOT EXISTS calls_time ON model_calls(started);
  CREATE INDEX IF NOT EXISTS calls_item ON model_calls(item);
@@ -22,24 +35,83 @@ export class UsageLog {
         ?.project ?? '',
     )
   }
-  recent() {
+  save(input: Rule) {
+    const r = usageRule.parse(input)
+    if (
+      !['all', 'none', 'each'].includes(r.scope) &&
+      !this.db.prepare('SELECT 1 FROM projects WHERE id=?').get(r.scope)
+    )
+      throw Error('Projekt fehlt.')
+    if (!r.calls && !r.tokens && !r.usd)
+      this.db.prepare('DELETE FROM usage_rules WHERE scope=?').run(r.scope)
+    else
+      this.db
+        .prepare('INSERT OR REPLACE INTO usage_rules VALUES(?,?,?,?,?)')
+        .run(r.scope, r.hours, r.calls, r.tokens, r.usd)
+  }
+  private rule(scope: string) {
+    const row = this.db.prepare('SELECT * FROM usage_rules WHERE scope=?').get(scope)
+    return row ? usageRule.parse(row) : undefined
+  }
+  overview(input: UsageQuery): Overview {
+    const q = usageQuery.parse(input)
+    const rule = this.rule(q.scope) ?? { scope: q.scope, hours: 0, calls: 0, tokens: 0, usd: 0 }
+    const totals = this.totals(q)
+    return {
+      totals,
+      recent: this.recent(q),
+      rule,
+      blocked:
+        q.scope === 'each' ? '' : reason(rule, rule.hours === q.hours ? totals : this.totals(rule)),
+    }
+  }
+  private filter({ scope, hours }: UsageQuery, item?: string) {
+    const since = hours ? Date.now() - hours * 3600000 : -1
+    if (item !== undefined) return { where: 'item=?', args: [item] }
+    return scope === 'all' || scope === 'each'
+      ? { where: 'started>?', args: [since] }
+      : { where: 'project=? AND started>?', args: [scope === 'none' ? '' : scope, since] }
+  }
+  recent(q: UsageQuery = { scope: 'all', hours: 0 }) {
+    const { where, args } = this.filter(q)
     return this.db
       .prepare(
-        'SELECT id,source,provider,model,started,ms,state,tokens,usd FROM model_calls ORDER BY id DESC LIMIT 50',
+        `SELECT id,source,provider,model,started,ms,state,tokens,usd FROM model_calls WHERE ${where} ORDER BY id DESC LIMIT 50`,
       )
-      .all() as Reading[]
+      .all(...args) as Reading[]
   }
-  totals() {
+  totals(q: UsageQuery = { scope: 'all', hours: 0 }, item?: string) {
+    const { where, args } = this.filter(q, item)
     return this.db
       .prepare(
         `SELECT count(*) calls, total(tokens) tokens,total(usd) usd,
- count(*)-count(tokens) missingTokens,count(*)-count(usd) missingUsd FROM model_calls`,
+ count(*)-count(tokens) missingTokens,count(*)-count(usd) missingUsd FROM model_calls WHERE ${where}`,
       )
-      .get() as Totals
+      .get(...args) as Totals
   }
   track(context: Context, invoke: Invoke): Invoke {
     return async (p, prompt, signal, publish, model, report, level) => {
       signal.throwIfAborted()
+      for (const scope of ['all', context.project || 'none', 'each']) {
+        const rule = this.rule(scope)
+        if (!rule) continue
+        const block =
+          reason(rule, this.totals(rule, scope === 'each' ? context.item : undefined)) ||
+          (rule.usd && !reportsUsd(p) ? 'Anbieter ohne USD-Meldung' : '')
+        if (block)
+          throw new UsagePause(
+            (scope === 'all'
+              ? 'Gesamt'
+              : scope === 'each'
+                ? 'Auftrag'
+                : scope === 'none'
+                  ? 'Ohne Projekt'
+                  : 'Projekt') +
+              ' · ' +
+              block +
+              ' · Grenzen im Leitstand prüfen.',
+          )
+      }
       const start = performance.now()
       const { lastInsertRowid } = this.db
         .prepare(

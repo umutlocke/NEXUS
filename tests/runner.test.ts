@@ -47,6 +47,21 @@ function setup(invoke: Invoke = async () => 'OK', approve = () => true, path = '
   })
   return { runner, action, ids, create }
 }
+it('pauses at a global limit without charging the blocked step and resumes after clearing it', async () => {
+  const { runner, action, create } = setup()
+  const a = create()
+  const rule = { scope: 'all', hours: 24, calls: 1, tokens: 0, usd: 0 } as const
+  db.usage.save(rule)
+  await runner.start(action(a))
+  const paused = db.tasks.get(a.id)
+  expect(paused.checkpoint?.active).toBe(false)
+  expect(paused.meter?.calls).toBe(1)
+  expect(db.usage.totals().calls).toBe(1)
+  db.usage.save({ ...rule, calls: 0 })
+  await runner.start({ ...action(paused), type: 'resume' })
+  expect(db.tasks.get(a.id).readyForApproval).toBe(true)
+  expect(db.usage.totals().calls).toBe(2)
+})
 it('delegiert passende Schritte und sendet keine Artefakte', async () => {
   const invoke = vi.fn(async () => 'Ergebnis')
   const { runner, action, create, ids } = setup(invoke)

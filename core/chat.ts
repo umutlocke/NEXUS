@@ -6,6 +6,7 @@ import { rules, rightsHint } from '../shared/api'
 import { chatInput, type Post } from '../shared/chat'
 import { route } from '../shared/routing'
 
+import { UsagePause } from './usage'
 export class Chat {
   active: Provider | null = null
   private controller?: AbortController
@@ -182,6 +183,10 @@ export class Chat {
           }
         } catch (e) {
           if (signal.aborted) break
+          if (e instanceof UsagePause) {
+            bus.stop(input.id, e.message, 'paused')
+            break
+          }
           bus.fail(job, e instanceof Error ? e.message : 'Anbieterfehler')
         }
       }

@@ -1,3 +1,4 @@
+import { UsagePause } from './usage'
 import { reportsUsd } from '../shared/capabilities'
 import { calculation, decision, proposal } from '../shared/router'
 import { local } from '../shared/models'
@@ -352,6 +353,10 @@ export class TaskRunner {
       )
     } catch (e) {
       elapsed()
+      if (e instanceof UsagePause) {
+        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + e.message)
+        return
+      }
       if (signal.reason === 'pause') {
         save(
           { state: 'Wartet auf Benutzer' },
