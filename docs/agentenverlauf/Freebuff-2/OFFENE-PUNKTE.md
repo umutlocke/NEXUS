@@ -14,11 +14,11 @@ tags:
 
 # Offene Punkte
 
-## O1 · Vollständiger J08-Commit nicht per Git auf GitHub
+## O1 · Vollständiger J08-Stand nicht per Git auf GitHub
 
-Der vollständige J08-Stand liegt als Commit [[Git-Verlauf/ee4e4b1be2a4]] (Baum `32b487af376a`) in der lokalen Arbeitskopie. Ein direkter `git push` war ohne Zugangsdaten nicht möglich. Auf GitHub existiert der Branch `freebuff/j08-konflikte` mit Dokumentation und **Patchbeilage** ([[Anhang/README]]), aber nicht mit den 16 geänderten Dateien direkt im Baum.
+Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Eltern: [[Git-Verlauf/1b2f06a08466]] und `e95676f25749`) in der lokalen Arbeitskopie; der ursprüngliche Stand ist [[Git-Verlauf/ee4e4b1be2a4]]. Ein direkter `git push` ist ohne Zugangsdaten weiter nicht möglich. Auf GitHub trägt der Branch `freebuff/j08-konflikte` Dokumentation, Übergabe und **Patchbeilagen** ([[Anhang/README]]), aber nicht die Quelldateien direkt im Baum.
 
-**Nächster Schritt:** In einer Arbeitskopie mit GitHub-Zugang den Branch mit dem vollständigen Commit aktualisieren oder den Patch auf `a18dc69` anwenden, prüfen (`git add -A`, Baum `32b487af376a`) und pushen. Vorher mit dem aktuellen `main` abgleichen.
+**Nächster Schritt:** In einer Arbeitskopie mit GitHub-Zugang den Branch auf [[Git-Verlauf/3685adebc3a3]] aktualisieren oder die Patchbeilage `j08-main.patch*` auf `1b2f06a08466` anwenden, prüfen und pushen.
 
 ## O2 · Oberflächentest ausstehend
 
@@ -26,17 +26,15 @@ Der vollständige J08-Stand liegt als Commit [[Git-Verlauf/ee4e4b1be2a4]] (Baum 
 
 **Nächster Schritt:** Auf Windows oder macOS ausführen und Ergebnis in [UMSETZUNG.md](../../entwicklung/UMSETZUNG.md) und [HANDOVER.md](../../entwicklung/HANDOVER.md) nachtragen.
 
-## O3 · Zusammenführung mit aktuellem `main` und Prüfung der Nachbararbeiten
+## O3 · Integration nach `main` offen
 
-`main` steht bei der Dokumentation auf [[Git-Verlauf/1b2f06a08466]] (Integration vom 29.12.2026). Der J08-Branch basiert auf [[Git-Verlauf/a18dc69f91e5]] und wurde ausdrücklich nicht synchronisiert. Inzwischen sind unter anderem [[J07]] (Netzwerkcode in `core/git-remote.ts`), M06 und die Obsidian-Anbindung auf `main`.
+`main` steht auf [[Git-Verlauf/1b2f06a08466]] (Integration vom 29.12.2026). Der J08-Branch enthält diesen Stand jetzt per Merge; [[J07]], M06 und die übrigen main-Änderungen sind erhalten. Die Konflikte sind aufgelöst, Build und Unit-Tests bestanden. Eine Integration nach `main` hat nicht stattgefunden.
 
-**Erwartete Konfliktstellen:** `core/git.ts`, `core/main.ts`, `core/preload.ts`, `shared/project.ts`, `ui/workspace.tsx`, `ui/workspace.css`, `tests/project-ui.mjs`, zentrale Dokumente. Außerdem kann die neuere Branch-Strategie (Aufgabenbranches und Pull Requests) abweichende Doku-Regeln verlangen.
-
-**Nächster Schritt:** Zusammenführung nur durch die Verantwortlichen bzw. mit ausdrücklicher Freigabe; danach Build, Tests und Oberflächentests erneut ausführen.
+**Nächster Schritt:** Integrationsverantwortliche prüfen [[Git-Verlauf/3685adebc3a3]] bzw. die Patchbeilage, führen die Oberflächentests aus und integrieren per Merge-Commit.
 
 ## O4 · Kein Pull Request, keine Integration
 
-Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen.
+Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen. Der GitHub-Branch ist nicht auf dem lokalen Commit-Stand, sondern trägt Dokumentation und Patchbeilage; dies wird in [docs/uebergaben/J08.md](../../uebergaben/J08.md) offen benannt.
 
 ## O5 · Grenzen der J08-Umsetzung
 
