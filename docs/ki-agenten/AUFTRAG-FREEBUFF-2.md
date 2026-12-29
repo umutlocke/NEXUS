@@ -29,6 +29,10 @@ Es gelten [AGENTS.md](../../AGENTS.md), die [Koordination](KOORDINATION.md) und 
 
 Nicht ändern: `core/git.ts`, `core/git-remote.ts` (J09), `core/runner.ts` (M07), `core/rights.ts`. Für gemeinsame Dateien wie `core/main.ts`, `core/preload.ts`, `shared/api.ts` und `core/schema.ts` gilt die [Regel für gemeinsame Dateien](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien).
 
+## Protokoll
+
+Teilphasen, Entscheidungen mit Begründung, fehlgeschlagene Wege, Fehler und Lösungen, Testergebnisse, offene Punkte, Commit-IDs und Übergaben an andere Agenten gehören in `docs/uebergaben/J10.md`. Daraus entsteht das [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Private Notizen im Obsidian-Vault nicht lesen oder ändern.
+
 ## Konfliktrisiken
 
 - `projects.id` ist je Rechner zufällig. Die gemeinsame Kennung muss ein eigenes Feld sein, bestehende Zuordnungen bleiben erhalten.
@@ -60,7 +64,7 @@ Führe zuerst aus: git fetch origin, dann git switch freebuff/j10-projektmanifes
 
 Lies danach AGENTS.md, docs/ki-agenten/AUFTRAG-FREEBUFF-2.md, docs/ki-agenten/KOORDINATION.md, docs/entwicklung/BRANCH-STRATEGIE.md und die Zeile J10 in docs/ki-agenten/FREEBUFF.md. Beginne mit der ersten offenen Teilphase aus deinem Auftrag und halte dich an die erlaubten Arbeitsbereiche.
 
-Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/J10.md ergänzen, committen und nur auf freebuff/j10-projektmanifest pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
+Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/J10.md nach der Vorlage ergänzen (Entscheidungen, Fehlversuche, Fehler und Lösungen, Tests, offene Punkte, Commits, Übergaben), committen und nur auf freebuff/j10-projektmanifest pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
 
 Berichte nach jeder Teilphase kurz: Ergebnis, Tests, offene Punkte, Commit-ID. Halte dann an.
 ```

@@ -1,5 +1,11 @@
 # NEXUS
 
+## Obsidian · Lokale Projektnotizen
+
+Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Aktualisierung je Stand manuell, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.
+
+In einem neuen Direktauftrag mit Ollama oder LM Studio ein lokales Profil wählen, Obsidian anklicken und eine UTF-8-Datei mit Endung .md bis 1 MiB auswählen. Den Text auf höchstens 24.000 Zeichen kürzen, prüfen und übernehmen. Der Text ist eine Momentaufnahme. Keine automatische Auflösung von Links. Antworten können Inhalte der Notiz wiedergeben.
+
 ## Notstopp
 
 **Notstopp** oben rechts oder Strg/Cmd+Umschalt+X beendet alle laufenden Aufträge und die dafür gestarteten Programme. Eigene Terminals laufen weiter. Neue Aufträge bleiben gesperrt, auch nach einem Neustart, bis du **Notstopp aufheben** wählst. Pausierte Aufgaben setzt du danach selbst fort.

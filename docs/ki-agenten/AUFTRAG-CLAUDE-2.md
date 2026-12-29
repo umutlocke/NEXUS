@@ -32,6 +32,10 @@ Es gelten [AGENTS.md](../../AGENTS.md), die [Koordination](KOORDINATION.md) und 
 
 Nicht ändern: `core/runner.ts`, `core/tasks.ts`, `core/bus.ts` (M07), `ui/app.tsx` (L01). Für gemeinsame Dateien wie `core/main.ts`, `core/preload.ts`, `shared/api.ts` und `core/schema.ts` gilt die [Regel für gemeinsame Dateien](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien).
 
+## Protokoll
+
+Teilphasen, Entscheidungen mit Begründung, fehlgeschlagene Wege, Fehler und Lösungen, Testergebnisse, offene Punkte, Commit-IDs und Übergaben an andere Agenten gehören in `docs/uebergaben/M08.md`. Daraus entsteht das [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Private Notizen im Obsidian-Vault nicht lesen oder ändern.
+
 ## Konfliktrisiken
 
 - Optimierung darf keine Rechteprüfung umgehen, zum Beispiel beim Nachladen von Texten im Graph.
@@ -62,7 +66,7 @@ Prüfe zuerst mit git branch --show-current, dass du im Worktree NEXUS-agenten/m
 
 Lies danach AGENTS.md, docs/ki-agenten/AUFTRAG-CLAUDE-2.md, docs/ki-agenten/KOORDINATION.md, docs/entwicklung/BRANCH-STRATEGIE.md und die Zeile M08 in docs/ki-agenten/FREEBUFF.md. Beginne mit der ersten offenen Teilphase aus deinem Auftrag und halte dich an die erlaubten Arbeitsbereiche.
 
-Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/M08.md ergänzen, committen und nur auf claude/m08-performance pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
+Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/M08.md nach der Vorlage ergänzen (Entscheidungen, Fehlversuche, Fehler und Lösungen, Tests, offene Punkte, Commits, Übergaben), committen und nur auf claude/m08-performance pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
 
 Berichte nach jeder Teilphase kurz: Ergebnis, Tests, offene Punkte, Commit-ID. Halte dann an.
 ```

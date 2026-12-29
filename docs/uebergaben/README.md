@@ -18,8 +18,18 @@ Bereit zur Integration: nein | ja, Stand <Commit>
 ## Änderungen für den Nutzer
 Text für das Changelog und die README.
 
-## Umsetzung und Entscheidungen
-Was gebaut wurde, welche Alternativen verworfen wurden, Fehlversuche.
+## Verlauf
+| Datum | Teilphase | Ergebnis | Commit |
+|---|---|---|---|
+
+## Entscheidungen
+Je Entscheidung: Anlass, Wahl, Begründung, verworfene Alternativen.
+
+## Fehlgeschlagene Wege
+Was versucht wurde und warum es nicht funktioniert hat.
+
+## Fehler und Lösungen
+Symptom, Ursache, Lösung, Test, der den Fehler künftig findet.
 
 ## Gemeinsame Änderungen
 Schema, IPC, Sicherheit, Abhängigkeiten, gemeinsame Oberfläche. Offene Abstimmungen.
@@ -31,7 +41,12 @@ Neue Kanäle, Rechte und Grenzen. Text für SECURITY.md.
 Befehl, Plattform, Ergebnis. Fehlgeschlagene und ausgelassene Prüfungen nennen.
 
 ## Offen
-Grenzen, Risiken, nächster Schritt.
+Grenzen, Risiken, Abhängigkeiten, nächster Schritt.
+
+## Übergaben
+Was andere Agenten wissen oder übernehmen müssen, mit ihrer Kennung.
 ```
 
-Keine privaten Chats, Zugangsdaten, lokalen Pfade oder Rohprotokolle eintragen.
+Abschnitte ohne Inhalt mit „keine“ ausfüllen, damit nichts vergessen wirkt. Auf andere Kennungen mit relativem Link verweisen, zum Beispiel `[M07](M07.md)`. Bei der Integration gelangen die Dateien in den [Obsidian-Vault](../entwicklung/PROJEKTGEDAECHTNIS.md) und sind dort verknüpft.
+
+Keine privaten Chats, privaten Vault-Inhalte, Zugangsdaten, lokalen Pfade oder Rohprotokolle eintragen.

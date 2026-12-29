@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Mit dem Integrationsbranch zusammengeführt, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-29.md#obsidian). Bei der Zusammenführung kamen Schutz vor versteckten Zeichen, eine eindeutige Rückfrage und die Ablehnung eines Vaults im Git-Ordner hinzu. Zusammen mit J07 bestanden unter Windows Build, 380 Tests, 12 RAM-Prüfungen und 23 Oberflächenläufe. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+
 ## Integration · J07 mit M06 zusammengeführt
 
 Stand vom 29.12.2026 auf `integration/2026-12-29`. J07 (97caa6b) ist mit `main` (bf5146a) zusammengeführt. Bestandsaufnahme, Entscheidungen zu jedem Konflikt und Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-29.md).

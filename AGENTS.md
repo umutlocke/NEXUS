@@ -11,6 +11,7 @@ Diese Regeln gelten für alle Beteiligten, auch für Codex, Claude Code und Free
 | Zuständigkeit, Abhängigkeiten und Reihenfolge der sechs Agenten | [KOORDINATION.md](docs/ki-agenten/KOORDINATION.md) |
 | Branches, Arbeitskopien und Zusammenführung | [BRANCH-STRATEGIE.md](docs/entwicklung/BRANCH-STRATEGIE.md) |
 | Übergabedatei je Kennung mit Vorlage | [docs/uebergaben](docs/uebergaben/README.md) |
+| Projektgedächtnis mit Obsidian | [PROJEKTGEDAECHTNIS.md](docs/entwicklung/PROJEKTGEDAECHTNIS.md) |
 | Zusammengeführte Übergabe | [HANDOVER.md](docs/entwicklung/HANDOVER.md) |
 | Tatsächlicher Stand und Prüfergebnisse | [UMSETZUNG.md](docs/entwicklung/UMSETZUNG.md) |
 | Architektur | [ARCHITECTURE.md](docs/entwicklung/ARCHITECTURE.md) |
@@ -34,7 +35,9 @@ Trotz ihres Namens ist FREEBUFF.md die einzige Aufgabenliste für alle. Keine zw
 
 ## Dokumentation
 
-Während der Arbeit schreibt jeder Agent nur in die [Übergabedatei seiner Kennung](docs/uebergaben/README.md). Dort stehen Ausgangspunkt, Entscheidungen, getestete Wege, Fehler, Grenzen und offene Schritte. CHANGELOG.md, UMSETZUNG.md, HANDOVER.md, SECURITY.md, ARCHITECTURE.md, ROADMAP.md, README.md, FREIGABEMATRIX.md und den Status in FREEBUFF.md aktualisiert der Integrationsverantwortliche bei der Zusammenführung.
+Während der Arbeit schreibt jeder Agent nur in die [Übergabedatei seiner Kennung](docs/uebergaben/README.md). Dort stehen bearbeitete Teilphasen, Entscheidungen mit Begründung, fehlgeschlagene Wege, Fehler und Lösungen, Testergebnisse, offene Punkte, Abhängigkeiten, Branch mit Commit-IDs und Übergaben an andere Agenten. CHANGELOG.md, UMSETZUNG.md, HANDOVER.md, SECURITY.md, ARCHITECTURE.md, ROADMAP.md, README.md, FREIGABEMATRIX.md und den Status in FREEBUFF.md aktualisiert der Integrationsverantwortliche bei der Zusammenführung.
+
+GitHub ist die verbindliche Quelle. Der Obsidian-Vault ist eine lokale Ansicht davon. Private Vault-Inhalte weder lesen noch verändern noch veröffentlichen, außer der Besitzer beauftragt es ausdrücklich.
 
 PROJECT_SPEC.md ist das Zielbild. UMSETZUNG.md dokumentiert den tatsächlichen Stand.
 

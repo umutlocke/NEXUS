@@ -38,6 +38,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | Gehören J09. J10 liest das Manifest über die Projektgrenzen, nicht über Git |
 | `core/projects.ts` | J10, J09 | J10 ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
+| `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
 | `ui/app.tsx` | L01, M08 | Gehört L01. M08 beschleunigt die Seitenleiste erst nach der Integration von L01 |
 | `core/tasks.ts` | M07, M08 | Gehört M07. Befund D4 aus M08 wartet darauf |
 | `core/schema.ts` | alle | Nummer nach der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien) |
@@ -51,6 +52,10 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 5. **M08** mit der Abschlussmessung auf dem gemeinsamen Stand. Einzelne Verbesserungen können früher kommen.
 
 Nach jeder Integration übernehmen die übrigen Agenten `main` in ihren Branch.
+
+## Projektgedächtnis
+
+Jeder Agent protokolliert seine Arbeit in der Übergabedatei seiner Kennung. Daraus entsteht das gemeinsame [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Ein Zugriff auf den lokalen Vault ist dafür nicht nötig. OB02 bis OB09 sind geplant und noch keinem Agenten zugewiesen.
 
 ## Blockaden
 

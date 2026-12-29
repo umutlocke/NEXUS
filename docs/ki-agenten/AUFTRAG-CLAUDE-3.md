@@ -29,6 +29,10 @@ Es gelten [AGENTS.md](../../AGENTS.md), die [Koordination](KOORDINATION.md) und 
 
 Nicht ändern: `core/rights.ts`, `core/providers.ts` (K03), `core/projects.ts` (J10), `ui/workspace.tsx` (J09, J10). Für gemeinsame Dateien wie `core/main.ts`, `core/preload.ts`, `shared/api.ts` und `core/schema.ts` gilt die [Regel für gemeinsame Dateien](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien).
 
+## Protokoll
+
+Teilphasen, Entscheidungen mit Begründung, fehlgeschlagene Wege, Fehler und Lösungen, Testergebnisse, offene Punkte, Commit-IDs und Übergaben an andere Agenten gehören in `docs/uebergaben/L01.md`. Daraus entsteht das [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Private Notizen im Obsidian-Vault nicht lesen oder ändern.
+
 ## Konfliktrisiken
 
 - Viele Oberflächentests starten mit leerem Profil. Ein Assistent, der sich davorschiebt, bricht sie. Er darf vorhandene Wege nicht blockieren.
@@ -48,7 +52,7 @@ Maßgeblich ist die Zeile L01 in der Aufgabenliste. Zusätzlich:
 
 - `npm run build` und `npm test` vor jedem Commit.
 - Leeres Profil, vorhandenes Profil, Abbruch in jedem Schritt, Neustart, fehlende Anbieter.
-- `smoke`, `profiles-ui`, `dashboard-ui`, `board-ui`, `chat-ui` und der neue Oberflächentest.
+- `smoke`, `profiles-ui`, `dashboard-ui`, `board-ui`, `chat-ui`, `vault-ui` und der neue Oberflächentest.
 - Neue Ansichten mit Bildschirmfotos prüfen, nicht nur über Textsuche.
 
 ## Startprompt
@@ -60,7 +64,7 @@ Prüfe zuerst mit git branch --show-current, dass du im Worktree NEXUS-agenten/l
 
 Lies danach AGENTS.md, docs/ki-agenten/AUFTRAG-CLAUDE-3.md, docs/ki-agenten/KOORDINATION.md, docs/entwicklung/BRANCH-STRATEGIE.md und die Zeile L01 in docs/ki-agenten/FREEBUFF.md. Beginne mit der ersten offenen Teilphase aus deinem Auftrag und halte dich an die erlaubten Arbeitsbereiche.
 
-Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/L01.md ergänzen, committen und nur auf claude/l01-oberflaeche pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
+Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/L01.md nach der Vorlage ergänzen (Entscheidungen, Fehlversuche, Fehler und Lösungen, Tests, offene Punkte, Commits, Übergaben), committen und nur auf claude/l01-oberflaeche pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
 
 Berichte nach jeder Teilphase kurz: Ergebnis, Tests, offene Punkte, Commit-ID. Halte dann an.
 ```

@@ -31,6 +31,10 @@ Es gelten [AGENTS.md](../../AGENTS.md), die [Koordination](KOORDINATION.md) und 
 
 Nicht ändern: `core/runner.ts`, `core/chat.ts` (M07), `ui/app.tsx` (L01), Manifestdateien (J10). Für gemeinsame Dateien wie `core/main.ts`, `core/preload.ts`, `shared/api.ts` und `core/schema.ts` gilt die [Regel für gemeinsame Dateien](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien).
 
+## Protokoll
+
+Teilphasen, Entscheidungen mit Begründung, fehlgeschlagene Wege, Fehler und Lösungen, Testergebnisse, offene Punkte, Commit-IDs und Übergaben an andere Agenten gehören in `docs/uebergaben/J09.md`. Daraus entsteht das [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Private Notizen im Obsidian-Vault nicht lesen oder ändern.
+
 ## Konfliktrisiken
 
 - **Bewusste Sperre aus M06.** `repository` und `requireOwnData` in `core/git.ts` lehnen Git-Daten außerhalb des Projektordners ab. `git worktree` arbeitet genau so: `.git` ist eine Datei, `commondir` zeigt auf das Hauptrepository. Die Sperre nicht allgemein lockern. Denkbar ist eine Ausnahme nur für Worktrees, die NEXUS selbst angelegt hat und deren Pfade und Identität gespeichert sind.
@@ -63,7 +67,7 @@ Führe zuerst aus: git fetch origin, dann git switch freebuff/j09-worktrees, dan
 
 Lies danach AGENTS.md, docs/ki-agenten/AUFTRAG-FREEBUFF-1.md, docs/ki-agenten/KOORDINATION.md, docs/entwicklung/BRANCH-STRATEGIE.md und die Zeile J09 in docs/ki-agenten/FREEBUFF.md. Beginne mit der ersten offenen Teilphase aus deinem Auftrag und halte dich an die erlaubten Arbeitsbereiche.
 
-Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/J09.md ergänzen, committen und nur auf freebuff/j09-worktrees pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
+Nach jeder Teilphase: Build und Tests ausführen, docs/uebergaben/J09.md nach der Vorlage ergänzen (Entscheidungen, Fehlversuche, Fehler und Lösungen, Tests, offene Punkte, Commits, Übergaben), committen und nur auf freebuff/j09-worktrees pushen. Kein Push auf main, kein Force-Push, keine kostenpflichtigen Modellaufrufe. Zentrale Dokumente änderst du nicht. Änderungen an Datenbankschema, IPC, Sicherheit oder Abhängigkeiten beschreibst du in der Übergabedatei. Was laut Branch-Strategie vorher abzustimmen ist, wartet auf Antwort.
 
 Berichte nach jeder Teilphase kurz: Ergebnis, Tests, offene Punkte, Commit-ID. Halte dann an.
 ```

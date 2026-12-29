@@ -1,5 +1,18 @@
 # Sicherheitsgrenzen
 
+## Obsidian · Lokale Projektnotizen
+
+Die Startanfrage kann einen Markdown-Ausschnitt bis 24.000 Zeichen enthalten. Der Hauptprozess prüft unabhängig von der Oberfläche:
+
+- Empfänger ist Ollama oder LM Studio. Online-Anbieter und Prüfmodus werden abgelehnt. Ollama-Modelle, die in der Cloud laufen, bietet NEXUS nicht an.
+- Neuer Direktauftrag ohne Folgefrage und ohne weiteres Wissen.
+- Das Recht für Kontext gilt. Bei Rückfrage nennt der Dialog die Obsidian-Notiz.
+- Bekannte Schlüsselformate, umkehrende und versteckte Steuerzeichen führen zur Ablehnung.
+
+NEXUS öffnet keine Pfade aus der Oberfläche und folgt keinen Links. Die Notiz selbst wird nicht gespeichert. Die Antwort wird gespeichert und kann Inhalte wiedergeben. Eine Folgefrage bleibt beim selben Anbieter. Wer die Antwort selbst in einen anderen Chat kopiert, gibt sie dort weiter. Der lokale Dienst muss vertrauenswürdig sein.
+
+`scripts-vault.mjs` schreibt nur Git-Metadaten und versionierte Dokumente in den Vault, überschreibt nichts und lehnt Ziele innerhalb eines Git-Ordners ab.
+
 K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je beendetem Aufruf im lokalen Profil. Die vorhandene Verbrauchsabfrage liefert die Bewertungen und aggregierte Gruppen. Schema 2 ergänzt call_ratings. Vor einem Upgrade sichert M03b das bisherige Profil. Keine Freitexte, externe Übertragung oder automatische Umleitung.
 
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.

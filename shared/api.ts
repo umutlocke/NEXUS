@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { clearName, steeringCount } from './text'
+import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
 export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
@@ -186,6 +186,14 @@ export const request = z.strictObject({
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
   knowledge: contextNotes.optional(),
+  vault: z
+    .string()
+    .trim()
+    .min(1)
+    .max(24000)
+    // Only what the picker can show may be sent.
+    .refine(clearText)
+    .optional(),
   agents: z
     .strictObject({
       codex: z.uuid().optional(),
@@ -196,6 +204,9 @@ export const request = z.strictObject({
     .optional(),
 })
 export type Request = z.infer<typeof request>
+/** The same right covers earlier messages and notes. The question names what is sent. */
+export const askText = (check: keyof Policy, vault?: string) =>
+  check === 'context' && vault ? 'Obsidian-Notiz an lokales Modell übertragen' : rules[check]
 export const other = (p: Provider): Provider =>
   (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
 export type Status = {

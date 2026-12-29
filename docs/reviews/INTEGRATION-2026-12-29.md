@@ -9,12 +9,13 @@ NEXUS 3 hat die Arbeit an GitHub-Actions-Lauf 19 mit bf5146a abgeschlossen. Dana
 | Branch | Stand | Nicht in `main` | Ergebnis |
 |---|---|---|---|
 | `freebuff/j07-push` | 97caa6b | 3 Commits | Vollständig: Code, Tests, Dokumentation. Beruht auf 973d799, also vor M06 und D1b. Sieben Dateien mit Konflikten |
+| `codex/obsidian` | 0f908d6 | 1 Commit | Vollständig: Code, Tests, Dokumentation. Beruht auf bf5146a. Konflikte nur in fünf Dokumenten |
 | `claude/ci-fixes-19` | bf5146a | keine | Entspricht `main` |
 | `claude/n01-freigabematrix` | f54082e | keine | Vollständig enthalten |
 | `brkstm-patch-1` | 8b4823d | keine | Mit Pull Request 1 übernommen |
 | Nur lokal: `claude/m03-profilsicherung`, `claude/m04-geheimnisse`, `claude/m05-notstopp`, `claude/m06-inhalte`, `claude/ci-loeschtest`, `claude/m08a-stabilitaet` | | keine | Vollständig enthalten |
 
-Alle fünf lokalen Arbeitskopien waren ohne ungesicherte Änderungen, eine Ablage (`git stash`) gab es nicht. Der gemeinsame lokale Ordner steht auf a18dc69 und wurde nicht verändert.
+`codex/obsidian` kam während der Integration hinzu. Die übrigen lokalen Arbeitskopien waren ohne ungesicherte Änderungen, eine Ablage (`git stash`) gab es nicht. Der gemeinsame lokale Ordner steht auf a18dc69 und wurde nicht verändert.
 
 | Kennung | Commits in `main` |
 |---|---|
@@ -47,21 +48,46 @@ Beim Prüfen fielen drei Fehler im Push auf. Je ein Test in `tests/hostile-git.t
 2. **Anderes Ziel.** Mit `pushurl` ging der Push an eine andere Adresse als bestätigt. Vorschau, Bindung und Kontrolle nutzen jetzt das tatsächliche Push-Ziel. Mehrere Ziele werden abgelehnt.
 3. **Unsichtbare Zeichen** in Commit-Nachrichten konnten die Vorschau verfälschen. Sie werden jetzt sichtbar ersetzt.
 
+## Obsidian
+
+`codex/obsidian` (0f908d6) ist vollständig übernommen. Im Code gab es keine Überschneidung mit J07 und M03 bis M06, D1 nutzt andere Dateien. J08 ist nicht veröffentlicht und konnte nicht verglichen werden.
+
+**Übernommen:** Export der Projektdokumente und der verknüpften Git-Chronik mit `scripts-vault.mjs`, Projektindex, Auswahl eines Notizausschnitts in NEXUS und Übergabe an Ollama oder LM Studio.
+
+| Grenze | Befund |
+|---|---|
+| Lokale und externe Modelle | Der Hauptprozess lehnt Codex, Claude und den Prüfmodus auch ohne Oberfläche ab. Ollama-Modelle in der Cloud werden nicht angeboten |
+| Folgefragen | Eine Folgefrage kann nicht zu einem anderen Anbieter wechseln. Die Notiz selbst wird nicht erneut gesendet |
+| IPC | Kein neuer Kanal, kein Dateipfad. Die Startanfrage enthält ein zusätzliches, begrenztes Textfeld |
+| Rechte | Das Recht für Kontext gilt. Ohne Zustimmung startet nichts |
+| Speicherung | Der Text der Notiz steht in keiner Tabelle. Die Antwort wird gespeichert und kann Inhalte wiedergeben |
+| Notstopp und Sicherung | Der Auftrag läuft über den vorhandenen Weg. Beides gilt unverändert |
+
+Beim Prüfen ergänzt:
+
+1. **Versteckte Zeichen.** Umkehrende und unsichtbare Zeichen in einer Notiz konnten Text einschleusen, den die Auswahl nicht zeigt. Der Schutz aus M06 gilt jetzt auch hier, in der Oberfläche und im Hauptprozess.
+2. **Rückfrage.** Der Dialog nannte „Frühere Nachrichten übertragen“, obwohl eine Notiz gesendet wurde. Er nennt jetzt die Obsidian-Notiz.
+3. **Vault im Git-Ordner.** Der Export legte einen Vault auch innerhalb eines Repositorys an. Private Notizen hätten so in einen Commit gelangen können. Das wird jetzt abgelehnt.
+
+`tests/vault-export.test.ts` prüft den Export an einer Kopie: Eigene Notizen, eine geänderte Startseite, frühere Stände und bearbeitete Exportdateien bleiben erhalten. Bei einer bearbeiteten Exportdatei bricht der Export ab.
+
+Offen sind die Punkte OB02 bis OB09 der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis), ein Lauf mit einem echten lokalen Modell und die Bedienung auf macOS.
+
 ## Prüfergebnisse
 
-Geprüfter Stand: 0e35539. Danach kamen nur Dokumente hinzu.
+Geprüft wurde der Stand mit J07 und Obsidian.
 
 | Prüfung | Ergebnis |
 |---|---|
 | Build und TypeScript | Bestanden |
-| `npm test` unter Windows | 376 Tests in 46 Dateien bestanden, Zeitlimit 5 Sekunden je Test |
+| `npm test` unter Windows | 380 Tests in 48 Dateien bestanden, Zeitlimit 5 Sekunden je Test |
 | RAM-Prüfungen | 12 bestanden |
-| Oberfläche und Abläufe unter Windows | 22 von 22 Läufen bestanden: Last, Smoke, Projekte mit Push, manipulierte Inhalte, Notstopp, Sicherung, Schlüssel, Wissen, Board, Chats, lange Chats, Graph, Ergebnisse, Verbindungen, Verbrauch, Profile, Leitstand, manuelle Übergabe, Beta 5, Beta-Ablauf, Beta-Bericht, Teambereich |
+| Oberfläche und Abläufe unter Windows | 23 von 23 Läufen bestanden: Last, Smoke, Projekte mit Push, manipulierte Inhalte, Notstopp, Sicherung, Schlüssel, Wissen, Board, Chats, lange Chats, Graph, Ergebnisse, Verbindungen, Verbrauch, Profile, Leitstand, manuelle Übergabe, Beta 5, Beta-Ablauf, Beta-Bericht, Teambereich, Obsidian |
 | GitHub Actions, Windows x64 | Bestanden, einschließlich Installation und Neustart des Pakets |
 | GitHub Actions, macOS x64 | Bestanden, einschließlich Paket. Erster erfolgreicher Lauf seit T1 |
 | GitHub Actions, macOS arm64 | Nicht gelaufen. GitHub stellte in 15 Minuten keinen Rechner bereit, wie schon in Lauf 21 |
 
-Die Läufe in GitHub Actions gehören zu [Paketlauf 52606241271](https://github.com/umutlocke/NEXUS/actions/runs/52606241271). Der Lauf auf macOS x64 bestätigt auch die Erkennung übrig gebliebener Prozesse aus 9337191.
+Die Angaben zu GitHub Actions stammen aus dem Lauf vor Obsidian (0e35539), [Paketlauf 52606241271](https://github.com/umutlocke/NEXUS/actions/runs/52606241271). Neuere Läufe stehen im Pull Request. Der Lauf auf macOS x64 bestätigt auch die Erkennung übrig gebliebener Prozesse aus 9337191.
 
 Nicht geprüft: echte Modellaufrufe, Push zu einem echten Git-Server, mehrstündiger Dauerlauf und die Bedienung des Notstopps auf macOS.
 
