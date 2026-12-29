@@ -14,6 +14,7 @@ import { collect } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
+import { Queue } from './queue'
 import { previewRemoval, removeHistory } from './retention'
 import type { Age } from '../shared/retention'
 import { setupProcesses, type Processes } from './processes'
@@ -21,6 +22,7 @@ import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
 export class History {
   readonly usage: UsageLog
+  readonly queue: Queue
   private db: DatabaseSync
   readonly projects: Projects
   readonly rights: Rights
@@ -66,6 +68,10 @@ export class History {
       this.tasks = new Tasks(this.db)
       setupResults(this.db)
       this.usage = new UsageLog(this.db)
+      this.queue = new Queue(this.db)
+      this.queue.shares = (a, b) => this.usage.shares(a, b)
+      this.usage.permit = (item) => this.queue.permit(item)
+      this.usage.retries = () => this.queue.settings().retries
       setupSecrets(this.db)
       setupProcesses(this.db)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
@@ -88,6 +94,7 @@ export class History {
     return previewRemoval(this.db, days)
   }
   removeHistory(days: Age) {
+    if (this.queue.size) throw Error('Warteschlange zuerst leeren.')
     return removeHistory(this.db, days)
   }
   bookmark(input: import('../shared/results').Bookmark) {

@@ -5,7 +5,21 @@ import type { Usage } from '../shared/tasks'
 
 import { usageRule, usageQuery, type Overview, type Rule, type UsageQuery } from '../shared/usage'
 import { reportsUsd } from '../shared/capabilities'
+import { local } from '../shared/models'
+import type { Provider } from '../shared/api'
 export class UsagePause extends Error {}
+const delay = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer)
+      reject(Error('Abgebrochen.'))
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', stop, { once: true })
+  })
 function reason(rule: Rule, t: Totals) {
   if (rule.calls && t.calls >= rule.calls) return 'Aufruflimit erreicht'
   if (rule.tokens && t.missingTokens) return 'Tokenverbrauch unbekannt'
@@ -15,7 +29,15 @@ function reason(rule: Rule, t: Totals) {
   return ''
 }
 
-type Context = { source: Source; item: string; project?: string; onStart?: () => void }
+type Context = {
+  source: Source
+  item: string
+  project?: string
+  /** Own limit of the item. Checked before every attempt, including repeats. */
+  limit?: () => string
+  onStart?: () => void
+  onEnd?: (usage: Usage) => void
+}
 import { groups, saveRating } from './ratings'
 export class UsageLog {
   rate(input: import('../shared/ratings').Rating) {
@@ -96,75 +118,110 @@ export class UsageLog {
       )
       .get(...args) as Totals
   }
+  /** True if a token or cost limit covers both projects. Its use is only known after a call. */
+  shares(a: string, b: string) {
+    const measured = (scope: string) => {
+      const rule = this.rule(scope)
+      return !!rule && (rule.tokens > 0 || rule.usd > 0)
+    }
+    return measured('all') || (a === b && measured(a || 'none'))
+  }
+  /** Counts a call for its job. Returns the reason if the job may not continue. */
+  permit: (item: string) => string = () => ''
+  retries = () => 0
+  /** All limits are checked here, right before each attempt and without a pause in between. */
+  private check(context: Context, p: Provider) {
+    for (const scope of ['all', context.project || 'none', 'each']) {
+      const rule = this.rule(scope)
+      if (!rule) continue
+      const block =
+        reason(rule, this.totals(rule, scope === 'each' ? context.item : undefined)) ||
+        (rule.usd && !reportsUsd(p) ? 'Anbieter ohne USD-Meldung' : '')
+      if (block)
+        throw new UsagePause(
+          (scope === 'all'
+            ? 'Gesamt'
+            : scope === 'each'
+              ? 'Auftrag'
+              : scope === 'none'
+                ? 'Ohne Projekt'
+                : 'Projekt') +
+            ' · ' +
+            block +
+            ' · Grenzen im Leitstand prüfen.',
+        )
+    }
+    const block = context.limit?.() || this.permit(context.item)
+    if (block) throw new UsagePause(block)
+  }
+  /** True if the last call may have used quota without a confirmed result. */
+  uncertain(item: string) {
+    const last = this.db
+      .prepare('SELECT provider,state FROM model_calls WHERE item=? ORDER BY id DESC LIMIT 1')
+      .get(item)
+    return !!last && last.state !== 'beendet' && !local(last.provider as Provider)
+  }
   track(context: Context, invoke: Invoke): Invoke {
     return async (p, prompt, signal, publish, model, report, level) => {
-      signal.throwIfAborted()
-      for (const scope of ['all', context.project || 'none', 'each']) {
-        const rule = this.rule(scope)
-        if (!rule) continue
-        const block =
-          reason(rule, this.totals(rule, scope === 'each' ? context.item : undefined)) ||
-          (rule.usd && !reportsUsd(p) ? 'Anbieter ohne USD-Meldung' : '')
-        if (block)
-          throw new UsagePause(
-            (scope === 'all'
-              ? 'Gesamt'
-              : scope === 'each'
-                ? 'Auftrag'
-                : scope === 'none'
-                  ? 'Ohne Projekt'
-                  : 'Projekt') +
-              ' · ' +
-              block +
-              ' · Grenzen im Leitstand prüfen.',
-          )
+      for (let attempt = 0; ; attempt++) {
+        signal.throwIfAborted()
+        this.check(context, p)
+        try {
+          return await this.once(context, invoke, p, prompt, signal, publish, model, report, level)
+        } catch (error) {
+          // An online call without a confirmed end may already have used quota. Only the user repeats it.
+          if (!local(p) || signal.aborted || attempt >= this.retries()) throw error
+          await delay(1000 * 2 ** attempt, signal)
+        }
       }
-      const start = performance.now()
-      const { lastInsertRowid } = this.db
-        .prepare(
-          "INSERT INTO model_calls(source,item,project,provider,model,started,state) VALUES(?,?,?,?,?,?,'läuft')",
+    }
+  }
+  private async once(context: Context, invoke: Invoke, ...args: Parameters<Invoke>) {
+    const [p, prompt, signal, publish, model, report, level] = args
+    const start = performance.now()
+    const { lastInsertRowid } = this.db
+      .prepare(
+        "INSERT INTO model_calls(source,item,project,provider,model,started,state) VALUES(?,?,?,?,?,?,'läuft')",
+      )
+      .run(context.source, context.item, context.project ?? '', p, model ?? '', Date.now())
+    let reading: Usage = {}
+    let state: Reading['state'] = 'Fehler'
+    try {
+      context.onStart?.()
+      const result = await invoke(
+        p,
+        prompt,
+        signal,
+        publish,
+        model,
+        (u) => {
+          reading = {
+            tokens:
+              u.tokens !== undefined && Number.isSafeInteger(u.tokens) && u.tokens >= 0
+                ? u.tokens
+                : undefined,
+            usd:
+              p === 'claude' && u.usd !== undefined && Number.isFinite(u.usd) && u.usd >= 0
+                ? u.usd
+                : undefined,
+          }
+          report?.(reading)
+        },
+        level,
+      )
+      state = 'beendet'
+      return result
+    } finally {
+      this.db
+        .prepare("UPDATE model_calls SET ms=?,state=?,tokens=?,usd=? WHERE id=? AND state='läuft'")
+        .run(
+          Math.ceil(performance.now() - start),
+          signal.aborted ? 'abgebrochen' : state,
+          reading.tokens ?? null,
+          reading.usd ?? null,
+          lastInsertRowid,
         )
-        .run(context.source, context.item, context.project ?? '', p, model ?? '', Date.now())
-      let reading: Usage = {}
-      let state: Reading['state'] = 'Fehler'
-      try {
-        context.onStart?.()
-        const result = await invoke(
-          p,
-          prompt,
-          signal,
-          publish,
-          model,
-          (u) => {
-            reading = {
-              tokens:
-                u.tokens !== undefined && Number.isSafeInteger(u.tokens) && u.tokens >= 0
-                  ? u.tokens
-                  : undefined,
-              usd:
-                p === 'claude' && u.usd !== undefined && Number.isFinite(u.usd) && u.usd >= 0
-                  ? u.usd
-                  : undefined,
-            }
-            report?.(reading)
-          },
-          level,
-        )
-        state = 'beendet'
-        return result
-      } finally {
-        this.db
-          .prepare(
-            "UPDATE model_calls SET ms=?,state=?,tokens=?,usd=? WHERE id=? AND state='läuft'",
-          )
-          .run(
-            Math.ceil(performance.now() - start),
-            signal.aborted ? 'abgebrochen' : state,
-            reading.tokens ?? null,
-            reading.usd ?? null,
-            lastInsertRowid,
-          )
-      }
+      context.onEnd?.(reading)
     }
   }
 }
