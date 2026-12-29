@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Planung K13 bis K15 und Aufgabenverteilung
+
+Ab 7fd0110 sind Modellbewertung, Monatsbudgets und Modellwechsel im Mitarbeiterprofil geplant. Eigene Auftragsdateien unter docs/ki-agenten verweisen auf die gemeinsame Arbeitsliste.
+
+Build und 278 Tests bestanden. Keine Modellaufrufe. Weiter mit K01. Freebuff beginnt bei J07, Claude bei M03.
+
 ## Windows · Codex nach einem Store-Update
 
 Basis dc107f3. 340616d enthält bereits die automatische Paketsuche. Bleibt ein älterer Store-Ordner im geerbten Suchpfad gültig, hat jetzt die aktuelle Registrierung Vorrang. Ein eigener absoluter Pfad und normale CLI-Installationen bleiben vorrangig. Der erste Pakettest las den Zwischenstatus während des Starts. Der Test wartet jetzt auf die sichtbare Statusanzeige. Die gepackte und die installierte EXE zeigten beim Start und nach manueller Aktualisierung jeweils ChatGPT. Keine Modellaufrufe. Ein echter nächster Store-Versionswechsel steht naturgemäß noch aus.

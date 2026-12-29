@@ -1,5 +1,7 @@
 # Projektübersicht
 
+Arbeitsaufträge für [Freebuff](ki-agenten/AUFTRAG-FREEBUFF.md) und [Claude](ki-agenten/AUFTRAG-CLAUDE.md) führen zur gemeinsamen [Statusliste](ki-agenten/FREEBUFF.md).
+
 Unter [deploy/team](../deploy/team/README.md) liegen Paketbau, Installationsanleitung und die lokalen Linux-Prüfungen für den Teamserver.
 
 [Teambereich](entwicklung/TEAMBEREICH.md) beschreibt die Einrichtung, Nutzung und Grenzen des separaten Teamservers.

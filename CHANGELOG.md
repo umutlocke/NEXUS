@@ -1,5 +1,9 @@
 # Änderungen
 
+## Planung K13 bis K15 und Aufgabenverteilung
+
+Ab 7fd0110 sind Modellbewertung, Monatsbudgets und Modellwechsel im Mitarbeiterprofil geplant. Eigene Auftragsdateien unter docs/ki-agenten verweisen auf die gemeinsame Arbeitsliste. Build und 278 Tests bestanden. Keine Modellaufrufe.
+
 ## Windows · Codex aus dem Microsoft Store
 
 Bei einem noch vorhandenen alten Store-Pfad prüft NEXUS die aktuelle Paketregistrierung neu. Build, 278 Tests und zwölf RAM-Prüfungen bestanden. Die installierte Windows-App erkannte Codex ohne Eintrag im Suchpfad. Ein Versionswechsel wurde simuliert. Bei der nächsten Store-Aktualisierung die Anzeige erneut prüfen.

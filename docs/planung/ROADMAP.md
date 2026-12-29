@@ -1,5 +1,17 @@
 # Entwicklungsplan
 
+## Geplante Erweiterungen der Modellwahl
+
+Die folgenden drei Funktionen sind geplant. Die Kennungen und Abnahmekriterien stehen in der [Arbeitsliste](../ki-agenten/FREEBUFF.md#modellbewertung-budget-und-profilwechsel).
+
+| Kennung | Ziel | Voraussetzungen und Grenzen |
+|---|---|---|
+| K13 · Leistungsbewertung | Je Modellversion und Aufgabenart bestandene Tests, manuelle Bewertungen, Korrekturen und Laufzeiten getrennt auswerten. | Nach K01 und K02. Stichprobengröße und Zeitraum zeigen. Zu wenig Daten kennzeichnen. Bewertung erst nach Zustimmung für K08 verwenden. |
+| K14 · KI-Kostenmanager | Monatsbudgets für Person, Team und Projekt mit Warnungen, Freigabe und Kostenübersicht. | Nach K02 und M07. Abo-Limits, API-Kosten und lokale Aufrufe getrennt führen. Vor dem Start Budget reservieren. Unbekannte Kosten bei aktivem Geldlimit pausieren. |
+| K15 · Modellwechsel bei gleichbleibender Rolle | Ein anderes Modell für ein bestehendes Profil wählen. Position, Aufgaben und freigegebenes Wissen bleiben zugeordnet. | Nach K01, K07 und L02. Neuen Empfänger, Fähigkeiten und Datenfreigaben prüfen. Alte Nachrichten behalten ihren ursprünglichen Absender. Wechsel protokollieren und zurücknehmen können. |
+
+K01 erfasst zuerst die technischen Möglichkeiten der vorhandenen Adapter. K02 ergänzt die Messwerte für die weitere Planung. Für den Teamserver folgt T4c, sobald ein Host verfügbar ist.
+
 Die Windows-Erkennung der Codex-CLI wurde am installierten Paket beim Start und nach erneutem Verbindungscheck geprüft. Der Test mit zwei gleichzeitig vorhandenen Versionspfaden ist automatisiert. Die Live-Modellabnahme A02 bleibt separat.
 
 J06 ergänzt den Git-Reiter um die Anzeige von Remote, Upstream und Abweichung vor jedem Netzwerkzugriff sowie um Abrufen und Fast-forward ohne automatische Zusammenführung. Divergenz und ungesicherte Änderungen stoppen ohne Verlust. Als Nächstes folgt J07 (Push). R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.

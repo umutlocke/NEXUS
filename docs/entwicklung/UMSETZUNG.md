@@ -1,5 +1,11 @@
 # Umsetzungsprotokoll
 
+## Planung K13 bis K15 und Aufgabenverteilung
+
+Ab 7fd0110 sind Modellbewertung, Monatsbudgets und Modellwechsel im Mitarbeiterprofil geplant. Eigene Auftragsdateien unter docs/ki-agenten verweisen auf die gemeinsame Arbeitsliste.
+
+Build und 278 Tests bestanden. Keine Modellaufrufe.
+
 ## Codex-Erkennung im installierten Windows-Paket
 
 Der Regressionstest simuliert ein Update mit weiterhin vorhandener Altversion. Der optionale Test `node tests/codex-store-ui.mjs <Pfad-zur-NEXUS.exe>` benötigt die Store-App und eine ChatGPT-Anmeldung. Der Test entfernt den Codex-Suchpfad und `NEXUS_CODEX` ausschließlich im Testprozess und startet die gepackte App mit eigenem Profil. Version 0.180.0 und der sichtbare Status ChatGPT wurden vor und nach „Verbindungen prüfen“ bestätigt. Die Installation erfolgte nach lokaler Sicherung mit SQLite-Integritätsprüfung. Die installierte app.asar stimmte per SHA-256 mit dem geprüften Paket überein. Build, 278 Tests in 34 Dateien und zwölf RAM-Prüfungen bestanden. Kein kostenpflichtiger Auftrag und kein echtes Store-Update ausgelöst.

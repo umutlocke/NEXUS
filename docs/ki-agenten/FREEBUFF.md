@@ -1,6 +1,6 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
-**Koordination für parallele Arbeit.** J06 ist umgesetzt; als Nächstes folgt J07. Codex bearbeitet die Teamserver-Bereitstellung T4. Für Claude ist die Nachweissammlung N01 in `docs/reviews/FREIGABEMATRIX.md` auf einem eigenen Branch vorgeschlagen. §19 der Projektspezifikation enthält 15 Kriterien. Automatische Prüfungen, persönliche Abnahmen und fehlende Nachweise getrennt erfassen. Eine Freigabe erteilen die Verantwortlichen.
+**Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J07 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex beginnt mit K01 und betreut die K-Reihe. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
 
 T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.
 
@@ -194,6 +194,14 @@ Betroffene Module sind core/providers.ts, core/local.ts, core/skills.ts, core/me
 | K10 · offen · P1 | Skill-Editor | Bestehendes Format skills/<id>/SKILL.md mit JSON-Kopfzeile erhalten. Anlegen, bearbeiten, deaktivieren, Versionen vergleichen und Import/Export ergänzen. Gemeinsame Änderungen über J11 veröffentlichen. | Ungültige, doppelte und zu große Einträge abweisen. Private Entwürfe bleiben lokal. Installierte App muss keine Paketdateien verändern. |
 | K11 · offen · P1 | Skill-Auswahl | Schlüsselwörter um Aufgabenart, Berechtigungen und Kontextbudget ergänzen. Nutzer kann Vorschläge ausschließen. Version und tatsächlich gesendeten Inhalt vorher zeigen. | Ein geänderter Skill macht die alte Vorschau ungültig. Kein versteckter Werkzeugaufruf aus Skill-Text. |
 | K12 · offen · P2 | MCP und Werkzeuge | Erst nach M01/M02 eine geprüfte Werkzeugliste mit Ein- und Ausgabeschema, Rechten und Zeitlimits einführen. Server einzeln freischalten. Keine automatische Aktivierung aus Projektdateien. | Nicht freigegebene Werkzeuge bleiben gesperrt. Abbruch stoppt verwaltete Prozesse. |
+
+## Modellbewertung, Budget und Profilwechsel
+
+| Kennung | Funktion | Umsetzung | Abnahme |
+|---|---|---|---|
+| K13 · offen · P1 | Leistungsbewertung | Nach K01/K02 Ergebnisse nach Modellversion, Aufgabenart und Zeitraum auswerten. Tests, Korrekturen und Nutzerurteile getrennt führen. | Keine Rangfolge ohne ausreichende Stichprobe. Abgebrochene und ungeprüfte Fälle separat zeigen. Keine automatische Änderung der Modellwahl ohne Zustimmung. |
+| K14 · offen · P1 | KI-Kostenmanager | K02 und M07 um Monatsbudgets, Reservierungen und Benachrichtigungen ergänzen. | Gleichzeitige Starts können das Limit nicht doppelt ausschöpfen. Monatswechsel, unbekannte Preise, Abbruch, Neustart und Freigabe prüfen. |
+| K15 · offen · P1 | Austauschbare digitale Mitarbeiter | Nach K01/K07/L02 einen Modellwechsel für eine stabile Profil-ID mit Vorschau und Rücknahme anbieten. | Aufgaben und Rolle bleiben erhalten. Neue Empfänger erhalten keine alten privaten Kontexte ohne Freigabe. Frühere Absender und Kosten bleiben unverändert. |
 
 ## Beta 10 · Einrichtung, Bedienung und Zusammenarbeit
 
