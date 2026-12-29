@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Speicherarme Aufgabenansicht
+
+Die schreibgeschützten Aufrufe `task-cards` und `read-task` durchlaufen dieselbe Absender- und Frameprüfung wie `tasks`. Die Liste nimmt keine Parameter an und enthält nur ID, Version, Titel, Beschreibung, Zustand, Priorität, Zuständigkeit, Fälligkeit und Fortschritt. Der Einzelabruf verlangt eine UUID. Rechte, Schreibwege und Versionsprüfung bleiben unverändert. Der vollständige Abruf bleibt für bestehende Aufrufer verfügbar.
+
 Im [Linux-Paket](deploy/team/README.md) bleibt der Teamdienst auf Loopback. Caddy übernimmt HTTPS nach gesondertem Start. Das Anfragelimit von 120 je festem Minutenfenster verwendet die vom lokalen Proxy übermittelte IP-Adresse. Nur den vorgesehenen Proxy und keine ungeprüften weitergereichten Header verwenden. Die automatische Sicherung liegt zunächst auf demselben Server. Vor dem produktiven Einsatz getrennt sichern und den Wiederanlauf prüfen.
 
 Der lokale Teamserver meldet unter `GET /healthz` nur den Betriebsstatus. Die Administrationsbefehle für Sicherung und Schlüsselwechsel laufen direkt auf dem Host. Sicherungen enthalten Teamtexte und Mitgliedernamen. Sie müssen wie die Live-Daten geschützt werden. Bei Wiederherstellung entstehen neue Schlüssel. [Betriebsanleitung](docs/entwicklung/TEAMBEREICH.md).

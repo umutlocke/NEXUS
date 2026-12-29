@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## PR #1 · Abgleich mit der Workbench
+
+[Beitrag von brkstm](https://github.com/umutlocke/NEXUS/pull/1) mit der bestehenden Integration verglichen. Die Messwerte, Speicheroptimierungen und der UI-Entwurf bleiben in [RAM.md](RAM.md) und [WORKBENCH.md](WORKBENCH.md) dokumentiert. Die Startprüfung lädt nur unterbrochene Aufgaben vollständig. SQLite-Iteratoren, fortlaufende JSONL-Verarbeitung und das Bytebudget der Wissensexporte bleiben erhalten. Windows-Build, 277 Tests in 34 Dateien, zwölf RAM-Prüfungen, Messreihe und Lasttest bestanden. Nächster Schritt ist der Nachweis der Store-Erkennung im Windows-Paket.
+
 ## J06 · Fetch und Pull
 
 Der Git-Reiter zeigt im Bereich „Remote und Abgleich“ Remote-Name, Adresse, Branch, Upstream und Abweichung, bevor ein Netzbefehl läuft. gitSync liest diese Daten ohne Netzwerk; ungültige oder Zugangsdaten enthaltende Adressen werden ohne Adressausgabe gemeldet. Abrufen (gitFetch) und Fast-forward (gitPull) verlangen die Sitzungsfreigabe, sind während Klon oder Agentenauftrag gesperrt und je Repository serialisiert. Netzbefehle nutzen die Systemanmeldung, beschränken Protokolle auf HTTPS, SSH und lokale Pfade und laden weder Tags noch Submodule; Aufräumen, Hooks und Wartung sind aus, die Laufzeit ist auf 120 Sekunden begrenzt. Fast-forward wird nur bei sauberem Index und Arbeitsbaum, eingerichtetem Upstream und ausschließlich hinterherhinkendem Branch angeboten. pull ruft zuerst ab, prüft Branch und HEAD erneut und führt nur merge --ff-only --no-edit --no-verify --no-autostash --no-overwrite-ignore gegen die Remote-Commit-ID aus; es entstehen kein Merge-Commit und keine Ablage. Divergenz, ungesicherte Änderungen, ignorierte Dateikollisionen, losgelöster Stand und fehlender Upstream stoppen ohne Verlust. Nach Fast-forward werden Editor, Diff, Index- und Commit-Zustand zurückgesetzt.

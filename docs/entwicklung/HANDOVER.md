@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Pull Request #1 · Workbench und Speicherverbrauch
+
+Basis eb15899, Beitrag von brkstm aus 8b4823d. Der Upload geht von f53e7ed aus. Elf Pfade kollidierten mit späteren Änderungen. Die Workbench war bereits über 693f435 integriert. Die zusätzlichen Dateien im Stamm wurden mit [WORKBENCH.md](WORKBENCH.md) und [RAM.md](RAM.md) abgeglichen. Die Unterlagen bleiben unter `docs/entwicklung`, die Beta-Anleitung unter `docs/beta`. Der Start ohne festgeschriebenen Store-Pfad, die Git-Funktionen bis J06 und der einmalige Eintrag für `test:ram` bleiben erhalten. Die Erklärung der Lesezugriffe wurde in SECURITY.md ergänzt.
+
 ## J06 · Fetch und Pull
 
 Basis 278a434 (N01 nach T4b, einschließlich CLI-Vertrag, Delegationsrecht, Codex-Lesezugriffssperre und Bestätigung ohne Profil). Der Remote-Stand wurde über GitHub geladen und in den Arbeitsordner übernommen; N01 und T4b bleiben erhalten. core/git.ts ergänzt syncInfo, fetch und pull. syncInfo liest Branch, Remote, Upstream und Abweichung ohne Netz; fetch und pull sind an Projects.requireWrite gebunden, während Klon oder Agentenauftrag gesperrt und je Repository serialisiert. Netzbefehle nutzen die Systemanmeldung (globale Konfiguration, GIT_TERMINAL_PROMPT=0), nur HTTPS, SSH und lokale Pfade, ohne Tags, Submodule oder Aufräumen, ohne Hooks und Wartung, mit 120-s-Limit. pull führt fetch aus, prüft sauberen Stand und unveränderten Branch/HEAD, zählt Commits mit rev-list --count und übernimmt nur bei ahead=0 und behind>0 per merge --ff-only --no-edit --no-verify --no-autostash --no-overwrite-ignore. Divergenz, ungesicherte Änderungen, ignorierte Kollisionen, losgelöster Stand und fehlender Upstream stoppen ohne Verlust. Die Oberfläche zeigt vor jedem Abruf Remote, Upstream und Abweichung, bietet Abrufen und Fast-forward getrennt an und setzt nach Fast-forward Editor, Diff, Index- und Commit-Zustand zurück.
