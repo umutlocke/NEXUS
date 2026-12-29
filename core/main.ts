@@ -403,7 +403,7 @@ else
       })?.[0]
     handle('profile-backup', profileAction, async (action): Promise<ProfileResult | null> => {
       if (active()) throw Error('Auftrag zuerst beenden.')
-      if (copying) throw Error('Es läuft bereits eine Sicherung.')
+      if (copying) throw Error('Eine Sicherung läuft bereits.')
       // Copy and check run to the end before the window may close.
       copying = true
       try {
