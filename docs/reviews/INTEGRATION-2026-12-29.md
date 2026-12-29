@@ -10,12 +10,13 @@ NEXUS 3 hat die Arbeit an GitHub-Actions-Lauf 19 mit bf5146a abgeschlossen. Dana
 |---|---|---|---|
 | `freebuff/j07-push` | 97caa6b | 3 Commits | Vollständig: Code, Tests, Dokumentation. Beruht auf 973d799, also vor M06 und D1b. Sieben Dateien mit Konflikten |
 | `codex/obsidian` | 0f908d6 | 1 Commit | Vollständig: Code, Tests, Dokumentation. Beruht auf bf5146a. Konflikte nur in fünf Dokumenten |
+| `codex/obsidian-sync` | a2669ba | 2 Commits | Folgt auf `codex/obsidian`. Vollständig, während der Integration veröffentlicht |
 | `claude/ci-fixes-19` | bf5146a | keine | Entspricht `main` |
 | `claude/n01-freigabematrix` | f54082e | keine | Vollständig enthalten |
 | `brkstm-patch-1` | 8b4823d | keine | Mit Pull Request 1 übernommen |
 | Nur lokal: `claude/m03-profilsicherung`, `claude/m04-geheimnisse`, `claude/m05-notstopp`, `claude/m06-inhalte`, `claude/ci-loeschtest`, `claude/m08a-stabilitaet` | | keine | Vollständig enthalten |
 
-`codex/obsidian` kam während der Integration hinzu. Die übrigen lokalen Arbeitskopien waren ohne ungesicherte Änderungen, eine Ablage (`git stash`) gab es nicht. Der gemeinsame lokale Ordner steht auf a18dc69 und wurde nicht verändert.
+Beide Obsidian-Branches kamen während der Integration hinzu. Die übrigen lokalen Arbeitskopien waren ohne ungesicherte Änderungen, eine Ablage (`git stash`) gab es nicht. Der gemeinsame lokale Ordner steht auf a18dc69 und wurde nicht verändert.
 
 | Kennung | Commits in `main` |
 |---|---|
@@ -50,9 +51,9 @@ Beim Prüfen fielen drei Fehler im Push auf. Je ein Test in `tests/hostile-git.t
 
 ## Obsidian
 
-`codex/obsidian` (0f908d6) ist vollständig übernommen. Im Code gab es keine Überschneidung mit J07 und M03 bis M06, D1 nutzt andere Dateien. J08 ist nicht veröffentlicht und konnte nicht verglichen werden.
+`codex/obsidian` (0f908d6) und der Folgestand `codex/obsidian-sync` (a2669ba) sind vollständig übernommen. Im Code gab es keine Überschneidung mit J07 und M03 bis M06, D1 nutzt andere Dateien. J08 ist nicht veröffentlicht und konnte nicht verglichen werden.
 
-**Übernommen:** Export der Projektdokumente und der verknüpften Git-Chronik mit `scripts-vault.mjs`, Projektindex, Auswahl eines Notizausschnitts in NEXUS und Übergabe an Ollama oder LM Studio.
+**Übernommen:** Export der Projektdokumente und der verknüpften Git-Chronik mit `scripts-vault.mjs`, Projektindex, Auswahl eines Notizausschnitts in NEXUS, Übergabe an Ollama oder LM Studio und der automatische Abgleich mit GitHub unter Windows (`vault-sync.mjs`). Der Abgleich liest nur, pusht nicht und führt eine feste lokale Skriptkopie aus.
 
 | Grenze | Befund |
 |---|---|
@@ -71,7 +72,7 @@ Beim Prüfen ergänzt:
 
 `tests/vault-export.test.ts` prüft den Export an einer Kopie: Eigene Notizen, eine geänderte Startseite, frühere Stände und bearbeitete Exportdateien bleiben erhalten. Bei einer bearbeiteten Exportdatei bricht der Export ab.
 
-Offen sind die Punkte OB02 bis OB09 der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis), ein Lauf mit einem echten lokalen Modell und die Bedienung auf macOS.
+Offen sind der Rest von OB02 und die Punkte OB03 bis OB09 der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis), ein Lauf mit einem echten lokalen Modell und die Bedienung auf macOS.
 
 ## Prüfergebnisse
 
@@ -80,7 +81,7 @@ Geprüft wurde der Stand mit J07 und Obsidian.
 | Prüfung | Ergebnis |
 |---|---|
 | Build und TypeScript | Bestanden |
-| `npm test` unter Windows | 380 Tests in 48 Dateien bestanden, Zeitlimit 5 Sekunden je Test |
+| `npm test` unter Windows | 381 Tests in 49 Dateien bestanden, Zeitlimit 5 Sekunden je Test |
 | RAM-Prüfungen | 12 bestanden |
 | Oberfläche und Abläufe unter Windows | 23 von 23 Läufen bestanden: Last, Smoke, Projekte mit Push, manipulierte Inhalte, Notstopp, Sicherung, Schlüssel, Wissen, Board, Chats, lange Chats, Graph, Ergebnisse, Verbindungen, Verbrauch, Profile, Leitstand, manuelle Übergabe, Beta 5, Beta-Ablauf, Beta-Bericht, Teambereich, Obsidian |
 | GitHub Actions, Windows x64 | Bestanden, einschließlich Installation und Neustart des Pakets |

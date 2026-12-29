@@ -8,14 +8,16 @@ GitHub ist die verbindliche Quelle der Entwicklung. Obsidian zeigt denselben Sta
 |---|---|---|
 | `docs/uebergaben/<KENNUNG>.md` auf GitHub | Protokoll einer Kennung, [Vorlage](../uebergaben/README.md) | Der zuständige Agent, auch ohne Zugriff auf den Vault |
 | Zentrale Dokumente auf GitHub | Zusammengeführter Stand | Integrationsverantwortlicher |
-| `Projektstände/` und `Git-Verlauf/` im Vault | Export aus Git, nicht bearbeiten | `scripts-vault.mjs` |
+| `Projektstände/`, `Git-Verlauf/` und `GitHub-Status.md` im Vault | Export aus Git, nicht bearbeiten | `scripts-vault.mjs`, `vault-sync.mjs` |
 | `Eigene Notizen/`, `Entscheidungen/`, `KI-Freigaben/` im Vault | Private Notizen | Nur der Besitzer des Vaults |
 
 Kein Agent liest oder ändert private Notizen, außer der Besitzer beauftragt ihn ausdrücklich. Soll eine private Notiz Teil des Projekts werden, überträgt der Besitzer sie bereinigt in ein Dokument auf GitHub.
 
 ## Vault aktualisieren
 
-Nach einer Integration aus einem Ordner mit aktuellem Stand:
+Unter Windows übernimmt das nach einmaliger Einrichtung eine Aufgabe bei der Anmeldung und alle 15 Minuten. Sie liest alle Branches von GitHub und braucht keine Arbeitskopie. Einrichtung und Fehlersuche stehen im [README](../../README.md#github-nach-obsidian-unter-windows). `GitHub-Status.md` im Vault zeigt den Überblick.
+
+Von Hand oder auf anderen Systemen aus einem Ordner mit aktuellem Stand:
 
 ```powershell
 git fetch origin

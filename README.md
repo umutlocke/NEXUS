@@ -1,8 +1,16 @@
 # NEXUS
 
+## GitHub nach Obsidian unter Windows
+
+Nach dem ersten manuellen Export mit scripts-vault.mjs den vorhandenen Vault im Dokumente-Ordner unter NEXUS Vault öffnen. Aus dem geprüften Repository einmalig `./install-vault-sync.ps1` in PowerShell ausführen. Voraussetzung sind Node, Git und ein bestehender GitHub-Lesezugang. Die Windows-Aufgabe NEXUS-Obsidian-GitHub läuft bei Anmeldung und alle 15 Minuten unter dem eigenen Konto. In der Aufgabenplanung lässt sie sich ausführen, deaktivieren oder entfernen.
+
+GitHub-Status.md verlinkt die Branches, Projektindex.md sammelt die Stände. Das Skript erfasst Commit-Titel und Eltern sowie die Markdown-Dokumentation des jeweils abgerufenen Branchstands. Schnell aufeinanderfolgende Commits teilen sich einen Dokumentationsstand. Lokale Notizen, externe Chats, Issues und Pull-Request-Kommentare werden nicht übertragen. Ausgelassene Zeiträume werden beim nächsten erfolgreichen Abruf anhand der dann erreichbaren Historie nachgeholt.
+
+Letztes Prüfergebnis unter `%LOCALAPPDATA%\NEXUS-VaultSync\cache.git\status.txt`. Bei lokal geändertem GitHub-Status.md eigene Fassung umbenennen und erneut starten. Quellcode wird aus einer festen lokalen Kopie ausgeführt. Aktualisierte Skripte nach Prüfung manuell in den Installationsordner kopieren.
+
 ## Obsidian · Lokale Projektnotizen
 
-Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Aktualisierung je Stand manuell, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.
+Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Ohne den automatischen Abgleich jeden Stand von Hand ergänzen, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.
 
 In einem neuen Direktauftrag mit Ollama oder LM Studio ein lokales Profil wählen, Obsidian anklicken und eine UTF-8-Datei mit Endung .md bis 1 MiB auswählen. Den Text auf höchstens 24.000 Zeichen kürzen, prüfen und übernehmen. Der Text ist eine Momentaufnahme. Keine automatische Auflösung von Links. Antworten können Inhalte der Notiz wiedergeben.
 

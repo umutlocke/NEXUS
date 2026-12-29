@@ -55,7 +55,7 @@ Nach jeder Integration übernehmen die übrigen Agenten `main` in ihren Branch.
 
 ## Projektgedächtnis
 
-Jeder Agent protokolliert seine Arbeit in der Übergabedatei seiner Kennung. Daraus entsteht das gemeinsame [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Ein Zugriff auf den lokalen Vault ist dafür nicht nötig. OB02 bis OB09 sind geplant und noch keinem Agenten zugewiesen.
+Jeder Agent protokolliert seine Arbeit in der Übergabedatei seiner Kennung. Daraus entsteht das gemeinsame [Projektgedächtnis](../entwicklung/PROJEKTGEDAECHTNIS.md). Ein Zugriff auf den lokalen Vault ist dafür nicht nötig. Die offenen Punkte OB02 bis OB09 sind noch keinem Agenten zugewiesen.
 
 ## Blockaden
 

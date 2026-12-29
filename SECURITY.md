@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## Vault-Abgleich
+
+Die Windows-Aufgabe nutzt eine geprüfte lokale Skriptkopie ohne automatische Codeupdates. Alle GitHub-Branches des Projekts werden mit vorhandener Git-Anmeldung gelesen. Kein Checkout oder Push. Der Zwischenspeicher enthält die Git-Historie. Vault und Cache vertraulich behandeln. Markdown aus fremden Branches als ungeprüft behandeln, keine externen Inhalte oder ausführenden Plugins automatisch zulassen.
+
 ## Obsidian · Lokale Projektnotizen
 
 Die Startanfrage kann einen Markdown-Ausschnitt bis 24.000 Zeichen enthalten. Der Hauptprozess prüft unabhängig von der Oberfläche:

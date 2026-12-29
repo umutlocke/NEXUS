@@ -11,11 +11,17 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const cwd = fileURLToPath(new URL('.', import.meta.url))
 const git = (...args) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 4000000 }).trimEnd()
+  execFileSync(process.env.NEXUS_VAULT_GIT || 'git', args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 16000000,
+    windowsHide: true,
+    timeout: 30000,
+  }).trimEnd()
 if (!process.argv[2]) throw Error('Zielordner für den NEXUS Vault angeben.')
 const root = resolve(process.argv[2])
 const ref = process.argv[3] ?? 'HEAD'
-if (!/^(HEAD|origin\/[a-zA-Z0-9_/-]+)$/.test(ref)) throw Error('Branch prüfen')
+if (!/^(HEAD|origin\/[a-zA-Z0-9_./-]+)$/.test(ref)) throw Error('Branch prüfen')
 const commit = git('rev-parse', '--verify', ref + '^{commit}')
 function folder(path) {
   if (!existsSync(path)) mkdirSync(path)
@@ -147,5 +153,9 @@ const row =
 if (!existsSync(index)) create(index, header)
 if (!lstatSync(index).isFile() || lstatSync(index).nlink !== 1) throw Error('Index prüfen')
 const prior = readFileSync(index, 'utf8')
-if (!prior.includes(row)) appendFileSync(index, row)
+const linked = row.replace(
+  / · \[\[Projektstände\/[^/]+\/(docs\/[^|]+)\|[^\]]+\]\]/g,
+  (link, path) => (files.includes(path + '.md') ? link : ''),
+)
+if (!prior.includes(linked)) appendFileSync(index, linked)
 console.log(entries.length, 'verknüpfte Commits')

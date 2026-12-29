@@ -69,7 +69,7 @@ Der Integrationsverantwortliche
 4. überträgt die Übergabedateien in die zentralen Dokumente und aktualisiert den Status in [FREEBUFF.md](../ki-agenten/FREEBUFF.md). Die Übergabedateien bleiben als Protokoll erhalten,
 5. führt Build, alle Tests und die Oberflächentests aus und wartet das Ergebnis von GitHub Actions ab,
 6. übernimmt den Stand per Pull Request nach `main` und informiert die übrigen Agenten, `main` zu übernehmen,
-7. ergänzt den [Obsidian-Vault](PROJEKTGEDAECHTNIS.md#vault-aktualisieren) um den neuen Hauptstand, sofern er lokal erreichbar ist.
+7. ergänzt den [Obsidian-Vault](PROJEKTGEDAECHTNIS.md#vault-aktualisieren) um den neuen Hauptstand oder prüft, dass der automatische Abgleich ihn übernommen hat, sofern der Vault lokal erreichbar ist.
 
 Zusammengeführt wird mit einem Merge-Commit. So bleiben die Commits der Agenten erhalten.
 

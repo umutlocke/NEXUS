@@ -2,7 +2,7 @@
 
 ## Obsidian als Projektgedächtnis
 
-Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Geplant sind automatische Aktualisierung, gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB02 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
+Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
 
 ## Parallele Entwicklung ab 29.12.2026
 
