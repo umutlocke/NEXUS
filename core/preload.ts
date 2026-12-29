@@ -10,6 +10,7 @@ const api: Bridge = {
   endLeftovers: () => ipcRenderer.invoke('processes-end'),
   previewRemoval: (days) => ipcRenderer.invoke('history-preview', days),
   removeHistory: (days) => ipcRenderer.invoke('history-remove', days),
+  setOpenAI: (enabled) => ipcRenderer.invoke('openai-session', enabled),
   secretStates: () => ipcRenderer.invoke('secret-states'),
   saveSecret: (slot) => ipcRenderer.invoke('secret-save', slot),
   removeSecret: (slot) => ipcRenderer.invoke('secret-remove', slot),

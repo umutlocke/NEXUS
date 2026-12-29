@@ -9,4 +9,5 @@ export const labels = {
   claude: 'Claude Code',
   ollama: 'Ollama',
   studio: 'LM Studio',
+  openai: 'OpenAI API',
 }

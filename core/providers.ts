@@ -88,6 +88,12 @@ export class Providers {
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
     signal?.throwIfAborted()
+    if (p === 'openai')
+      return {
+        ready: !!this.api,
+        label: this.api ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
+        version: '',
+      }
     if (local(p)) {
       try {
         const models = await discover(
@@ -172,7 +178,7 @@ export class Providers {
     }
   }
   async invoke(
-    p: Provider | 'openai',
+    p: Provider,
     prompt: string,
     signal: AbortSignal,
     publish: (text: string) => void,

@@ -115,3 +115,34 @@ it('bleibt bei Sperre oder deaktiviertem Zugang offline', async () => {
   await expect(call()).rejects.toThrow('deaktiviert')
   expect(requests).toBe(0)
 })
+import { History } from '../core/history'
+import { request } from '../shared/api'
+it('prüft bezahlte Modelle separat vor der Übertragung', () => {
+  const db = new History(':memory:')
+  try {
+    const input = { mode: 'direct', prompt: 'Test', author: 'openai' } as const
+    expect(request.safeParse({ ...input, mode: 'review' }).success).toBe(false)
+    expect(() => db.beginWithContext(input, () => true)).toThrow('Profil')
+    for (const paidModels of ['deny', 'ask', 'allow'] as const) {
+      const position = db.team.save({
+        type: 'position',
+        name: 'Position ' + paidModels,
+        unit: null,
+        policy: { online: 'allow', review: 'allow', context: 'allow', paidModels },
+      })
+      const id = db.team.save({
+        type: 'agent',
+        name: 'Profil ' + paidModels,
+        position,
+        instructions: '',
+        model: 'gpt-5.4-mini',
+        provider: 'openai',
+      })
+      const run = () => db.beginWithContext({ ...input, agents: { openai: id } }, () => false)
+      if (paidModels === 'allow') expect(run().cast.openai?.model).toBe('gpt-5.4-mini')
+      else expect(run).toThrow(paidModels === 'deny' ? 'verbietet' : 'nicht freigegeben')
+    }
+  } finally {
+    db.close()
+  }
+})

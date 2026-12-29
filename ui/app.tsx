@@ -70,6 +70,7 @@ const names = { ...labels, user: 'Du' }
 const icons = {
   ollama: Database,
   studio: Database,
+  openai: Terminal,
   codex: Terminal,
   claude: Asterisk,
   user: UserRound,
