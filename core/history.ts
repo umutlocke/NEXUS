@@ -14,6 +14,7 @@ import { collect } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
+import { checkSchema, schema } from './schema'
 export class History {
   readonly usage: UsageLog
   private db: DatabaseSync
@@ -25,36 +26,44 @@ export class History {
   readonly memory: Memory
   constructor(path: string) {
     this.db = new DatabaseSync(path)
-    this.db.exec(`
-      PRAGMA foreign_keys=ON;
-      PRAGMA busy_timeout=1000;
-      CREATE TABLE IF NOT EXISTS runs(
-        id TEXT PRIMARY KEY, created INTEGER, title TEXT, author TEXT,
-        mode TEXT, state TEXT, error TEXT DEFAULT ''
-      );
-      CREATE TABLE IF NOT EXISTS review_starts(run TEXT PRIMARY KEY REFERENCES runs(id),at INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS run_notes(run TEXT PRIMARY KEY REFERENCES runs(id),refs TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS messages(
-        run_id TEXT REFERENCES runs(id), sender TEXT, body TEXT, created INTEGER,
-        UNIQUE(run_id,sender)
-      );
-      CREATE TABLE IF NOT EXISTS continuations(
-        child TEXT PRIMARY KEY REFERENCES runs(id),
-        source TEXT NOT NULL REFERENCES runs(id),
-        senders TEXT NOT NULL,
-        CHECK(child <> source)
-      );
-      UPDATE runs SET state='stopped', error='Beim letzten Beenden unterbrochen.'
-        WHERE state='running';
-    `)
-    this.projects = new Projects(this.db)
-    this.team = new Roster(this.db)
-    this.rights = new Rights(this.db)
-    this.memory = new Memory(this.db, this.team)
-    this.bus = new MessageBus(this.db)
-    this.tasks = new Tasks(this.db)
-    setupResults(this.db)
-    this.usage = new UsageLog(this.db)
+    try {
+      this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000; BEGIN IMMEDIATE')
+      // Setup, upgrade and restart repair succeed together or leave the profile as it was.
+      checkSchema(this.db)
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS runs(
+          id TEXT PRIMARY KEY, created INTEGER, title TEXT, author TEXT,
+          mode TEXT, state TEXT, error TEXT DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS review_starts(run TEXT PRIMARY KEY REFERENCES runs(id),at INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS run_notes(run TEXT PRIMARY KEY REFERENCES runs(id),refs TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS messages(
+          run_id TEXT REFERENCES runs(id), sender TEXT, body TEXT, created INTEGER,
+          UNIQUE(run_id,sender)
+        );
+        CREATE TABLE IF NOT EXISTS continuations(
+          child TEXT PRIMARY KEY REFERENCES runs(id),
+          source TEXT NOT NULL REFERENCES runs(id),
+          senders TEXT NOT NULL,
+          CHECK(child <> source)
+        );
+        UPDATE runs SET state='stopped', error='Beim letzten Beenden unterbrochen.'
+          WHERE state='running';
+      `)
+      this.projects = new Projects(this.db)
+      this.team = new Roster(this.db)
+      this.rights = new Rights(this.db)
+      this.memory = new Memory(this.db, this.team)
+      this.bus = new MessageBus(this.db)
+      this.tasks = new Tasks(this.db)
+      setupResults(this.db)
+      this.usage = new UsageLog(this.db)
+      this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
+    } catch (error) {
+      // Closing rolls back whatever is still open.
+      this.db.close()
+      throw error
+    }
   }
   bookmark(input: import('../shared/results').Bookmark) {
     mark(this.db, input)

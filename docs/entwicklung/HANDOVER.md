@@ -1,10 +1,22 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Integration K02c und M03a
+
+400633c und 9612f0d zusammengeführt. Beide Einträge in Änderungsprotokoll, Umsetzung und Übergabe erhalten. Verbrauch und Regeln werden gemeinsam mit dem Profilschema eingerichtet.
+
+Build, 294 Tests in 37 Dateien und der Windows-Leitstandtest mit erneutem Öffnen des Profils bestanden. K03 benötigt M04. M03b kann Sicherung und Wiederherstellung einschließlich Verbrauchsregeln prüfen.
+
 ## K02c · Verbrauch und Grenzen im Leitstand
 
 Ab fd90b22 zeigt der Leitstand Summen, fehlende Werte und die jüngsten 50 Modellversuche im gewählten Zeitraum. Regeln gelten für das lokale Profil. Frühere Kartenzähler bleiben separat sichtbar. Keine rückwirkende Erfassung oder kalenderbezogene Reservierung.
 
 Build und 291 Tests bestanden. Windows-Tests usage-ui, dashboard-ui, board-ui und chat-ui bestanden. Den Projektfilter im Test nach dem ersten Timeout über seine Bedienelementrolle ausgewählt. Speicherung, Neuladen und erneutes Öffnen des Testprofils geprüft. Keine Live-Aufträge oder Installation. K03 setzt M04 voraus. Nächste Abstimmung mit Claude zur Schlüsselverwaltung M04. Die Tests erzeugen ausschließlich künstliche Verbrauchsdaten.
+
+## M03a · Schemaversion und Migration in einer Transaktion
+
+Basis fd90b22. `History` öffnet eine Transaktion, prüft die Schemaversion, richtet alle Speichermodule ein und schließt erst danach ab. Neue Module gehören deshalb innerhalb des `try`-Blocks vor `PRAGMA user_version`. Sie dürfen dort kein eigenes `BEGIN` verwenden, sondern `SAVEPOINT` wie core/roster.ts. Wer gespeicherte Tabellen oder Daten ändert, erhöht `schema` in core/schema.ts.
+
+Mit K02a und K02b zusammengeführt: `UsageLog` wird in derselben Transaktion eingerichtet, der Profiltest prüft `model_calls` mit. M03 entsteht in einem eigenen Worktree. Beim ersten Versuch im gemeinsamen Ordner trafen beide Änderungen in core/history.ts aufeinander. Die eigenen Zeilen wurden dort entfernt, der K02-Stand blieb erhalten.
 
 ## K02b · Grenzen vor jedem Aufruf
 

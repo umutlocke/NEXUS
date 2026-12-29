@@ -49,10 +49,11 @@ else
       mkdirSync(cwd, { recursive: true })
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
       history = new History(join(base, 'nexus.sqlite'))
-    } catch {
+    } catch (error) {
       dialog.showErrorBox(
         'NEXUS · Speicher nicht verfügbar',
-        'Das lokale Profil konnte nicht geöffnet werden. Prüfe freien Speicherplatz und Schreibrechte. Vor einer Reparatur den Profilordner sichern.\n' +
+        (error instanceof Error ? error.message + '\n\n' : '') +
+          'Das lokale Profil konnte nicht geöffnet werden. Prüfe freien Speicherplatz und Schreibrechte. Vor einer Reparatur den Profilordner sichern.\n' +
           base,
       )
       app.quit()

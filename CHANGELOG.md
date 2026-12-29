@@ -1,8 +1,16 @@
 # Änderungen
 
+## Integration K02c und M03a
+
+400633c und 9612f0d zusammengeführt. Beide Einträge in Änderungsprotokoll, Umsetzung und Übergabe erhalten. Verbrauch und Regeln werden gemeinsam mit dem Profilschema eingerichtet. Build, 294 Tests in 37 Dateien und der Windows-Leitstandtest mit erneutem Öffnen des Profils bestanden. K03 benötigt M04.
+
 ## K02c · Verbrauch und Grenzen im Leitstand
 
 Ab fd90b22 zeigt der Leitstand Summen, fehlende Werte und die jüngsten 50 Modellversuche im gewählten Zeitraum. Regeln gelten für das lokale Profil. Frühere Kartenzähler bleiben separat sichtbar. Keine rückwirkende Erfassung oder kalenderbezogene Reservierung. Build und 291 Tests bestanden. Windows-Tests usage-ui, dashboard-ui, board-ui und chat-ui bestanden. Den Projektfilter im Test nach dem ersten Timeout über seine Bedienelementrolle ausgewählt. Speicherung, Neuladen und erneutes Öffnen des Testprofils geprüft. Keine Live-Aufträge oder Installation. K03 setzt M04 voraus.
+
+## M03a · Schemaversion und Migration in einer Transaktion
+
+Das lokale Profil trägt jetzt eine Schemaversion. Einrichtung, Migration und Bereinigung nach einem Neustart laufen in einer gemeinsamen SQLite-Transaktion. Scheitert ein Schritt, bleibt die Profildatei unverändert. Ein Profil aus einer neueren NEXUS-Version wird nicht geöffnet. Build und 294 Tests in 37 Dateien bestanden. Weiter mit M03b für Sicherung und Wiederherstellung.
 
 ## K02b · Grenzen vor jedem Aufruf
 
