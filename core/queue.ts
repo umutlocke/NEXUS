@@ -58,6 +58,8 @@ export class Queue {
   held = false
   /** Work outside the queue or an emergency stop that keeps everything waiting. */
   blocked = () => false
+  /** Called when a job was added. */
+  changed = () => {}
   /** True if both would draw on the same limited budget. */
   shares: (a: string, b: string) => boolean = () => false
   private waiting = new Map<string, Open>()
@@ -175,6 +177,7 @@ export class Queue {
       controller: new AbortController(),
     })
     this.pump()
+    this.changed()
     return { id, done }
   }
   /** Why a job cannot start now. */
@@ -193,6 +196,8 @@ export class Queue {
   }
   /** Starts what may start, oldest first. */
   pump() {
+    // Jobs may still end while the app is closing.
+    if (!this.db.isOpen) return
     const idle = this.held || this.blocked()
     const { parallel, seconds } = this.settings()
     for (const job of [...this.waiting.values()]) {
@@ -229,6 +234,8 @@ export class Queue {
       })
   }
   private settle(job: Open, state: Outcome['state'], reason: string) {
+    // Content that is not stored cannot be sent a second time.
+    if (job.secret && state !== 'fertig') state = 'abgebrochen'
     // The next start marks the job as interrupted if the profile is already closed.
     if (this.db.isOpen)
       this.db

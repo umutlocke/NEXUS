@@ -161,6 +161,11 @@ export class UsageLog {
       .get(item)
     return !!last && last.state !== 'beendet' && !local(last.provider as Provider)
   }
+  warning(item: string) {
+    return this.uncertain(item)
+      ? ['Der letzte Aufruf endete ohne Bestätigung und kann bereits Kontingent verbraucht haben.']
+      : []
+  }
   track(context: Context, invoke: Invoke): Invoke {
     return async (p, prompt, signal, publish, model, report, level) => {
       for (let attempt = 0; ; attempt++) {
