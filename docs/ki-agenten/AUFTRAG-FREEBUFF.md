@@ -1,6 +1,6 @@
 # Freebuff · Git und Projektbearbeitung
 
-Beginne mit **J07**. Der Benutzer startet die Sitzung selbst. Nutze [FREEBUFF-START.txt](FREEBUFF-START.txt) mit jeweils einer Kennung. Prüfe vorab [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für J07 bis J15](FREEBUFF.md#beta-8--git-und-zusammenarbeit). Überspringe bereits abgenommene Kennungen.
+Beginne mit **J08**. Der Benutzer startet die Sitzung selbst. Nutze [FREEBUFF-START.txt](FREEBUFF-START.txt) mit jeweils einer Kennung. Prüfe vorab [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für J07 bis J15](FREEBUFF.md#beta-8--git-und-zusammenarbeit). Überspringe bereits abgenommene Kennungen.
 
 | Reihenfolge | Arbeitsumfang |
 |---|---|
