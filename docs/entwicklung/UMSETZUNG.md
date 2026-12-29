@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+
 ## J06 · Git-Tests unter Windows beschleunigen
 
 **Ursache:** Kein Hänger, keine Sperre und kein Netzwerk. Jeder Abgleichtest startete 29 bis 64 Git-Prozesse nacheinander, unter Windows je etwa 40 ms. Auf den langsameren Rechnern von GitHub reichten fünf Sekunden nicht. `EPERM` beim Aufräumen war eine Folge: Nach dem Abbruch lief noch ein Git-Prozess im Testordner.

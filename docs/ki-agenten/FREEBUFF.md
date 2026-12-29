@@ -1,5 +1,9 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+
 **Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J07 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex betreut die K-Reihe. K02 ist fertig. K03 benötigt M04. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
 
 T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.

@@ -186,6 +186,13 @@ export const request = z.strictObject({
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
   knowledge: contextNotes.optional(),
+  vault: z
+    .string()
+    .trim()
+    .min(1)
+    .max(24000)
+    .refine((t) => !t.includes('\0'))
+    .optional(),
   agents: z
     .strictObject({
       codex: z.uuid().optional(),

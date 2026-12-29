@@ -2,6 +2,7 @@ import { Connections } from './connections'
 import { Backup } from './backup'
 import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
+import { VaultPicker } from './vault'
 import { Collab } from './collab'
 import { Results } from './results'
 import { Files } from 'lucide-react'
@@ -178,6 +179,7 @@ function App() {
   const terminal = dock === 'terminal'
   const [search, setSearch] = useState('')
   const [split, setSplit] = useState(false)
+  const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
     'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
@@ -254,7 +256,7 @@ function App() {
     const wanted = run ? saved?.id : agents[p]
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
     if (review) checks.push('review')
-    if (following || knowledge?.length) checks.push('context')
+    if (following || vault || knowledge?.length) checks.push('context')
     if (!wanted) {
       for (const key of checks) permissions.add(rules[key])
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
@@ -289,6 +291,8 @@ function App() {
   const unavailable = participants.find((p) => !providers[p].ready)
   function startIssue() {
     if (data?.emergency.since) return 'Notstopp aktiv.'
+    if (!following && vault && (!local(author) || mode !== 'direct' || knowledge?.length))
+      return 'Obsidian entfernen oder lokalen Direktauftrag ohne weiteres Wissen wählen.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -327,6 +331,7 @@ function App() {
     visit('chats', key)
   }
   function open(key: string) {
+    setVault('')
     attach(undefined)
     visit('home')
     if (key !== id) resetContext()
@@ -352,6 +357,7 @@ function App() {
               mode,
               author,
               knowledge,
+              vault: vault || undefined,
               agents:
                 mode === 'review'
                   ? { [author]: agents[author], [second]: agents[second] }
@@ -833,6 +839,11 @@ function App() {
                   </div>
                   {!following && (
                     <div className="tray">
+                      <VaultPicker
+                        value={vault}
+                        change={setVault}
+                        enabled={local(author) && mode === 'direct' && !knowledge?.length}
+                      />
                       <MemoryPicker
                         team={data.team}
                         ids={participants.map((p) => agents[p])}

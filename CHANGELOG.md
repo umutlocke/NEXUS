@@ -1,5 +1,9 @@
 # Änderungen
 
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+
 ## J06 · Git-Tests unter Windows beschleunigen
 
 Drei Tests zum Remote-Abgleich überschritten in Actions-Lauf 19 unter Windows das Zeitlimit. Sie starteten bis zu 64 Git-Prozesse nacheinander. Die Vorbereitung in tests/clone.test.ts und tests/git.test.ts entsteht jetzt einmal und wird kopiert, unabhängige Fälle sind getrennte Tests. Alle Prüfungen bleiben. Die vorübergehenden 20 Sekunden aus M06 entfallen, es gelten wieder fünf Sekunden ohne Ausnahme. Build und 366 Tests in 46 Dateien bestanden.

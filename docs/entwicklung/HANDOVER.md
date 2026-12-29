@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+
 ## J06 · Git-Tests unter Windows beschleunigen
 
 Zusammengeführt mit M06 (30a831e) und D1b (4828aea). core/git.ts ist unverändert. Für neue Git-Tests `remoteFixture()` in tests/clone.test.ts sowie `init()` und `branched()` in tests/git.test.ts verwenden. Sie kopieren fertige Repositories. Zeitlimits nicht für ganze Dateien erhöhen.

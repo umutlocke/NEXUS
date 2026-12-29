@@ -220,7 +220,7 @@ export class Roster {
     const required = (provider: Provider) => {
       const checks: (keyof Policy)[] = local(provider) ? [] : ['online']
       if (input.mode === 'review') checks.push('review')
-      if (input.context || input.knowledge?.length) checks.push('context')
+      if (input.context || input.vault || input.knowledge?.length) checks.push('context')
       return checks
     }
     // Ohne Profil gibt es keine Position mit Rechten. Jede Aktion braucht dann eine Rückfrage.
