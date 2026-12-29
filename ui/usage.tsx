@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Ratings, Rate } from './ratings'
 import { labels } from '../shared/models'
 import type { Overview, Rule, UsageQuery } from '../shared/usage'
 import type { Project } from '../shared/project'
@@ -240,6 +241,7 @@ export function UsagePanel({ data, tick }: { data: Snapshot; tick: number }) {
             }}
           />
           {notice && <p role="status">Grenzen gespeichert.</p>}
+          {!each && !!t.calls && <Ratings groups={view.groups} />}
           {!each && !!t.calls && (
             <details>
               <summary>
@@ -250,6 +252,7 @@ export function UsagePanel({ data, tick }: { data: Snapshot; tick: number }) {
                   <thead>
                     <tr>
                       {[
+                        'Bewertung',
                         'Start',
                         'Quelle',
                         'Anbieter · Modell',
@@ -265,6 +268,13 @@ export function UsagePanel({ data, tick }: { data: Snapshot; tick: number }) {
                   <tbody>
                     {view.recent.map((r) => (
                       <tr key={r.id}>
+                        <td>
+                          {r.state === 'beendet' ? (
+                            <Rate row={r} saved={() => reload((n) => n + 1)} />
+                          ) : (
+                            '–'
+                          )}
+                        </td>
                         <td>{new Date(r.started).toLocaleString('de-DE')}</td>
                         <td>{r.source}</td>
                         <td>

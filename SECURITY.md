@@ -1,5 +1,7 @@
 # Sicherheitsgrenzen
 
+K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je beendetem Aufruf im lokalen Profil. Die vorhandene Verbrauchsabfrage liefert die Bewertungen und aggregierte Gruppen. Schema 2 ergänzt call_ratings. Vor einem Upgrade sichert M03b das bisherige Profil. Keine Freitexte, externe Übertragung oder automatische Umleitung.
+
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
 
 ## M03 · Profilsicherungen

@@ -16,12 +16,17 @@ function reason(rule: Rule, t: Totals) {
 }
 
 type Context = { source: Source; item: string; project?: string; onStart?: () => void }
+import { groups, saveRating } from './ratings'
 export class UsageLog {
+  rate(input: import('../shared/ratings').Rating) {
+    saveRating(this.db, input)
+  }
   constructor(private db: DatabaseSync) {
     db.exec(`CREATE TABLE IF NOT EXISTS model_calls(
  id INTEGER PRIMARY KEY, source TEXT NOT NULL,item TEXT NOT NULL,project TEXT NOT NULL,
  provider TEXT NOT NULL,model TEXT NOT NULL,started INTEGER NOT NULL,ms INTEGER,
  state TEXT NOT NULL,tokens INTEGER,usd REAL);
+ CREATE TABLE IF NOT EXISTS call_ratings(call_id INTEGER PRIMARY KEY REFERENCES model_calls(id) ON DELETE CASCADE,test INTEGER NOT NULL,correction INTEGER NOT NULL,verdict INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS usage_rules(scope TEXT PRIMARY KEY,hours INTEGER NOT NULL,calls INTEGER NOT NULL,tokens INTEGER NOT NULL,usd REAL NOT NULL);
  CREATE INDEX IF NOT EXISTS calls_project ON model_calls(project,started);
  CREATE INDEX IF NOT EXISTS calls_time ON model_calls(started);
@@ -57,7 +62,9 @@ export class UsageLog {
     const q = usageQuery.parse(input)
     const rule = this.rule(q.scope) ?? { scope: q.scope, hours: 0, calls: 0, tokens: 0, usd: 0 }
     const totals = this.totals(q)
+    const { where, args } = this.filter(q)
     return {
+      groups: q.scope === 'each' ? [] : groups(this.db, where, args),
       totals,
       recent: this.recent(q),
       rule,
@@ -76,7 +83,7 @@ export class UsageLog {
     const { where, args } = this.filter(q)
     return this.db
       .prepare(
-        `SELECT id,source,provider,model,started,ms,state,tokens,usd FROM model_calls WHERE ${where} ORDER BY id DESC LIMIT 50`,
+        `SELECT id,source,provider,model,started,ms,state,tokens,usd,coalesce(test,0) test,coalesce(correction,0) correction,coalesce(verdict,0) verdict FROM model_calls LEFT JOIN call_ratings ON model_calls.id=call_ratings.call_id WHERE ${where} ORDER BY id DESC LIMIT 50`,
       )
       .all(...args) as Reading[]
   }

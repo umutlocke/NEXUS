@@ -37,6 +37,7 @@ const api: Bridge = {
   searchResults: (input) => ipcRenderer.invoke('search-results', input),
   bookmark: (input) => ipcRenderer.invoke('bookmark', input),
   assignProject: (input) => ipcRenderer.invoke('assign-project', input),
+  rateCall: (r) => ipcRenderer.invoke('usage-rate', r),
   usageOverview: (q) => ipcRenderer.invoke('usage-overview', q),
   saveUsageRule: (r) => ipcRenderer.invoke('usage-save', r),
   geminiVersion: () => ipcRenderer.invoke('gemini-version'),

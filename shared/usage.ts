@@ -18,7 +18,13 @@ export const usageRule = usageQuery
   .refine((r) => r.scope !== 'each' || r.hours === 0)
 export type Rule = z.infer<typeof usageRule>
 export type UsageQuery = z.infer<typeof usageQuery>
-export type Overview = { totals: Totals; recent: Reading[]; rule: Rule; blocked: string }
+export type Overview = {
+  groups: import('./ratings').Group[]
+  totals: Totals
+  recent: Reading[]
+  rule: Rule
+  blocked: string
+}
 export type Source =
   | 'Direkt'
   | 'Entwurf'
@@ -30,7 +36,7 @@ export type Source =
   | 'Erhöhung'
   | 'Review'
   | 'Dateivorschlag'
-export type Reading = {
+export type Reading = import('./ratings').Rating & {
   id: number
   source: Source
   provider: Provider

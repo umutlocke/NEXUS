@@ -1,5 +1,9 @@
 # NEXUS
 
+## Modellbewertung
+
+Öffne **Leitstand → Verbrauch & Grenzen → Letzte Aufrufe**. Unter „Bewerten“ kannst du Testausgang, Korrekturbedarf und Urteil unabhängig erfassen. „Offen“ entfernt die jeweilige Bewertung. Die jüngsten 50 Versuche des Filters sind sichtbar. **Modellbewertung** fasst alle passenden Versuche zusammen. Kennungen sind angeforderte Modelle oder Aliase. Die Auswertung ermittelt keine Rangfolge und verändert die automatische Auswahl nicht.
+
 ## Verbrauch und Grenzen
 
 Öffne **Leitstand → Verbrauch & Grenzen**. Wähle das gesamte lokale Profil, ein Projekt oder „Ohne Projekt“. Der Anzeigezeitraum filtert die Summen und die letzten 50 Versuche. „Je Auftrag“ legt eine Regel für jeden einzelnen Auftrag fest. Aufgabenkarten behalten zusätzlich ihre eigenen Laufgrenzen.

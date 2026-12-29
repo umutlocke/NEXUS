@@ -257,6 +257,7 @@ export interface Bridge extends ProjectApi {
   searchResults(input: import('./results').Search): Promise<import('./results').Matches>
   bookmark(input: import('./results').Bookmark): Promise<void>
   assignProject(input: import('./results').Assignment): Promise<void>
+  rateCall(r: import('./ratings').Rating): Promise<void>
   usageOverview(query: import('./usage').UsageQuery): Promise<import('./usage').Overview>
   saveUsageRule(rule: import('./usage').Rule): Promise<void>
   geminiVersion(): Promise<string>

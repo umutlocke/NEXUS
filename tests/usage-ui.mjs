@@ -38,10 +38,16 @@ try {
       { name, exact: true },
     )
   await panel.getByText('0,03 · 1 unbekannt', { exact: true }).waitFor()
-  await panel.getByText(/Letzte Aufrufe/).click()
-  assert.equal(await panel.locator('tbody tr').count(), 2)
+  await panel.getByText(/^Letzte Aufrufe ·/).click()
+  assert.equal(await panel.locator('tbody tr:visible').count(), 2)
   assert.ok(!(await panel.innerText()).includes('secret'))
   assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await panel.getByText('Bewerten', { exact: true }).first().click()
+  await panel.getByRole('combobox', { name: 'Urteil' }).first().selectOption('1')
+  await panel.getByRole('button', { name: 'Bewertung speichern' }).first().click()
+  await panel.getByText('Bewertung gespeichert').waitFor()
+  await panel.getByText(/Modellbewertung/).click()
+  await panel.getByText('1 / 0', { exact: true }).first().waitFor()
   const save = async () => {
     await panel.getByRole('button', { name: 'Grenzen speichern' }).click()
     await panel.getByRole('status').waitFor()
@@ -81,5 +87,6 @@ try {
 }
 const reopened = new History(file)
 assert.equal(reopened.usage.totals().calls, 2)
+assert.equal(reopened.usage.recent()[0].verdict, 1)
 assert.equal(reopened.usage.overview({ scope: 'each', hours: 0 }).rule.tokens, 500)
 reopened.close()

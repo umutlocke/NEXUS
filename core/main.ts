@@ -5,6 +5,7 @@ import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
+import { rating } from '../shared/ratings'
 import { probeAll, geminiVersion } from './extensions'
 import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
@@ -400,6 +401,7 @@ else
           })
         }),
     )
+    handle('usage-rate', rating, (r) => history.usage.rate(r))
     handle('usage-overview', usageQuery, (q) => history.usage.overview(q))
     handle('usage-save', usageRule, (r) => {
       if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
