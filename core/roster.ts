@@ -235,7 +235,12 @@ export class Roster {
       const role = team.positions.find((r) => r.id === agent.position)
       if (!current || current.state !== 'active')
         throw Error(agent.name + ' ist deaktiviert oder archiviert.')
-      if (!role || current.position !== agent.position || current.provider !== agent.provider)
+      if (
+        !role ||
+        current.position !== agent.position ||
+        current.provider !== agent.provider ||
+        (current.model ?? '') !== (agent.model ?? '')
+      )
         throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
       for (const check of required(agent.provider)) {
         const value = this.rights.level(role, null, check)

@@ -1,4 +1,5 @@
-import { local } from '../shared/models'
+import { capabilities } from '../shared/capabilities'
+import { local, labels } from '../shared/models'
 import { useEffect, useRef, useState } from 'react'
 import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
 import { ProfileTransfer } from './profile-transfer'
@@ -91,6 +92,14 @@ export function TeamEditor({
   ])
   const role = team.positions.find((p) => p.id === agent.position)
   const prior = team.agents.find((a) => a.id === agent.id)
+  const [undo, setUndo] = useState<{
+    id: string
+    provider: Provider
+    model: string
+    target: string
+  }>()
+  const target = JSON.stringify([agent.provider, agent.model])
+  const switching = prior && (prior.provider !== agent.provider || prior.model !== agent.model)
   const pendingActivation =
     agent.state === 'inactive' &&
     !!prior &&
@@ -119,6 +128,8 @@ export function TeamEditor({
     info('')
     try {
       await window.nexus.saveTeam(action)
+      if (action.type === 'agent' && prior && switching && action.id === prior.id)
+        setUndo({ id: prior.id, provider: prior.provider, model: prior.model, target })
       reset()
       info(success)
     } catch (e) {
@@ -546,6 +557,47 @@ export function TeamEditor({
                   onChange={(e) => edit({ ...agent, model: e.target.value })}
                 />
               </label>
+              {switching && prior && (
+                <div className="roleReview">
+                  <h3>Modellwechsel prüfen</h3>
+                  <p>
+                    {labels[prior.provider]} · {prior.model || 'Standard'} →{' '}
+                    {labels[agent.provider]} · {agent.model || 'Standard'}
+                  </p>
+                  <p>
+                    Profil und Aufgabenzuordnung bleiben erhalten.{' '}
+                    {prior.position !== agent.position
+                      ? 'Auch die Position wird geändert.'
+                      : 'Die Position bleibt erhalten.'}{' '}
+                    Bisherige Aufträge bleiben beim ursprünglichen Modell.
+                  </p>
+                  <p>
+                    {local(agent.provider)
+                      ? 'Lokaler Empfänger.'
+                      : 'Online-Empfänger. Rollenhinweise und freigegebene Inhalte können beim nächsten Auftrag übertragen werden.'}{' '}
+                    {!capabilities(agent.provider, providers[agent.provider], agent.model).available
+                      ? 'Derzeit nicht verfügbar.'
+                      : ''}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => edit({ ...agent, provider: prior.provider, model: prior.model })}
+                  >
+                    Modelländerung verwerfen
+                  </button>
+                  <label key={target}>
+                    <input required type="checkbox" /> Modellwechsel bestätigen
+                  </label>
+                </div>
+              )}
+              {!switching && prior && undo?.id === prior.id && undo.target === target && (
+                <button
+                  type="button"
+                  onClick={() => edit({ ...agent, provider: undo.provider, model: undo.model })}
+                >
+                  Vorheriges Modell wieder einsetzen
+                </button>
+              )}
               <datalist id="models">
                 {[...models].map((m) => (
                   <option key={m} value={m} />

@@ -201,7 +201,7 @@ Betroffene Module sind core/providers.ts, core/local.ts, core/skills.ts, core/me
 |---|---|---|---|
 | K13 · teilweise · P1 | Leistungsbewertung | Nach K01/K02 Ergebnisse nach Modellversion, Aufgabenart und Zeitraum auswerten. Tests, Korrekturen und Nutzerurteile getrennt führen. | Keine Rangfolge ohne ausreichende Stichprobe. Abgebrochene und ungeprüfte Fälle separat zeigen. Keine automatische Änderung der Modellwahl ohne Zustimmung. |
 | K14 · offen · P1 | KI-Kostenmanager | K02 und M07 um Monatsbudgets, Reservierungen und Benachrichtigungen ergänzen. | Gleichzeitige Starts können das Limit nicht doppelt ausschöpfen. Monatswechsel, unbekannte Preise, Abbruch, Neustart und Freigabe prüfen. |
-| K15 · offen · P1 | Austauschbare digitale Mitarbeiter | Nach K01/K07/L02 einen Modellwechsel für eine stabile Profil-ID mit Vorschau und Rücknahme anbieten. | Aufgaben und Rolle bleiben erhalten. Neue Empfänger erhalten keine alten privaten Kontexte ohne Freigabe. Frühere Absender und Kosten bleiben unverändert. |
+| K15 · teilweise · P1 | Austauschbare digitale Mitarbeiter | Nach K01/K07/L02 einen Modellwechsel für eine stabile Profil-ID mit Vorschau und Rücknahme anbieten. | Aufgaben und Rolle bleiben erhalten. Neue Empfänger erhalten keine alten privaten Kontexte ohne Freigabe. Frühere Absender und Kosten bleiben unverändert. |
 
 ## Beta 10 · Einrichtung, Bedienung und Zusammenarbeit
 

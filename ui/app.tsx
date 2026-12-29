@@ -219,7 +219,8 @@ function App() {
       current.state !== 'active' ||
       !current.position ||
       current.provider !== p ||
-      (saved && saved.position !== current.position)
+      (saved &&
+        (saved.position !== current.position || (saved.model ?? '') !== (current.model ?? '')))
     ) {
       blocked = run
         ? 'Die frühere Besetzung ist nicht verfügbar. Starte einen neuen Auftrag.'

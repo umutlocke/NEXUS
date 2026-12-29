@@ -1,5 +1,11 @@
 # NEXUS
 
+## Modell im Profil wechseln
+
+Öffne **Agenten verwalten**, wähle das Profil und ändere Anbieter oder Modellkennung. Prüfe den Empfänger und bestätige den Wechsel vor dem Speichern. „Modelländerung verwerfen“ behält die übrigen Eingaben. Für eine Rücknahme öffne das Profil innerhalb desselben Verwaltungsfensters erneut, wähle „Vorheriges Modell wieder einsetzen“, bestätige und speichere. Nur der letzte Wechsel in diesem Fenster ist dafür verfügbar.
+
+Bestehende Aufgaben behalten die Profil-ID. Bei abweichendem Anbieter oder Modell sind Folgefragen zu früheren Einzelaufträgen gesperrt. Starte dafür einen neuen Auftrag. Gleichbleibende Aliase erlauben keine Aussage über einen Versionswechsel beim Anbieter.
+
 ## Modellbewertung
 
 Öffne **Leitstand → Verbrauch & Grenzen → Letzte Aufrufe**. Unter „Bewerten“ kannst du Testausgang, Korrekturbedarf und Urteil unabhängig erfassen. „Offen“ entfernt die jeweilige Bewertung. Die jüngsten 50 Versuche des Filters sind sichtbar. **Modellbewertung** fasst alle passenden Versuche zusammen. Kennungen sind angeforderte Modelle oder Aliase. Die Auswertung ermittelt keine Rangfolge und verändert die automatische Auswahl nicht.

@@ -70,6 +70,20 @@ it('kopiert Profile ohne Historie und aktiviert sie nicht automatisch', () => {
   db.begin(copyRun)
   expect(db.runs()[0].cast?.codex?.id).toBe(copy)
 })
+it('keeps task ownership and historical sender while blocking follow-up after changing the model', () => {
+  const { id, input, profile } = setup()
+  const card = db.tasks.save({ form: { title: 'Beispiel', owner: id } })
+  const source = db.begin(input)
+  db.add(source, 'codex', 'Original')
+  db.finish(source, 'done')
+  const follow: Request = { ...input, agents: undefined, context: { source, senders: ['codex'] } }
+  db.team.save({ ...profile, id, model: 'v2' })
+  expect(db.tasks.get(card.id).owner).toBe(id)
+  expect(db.runs()[0].cast?.codex?.model).toBe(profile.model)
+  expect(() => db.begin(follow)).toThrow(/Besetzung/)
+  db.team.save({ ...profile, id })
+  expect(db.beginWithContext(follow).cast.codex?.model).toBe(profile.model)
+})
 it('sperrt archivierte Profile auch für Folgefragen ohne Historienverlust', () => {
   const { id, input, profile } = setup()
   const source = db.begin(input)
