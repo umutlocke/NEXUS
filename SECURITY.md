@@ -4,6 +4,12 @@ K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je been
 
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
 
+## M05 · Notstopp
+
+Der Hauptprozess setzt die Sperre durch, nicht die Oberfläche. Betroffen sind alle IPC-Kanäle, die Programme, Modellaufrufe oder Git-Änderungen starten, und zusätzlich der Prozessstart selbst. Die Kanäle `halt`, `halt-release`, `processes-inspect` und `processes-end` nehmen keine Parameter an. Die Oberfläche kann also keine Prozess-ID vorgeben. Aufheben und nachträgliches Beenden verlangen eine Bestätigung im nativen Dialog. Der Notstopp selbst fragt nicht nach und beendet auch zweifelsfrei erkannte Prozesse einer früheren Sitzung.
+
+Bereits an einen Anbieter gesendete Anfragen kann NEXUS nicht zurückholen. Sie können dort weiter Kontingent verbrauchen. Der Abgleich mit einem verbundenen Teamserver läuft weiter, startet aber keine Aufträge.
+
 ## M04 · Aufbewahrung und Löschung
 
 NEXUS bewahrt Verläufe unbegrenzt auf und löscht nur auf ausdrückliche Bestätigung im nativen Dialog. Danach überschreibt SQLite die freien Bereiche und baut die Datei neu auf. Frühere Dateiblöcke auf dem Datenträger, Schattenkopien, Cloud-Kopien und eigene Sicherungen erreicht NEXUS nicht. Nach dem Löschen einzelner Notizen können kurze Reste bis zum nächsten Neuaufbau in der Datei bleiben.

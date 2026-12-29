@@ -33,6 +33,8 @@ import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
 import { Providers } from './providers'
+import { processes } from './processes'
+import type { Interrupted } from '../shared/emergency'
 import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
@@ -56,6 +58,7 @@ else
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
       await backupBeforeUpgrade(base, app.getVersion())
       history = new History(join(base, database))
+      history.watch(processes)
     } catch (error) {
       dialog.showErrorBox(
         'NEXUS · Speicher nicht verfügbar',
@@ -74,6 +77,7 @@ else
       ollama: pending,
       studio: pending,
     }
+    const blocked = { version: '', ready: false, label: 'Notstopp' }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
     const win = new BrowserWindow({
       width: 1280,
@@ -171,9 +175,115 @@ else
       chat.stop()
       runner.stop()
     }
+    // These channels start a program, a model call or a change to a repository.
+    const starting = new Set([
+      'propose-file',
+      'clone-repo',
+      'git-stage',
+      'git-commit-preview',
+      'git-commit',
+      'git-create-branch',
+      'git-switch-branch',
+      'git-fetch',
+      'git-pull',
+      'run-task',
+      'post',
+      'start',
+      'refresh',
+    ])
+    const lock = () => {
+      providers = { codex: blocked, claude: blocked, ollama: blocked, studio: blocked }
+    }
+    processes.changed = notify
+    function halt() {
+      const items: Interrupted[] = []
+      if (processes.since === null)
+        try {
+          const run = harness.active && history.runs().find((r) => r.state === 'running')
+          if (run) items.push({ kind: 'Auftrag', title: run.title })
+          if (chat.active) items.push({ kind: 'Chat', title: history.bus.room(chat.room).title })
+          if (runner.active)
+            items.push({ kind: 'Aufgabe', title: history.tasks.get(runner.id).title })
+          if (proposals.active) items.push({ kind: 'Dateivorschlag', title: '' })
+          if (clones.active) items.push({ kind: 'Klon', title: '' })
+        } catch {
+          // Stopping comes first, even if a title cannot be read.
+        }
+      harness.stop('halt')
+      chat.stop('halt')
+      runner.pause('halt')
+      proposals.stop()
+      lock()
+      processes.halt(items)
+      if (processes.left.length) void processes.endLeft().catch(notify)
+    }
+    handle('halt', z.undefined(), halt)
+    // Works in every view and dialog of the window.
+    win.webContents.on('before-input-event', (event, input) => {
+      if (
+        input.type === 'keyDown' &&
+        !input.isAutoRepeat &&
+        input.shift &&
+        (input.control || input.meta) &&
+        input.code === 'KeyX'
+      ) {
+        event.preventDefault()
+        halt()
+      }
+    })
+    handle('halt-release', z.undefined(), async () => {
+      if (processes.since === null) return
+      if (active() || processes.running)
+        throw Error('Es werden noch Prozesse beendet. Kurz warten.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · Notstopp',
+        message: 'Notstopp aufheben?',
+        detail:
+          'Neue Aufträge sind danach wieder möglich. Unterbrochene Arbeit startet nicht von selbst.' +
+          (processes.left.length
+            ? '\n\nAus einer früheren Sitzung laufen noch Prozesse: ' + processes.left.length + '.'
+            : ''),
+        buttons: ['Abbrechen', 'Aufheben'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice !== 1) return
+      processes.release()
+      await probing
+      void refresh()
+    })
+    handle('processes-inspect', z.undefined(), () => processes.inspect())
+    handle('processes-end', z.undefined(), async () => {
+      const { left } = processes
+      if (!left.length) return
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'warning',
+        title: 'NEXUS · Frühere Prozesse',
+        message: 'Diese Prozesse aus einer früheren Sitzung beenden?',
+        detail: left
+          .map(
+            (p) => p.name + ' · PID ' + p.pid + ' · ' + new Date(p.began).toLocaleString('de-DE'),
+          )
+          .join('\n'),
+        buttons: ['Abbrechen', 'Beenden'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) await processes.endLeft()
+    })
     let checking = false
-    async function refresh() {
-      if (checking || active()) return
+    let probing: Promise<void> | undefined
+    function refresh() {
+      if (processes.since !== null) {
+        lock()
+        notify()
+      } else if (!checking && !active()) probing = probe()
+      return probing
+    }
+    async function probe() {
       checking = true
       providers = { codex: pending, claude: pending, ollama: pending, studio: pending }
       notify()
@@ -181,6 +291,7 @@ else
         providers = await probeAll((p, s) => provider.probe(p, s))
       } finally {
         checking = false
+        if (processes.since !== null) lock()
         notify()
       }
     }
@@ -197,6 +308,7 @@ else
         if (!parsed.success)
           throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
         try {
+          if (starting.has(channel)) processes.guard()
           return await fn(parsed.data)
         } catch (error) {
           // Electron logs handler errors and passes the text to the renderer.
@@ -583,6 +695,15 @@ else
       runs: history.runs(),
       active: active(),
       activeTask: runner.id,
+      emergency: {
+        since: processes.since,
+        stored: processes.stored,
+        items: processes.items,
+        running: processes.running,
+        terminals: terminals.open,
+        left: processes.left,
+        checked: processes.checked,
+      },
       preview: harness.preview,
       providers,
     }))
@@ -617,6 +738,7 @@ else
     })
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
+    let forced = false
     win.on('close', (e) => {
       if (clones.active) clones.cancel()
       if (active()) {
@@ -627,14 +749,26 @@ else
       } else if (copying) {
         e.preventDefault()
         quitting = true
+      } else if (processes.running && !forced) {
+        // Ending them needs NEXUS for a moment. Do not wait forever for a stuck one.
+        e.preventDefault()
+        if (!quitting)
+          setTimeout(() => {
+            forced = true
+            if (!win.isDestroyed()) win.close()
+          }, 5000)
+        quitting = true
+        processes.end()
       }
     })
     win.on('closed', () => {
       clones.cancel()
       terminals.dispose()
+      processes.detach()
       history.close()
       app.quit()
     })
     await win.loadURL(page)
     void refresh()
+    void processes.inspect()
   })

@@ -1,5 +1,13 @@
 # Architekturentscheidungen
 
+## M05 · Prozesse und Notstopp
+
+core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.
+
+Nach einem Neustart vergleicht NEXUS ID, Name und Startzeit mit der Systemauskunft. Ein Nachkomme gilt nur als eigener Prozess, wenn er vor dem letzten Lebenszeichen seines Elternprozesses entstand. Bis dahin kann die ID niemand anderem gehört haben.
+
+Ausgenommen sind Benutzerterminals, kurze lokale Git-Schritte und die Windows-Abfrage des Codex-Installationsorts. Die Abfrage endet nach höchstens sechs Sekunden.
+
 ## M04 · Geheimnisse
 
 core/secrets.ts verwaltet Referenzen in SQLite und verschlüsselte Dateien im Profilordner. Die Systemfunktion wird als `Vault` übergeben, Tests nutzen einen Ersatz. shared/secrets.ts enthält Anbieterliste, Statusform und Erkennung bekannter Schlüsselformate für Fehlertexte und Exporte.

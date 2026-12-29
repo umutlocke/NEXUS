@@ -115,8 +115,9 @@ export class Chat {
       this.controller.signal,
     )
   }
-  stop() {
-    this.controller?.abort()
+  room = ''
+  stop(reason?: 'halt') {
+    this.controller?.abort(reason)
   }
   private async dispatch(
     input: Post,
@@ -153,6 +154,7 @@ export class Chat {
         const agent = allowed.get(job.target)
         if (!agent) throw Error('Ziel nicht freigegeben.')
         this.active = agent.provider
+        this.room = input.room
         this.notify()
         try {
           const prompt =
@@ -191,6 +193,8 @@ export class Chat {
         }
       }
       if (expired) bus.stop(input.id, 'Zeitlimit erreicht.', 'paused')
+      else if (signal.reason === 'halt')
+        bus.stop(input.id, 'Durch Notstopp unterbrochen. Nicht automatisch fortgesetzt.', 'paused')
       else if (signal.aborted) bus.stop(input.id)
     } catch {
       bus.stop(input.id, 'Zustellung unterbrochen.')

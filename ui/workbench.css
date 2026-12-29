@@ -569,3 +569,33 @@
     animation: none !important;
   }
 }
+.shell .emergency {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  flex: none;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--danger);
+  background: var(--panel);
+}
+.emergency > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+}
+.emergency p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.emergency p small {
+  display: block;
+}
+.emergency button {
+  flex: none;
+  border: 1px solid var(--line);
+}

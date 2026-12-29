@@ -1,5 +1,25 @@
 # Umsetzungsprotokoll
 
+## M05 · Globaler Notstopp
+
+| Bereich | Verhalten beim Notstopp |
+|---|---|
+| Einzelauftrag, Review, Dateivorschlag | Abbruch, der Auftrag steht als gestoppt im Verlauf |
+| Aufgabe | Pausiert mit Speicherpunkt, nach dem Aufheben fortsetzbar |
+| Chat und Übergaben | Laufende und wartende Zustellungen stehen auf „Unterbrochen“ und starten nicht von selbst |
+| CLI-Prozesse samt Kindern, Klon, Git-Abruf | Beendet |
+| Lokale Dienste (Ollama, LM Studio) | Verbindung getrennt, der Dienst selbst läuft weiter |
+| Kurze lokale Git-Schritte | Laufen zu Ende, damit kein halber Arbeitsbaum entsteht. Weitere Schritte sind gesperrt. |
+| Benutzerterminals | Laufen weiter und werden mit Anzahl genannt |
+
+**Fund im Absturztest:** Unter Windows enden direkt gestartete Prozesse zusammen mit NEXUS, deren eigene Kindprozesse nicht unbedingt. Eine Suche nur nach der gespeicherten Prozess-ID hätte sie übersehen. NEXUS sucht deshalb auch nach Nachkommen.
+
+Der Desktop-Test nutzt echte Leerlaufprozesse statt Modellaufrufen. Er prüft Tastenkürzel bei geöffnetem Dialog, Sperre über den Neustart, Aufheben mit Rückfrage und einen harten Absturz. Ein unbeteiligter Prozess läuft dabei durchgehend weiter. Weitere Tests decken fehlgeschlagenes Speichern der Sperre, wiederverwendete Prozess-IDs, fehlende Systemauskunft und den Abbruch zwischen Git-Abruf und Fast-forward ab.
+
+Build, 339 Tests in 44 Dateien, zwölf RAM-Prüfungen und der Lasttest bestanden unter Windows. Dazu emergency-ui, secrets-ui, smoke, memory-ui, board-ui, chat-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, graph-ui, dashboard-ui, manual-ui, project-ui, beta-ui und collab-ui sowie package und backup-ui mit dem gepackten Programm. Nach der Zusammenführung mit M08a und D1a liefen Build, alle 339 Tests, die Abbruchtests aus M08a, emergency-ui, chat-ui, board-ui, backup-ui und smoke erneut. Der Notstopp selbst ist im gepackten Programm nicht geprüft. Keine Modellaufrufe.
+
+Grenzen: macOS ist nicht geprüft. Der Stopp mit echten Codex- und Claude-Aufrufen ist nicht geprüft, da er Kontingent verbraucht. Nachkommen, die in den letzten drei Sekunden vor einem Absturz entstanden oder deren Elternprozess ebenfalls fehlt, meldet NEXUS nicht. Nächster Schritt ist M06.
+
 ## D1a · Chatverlauf in Ausschnitten lesen
 
 `MessageBus.window` liefert Nachrichten um einen Bezugspunkt, vom Anfang oder vom Ende. Zitatvorschau, Empfängerstatus und beantwortete Freebuff-Übergaben sind enthalten. Threads ermittelt SQLite über die Bezüge. Der neue IPC-Kanal heißt `read-window`, `read-room` bleibt erhalten.

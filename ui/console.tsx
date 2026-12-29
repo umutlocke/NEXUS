@@ -151,7 +151,8 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
         />
       ))}
       <small className="shellNote">
-        Nur für dich · Tabs laufen im Hintergrund weiter. × beendet die Sitzung.
+        Von dir gestartet · Tabs laufen im Hintergrund weiter, auch nach einem Notstopp. × beendet
+        die Sitzung.
       </small>
     </div>
   )

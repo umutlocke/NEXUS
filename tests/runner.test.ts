@@ -322,3 +322,25 @@ it('stellt einen verwaisten Lauf ohne automatische Anfrage wieder her', async ()
   await runner.start({ ...action(paused), type: 'resume' })
   expect(invoke).toHaveBeenCalledTimes(2)
 })
+it('pausiert beim Notstopp fortsetzbar und startet keinen weiteren Schritt', async () => {
+  let stopped = false
+  const invoke = vi.fn<Invoke>(async (_p, _t, signal) => {
+    if (stopped) return 'Ergebnis'
+    return new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(Error('Ende')), { once: true }),
+    )
+  })
+  const { runner, action, create } = setup(invoke)
+  const a = action(create())
+  const done = runner.start(a)
+  await vi.waitFor(() => expect(invoke).toHaveBeenCalled())
+  runner.pause('halt')
+  await done
+  const task = db.tasks.get(a.id)
+  expect(task).toMatchObject({ state: 'Wartet auf Benutzer', checkpoint: { active: false } })
+  expect(JSON.stringify(task.events)).toContain('Notstopp')
+  expect(invoke).toHaveBeenCalledTimes(1)
+  stopped = true
+  await runner.start({ ...action(task), type: 'resume' })
+  expect(db.tasks.get(a.id).readyForApproval).toBe(true)
+})

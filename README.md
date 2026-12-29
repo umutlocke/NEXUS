@@ -1,5 +1,9 @@
 # NEXUS
 
+## Notstopp
+
+**Notstopp** oben rechts oder Strg/Cmd+Umschalt+X beendet alle laufenden Aufträge und die dafür gestarteten Programme. Eigene Terminals laufen weiter. Neue Aufträge bleiben gesperrt, auch nach einem Neustart, bis du **Notstopp aufheben** wählst. Pausierte Aufgaben setzt du danach selbst fort.
+
 ## API-Schlüssel und Verläufe
 
 Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. API-Aufträge sind noch nicht verfügbar.

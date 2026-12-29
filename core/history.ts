@@ -16,6 +16,7 @@ import { Memory } from './memory'
 import { UsageLog } from './usage'
 import { previewRemoval, removeHistory } from './retention'
 import type { Age } from '../shared/retention'
+import { setupProcesses, type Processes } from './processes'
 import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
 export class History {
@@ -66,12 +67,16 @@ export class History {
       setupResults(this.db)
       this.usage = new UsageLog(this.db)
       setupSecrets(this.db)
+      setupProcesses(this.db)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
     } catch (error) {
       // Closing rolls back whatever is still open.
       this.db.close()
       throw error
     }
+  }
+  watch(processes: Processes) {
+    processes.attach(this.db)
   }
   secrets(dir: string, vault: Vault) {
     return new Secrets(this.db, dir, vault)

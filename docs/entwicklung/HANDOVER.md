@@ -1,5 +1,16 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M05 · Globaler Notstopp
+
+Basis 72ec82b. core/processes.ts hält Sperre und Prozessverzeichnis.
+
+- Neue Programme nur über `processes.spawn` starten, sonst erfasst der Notstopp sie nicht. Das gilt besonders für Werkzeuge, MCP und weitere Adapter.
+- Netzaufrufe ohne eigenen Prozess (K03, K04) laufen über `Providers.invoke` und prüfen dort `processes.guard()`. Das Abbruchsignal weiterreichen.
+- Neue IPC-Kanäle, die Arbeit starten, in `starting` in core/main.ts eintragen.
+- M07: `signal.reason === 'halt'` kennzeichnet den Notstopp. Eine spätere automatische Wiederaufnahme darf solche Arbeit nicht von selbst starten und muss vor jedem Start `guard()` aufrufen.
+
+Als Nächstes folgt M06.
+
 ## D1a · Chatverlauf in Ausschnitten lesen
 
 Basis 7889220. Neu sind `window` in core/bus.ts, der Kanal `read-window` und tests/window.test.ts. In core/main.ts kam nur eine Zeile hinzu, damit M05, J07 und J08 kaum berührt werden. Schema unverändert. Bezugspunkte sind Nachrichten-IDs und keine Zeilennummern, weil das Löschen von Verläufen die Datenbank neu aufbaut. Weiter mit D1b in ui/chats.tsx.

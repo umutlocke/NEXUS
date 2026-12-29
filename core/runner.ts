@@ -24,8 +24,8 @@ export class TaskRunner {
     private ready: (p: Provider) => boolean,
     private runtime: Runtime = {},
   ) {}
-  pause() {
-    this.controller?.abort('pause')
+  pause(reason: 'pause' | 'halt' = 'pause') {
+    this.controller?.abort(reason)
   }
   stop() {
     this.controller?.abort()
@@ -357,10 +357,11 @@ export class TaskRunner {
         save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + e.message)
         return
       }
-      if (signal.reason === 'pause') {
+      if (signal.reason === 'pause' || signal.reason === 'halt') {
         save(
           { state: 'Wartet auf Benutzer' },
-          'Pausiert · unvollständiger Schritt wird beim Fortsetzen neu angefragt.',
+          (signal.reason === 'halt' ? 'Notstopp' : 'Pausiert') +
+            ' · unvollständiger Schritt wird beim Fortsetzen neu angefragt.',
         )
         return
       }

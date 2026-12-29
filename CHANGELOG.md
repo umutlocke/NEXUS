@@ -1,5 +1,9 @@
 # Änderungen
 
+## M05 · Globaler Notstopp
+
+**Notstopp** in der Kopfzeile oder Strg/Cmd+Umschalt+X beendet alle Aufträge und die dafür gestarteten Programme. Danach startet nichts Neues, auch nicht nach einem Neustart von NEXUS, bis der Notstopp ausdrücklich aufgehoben wird. Unterbrochene Aufgaben lassen sich fortsetzen, offene Zustellungen bleiben sichtbar. Eigene Terminals laufen weiter. Nach einem Absturz zeigt NEXUS übrig gebliebene Prozesse und beendet sie auf Wunsch. Schema 4. Build und 339 Tests in 44 Dateien bestanden. Weiter mit M06.
+
 ## D1a · Chatverlauf in Ausschnitten lesen
 
 Der Datenkern liest einen Chat oder Thread jetzt in Ausschnitten von höchstens 121 Nachrichten. Bei 10.000 Nachrichten dauert das 0,6 statt 49 ms und überträgt 0,1 statt 8,4 MiB. Die Oberfläche nutzt den Weg ab D1b. Build und 328 Tests in 43 Dateien bestanden.

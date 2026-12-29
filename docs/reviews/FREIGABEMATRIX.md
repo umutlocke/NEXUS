@@ -19,7 +19,7 @@ Die wichtigsten Gründe gegen eine Freigabe:
 1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 bis S3 sind behoben. Offen sind die Prüfung auf macOS und der Lauf mit echten Modellen.
 2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
-4. **Der Notstopp ist offen** (M05). Verbrauch (K02) und Sicherung (M03) sind umgesetzt, auf macOS aber nicht geprüft.
+4. **Notstopp (M05), Verbrauch (K02) und Sicherung (M03)** sind umgesetzt, auf macOS aber nicht geprüft.
 
 ## Lesart
 
@@ -54,7 +54,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
 | 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
-| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
+| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Offen: macOS, Stopp echter Modellaufrufe. Pause nur auf dem Board |
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
@@ -134,7 +134,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Zwei Praxisberichte, Abstimmung und Dateivorschlag persönlich abnehmen | 2, 6, 12 | Beide | A01, A04 |
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
 | P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
-| P0 | Globaler Notstopp für alle verwalteten Prozesse | 11 | Beide | M05 |
+| P0 | Notstopp auf macOS und mit echten Modellaufrufen prüfen | 11 | Beide | M05, A02 |
 | P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Adaptern nachweisen | 12 | Beide | M04, K03, K04 |
 | P0 | Manipulierte Inhalte | 12 | Beide | M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |

@@ -40,8 +40,8 @@ export class Harness {
     void this.execute(id, { ...input, prompt }, this.controller.signal, cast)
     return id
   }
-  stop() {
-    this.controller?.abort()
+  stop(reason?: 'halt') {
+    this.controller?.abort(reason)
   }
   private async execute(id: string, input: Request, signal: AbortSignal, cast: Cast) {
     const project = this.history.usage.project('Auftrag', input.context?.source)
@@ -120,7 +120,13 @@ export class Harness {
       this.history.finish(
         id,
         signal.aborted ? 'stopped' : 'failed',
-        signal.aborted ? 'Auftrag gestoppt.' : e instanceof Error ? e.message : 'Anbieterfehler',
+        signal.reason === 'halt'
+          ? 'Durch Notstopp beendet.'
+          : signal.aborted
+            ? 'Auftrag gestoppt.'
+            : e instanceof Error
+              ? e.message
+              : 'Anbieterfehler',
       )
     } finally {
       this.active = null

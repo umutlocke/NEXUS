@@ -1,33 +1,12 @@
 import { local } from '../shared/models'
 import { discover, localChat } from './local'
-import { spawn, execFile } from 'node:child_process'
-import { join } from 'node:path'
+import { processes, terminate } from './processes'
 import { locateCli } from './cli-location'
 import type { Provider, Status } from '../shared/api'
 import { cliArgs, codexLocks, failureCause, missingOptions } from './cli-contract'
 import { CliOutput } from './preview'
 
 const win = process.platform === 'win32'
-
-function terminate(child: ReturnType<typeof spawn>) {
-  if (!child.pid) return
-  if (win) {
-    execFile(
-      join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'taskkill.exe'),
-      ['/PID', String(child.pid), '/T', '/F'],
-      { windowsHide: true, timeout: 4000 },
-      (e) => {
-        if (e) child.kill()
-      },
-    )
-  } else {
-    try {
-      process.kill(-child.pid, 'SIGKILL')
-    } catch {
-      child.kill()
-    }
-  }
-}
 
 export function command(
   file: string,
@@ -46,7 +25,13 @@ export function command(
       if (/^(OPENAI_|ANTHROPIC_|CODEX_API_KEY|CLAUDE_CODE_USE_|ELECTRON_RUN_AS_NODE)/i.test(key))
         delete env[key]
     }
-    const child = spawn(file, args, { cwd, env, windowsHide: true, shell: false, detached: !win })
+    const child = processes.spawn(file, args, {
+      cwd,
+      env,
+      windowsHide: true,
+      shell: false,
+      detached: !win,
+    })
     let received = 0,
       out = '',
       err = '',
@@ -59,14 +44,14 @@ export function command(
     const abort = () => cancel('Abgebrochen.')
     const timeout = setTimeout(() => cancel('Zeitlimit des CLI-Aufrufs erreicht.'), ms)
     signal?.addEventListener('abort', abort, { once: true })
-    child.stdout.setEncoding('utf8').on('data', (data) => {
+    child.stdout!.setEncoding('utf8').on('data', (data) => {
       if (failure) return
       received += data.length
       if (received > 2000000) return cancel('Ausgabelimit erreicht.')
       if (capture) out += data
       onChunk?.(data)
     })
-    child.stderr.setEncoding('utf8').on('data', (data) => {
+    child.stderr!.setEncoding('utf8').on('data', (data) => {
       if (err.length < 16000) err += data.slice(0, 16000 - err.length)
     })
     child.on('error', () => {
@@ -78,10 +63,10 @@ export function command(
       if (failure) reject(Error(failure))
       else resolve({ out, err, code })
     })
-    child.stdin.on('error', () => {
+    child.stdin!.on('error', () => {
       /* Exitcode und strukturierte Ausgabe entscheiden. */
     })
-    child.stdin.end(input)
+    child.stdin!.end(input)
   })
 }
 
@@ -191,6 +176,7 @@ export class Providers {
     report?: (u: import('../shared/tasks').Usage) => void,
     level?: import('../shared/models').Level,
   ) {
+    processes.guard()
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const stream = new CliOutput(p, publish)
     const { file, status, locks } = await this.probeCli(p, signal)

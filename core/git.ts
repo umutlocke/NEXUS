@@ -1,4 +1,4 @@
-import { execFile, spawn } from 'node:child_process'
+import { execFile, spawn, type SpawnOptions } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -25,6 +25,7 @@ import {
   type GitSyncInfo,
 } from '../shared/project'
 import { cloneSource } from './clone'
+import { processes } from './processes'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
@@ -155,7 +156,7 @@ export function parseStatus(output: string): GitStatus {
 
 type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
-type RunOptions = { timeoutMs?: number; userConfig?: boolean }
+type RunOptions = { timeoutMs?: number; userConfig?: boolean; network?: boolean }
 type SyncState = {
   info: GitSyncInfo
   remote: string | null
@@ -561,6 +562,7 @@ export class Git {
           current.changes.length +
           '). Vor dem Branchwechsel Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
       )
+    processes.guard()
     await this.run(
       root,
       [
@@ -772,7 +774,7 @@ export class Git {
       'Abrufen nicht möglich.',
       undefined,
       undefined,
-      { timeoutMs: networkTimeout, userConfig: true },
+      { timeoutMs: networkTimeout, userConfig: true, network: true },
     )
     this.projects.root(id)
     const status = await this.statusOf(root)
@@ -834,6 +836,7 @@ export class Git {
         'Stand hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
       )
     this.requireClean(fresh)
+    processes.guard()
     await this.run(
       root,
       [
@@ -1019,6 +1022,7 @@ export class Git {
     if (foreign.length && !input.foreign)
       throw Error('Fremde vorgemerkte Dateien bestätigen: ' + foreign.join(', '))
     const { name, email } = await this.identity(root)
+    processes.guard()
     const { out, truncated } = await this.run(
       root,
       [
@@ -1298,13 +1302,21 @@ export class Git {
     }
     const maxError = 64 * 1024
     return new Promise<Result>((resolveRun, rejectRun) => {
-      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
+      const command = [...(this.options.prefix ?? []), ...args]
+      const settings: SpawnOptions = {
         cwd: root,
         env,
         shell: false,
         windowsHide: true,
         stdio: ['pipe', 'pipe', 'pipe'],
-      })
+      }
+      // Local steps take moments. Cutting them off could leave a half-written working tree.
+      const child = options?.network
+        ? processes.spawn(executable, command, {
+            ...settings,
+            detached: process.platform !== 'win32',
+          })
+        : spawn(executable, command, settings)
       const out: Buffer[] = []
       const err: Buffer[] = []
       let outLength = 0
@@ -1345,6 +1357,8 @@ export class Git {
         finish(() => {
           const stdout = Buffer.concat(out)
           const stderr = Buffer.concat(err)
+          if (options?.network && processes.since !== null)
+            return rejectRun(Error('Durch Notstopp beendet.'))
           if (timedOut) return rejectRun(Error(label + ' dauert zu lange.'))
           if (truncated) return resolveRun({ out: stdout, truncated: true })
           if (exitCode === 0) return resolveRun({ out: stdout, truncated: false })

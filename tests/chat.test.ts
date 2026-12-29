@@ -201,3 +201,23 @@ it('stoppt offene Empfänger und ignoriert späte Antworten', async () => {
   await done
   expect(db.bus.read(room)[0].receipts.every((r) => r.state === 'stopped')).toBe(true)
 })
+it('lässt offene Zustellungen beim Notstopp sichtbar und stellt nichts mehr zu', async () => {
+  const calls: string[] = []
+  const { chat, room, post, done } = setup(async (_p, prompt, signal) => {
+    calls.push(prompt)
+    return new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(Error('Ende')), { once: true }),
+    )
+  })
+  chat.start(post)
+  await vi.waitFor(() => expect(calls).toHaveLength(1))
+  chat.stop('halt')
+  await done
+  const { receipts } = db.bus.read(room)[0]
+  expect(receipts.length).toBeGreaterThan(1)
+  for (const r of receipts) {
+    expect(r.state).toBe('paused')
+    expect(r.error).toContain('Notstopp')
+  }
+  expect(calls).toHaveLength(1)
+})

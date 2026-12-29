@@ -1,4 +1,5 @@
-import { spawn, execFile, type ChildProcess } from 'node:child_process'
+import { execFile, type ChildProcess } from 'node:child_process'
+import { processes } from './processes'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, parse, resolve } from 'node:path'
 import type { CloneRequest, Project } from '../shared/project'
@@ -195,13 +196,18 @@ export class Clones {
         : {}),
     }
     return new Promise<Project[]>((resolveRun, rejectRun) => {
-      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
-        env,
-        shell: false,
-        windowsHide: true,
-        stdio: ['ignore', 'ignore', 'pipe'],
-        detached: process.platform !== 'win32',
-      })
+      const child = processes.spawn(
+        executable,
+        [...(this.options.prefix ?? []), ...args],
+        {
+          env,
+          shell: false,
+          windowsHide: true,
+          stdio: ['ignore', 'ignore', 'pipe'],
+          detached: process.platform !== 'win32',
+        },
+        () => this.cancel(),
+      )
       this.current = child
       this.cancelling = false
       const errors: Buffer[] = []

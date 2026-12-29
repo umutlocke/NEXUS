@@ -1,5 +1,6 @@
 import { Connections } from './connections'
 import { Backup } from './backup'
+import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
 import { Collab } from './collab'
 import { Results } from './results'
@@ -242,6 +243,7 @@ function App() {
   }
   const unavailable = participants.find((p) => !providers[p].ready)
   function startIssue() {
+    if (data?.emergency.since) return 'Notstopp aktiv.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -550,6 +552,7 @@ function App() {
             <RefreshCw className={checking ? 'spin' : ''} />
             Verbindungen prüfen
           </button>
+          <HaltButton fail={fail} />
           <button
             title="Darstellung wechseln"
             onClick={() => {
@@ -560,6 +563,7 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
+        <EmergencyBar state={data.emergency} />
         {page === 'results' && (
           <Results
             share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
