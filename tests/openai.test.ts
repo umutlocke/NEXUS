@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createServer } from 'node:http'
+import { Providers } from '../core/providers'
+import { processes } from '../core/processes'
+
+const real = globalThis.fetch
+const p = new Providers('.')
+const key = 'dummy-private-value'
+const delta = (text: string) =>
+  'data: ' + JSON.stringify({ type: 'response.output_text.delta', delta: text }) + '\r\n\r\n'
+const end = (total_tokens?: number) =>
+  'data: ' +
+  JSON.stringify({
+    type: 'response.completed',
+    response: { status: 'completed', usage: { total_tokens } },
+  }) +
+  '\n\n'
+let status = 200,
+  body = '',
+  hang = false,
+  received: any,
+  requests = 0
+const server = createServer(async (req, res) => {
+  requests++
+  let input = ''
+  for await (const part of req) input += part
+  received = { body: JSON.parse(input), auth: req.headers.authorization }
+  res.writeHead(status, { 'Content-Type': 'text/event-stream', Location: '/bad' })
+  res.write(body.slice(0, 8))
+  if (!hang) res.end(body.slice(8))
+})
+beforeEach(async () => {
+  status = 200
+  body = delta('Grüße') + delta('!') + end(17)
+  hang = false
+  requests = 0
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  if (!address || typeof address === 'string') throw Error()
+  vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    expect(url).toBe('https://api.openai.com/v1/responses')
+    return real('http://127.0.0.1:' + address.port, options)
+  })
+  p.api = {
+    use: async (slot, work) => {
+      expect(slot).toBe('openai')
+      return work(key)
+    },
+  }
+})
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  server.closeAllConnections()
+  await new Promise<void>((resolve) => server.close(() => resolve()))
+})
+function call(controller = new AbortController(), publish = vi.fn(), report = vi.fn()) {
+  return p.invoke('openai', 'Test', controller.signal, publish, 'gpt-5.4-mini', report, 'low')
+}
+it('streamt kumulativ und meldet nur gemessene Tokens', async () => {
+  const publish = vi.fn(),
+    report = vi.fn()
+  expect(await call(undefined, publish, report)).toBe('Grüße!')
+  expect(publish.mock.calls).toEqual([['Grüße'], ['Grüße!']])
+  expect(report.mock.calls).toEqual([[{ tokens: 17 }]])
+  expect(received).toEqual({
+    auth: 'Bearer ' + key,
+    body: {
+      input: 'Test',
+      store: false,
+      stream: true,
+      model: 'gpt-5.4-mini',
+      reasoning: { effort: 'low' },
+    },
+  })
+})
+it.each([
+  [401, 'Schlüssel'],
+  [429, 'Kontingent'],
+  [307, 'Verbindung'],
+  [500, 'Verbindung'],
+] as const)('HTTP %i ohne Wiederholung', async (code, msg) => {
+  status = code
+  body = key
+  await expect(call()).rejects.toThrow(msg)
+  expect(requests).toBe(1)
+})
+it('bricht bei fehlendem Abschluss ab', async () => {
+  body = delta('Teil')
+  await expect(call()).rejects.toThrow('Verbindung')
+})
+it('fehlender Verbrauch bleibt unbekannt', async () => {
+  body = delta('OK') + end()
+  const report = vi.fn()
+  await call(undefined, undefined, report)
+  expect(report).toHaveBeenCalledWith({})
+})
+it.each(['Nutzer', 'Zeitlimit'])('beendet offenen Stream bei %s', async (reason) => {
+  hang = true
+  const c = new AbortController()
+  if (reason === 'Zeitlimit') vi.spyOn(AbortSignal, 'timeout').mockReturnValue(c.signal)
+  const task = call(reason === 'Nutzer' ? c : undefined)
+  const check = expect(task).rejects.toThrow(reason)
+  await vi.waitFor(() => expect(requests).toBe(1))
+  c.abort(Error(reason))
+  await check
+})
+it('bleibt bei Sperre oder deaktiviertem Zugang offline', async () => {
+  vi.spyOn(processes, 'guard').mockImplementation(() => {
+    throw Error('Notstopp')
+  })
+  await expect(call()).rejects.toThrow('Notstopp')
+  vi.restoreAllMocks()
+  p.api = undefined
+  await expect(call()).rejects.toThrow('deaktiviert')
+  expect(requests).toBe(0)
+})
