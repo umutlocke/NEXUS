@@ -191,3 +191,58 @@ it('sperrt bedingte Einbindungen, die erst nach dem Branchwechsel gelten', async
   await expect(git.switchBranch({ id, name: 'zwei' })).rejects.toThrow('eigene Programme')
   expect(raw(root, 'branch', '--show-current')).toBe('main')
 })
+/** A second repository without files of its own, and one commit that it does not have yet. */
+function outgoing(name: string, message = 'Neu') {
+  const remote = join(base, name)
+  raw(base, 'clone', '-q', '--bare', root, remote)
+  writeFileSync(join(root, 'a.txt'), message + '\n')
+  raw(root, 'commit', '-q', '-a', '-m', message)
+  return remote
+}
+const remoteConfig = (remote: string, more = '') =>
+  config(
+    `[remote "origin"]\n\turl = ${posix(remote)}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n${more}`,
+  )
+it('führt beim Push kein Empfangsprogramm aus der Projektkonfiguration aus', async () => {
+  const remote = outgoing('ziel.git')
+  const before = raw(remote, 'rev-parse', 'main')
+  remoteConfig(remote, `\treceivepack = ${quoted(trap('git-receive-pack'))}\n`)
+  const error = await attempt(
+    git.previewPush(id).then(({ reference }) => git.push({ id, reference })),
+  )
+  expect(existsSync(marker)).toBe(false)
+  expect(error).toContain('eigene Programme')
+  expect(raw(remote, 'rev-parse', 'main')).toBe(before)
+})
+it('zeigt vor dem Push das tatsächliche Ziel und bindet die Bestätigung daran', async () => {
+  const remote = outgoing('ziel.git')
+  const other = join(base, 'fremd.git')
+  raw(base, 'clone', '-q', '--bare', remote, other)
+  const before = raw(remote, 'rev-parse', 'main')
+  remoteConfig(remote)
+  const plainPreview = await git.previewPush(id)
+  expect(plainPreview.url).toBe(posix(remote))
+  config(`[remote "origin"]\n\tpushurl = ${posix(other)}\n`)
+  await expect(git.push({ id, reference: plainPreview.reference })).rejects.toThrow('geändert')
+  expect(raw(other, 'rev-parse', 'main')).toBe(before)
+  const preview = await git.previewPush(id)
+  expect(preview.url).toBe(posix(other))
+  const { commit } = await git.push({ id, reference: preview.reference })
+  expect(raw(other, 'rev-parse', 'main')).toBe(commit)
+  expect(raw(remote, 'rev-parse', 'main')).toBe(before)
+  config(`[remote "origin"]\n\tpushurl = ${posix(remote)}\n`)
+  await expect(git.previewPush(id)).rejects.toThrow('mehrere')
+})
+it('erzwingt keinen Push durch mirror in der Projektkonfiguration', async () => {
+  const remote = outgoing('ziel.git')
+  raw(remote, 'branch', 'nur-dort', 'main')
+  remoteConfig(remote, '\tmirror = true\n')
+  await attempt(git.previewPush(id).then(({ reference }) => git.push({ id, reference })))
+  expect(raw(remote, 'branch', '--list', 'nur-dort')).toContain('nur-dort')
+  expect(raw(remote, 'rev-parse', 'main')).toBe(raw(remote, 'rev-parse', 'nur-dort'))
+})
+it('macht steuernde Zeichen in ausgehenden Commits sichtbar', async () => {
+  remoteConfig(outgoing('ziel.git', 'Harmlos \u202eträgt um\u200b'))
+  const { commits } = await git.previewPush(id)
+  expect(commits[0].subject).toBe('Harmlos �trägt um�')
+})
