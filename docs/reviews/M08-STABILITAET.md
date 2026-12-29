@@ -155,7 +155,7 @@ Projekt mit rund 22.000 versionierten Dateien, 1.000 geänderten und 3.000 neuen
 | Notizen durchsuchen | 55 ms | 23 ms |
 | **Ansicht „Wissen“ öffnen** | **3.192 ms** | 23 ms |
 
-Die Ansicht „Wissen“ zeichnet alle Einträge auf einmal. Ein geprüfter Vorschlag senkt das auf rund 0,3 Sekunden, siehe [V2 in der Übergabe](../uebergaben/M08.md#v2--ansicht-wissen-zeichnet-alle-notizen-uilibrarytsx).
+Die Ansicht „Wissen“ zeichnete alle Einträge auf einmal. Jetzt sind es 200 je Schritt. Das Öffnen dauert damit 309 bis 323 ms, mit 1.284 statt 20.283 DOM-Elementen.
 
 <!-- DAUERLAUF -->
 
