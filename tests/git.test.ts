@@ -1,6 +1,7 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterAll, afterEach } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -66,12 +67,43 @@ function open() {
   db = new History(':memory:')
   return db.projects
 }
-function init() {
+/** Builds a repository once and copies it for each test, as every Git call starts a process. */
+const templates = new Map<string, string>()
+function copyOf(name: string, build: (folder: string) => void) {
+  let source = templates.get(name)
+  if (!source) {
+    source = mkdtempSync(join(tmpdir(), 'nexus-git-'))
+    templates.set(name, source)
+    build(source)
+  }
   const folder = temp()
-  git(folder, 'init', '-q', '-b', 'main')
-  git(folder, 'config', 'user.name', 'Test')
-  git(folder, 'config', 'user.email', 'test@example.invalid')
+  cpSync(source, folder, { recursive: true, preserveTimestamps: true })
   return folder
+}
+afterAll(async () => {
+  for (const folder of templates.values()) await removeOwnTemp(folder)
+})
+function init() {
+  return copyOf('leer', (folder) => {
+    git(folder, 'init', '-q', '-b', 'main')
+    git(folder, 'config', 'user.name', 'Test')
+    git(folder, 'config', 'user.email', 'test@example.invalid')
+  })
+}
+/** Branches main and zweig with different content, main checked out. */
+function branched() {
+  return copyOf('zweig', (folder) => {
+    cpSync(init(), folder, { recursive: true, preserveTimestamps: true })
+    writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
+    git(folder, 'add', '-A')
+    git(folder, 'commit', '-q', '-m', 'Basis')
+    git(folder, 'checkout', '-q', '-b', 'zweig')
+    writeFileSync(join(folder, 'gemeinsam.txt'), 'zweig\n')
+    writeFileSync(join(folder, 'nur-zweig.txt'), 'zweig\n')
+    git(folder, 'add', '-A')
+    git(folder, 'commit', '-q', '-m', 'Zweig')
+    git(folder, 'checkout', '-q', 'main')
+  })
 }
 function snapshot(folder: string) {
   const files: Record<string, string> = {}
@@ -644,9 +676,8 @@ it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', asy
   ])
 })
 
-it('führt keine Hooks beim Vormerken und Committen aus', async () => {
-  const projects = open()
-  const folder = init()
+/** Every hook of a commit leaves a mark if it runs. */
+function hooks() {
   const marker = join(temp(), 'hook-lief')
   const script = '#!/bin/sh\nprintf x >> ' + JSON.stringify(marker.replace(/\\/g, '/')) + '\n'
   const names = [
@@ -667,6 +698,12 @@ it('führt keine Hooks beim Vormerken und Committen aus', async () => {
       } catch {}
     }
   }
+  return { marker, install }
+}
+it('führt keine Hooks beim Vormerken und Committen aus', async () => {
+  const projects = open()
+  const folder = init()
+  const { marker, install } = hooks()
   install(join(folder, '.git', 'hooks'))
   writeFileSync(join(folder, 'eins.txt'), 'eins\n')
   const id = projects.add(folder)[0].id
@@ -683,6 +720,14 @@ it('führt keine Hooks beim Vormerken und Committen aus', async () => {
   })
   expect(done.status.changes).toEqual([])
   expect(existsSync(marker)).toBe(false)
+})
+
+it('führt keine Hooks aus einem fremden Hook-Ordner aus', async () => {
+  const projects = open()
+  const folder = init()
+  const { marker, install } = hooks()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
   const custom = join(temp(), 'hooks-fremd')
   install(custom)
   git(folder, 'config', 'core.hooksPath', custom)
@@ -863,18 +908,9 @@ it('prüft Branchnamen vor Anlegen und Wechseln', async () => {
   )
 })
 
-it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async () => {
+it('wechselt bei sauberem Stand und zurück', async () => {
   const projects = open()
-  const folder = init()
-  writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
-  git(folder, 'add', '-A')
-  git(folder, 'commit', '-q', '-m', 'Basis')
-  git(folder, 'checkout', '-q', '-b', 'zweig')
-  writeFileSync(join(folder, 'gemeinsam.txt'), 'zweig\n')
-  writeFileSync(join(folder, 'nur-zweig.txt'), 'zweig\n')
-  git(folder, 'add', '-A')
-  git(folder, 'commit', '-q', '-m', 'Zweig')
-  git(folder, 'checkout', '-q', 'main')
+  const folder = branched()
   const id = projects.add(folder)[0].id
   const module = new Git(projects)
   const switched = await module.switchBranch({ id, name: 'zweig' })
@@ -887,6 +923,14 @@ it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async 
   expect(back.status.branch).toBe('main')
   expect(existsSync(join(folder, 'nur-zweig.txt'))).toBe(false)
   expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('main\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
+it('wechselt nicht bei ungesicherten Änderungen und erhält sie ohne Ablage', async () => {
+  const projects = open()
+  const folder = branched()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
   writeFileSync(join(folder, 'gemeinsam.txt'), 'lokal\n')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(module.switchBranch({ id, name: 'zweig' })).rejects.toThrow(
@@ -916,7 +960,14 @@ it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async 
   const clean = await module.switchBranch({ id, name: 'zweig' })
   expect(clean.status.branch).toBe('zweig')
   expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('zweig\n')
-  git(folder, 'checkout', '-q', '--detach')
+})
+
+it('wechselt aus dem losgelösten Stand auf einen Branch', async () => {
+  const projects = open()
+  const folder = branched()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  git(folder, 'checkout', '-q', '--detach', 'zweig')
   const detached = await module.branches(id)
   expect(detached).toMatchObject({ current: null, detached: true })
   const attached = await module.switchBranch({ id, name: 'main' })

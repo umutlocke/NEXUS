@@ -4,6 +4,16 @@ K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je been
 
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
 
+## M06 · Manipulierte Inhalte
+
+Nachrichten, Modellantworten, Dateien, Importe, Teamdaten und Ausgaben von Werkzeugen sind Daten. Die Oberfläche zeigt sie als Text ohne HTML und ohne Links. Eine Freigabe entsteht nur durch eine Eingabe im Fenster oder im nativen Dialog, nie durch den Inhalt einer Antwort.
+
+**Fremde Projektordner.** Eine Git-Konfiguration im Projekt kann Programme nennen. NEXUS liest sie vor jeder Aktion, was selbst nichts startet, und schaltet Filter beim Lesen ab. Enthält sie Filter, Verbindungsprogramme, Proxy- oder Zertifikatseinstellungen, fremde Anmeldehelfer oder bedingte Einbindungen, sperrt NEXUS die betroffenen Aktionen. Die persönliche Git-Konfiguration des Benutzers gilt weiterhin für Anmeldung und Verbindung. Im eigenen Terminal gelten diese Sperren nicht.
+
+**Namen und Importe.** Namen von Profilen und Positionen dürfen keine Steuerzeichen oder unsichtbaren Zeichen enthalten, die Schreibrichtung ändern oder Text verstecken. Importierte Notizen und Profile sowie Dateivorschläge mit versteckten Richtungs- oder Tag-Zeichen werden abgewiesen. Ähnlich aussehende Buchstaben aus anderen Schriften erkennt NEXUS nicht.
+
+**Restrisiken.** Ein Modell kann eingebetteten Anweisungen inhaltlich folgen und zum Beispiel ein falsches Review liefern. Beim vorab geplanten Modellwechsel kann das auch die Abstimmung beeinflussen. Sie erreicht dann nur das vom Benutzer bereits freigegebene Profil. Ergebnisse vor der Übernahme prüfen. Eine manipulierte Sicherung kann weiterhin falsche Inhalte und Rechte enthalten, daher nur eigene Sicherungen zurückspielen. Ändert ein anderes Programm die Git-Konfiguration oder Verknüpfungen während einer laufenden Aktion, greift die Prüfung nicht.
+
 ## M05 · Notstopp
 
 Der Hauptprozess setzt die Sperre durch, nicht die Oberfläche. Betroffen sind alle IPC-Kanäle, die Programme, Modellaufrufe oder Git-Änderungen starten, und zusätzlich der Prozessstart selbst. Die Kanäle `halt`, `halt-release`, `processes-inspect` und `processes-end` nehmen keine Parameter an. Die Oberfläche kann also keine Prozess-ID vorgeben. Aufheben und nachträgliches Beenden verlangen eine Bestätigung im nativen Dialog. Der Notstopp selbst fragt nicht nach und beendet auch zweifelsfrei erkannte Prozesse einer früheren Sitzung.

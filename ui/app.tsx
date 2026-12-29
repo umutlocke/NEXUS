@@ -7,7 +7,7 @@ import { Results } from './results'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Blocks,
@@ -113,6 +113,45 @@ function Avatar({ id }: { id: Message['sender'] }) {
   )
 }
 
+/** Drawn only when runs, search or selection change, not with every chat message. */
+const Runs = memo(function Runs({
+  runs,
+  term,
+  selected,
+  open,
+}: {
+  runs: Snapshot['runs']
+  term: string
+  selected: string
+  open: RefObject<(id: string) => void>
+}) {
+  const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
+  return (
+    <>
+      {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
+      {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
+      {history.map((r) => {
+        const Icon = indicators[r.state]
+        return (
+          <button
+            key={r.id}
+            className={selected === r.id ? 'selected' : ''}
+            onClick={() => open.current(r.id)}
+          >
+            <Icon className={r.state} />
+            <div>
+              <b>{r.title}</b>
+              <small>
+                {r.context ? '↳ Folgefrage · ' : ''}
+                {new Date(r.created).toLocaleDateString('de-DE')} · {time(r.created)}
+              </small>
+            </div>
+          </button>
+        )
+      })}
+    </>
+  )
+})
 function App() {
   const [preview, stream] = useState('')
   const [data, setData] = useState<Snapshot>()
@@ -172,7 +211,12 @@ function App() {
       const items = id ? await api.messages(id) : []
       if (token === seq) {
         if (packet === packets) stream(next.preview)
-        setData(next)
+        // Keeping the same list avoids drawing the whole history after every message.
+        setData((old) =>
+          old && JSON.stringify(old.runs) === JSON.stringify(next.runs)
+            ? { ...next, runs: old.runs }
+            : next,
+        )
         setMessages(items)
       }
     }
@@ -190,6 +234,8 @@ function App() {
   useEffect(() => {
     bottom.current?.scrollIntoView()
   }, [messages])
+  const openRun = useRef<(id: string) => void>(null!)
+  openRun.current = open
   if (!data) return <main>{error || 'NEXUS wird geladen …'}</main>
   const { providers, active, runs } = data
   const run = runs.find((r) => r.id === id)
@@ -202,7 +248,6 @@ function App() {
   const participants: Provider[] = review ? [first, second] : [first]
   const permissions = new Set<string>()
   const term = search.trim().toLowerCase()
-  const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
   let blocked = ''
   for (const p of participants) {
     const saved = run?.cast?.[p]
@@ -496,27 +541,7 @@ function App() {
             />
           )}
           <nav>
-            {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
-            {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
-            {history.map((r) => {
-              const Icon = indicators[r.state]
-              return (
-                <button
-                  key={r.id}
-                  className={id === r.id ? 'selected' : ''}
-                  onClick={() => open(r.id)}
-                >
-                  <Icon className={r.state} />
-                  <div>
-                    <b>{r.title}</b>
-                    <small>
-                      {r.context ? '↳ Folgefrage · ' : ''}
-                      {new Date(r.created).toLocaleDateString('de-DE')} · {time(r.created)}
-                    </small>
-                  </div>
-                </button>
-              )
-            })}
+            <Runs runs={runs} term={term} selected={id} open={openRun} />
           </nav>
           <div className="local">
             <Database />

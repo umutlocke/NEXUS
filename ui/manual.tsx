@@ -4,17 +4,18 @@ import type { Team } from '../shared/api'
 import { ClipboardCopy, ArrowRight, X } from 'lucide-react'
 import './manual.css'
 
+/** Letters added to the selection list at once. */
+const step = 100
+
 export function Manual({
   catalog,
   room,
-  items,
   team,
   request,
   close,
 }: {
   catalog: import('../shared/skills').Skill[]
   room: Room
-  items: Letter[]
   team: Team
   request?: Letter
   close: (notice?: string) => void
@@ -28,9 +29,25 @@ export function Manual({
   const [preview, setPreview] = useState<string | undefined>(request ? '' : undefined)
   const [busy, lock] = useState(false)
   const [error, warn] = useState('')
+  // The chat holds only its visible part. A handover may use every letter of the room.
+  const [items, setItems] = useState<Letter[]>([])
+  const [shown, extend] = useState(step)
   useEffect(() => {
     ref.current?.showModal()
   }, [])
+  useEffect(() => {
+    if (request) return
+    let valid = true
+    window.nexus
+      .readRoom(room.id)
+      .then((rows) => {
+        if (valid) setItems(rows)
+      })
+      .catch(() => warn('Nachrichten konnten nicht geladen werden.'))
+    return () => {
+      valid = false
+    }
+  }, [room.id, room.latest])
   function choice(id: string, label: string) {
     return (
       <label key={id} className="manualChoice">
@@ -151,15 +168,23 @@ export function Manual({
                 {selected.filter((id) => items.some((m) => m.id === id)).length}
               </legend>
               <div className="manualList">
-                {items.map((m) =>
-                  choice(
-                    m.id,
-                    m.name + ' · ' + m.body.slice(0, 160) + (m.body.length > 160 ? '…' : ''),
-                  ),
+                {items.length > shown && (
+                  <button type="button" onClick={() => extend(shown + step)}>
+                    Ältere Nachrichten anzeigen · {items.length - shown}
+                  </button>
                 )}
+                {items
+                  .slice(-shown)
+                  .map((m) =>
+                    choice(
+                      m.id,
+                      m.name + ' · ' + m.body.slice(0, 160) + (m.body.length > 160 ? '…' : ''),
+                    ),
+                  )}
               </div>
             </fieldset>
           )}
+          {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={!goal.trim()} onClick={prepare}>
             Vorschau <ArrowRight />
           </button>

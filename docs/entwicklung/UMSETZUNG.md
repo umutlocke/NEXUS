@@ -1,25 +1,28 @@
 # Umsetzungsprotokoll
 
-## J06 · Git-Abgleichtests unter Windows beschleunigen
+## J06 · Git-Tests unter Windows beschleunigen
 
-**Ursache:** Kein Hänger, keine Sperre und kein Netzwerk. Jeder Test startete 29 bis 64 Git-Prozesse nacheinander, unter Windows je etwa 40 ms. Das ergab schon lokal 1,6 bis 3,3 Sekunden. Auf den langsameren Rechnern von GitHub reichten 5 Sekunden nicht. `EPERM` beim Aufräumen war eine Folge: Nach dem Abbruch lief noch ein Git-Prozess im Testordner. Beides trat lokal einmal ebenso auf.
+**Ursache:** Kein Hänger, keine Sperre und kein Netzwerk. Jeder Abgleichtest startete 29 bis 64 Git-Prozesse nacheinander, unter Windows je etwa 40 ms. Auf den langsameren Rechnern von GitHub reichten fünf Sekunden nicht. `EPERM` beim Aufräumen war eine Folge: Nach dem Abbruch lief noch ein Git-Prozess im Testordner.
 
-**Änderung nur in tests/clone.test.ts:**
+**Änderung in tests/clone.test.ts und tests/git.test.ts:**
 
-- Remote und zwei Klone entstehen einmal je Testlauf und werden je Test kopiert.
-- Commit, Branch, Ablage und Änderungen liest ein Aufruf statt vier.
-- Drei Tests mit mehreren unabhängigen Fällen sind in sieben getrennt. Alle Prüfungen bleiben erhalten.
+- Repositories entstehen einmal je Testlauf und werden je Test kopiert.
+- Commit, Branch, Ablage und Änderungen liest beim Abgleich ein Aufruf statt vier.
+- Fünf Tests mit mehreren unabhängigen Fällen sind in zwölf getrennt. Alle Prüfungen bleiben erhalten.
 
-| Messung der J06-Tests | Vorher | Jetzt |
-|---|---|---|
-| Git-Aufrufe der Testvorbereitung und Kontrolle je Test | 14 bis 22 | höchstens 10 |
-| Längster Test ohne Last | 3,1 bis 3,3 s | 2,1 bis 2,8 s |
-| Längster Test unter Prozessorlast, drei Läufe | 17,6 / 4,5 / 3,2 s | 3,2 / 2,2 / 2,0 s |
-| Abbrüche unter Prozessorlast | 2 von 18 | 0 von 30 |
+**Zeitlimits:** Die pauschalen 20 Sekunden aus M06 sind in allen drei Git-Testdateien entfernt. Kein einzelner Test brauchte ein höheres Limit. Gemessen wurde der vollständige Testlauf samt den Sicherheitsprüfungen aus M06 mit begrenzten Prozessorkernen, ähnlich einem GitHub-Rechner:
 
-Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-ignore` einer. Build und zwei Gesamtläufe mit 345 Tests bestanden unter Windows. Den größten Teil der Restzeit verbrauchen die Git-Aufrufe von NEXUS selbst, bis zu 40 je Test.
+| Längster Test | Stand M06 | Jetzt, 4 Kerne (3 Läufe) | Jetzt, 2 Kerne |
+|---|---|---|---|
+| tests/clone.test.ts | 4,5 bis 5,0 s | 3,0 bis 3,1 s | 3,3 s |
+| tests/git.test.ts | 3,8 bis 4,0 s | 2,7 bis 2,8 s | 3,0 s |
+| tests/hostile-git.test.ts | 1,5 s | 1,5 s | 1,7 s |
 
-Zusammen mit M06 lokal erprobt, ohne dessen 20-Sekunden-Grenze in tests/clone.test.ts: alle 363 Tests bestanden, der längste J06-Test brauchte unter Last 3,1 Sekunden. Diese Zusammenführung wurde nicht veröffentlicht.
+Bei plötzlicher Überlast mit 56 Rechenprozessen auf 28 Kernen brachen im ersten von fünf Läufen 32 von 70 Tests ab, die vier folgenden bestanden. Dabei brauchten auch einzelne Tests bis zu 31 Sekunden, ein höheres Limit hätte das nicht zuverlässig verhindert. Diese Messung lief vor der Kürzung von tests/git.test.ts.
+
+Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-ignore` einer.
+
+**Gesamtprüfung nach der Zusammenführung mit M06 und D1b unter Windows:** Build, 366 Tests in 46 Dateien in fünf vollständigen Läufen, zwölf RAM-Prüfungen und Lasttest. Dazu hostile-ui, emergency-ui, project-ui, smoke, letters-ui, chat-ui, board-ui, memory-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, graph-ui, dashboard-ui, manual-ui, beta-ui, collab-ui und secrets-ui. Keine Modellaufrufe. Das gepackte Programm wurde nicht geprüft.
 
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
@@ -32,9 +35,48 @@ Zusammen mit M06 lokal erprobt, ohne dessen 20-Sekunden-Grenze in tests/clone.te
 | Nachstellung unter Linux (WSL) mit echter `ps`-Ausgabe | Vorher | Jetzt |
 |---|---|---|
 | Erkannte Nachkommen nach 30 Abstürzen | 0 | 30 |
-| Fälschlich erkannte Prozesse unter 2.400 Einträgen, darunter fremde Gruppen und Terminalsitzungen | nicht gemessen | 0 |
+| Erkannte Nachkommen nach 60 weiteren Abstürzen | nicht gemessen | 60 |
+| Fälschlich erkannte Prozesse in beiden Durchgängen, 10.716 Einträge | nicht gemessen | 0 |
 
-Der Absturztest beginnt jetzt am Anfang einer Sekunde und trifft den Fehlerfall damit zuverlässig. Build, 341 Tests und emergency-ui bestanden unter Windows. **Auf macOS nicht geprüft.** Lauf 20 ohne diese Änderung zeigt den Fehler auf macOS arm64 und x64, dort als einzigen fehlgeschlagenen Test. Unter Linux lief nur die Erkennung mit echten Prozessdaten, nicht die App.
+Im zweiten Durchgang liefen je Absturz sieben fremde Prozesse oder Prozessgruppen daneben, darunter ein Terminal mit eigenen Kindern, gestartet unmittelbar vor und nach dem verwalteten Prozess. Der Versuch, einer verwalteten Gruppe von außen beizutreten, scheiterte in allen 60 Fällen am System. Alle drei Stellen, die Prozesse registrieren, eröffnen außerhalb von Windows eine eigene Sitzung.
+
+**Oberflächentest:** emergency-ui wartete beim ersten Auftrag auf die echte Rückfrage und blieb ohne Klick hängen, auch auf dem Stand vor dieser Änderung. Er beantwortet sie jetzt selbst und prüft, dass sie erscheint. Frühere Erfolge können von einer Bestätigung von Hand abhängen.
+
+Der Absturztest beginnt jetzt am Anfang einer Sekunde und trifft den Fehlerfall damit zuverlässig. **Auf macOS nicht geprüft.** Lauf 20 ohne diese Änderung zeigt den Fehler auf macOS arm64 und x64, dort als einzigen fehlgeschlagenen Test. Unter Linux lief nur die Erkennung mit echten Prozessdaten, nicht die App.
+
+## D1b · Lange Chats ohne Verzögerung
+
+Die Nachrichtenliste liegt jetzt in `ui/letters.tsx`. Sie hält höchstens 121 Nachrichten, lädt in beide Richtungen nach und stellt die Position selbst wieder her. Tippen zeichnet sie nicht neu. Die Auftragsliste der Seitenleiste ist ebenfalls eine eigene Komponente, weil sie bei jeder Chatnachricht vollständig neu gezeichnet wurde.
+
+Unter Windows bestanden auf Basis von M06 Build, 358 Tests in 46 Dateien, letters-ui, chat-ui, manual-ui, results-ui und hostile-ui. Zwölf RAM-Prüfungen und zwölf weitere Oberflächentests bestanden zuvor auf Basis von M05. Vorher und nachher sind mit denselben Profilen gemessen, siehe [Bericht](../reviews/M08-STABILITAET.md#lange-chats-nach-der-optimierung). Keine Modellaufrufe.
+
+Nicht geprüft sind macOS und das gepackte Programm. Offen für M08 bleiben außerdem ein mehrstündiger Lauf und D3 bis D5.
+
+## M06 · Manipulierte Inhalte
+
+Zuerst entstanden die Angriffe als Tests, dann die Korrekturen. Gegen den Stand vor M06 schlugen sie wie folgt fehl:
+
+| Fund | Folge vorher | Jetzt |
+|---|---|---|
+| Filter in `.git/config` | Fremdes Programm lief beim Anzeigen von Status und Diff | Beim Lesen abgeschaltet, Schreiben gesperrt |
+| `uploadpack` und `sshCommand` in `.git/config` | Fremdes Programm lief beim Abrufen | Abrufen gesperrt |
+| `git.exe` im Projektordner | Windows fand sie vor dem installierten Git | Git nur aus absoluten Ordnern des Suchpfads |
+| `core.worktree` | Dateien außerhalb des Projekts erschienen im Status | Arbeitsordner ist fest der Projektordner |
+| Ordnerverknüpfung im Projekt | Diff zeigte Dateien dahinter | Diff, Vormerken, Branchwechsel und Fast-forward sperren sie |
+| Langer Text aus `sk-`-Teilen | Schlüsselsuche blockierte die App bis zu 42 Sekunden | Unter einer Sekunde |
+| Unsichtbare Zeichen in Importen | Versteckte Anweisungen, täuschende Namen in Freigaben | Abgewiesen |
+| Auslöser in einer fremden Sicherung | Hätten nach dem Zurückspielen Rechte ändern können | Sicherung wird abgewiesen |
+| Antwort eines lokalen Dienstes | Unbegrenzt gelesen | Modellliste und Modellangaben höchstens 5 MiB |
+
+Zusätzlich gesperrt sind Git-Daten außerhalb des Projekts (`commondir`) und bedingte Einbindungen in der Git-Konfiguration. Änderungen innerhalb von Submodulen zeigt der Status nicht mehr an, da Git dafür deren Konfiguration ausführen würde.
+
+Schon vorher wirksam waren die Prüfung von IDs, Pfaden, Versionen und Zusatzfeldern an der Desktopbrücke, die Schemas für Importe und Teamdaten sowie die Anzeige als reiner Text. Der Test `hostile-ui` belegt das im echten Fenster mit HTML, Skripten, Links und eingebetteten Anweisungen in Chats, Aufgaben, Wissen, Profilen und Modellantworten. Er besucht 17 Ansichten und versucht 18 unzulässige Aufrufe. Kein Skript lief, nichts verließ die App, kein weiterer Modellaufruf startete und keine Freigabe entstand.
+
+Unter Windows bestanden Build, 357 Tests in 46 Dateien, zwölf RAM-Prüfungen, der Lasttest sowie hostile-ui, emergency-ui, smoke, memory-ui, board-ui, chat-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, graph-ui, dashboard-ui, manual-ui, project-ui, beta-ui, collab-ui und secrets-ui. Keine Modellaufrufe. Ein erster Gesamtlauf brach beim Fast-forward-Test nach 5 Sekunden ab. Die Prüfung der Git-Konfiguration kostet je Aktion einen weiteren Git-Aufruf. Die Git-Tests haben jetzt 20 Sekunden Zeit, zwei weitere vollständige Läufe bestanden. Nach der Zusammenführung mit dem Löschtest aus M04b bestanden Build, 358 Tests, hostile-ui und smoke erneut.
+
+Grenzen: macOS, das gepackte Programm und Netzabrufe von echten Servern sind nicht geprüft. Ob ein Modell eingebetteten Anweisungen inhaltlich folgt, kann NEXUS nicht verhindern. Nächster Schritt ist M07.
+
+Die vorübergehenden 20 Sekunden für drei Git-Testdateien sind entfernt, siehe J06 oben.
 
 ## M04b · Löschtest unter Windows in GitHub Actions
 

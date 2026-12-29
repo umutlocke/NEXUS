@@ -54,8 +54,8 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
 | 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
-| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Offen: macOS, Stopp echter Modellaufrufe. Pause nur auf dem Board |
-| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
+| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Erkennung nach Absturz auf macOS korrigiert, dort noch nicht bestätigt. Offen: macOS, Stopp echter Modellaufrufe. Pause nur auf dem Board |
+| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui`, `hostile`, `hostile-git`, `hostile-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
@@ -102,9 +102,9 @@ Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt se
 
 **S3 · P1 · Aufträge ohne Profil. Behoben am 28.12.2026.** NEXUS fragt jetzt vor jedem Start ohne Profil nach. Auf 7736f94 startete ein Review über die Auswahl „Standard“ ohne Freigabedialog.
 
-**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). API-Schlüssel liegen seit dem 29.12.2026 verschlüsselt im Systemspeicher, Verläufe sind löschbar (M04, unter Windows geprüft). Manipulierte Inhalte (M06) sind offen.
+**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). API-Schlüssel liegen seit dem 29.12.2026 verschlüsselt im Systemspeicher, Verläufe sind löschbar (M04, unter Windows geprüft). Der Umgang mit manipulierten Inhalten ist seit dem 29.12.2026 unter Windows geprüft (M06).
 
-**S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts können beim Vormerken laufen.
+**S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts führt NEXUS seit dem 29.12.2026 nicht mehr aus (M06).
 
 Positiv geprüft: Prozessisolation und Sandbox von Electron, strikte Prüfung der IPC-Daten und Absender, gesperrte Navigation und Fenster sowie eine Content Security Policy sind vorhanden. `npm audit` meldete keine Schwachstelle.
 
@@ -136,7 +136,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
 | P0 | Notstopp auf macOS und mit echten Modellaufrufen prüfen | 11 | Beide | M05, A02 |
 | P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Adaptern nachweisen | 12 | Beide | M04, K03, K04 |
-| P0 | Manipulierte Inhalte | 12 | Beide | M06 |
+| P0 | Manipulierte Inhalte auf macOS prüfen | 12 | Beide | M06, A05 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |

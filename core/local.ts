@@ -18,8 +18,19 @@ async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
   }
   return response
 }
+/** Reads JSON up to 5 MiB. The local port may belong to any program. */
+export async function limited(response: Response) {
+  const parts: Uint8Array[] = []
+  let size = 0
+  for await (const part of response.body!) {
+    size += part.length
+    if (size > 5 * 1024 * 1024) throw Error('Antwort des lokalen Dienstes ist zu groß.')
+    parts.push(part)
+  }
+  return JSON.parse(Buffer.concat(parts).toString())
+}
 async function inspect(name: string, signal: AbortSignal) {
-  const info = await (await api('ollama', '/api/show', signal, { model: name })).json()
+  const info = await limited(await api('ollama', '/api/show', signal, { model: name }))
   if (
     info.remote_model ||
     info.remote_host ||
@@ -35,7 +46,7 @@ async function inspect(name: string, signal: AbortSignal) {
   return { name, levels }
 }
 export async function discover(p: Local, signal = AbortSignal.timeout(6000)): Promise<Model[]> {
-  const json = await (await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', signal)).json()
+  const json = await limited(await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', signal))
   const models: Model[] = []
   for (const m of json.models.slice(0, 100)) {
     if (p === 'studio') {

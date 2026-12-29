@@ -1,16 +1,42 @@
 # Übergabe für die gemeinsame Entwicklung
 
-## J06 · Git-Abgleichtests unter Windows beschleunigen
+## J06 · Git-Tests unter Windows beschleunigen
 
-Basis 9337191, Branch `claude/ci-fixes-19`, nicht mit main zusammengeführt. core/git.ts ist unverändert.
+Zusammengeführt mit M06 (30a831e) und D1b (4828aea). core/git.ts ist unverändert. Für neue Git-Tests `remoteFixture()` in tests/clone.test.ts sowie `init()` und `branched()` in tests/git.test.ts verwenden. Sie kopieren fertige Repositories. Zeitlimits nicht für ganze Dateien erhöhen.
 
-**Überschneidung mit M06:** M06 (30a831e, auf main) setzt für tests/clone.test.ts, tests/git.test.ts und tests/hostile-git.test.ts ein Zeitlimit von 20 Sekunden je Datei und ergänzt je Git-Aktion einen weiteren Prozess. Dieser Branch baut noch auf dem Stand davor auf. Die Rücknahme der Zeitlimits steht nach dem Zusammenführen an.
+**Für J07 (Branch freebuff/j07-push, Stand 97caa6b):**
 
-**Vorschlag, nicht umgesetzt:** `syncState` in core/git.ts startet je Aufruf vier Prozesse, `fetch` und `pull` rufen es mehrfach auf. Weniger Aufrufe würden auch die App unter Windows beschleunigen. Erst nach M06 angehen.
+- Die neuen Tests in tests/clone.test.ts lassen sich ohne Konflikt übernehmen. Mit dem J07-Code und der neuen Vorlage geprüft.
+- J07 ändert ebenfalls `descends` in core/processes.ts. Beim Zusammenführen die Fassung von main behalten. Die J07-Fassung rundet auch unter Windows ab, wo die Startzeit genau ist, und schwächt dort den Schutz wiederverwendeter IDs. Unter Linux lag `ps` in 2 von 20 Fällen mehr als eine Sekunde zurück, das Abrunden allein reicht dafür nicht.
+- J07 verschiebt Teile von core/git.ts nach core/git-remote.ts. Dabei die Prüfungen aus M06 (`inspect`, `requireInside`, `gitProgram`) erhalten.
+
+**Vorschlag, nicht umgesetzt:** `syncState` startet je Aufruf vier Prozesse, `fetch` und `pull` rufen es mehrfach auf. Weniger Aufrufe würden auch die App unter Windows beschleunigen. Erst nach J07 angehen.
 
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
-Basis 44c9e1e, Branch `claude/ci-fixes-19`, nicht mit main zusammengeführt. Geändert sind `descends` in core/processes.ts und tests/processes.test.ts. Für die Abnahme den Workflow auf diesem Branch von Hand starten und den Lauf für macOS prüfen.
+Geändert sind `descends` in core/processes.ts, tests/processes.test.ts und tests/emergency-ui.mjs. Der Schutz setzt voraus, dass jeder Aufruf von `processes.spawn` außerhalb von Windows `detached` setzt. Oberflächentests müssen native Rückfragen selbst beantworten, sonst hängen sie.
+
+## D1b · Lange Chats ohne Verzögerung
+
+Mit M05 (973d799) und M06 (30a831e) zusammengeführt, keine Konflikte. Geändert sind ui/chats.tsx, ui/manual.tsx, die Auftragsliste in ui/app.tsx und neu ui/letters.tsx. Dateien von J07 und J08 sind nicht betroffen.
+
+Wer den Chat erweitert: `Letters` ist mit `memo` abgeschirmt. Aktionen laufen über die Referenz `actions`, sonst zeichnet jedes Zeichen im Eingabefeld die Liste neu. Der vollständige Verlauf ist nur noch über `readRoom` verfügbar und nicht mehr im Zustand von `Chats`.
+
+Gefundene Fehler im eigenen Entwurf: Wer schneller scrollte als nachgeladen wurde, galt am Ende des geladenen Teils als „am Ende“ und sprang. letters-ui deckt das ab. Bei Messungen beachten: Ein verstecktes Fenster zeichnet nur etwa einmal je Sekunde. Das verfälschte Zeiten um bis zu eine Sekunde. tests/stress/ui.mjs zeigt das Fenster deshalb außerhalb des Bildschirms.
+
+## M06 · Manipulierte Inhalte
+
+Basis 973d799. Neu sind core/git-program.ts und shared/text.ts. Schema und IPC-Kanäle sind unverändert.
+
+- Neue Git-Aktionen beginnen mit `inspect(root, …)`. `'writes'` angeben, wenn Git Dateien in den Index oder Arbeitsbaum schreibt, `'network'` bei Verbindungen. Git nie über den bloßen Namen `git` starten, sondern über `gitProgram`.
+- Neue Namen, die in Freigaben erscheinen, mit `clearName` prüfen. Neue Importe mit `clearText`. Texte in nativen Dialogen durch `plain` führen.
+- Neue Auslöser oder Sichten in der Datenbank erkennt die Sicherungsprüfung selbst, solange `History` sie anlegt. Wer einen Auslöser später ändert oder entfernt, muss ältere Fassungen in core/backup.ts weiter zulassen.
+- K03, K04, K05: Antworten fremder Dienste mit Obergrenze lesen, siehe `limited` in core/local.ts.
+- Werkzeuge und MCP: Eine Modellantwort darf nie selbst eine Freigabe sein. Neue Wege in tests/hostile-ui.mjs ergänzen.
+
+Offen für die Verantwortlichen ist, ob Projekte mit Git LFS eine ausdrückliche Freigabe je Projekt erhalten sollen. Als Nächstes folgt M07.
+
+Die Übergabe der Testzeitlimits ist abgeschlossen. Ergebnis unter J06.
 
 ## M04b · Löschtest unter Windows in GitHub Actions
 

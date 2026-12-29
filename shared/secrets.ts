@@ -9,8 +9,9 @@ export type SecretState = {
   saved: number | null
 }
 
+// The look ahead is limited, otherwise a crafted text could block the app.
 const known =
-  /(?<![A-Za-z0-9])(?:sk-(?=[\w-]*\d)(?=[\w-]*[A-Z])[\w-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|xox[abprs]-[\w-]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY-----/g
+  /(?<![A-Za-z0-9])(?:sk-(?=[\w-]{0,100}\d)(?=[\w-]{0,100}[A-Z])[\w-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|xox[abprs]-[\w-]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY-----/g
 export const redact = (text: string) => text.replace(known, '[Schlüssel entfernt]')
 /** Every export passes through here. It finds common key formats, not every secret. */
 export function safeExport(text: string) {

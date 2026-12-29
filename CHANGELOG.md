@@ -1,12 +1,20 @@
 # Änderungen
 
-## J06 · Git-Abgleichtests unter Windows beschleunigen
+## J06 · Git-Tests unter Windows beschleunigen
 
-Drei Tests zum Remote-Abgleich überschritten in Actions-Lauf 19 unter Windows das Zeitlimit. Sie starteten bis zu 64 Git-Prozesse nacheinander. Die Vorbereitung entsteht jetzt einmal und wird kopiert, unabhängige Fälle sind getrennte Tests. Zeitlimits, Prüfungen und Anwendungscode sind unverändert. Build und 345 Tests in 44 Dateien bestanden. Die Bestätigung in Actions steht aus.
+Drei Tests zum Remote-Abgleich überschritten in Actions-Lauf 19 unter Windows das Zeitlimit. Sie starteten bis zu 64 Git-Prozesse nacheinander. Die Vorbereitung in tests/clone.test.ts und tests/git.test.ts entsteht jetzt einmal und wird kopiert, unabhängige Fälle sind getrennte Tests. Alle Prüfungen bleiben. Die vorübergehenden 20 Sekunden aus M06 entfallen, es gelten wieder fünf Sekunden ohne Ausnahme. Build und 366 Tests in 46 Dateien bestanden.
 
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
-Nach einem Absturz übersah NEXUS auf macOS laufende Nachkommen, deren Elternprozess schon beendet war. Das war ein Fehler in der App, nicht im Test (Actions-Lauf 19). Die Erkennung berücksichtigt jetzt, dass das System dort nur ganze Sekunden nennt. Fremde Prozesse und Terminals bleiben ausgenommen. Unter Windows ändert sich nichts. Build und 341 Tests in 44 Dateien bestanden. Der Test auf macOS steht aus.
+Nach einem Absturz übersah NEXUS auf macOS laufende Nachkommen, deren Elternprozess schon beendet war. Das war ein Fehler in der App, nicht im Test (Actions-Lauf 19). Die Erkennung berücksichtigt jetzt, dass das System dort nur ganze Sekunden nennt. Fremde Prozesse und Terminals bleiben ausgenommen. Unter Windows ändert sich nichts. Der Oberflächentest zum Notstopp wartet außerdem nicht mehr auf einen Klick von Hand.
+
+## D1b · Lange Chats ohne Verzögerung
+
+Chats laden nur noch den sichtbaren Ausschnitt und beim Scrollen weitere Nachrichten. Bei 10.000 Nachrichten sinken das Öffnen von 2,6 Sekunden auf 33 ms, das Tippen von 159 auf unter 1 ms und der Speicher des Fensters von 1.036 auf 220 MiB. Neu sind „Zum Anfang“ und „Zu den neuesten Nachrichten“. Beim Lesen älterer Nachrichten springt die Ansicht nicht mehr ans Ende. D1 und D2 aus M08a sind damit behoben. Build und Tests bestanden. [Messwerte](docs/reviews/M08-STABILITAET.md#lange-chats-nach-der-optimierung)
+
+## M06 · Manipulierte Inhalte
+
+Fremde Inhalte lösen in NEXUS weder Programme noch Freigaben aus. Die wichtigste Korrektur betrifft Projektordner aus fremder Hand: Bisher konnte deren Git-Konfiguration schon beim Anzeigen des Status eigene Programme starten. NEXUS schaltet sie jetzt ab und sperrt Vormerken, Branchwechsel, Abrufen und Fast-forward, wenn sie davon abhängen. Projekte mit Git LFS oder eigenen Verbindungseinstellungen in der Projektkonfiguration brauchen für diese Schritte das eigene Terminal. Namen und Importe mit unsichtbaren Steuerzeichen weist NEXUS ab. Sicherungen mit fremden Datenbank-Auslösern lassen sich nicht zurückspielen. Neuer Test `npm run test:hostile`. Build und 357 Tests in 46 Dateien bestanden. Weiter mit M07.
 
 ## M04b · Löschtest unter Windows in GitHub Actions
 

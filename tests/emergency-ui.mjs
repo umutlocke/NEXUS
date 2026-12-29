@@ -75,7 +75,10 @@ try {
     const { names } = await window.nexus.shells()
     await window.nexus.terminal({ type: 'open', id, shell: names[0] })
   }, terminal)
+  // Without a profile NEXUS asks first. A real dialog would wait for somebody to click.
+  await answer(app, 1)
   await start(page, 'Langer Auftrag')
+  assert.match(await app.evaluate(() => globalThis.asked.message), /erlauben/)
   await until(() => recorded().length === 1, 'Prozess nicht erfasst')
   const [{ pid }] = recorded()
   const tool = await descendant()

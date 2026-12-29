@@ -8,6 +8,8 @@ NEXUS verlor in den geprüften Fällen keine bestätigten Datensätze und hinter
 
 M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
 
+**Nachtrag vom 29.12.2026.** D1 und D2 sind behoben. Die Werte vor und nach der Änderung stehen unter [Lange Chats nach der Optimierung](#lange-chats-nach-der-optimierung). Die übrigen Tabellen zeigen den Stand 72ec82b.
+
 ## Datenmengen
 
 | Daten | Stufe 1 | Stufe 2 | Stufe 4 |
@@ -83,17 +85,44 @@ Im Datenkern blieb der Heap über 60 Durchläufe auf Stufe 4 bei 9,6 bis 9,7 MiB
 | 100 Neustarts des Profils | Datenbestand gleich, Öffnen unverändert bei rund 6 ms |
 | 3 harte Abstürze der ganzen App während eines Chatauftrags | Alle Prozesse beendet, Neustart in 0,4 Sekunden, Auftrag als unterbrochen sichtbar |
 
+## Lange Chats nach der Optimierung
+
+Beide Stände liefen mit demselben Messskript auf Kopien derselben drei Profile. Vorher ist 7889220, nachher D1b. Das Fenster war außerhalb des Bildschirms sichtbar, damit es mit normaler Bildrate zeichnet.
+
+| Messwert | 2.500 vorher | nachher | 5.000 vorher | nachher | 10.000 vorher | nachher |
+|---|---:|---:|---:|---:|---:|---:|
+| Chat öffnen | 428 ms | 22 ms | 1.075 ms | 27 ms | 2.626 ms | 33 ms |
+| Ein Zeichen tippen | 40 ms | unter 1 ms | 107 ms | unter 1 ms | 159 ms | unter 1 ms |
+| Senden bis zu allen vier Antworten | 282 ms | 51 ms | 441 ms | 55 ms | 1.146 ms | 70 ms |
+| Heap des Renderers | 39,4 MiB | 8,1 MiB | 72,3 MiB | 9,6 MiB | 136,5 MiB | 12,6 MiB |
+| Renderer gesamt | 462 MiB | 170 MiB | 608 MiB | 186 MiB | 1.036 MiB | 220 MiB |
+| DOM-Knoten im ganzen Fenster | 96.984 | 12.498 | 192.634 | 19.398 | 383.934 | 33.198 |
+
+Im Datenkern dauert das Lesen des sichtbaren Ausschnitts auf allen Stufen 0,6 ms statt 11 bis 49 ms. Übertragen werden 0,1 statt bis zu 8,4 MiB.
+
+| Untersucht | Ergebnis |
+|---|---|
+| Neuladen ganzer Verläufe | Jede Aktualisierung liest nur noch höchstens 121 Nachrichten um die sichtbare Stelle. |
+| Nachrichtenliste | Beim Scrollen lädt NEXUS in beide Richtungen nach und gibt entfernte Nachrichten frei. Die Position bleibt auf 2 Pixel genau. |
+| Zeichnen | Tippen zeichnet keine Nachricht mehr neu. Der Verlauf in der Seitenleiste wird nur bei Änderungen an Aufträgen neu gezeichnet. Dadurch öffnen auch Aufgaben, Wissen und Chats auf Stufe 4 in 5 bis 19 statt 82 bis 94 ms. |
+| Datenbank | Die Indizes für Raum und Bezug sind vorhanden und werden genutzt. Kein neuer Index, keine Migration. Einzelabfragen der Empfänger je Nachricht sind zusammengefasst. |
+| Speicher | Der Bedarf des Chats hängt nicht mehr von seiner Länge ab. Der Rest wächst durch die 2.000 Aufträge in der Seitenleiste. |
+
+`tests/letters-ui.mjs` prüft an 600 Nachrichten, dass beim Scrollen keine fehlt und dass Suche mit Sprung zur Fundstelle, Threads, Zitate, Reaktionen, Gelesen-Vermerk und die Auswahl alter Nachrichten für Freebuff erhalten bleiben.
+
+**Geändertes Verhalten.** Wer ältere Nachrichten liest, wird bei einer neuen Antwort nicht mehr ans Ende gezogen. Lange Chats haben dafür die Schaltflächen „Zum Anfang“ und „Zu den neuesten Nachrichten“. Die Freebuff-Übergabe zeigt zuerst die letzten 100 Nachrichten, ältere folgen auf Klick.
+
 ## Auffälligkeiten
 
 | Kennung | Priorität | Befund | Ursache und Empfehlung |
 |---|---|---|---|
-| D1 | P1 | Lange Chats reagieren träge und brauchen viel Speicher. Ab etwa 5.000 Nachrichten ist es beim Tippen spürbar. | [ui/chats.tsx](../../ui/chats.tsx) zeichnet bei jedem Zeichen alle Nachrichten neu und sucht für jede Antwort die Bezugsnachricht in der ganzen Liste. Zuerst die Nachrichtenliste vom Eingabefeld trennen und Bezüge über eine Zuordnung nach ID auflösen. Danach nur sichtbare Nachrichten darstellen oder seitenweise laden. |
-| D2 | P1 | Eine Nachricht an vier Profile löste in einer Einzelmessung fünf Aktualisierungen aus. Jede lädt den ganzen Chat neu, auf Stufe 4 sind das 8,4 MiB. | Nur neue oder geänderte Nachrichten nachladen oder Aktualisierungen zusammenfassen. |
+| D1 | P1, behoben | Lange Chats reagieren träge und brauchen viel Speicher. Ab etwa 5.000 Nachrichten ist es beim Tippen spürbar. | [ui/chats.tsx](../../ui/chats.tsx) zeichnet bei jedem Zeichen alle Nachrichten neu und sucht für jede Antwort die Bezugsnachricht in der ganzen Liste. Zuerst die Nachrichtenliste vom Eingabefeld trennen und Bezüge über eine Zuordnung nach ID auflösen. Danach nur sichtbare Nachrichten darstellen oder seitenweise laden. |
+| D2 | P1, behoben | Eine Nachricht an vier Profile löste in einer Einzelmessung fünf Aktualisierungen aus. Jede lädt den ganzen Chat neu, auf Stufe 4 sind das 8,4 MiB. | Nur neue oder geänderte Nachrichten nachladen oder Aktualisierungen zusammenfassen. |
 | D3 | P2 | Leitstand und Graph lesen im Hauptprozess. Auf Stufe 4 ist er dabei 111 und 138 ms belegt. Der Graph überträgt 25,9 MiB, weil alle Nachrichtentexte enthalten sind. | Texte erst bei Auswahl laden. Alternativ in den vorhandenen Hintergrundprozess der Ergebnissuche verlagern. |
 | D4 | P2 | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
 | D5 | P2 | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
 
-Alle Befunde sind nur dokumentiert. Am Anwendungscode wurde nichts geändert.
+D1 und D2 sind mit D1a und D1b behoben. D3 bis D5 sind nur dokumentiert.
 
 **Kein Befund.** Direkt nach dem Verlassen eines langen Chats sind dessen DOM-Knoten kurz noch vorhanden. Nach 1,5 Sekunden sind sie freigegeben. Eine erste Messung mit stetigem Anstieg lag an Elementverweisen der Testautomatisierung. Aus demselben Grund beginnt die Speichertabelle erst bei Durchlauf 5. Davor stand ein erhöhter Wert von 96.559 Knoten, der danach nicht wieder auftrat. Seine genaue Ursache wurde nicht untersucht.
 
@@ -105,7 +134,8 @@ Alle Befunde sind nur dokumentiert. Am Anwendungscode wurde nichts geändert.
 - Verbindungsabbrüche sind über lokale Verbindungen nachgestellt. Echte Netzwechsel, Ruhezustand und die Anbieter-CLIs fehlen.
 - Terminals, Klonen und Git-Netzwerkbefehle unter Last sind nicht enthalten.
 - Ein harter Absturz beendet den Prozess. Stromausfall und voller Datenträger gehören zu A05.
-- D1 und D2 widersprechen dem Kriterium „keine blockierte Oberfläche“ und sind vor dem Abschluss von M08 zu beheben.
+- Sehr viele Aufträge in der Seitenleiste werden weiterhin vollständig gezeichnet, wenn sich einer davon ändert.
+- Ein einzelner Thread mit 5.000 Nachrichten braucht 34 ms je Aktualisierung, weil alle Bezüge verfolgt werden.
 
 ## Wiederholen
 
@@ -118,6 +148,7 @@ Der Lauf dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich übe
 | Variable | Wirkung |
 |---|---|
 | `NEXUS_STRESS_FACTORS` | Stufen im Fenster, Vorgabe `1,2,4` |
+| `NEXUS_STRESS_PROFILES` | Ordner mit vorbereiteten Profilen je Stufe für den Vergleich zweier Stände |
 | `NEXUS_STRESS_ROUNDS` | Durchläufe für den Speicher, Vorgabe 30 |
 | `NEXUS_STRESS_STREAMS` | Aufträge mit Verbindungsabbruch, Vorgabe 600, durch sechs teilbar |
 | `NEXUS_REPORT` | Datei für die Messwerte. Bei `test:stress` überschreibt sie jedes Skript, daher einzeln verwenden. |

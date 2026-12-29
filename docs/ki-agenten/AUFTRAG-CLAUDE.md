@@ -1,6 +1,6 @@
 # Claude · Sicherheit, Stabilität und Freigabe
 
-**M03** bis **M05** sind unter Windows umgesetzt, die Prüfung auf macOS und A05 bleiben offen. Fahre mit **M06** fort. Lies [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für M03 bis M08](FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Bearbeite je Durchgang eine offene Kennung.
+**M03** bis **M06** sind unter Windows umgesetzt, die Prüfung auf macOS und A05 bleiben offen. Fahre mit **M07** fort. Lies [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für M03 bis M08](FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Bearbeite je Durchgang eine offene Kennung.
 
 | Reihenfolge | Arbeitsumfang |
 |---|---|

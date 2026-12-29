@@ -75,6 +75,9 @@ export class History {
       throw error
     }
   }
+  inspect<T>(read: (db: DatabaseSync) => T) {
+    return read(this.db)
+  }
   watch(processes: Processes) {
     processes.attach(this.db)
   }

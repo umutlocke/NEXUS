@@ -1,6 +1,6 @@
 // Measures the real Electron window with a generated profile and an offline host.
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { cpSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { _electron } from 'playwright'
 import { History } from '../../dist/core/history.js'
@@ -39,6 +39,7 @@ async function launch(dir) {
       '--user-data-dir=' + dir,
       '--disable-background-timer-throttling',
       '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
     ],
   })
   // On Windows app.process() is only the shell around Electron.
@@ -49,6 +50,37 @@ async function launch(dir) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.getByRole('button', { name: 'Leitstand', exact: true }).waitFor()
+  // A hidden window draws about once per second. Beside the screen it draws at the usual rate.
+  await app.evaluate(({ BrowserWindow }) => {
+    const [win] = BrowserWindow.getAllWindows()
+    win.setSkipTaskbar(true)
+    win.setPosition(-20000, 0)
+    win.showInactive()
+  })
+  const frames = await page.evaluate(async () => {
+    const start = performance.now()
+    for (let i = 0; i < 20; i++) await new Promise(requestAnimationFrame)
+    return 20000 / (performance.now() - start)
+  })
+  assert.ok(frames > 20, 'Fenster zeichnet zu selten: ' + frames.toFixed(1) + ' Bilder je Sekunde')
+  // Polling would compete with the work it measures, and timers of a hidden window are slowed.
+  await page.evaluate(() => {
+    window.when = (check, label) =>
+      new Promise((resolve, reject) => {
+        const observer = new MutationObserver(test)
+        const limit = setTimeout(() => finish(reject, Error('Zeitlimit: ' + label)), 60000)
+        function finish(done, value) {
+          observer.disconnect()
+          clearTimeout(limit)
+          done(value)
+        }
+        function test() {
+          if (check()) finish(resolve)
+        }
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+        test()
+      })
+  })
   return { app, page, errors, pid }
 }
 /** Clicks inside the page and waits until the result is laid out. Excludes the test driver. */
@@ -61,29 +93,51 @@ const press = (page, button, ready, count = 1) =>
       if (!target) throw Error('Schaltfläche fehlt: ' + button)
       const start = performance.now()
       target.click()
-      while (document.querySelectorAll(ready).length < count) {
-        if (performance.now() - start > 60000) throw Error('Zeitlimit: ' + button)
-        await new Promise((resolve) => setTimeout(resolve, 1))
-      }
+      await window.when(() => document.querySelectorAll(ready).length >= count, button)
       document.body.offsetHeight
       return performance.now() - start
     },
     [button, ready, count],
   )
-const openRoom = (page, count) =>
-  page.evaluate(async (count) => {
+/** Counts until the newest letter is laid out, so full and partial lists compare fairly. */
+const openRoom = (page, newest) =>
+  page.evaluate(async (newest) => {
     const target = Array.from(document.querySelectorAll('.rooms button')).find((b) =>
       b.textContent.includes('Langer Chat'),
     )
     const start = performance.now()
     target.click()
-    while (document.querySelectorAll('.letter').length < count) {
-      if (performance.now() - start > 60000) throw Error('Zeitlimit: Langer Chat')
-      await new Promise((resolve) => setTimeout(resolve, 1))
-    }
+    await window.when(() => document.getElementById('letter-' + newest), 'Langer Chat')
     document.body.offsetHeight
     return performance.now() - start
-  }, count)
+  }, newest)
+/** From the click until the message and all four answers or errors are laid out. */
+const send = (page, body, fails) =>
+  page.evaluate(
+    async ([body, fails]) => {
+      const button = Array.from(document.querySelectorAll('.conversation button')).find(
+        (b) => b.textContent.trim() === 'Senden',
+      )
+      const start = performance.now()
+      button.click()
+      await window.when(() => {
+        const rows = Array.from(document.querySelectorAll('.letter')).slice(-8)
+        const at = rows.findIndex((r) => r.querySelector('p').textContent === body)
+        return (
+          at >= 0 &&
+          (fails ? rows[at].querySelectorAll('small.failed').length : rows.length - 1 - at) >= 4
+        )
+      }, 'Senden')
+      document.body.offsetHeight
+      return performance.now() - start
+    },
+    [body, fails],
+  )
+/** The room changes with every message, so the newest letter is read again. */
+const newestOf = (page) =>
+  page.evaluate(() =>
+    window.nexus.snapshot().then((s) => s.rooms.find((r) => r.title === 'Langer Chat').latest),
+  )
 /** Time the window is blocked by one typed character. */
 const typing = (page) =>
   page.evaluate(async () => {
@@ -94,7 +148,6 @@ const typing = (page) =>
       const start = performance.now()
       set.call(area, 'x'.repeat(i))
       area.dispatchEvent(new Event('input', { bubbles: true }))
-      await new Promise((resolve) => setTimeout(resolve, 0))
       document.body.offsetHeight
       list.push(performance.now() - start)
     }
@@ -135,7 +188,10 @@ for (const factor of factors) {
   const temp = temporary('ui')
   try {
     const size = scaled(factor)
-    await seed(temp.dir, size)
+    // Prepared profiles allow the same data for two versions of the app.
+    const ready = process.env.NEXUS_STRESS_PROFILES
+    if (ready) cpSync(join(ready, String(factor)), temp.dir, { recursive: true })
+    else await seed(temp.dir, size)
     const start = performance.now()
     const { app, page, errors } = await launch(temp.dir)
     const row = {
@@ -157,34 +213,40 @@ for (const factor of factors) {
         step(name, row[name] + ' ms')
       }
       await press(page, 'Chats', views.Chats)
-      const letters = size.letters / 2
       const opened = []
       for (let i = 0; i < 3; i++) {
         if (i) await press(page, 'Neuer Chat', '.createChat')
-        opened.push(await openRoom(page, letters))
+        opened.push(await openRoom(page, await newestOf(page)))
       }
       row['Langen Chat öffnen'] = middle(opened)
       step('Langer Chat', row['Langen Chat öffnen'] + ' ms')
       row['Ein Zeichen tippen'] = middle(await typing(page))
-      row.domNodes = (await memory(app, cdp)).domNodes
-      row.rendererMiB = (await memory(app, cdp)).rendererMiB
+      const open = await memory(app, cdp)
+      row.domNodes = open.domNodes
+      row.heapMiB = open.rendererHeapMiB
+      row.rendererMiB = open.rendererMiB
 
       // Every second answer fails like a dropped connection.
       const sent = []
       const box = page.getByPlaceholder('Nachricht schreiben …')
       for (let i = 0; i < 6; i++) {
-        const before = await page.locator('.letter').count()
-        await box.fill(i % 2 ? 'Abbruch ' + i : 'Bitte antworten ' + i)
+        const body = i % 2 ? 'Abbruch ' + i : 'Bitte antworten ' + i
+        await box.fill(body)
         await page.waitForFunction(() =>
           Array.from(document.querySelectorAll('.conversation button')).some(
             (b) => b.textContent.trim() === 'Senden' && !b.disabled,
           ),
         )
         step('Senden ' + (i + 1))
-        sent.push(await press(page, 'Senden', '.letter', before + (i % 2 ? 1 : 2)))
+        sent.push(await send(page, body, i % 2 === 1))
+        step('Angezeigt nach ' + Math.round(sent.at(-1)) + ' ms')
         await page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
       }
       row['Senden bis Anzeige'] = middle(sent)
+      await press(page, 'Neuer Auftrag', '.bench:not([hidden])')
+      const left = await memory(app, cdp)
+      row.heapDanachMiB = left.rendererHeapMiB
+      row.knotenDanach = left.domNodes
 
       if (factor === factors[0]) {
         for (let i = 0; i <= rounds; i++) {
@@ -196,7 +258,7 @@ for (const factor of factors) {
           step('Durchlauf ' + (i + 1))
           for (const [name, ready] of Object.entries(views)) await press(page, name, ready)
           await press(page, 'Chats', views.Chats)
-          await openRoom(page, letters)
+          await openRoom(page, await newestOf(page))
         }
       }
       assert.deepEqual(errors, [])
@@ -214,7 +276,7 @@ for (const factor of factors) {
       for (let i = 0; i < 3; i++) {
         const { app, page, pid } = await launch(temp.dir)
         await press(page, 'Chats', views.Chats)
-        await openRoom(page, 1)
+        await openRoom(page, await newestOf(page))
         await page.getByPlaceholder('Nachricht schreiben …').fill('Hängt ' + i)
         await page.getByRole('button', { name: 'Senden', exact: true }).click()
         await page.waitForFunction(() => window.nexus.snapshot().then((s) => !!s.active))

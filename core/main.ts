@@ -26,6 +26,7 @@ import {
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
+import { plain } from '../shared/text'
 import { redact, safeExport, slot, slots } from '../shared/secrets'
 import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
 import { age, describeRemoval, type Removal } from '../shared/retention'
@@ -126,7 +127,8 @@ else
         type: 'question',
         title: 'NEXUS · Freigabe',
         message: 'Diese Aktionen für einen Auftrag erlauben?',
-        detail: details.join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
+        detail:
+          details.map(plain).join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
         buttons: ['Abbrechen', 'Einmal erlauben'],
         defaultId: 0,
         cancelId: 0,
@@ -264,7 +266,8 @@ else
         message: 'Diese Prozesse aus einer früheren Sitzung beenden?',
         detail: left
           .map(
-            (p) => p.name + ' · PID ' + p.pid + ' · ' + new Date(p.began).toLocaleString('de-DE'),
+            (p) =>
+              plain(p.name) + ' · PID ' + p.pid + ' · ' + new Date(p.began).toLocaleString('de-DE'),
           )
           .join('\n'),
         buttons: ['Abbrechen', 'Beenden'],
@@ -614,7 +617,7 @@ else
             type: 'question',
             message: 'Editor und Git-Schreiben für dieses Projekt freischalten?',
             detail:
-              root +
+              plain(root) +
               '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet, Branches angelegt oder gewechselt und der Remote-Stand abgerufen und per Fast-forward übernommen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
             buttons: ['Abbrechen', 'Bearbeiten erlauben'],
             defaultId: 0,

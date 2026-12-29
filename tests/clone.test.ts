@@ -99,7 +99,7 @@ beforeAll(() => {
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Basis')
   git(first, 'push', '-q', '-u', 'origin', 'main')
-  git(template, 'clone', '-q', remote, join(template, 'zweit'))
+  git(template, 'clone', '-q', remote, join(template, 'zwei'))
 }, 30000)
 afterAll(() => {
   if (template) rmSync(template, { recursive: true, force: true, maxRetries: 5 })
@@ -107,7 +107,7 @@ afterAll(() => {
 function remoteFixture() {
   const base = temp()
   cpSync(template, base, { recursive: true, preserveTimestamps: true })
-  const [first, second] = ['eins', 'zweit'].map((name) => join(base, name))
+  const [first, second] = ['eins', 'zwei'].map((name) => join(base, name))
   // Git stores the address of the remote as an absolute, escaped path.
   const escaped = (path: string) => path.replaceAll('\\', '\\\\')
   for (const folder of [first, second]) {
@@ -118,6 +118,12 @@ function remoteFixture() {
     writeFileSync(config, after)
   }
   return { base, remote: join(base, 'remote.git'), first, second }
+}
+/** A further clone with the current state of the remote. */
+function cloneOf(base: string, remote: string, name: string) {
+  const folder = join(base, name)
+  git(base, 'clone', '-q', remote, folder)
+  return folder
 }
 /** Commit, branch, stash and changes in one call. */
 function state(repo: string) {
@@ -593,8 +599,7 @@ it('J06: überschreibt ignorierte lokale Dateien beim Fast-forward nicht', async
   git(first, 'add', '.gitignore')
   git(first, 'commit', '-q', '-m', 'Ignorieren')
   git(first, 'push', '-q', 'origin', 'main')
-  const second = join(base, 'dritt')
-  git(base, 'clone', '-q', remote, second)
+  const second = cloneOf(base, remote, 'zweit')
   writeFileSync(join(second, 'lokal.txt'), 'vom Remote\n')
   git(second, 'add', '-f', 'lokal.txt')
   git(second, 'commit', '-q', '-m', 'Ignorierte Datei versionieren')

@@ -26,6 +26,7 @@ import {
 } from '../shared/project'
 import { cloneSource } from './clone'
 import { processes } from './processes'
+import { gitProgram, repositoryConfig } from './git-program'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
@@ -244,6 +245,7 @@ type PreviewState = {
 export class Git {
   private own = new Map<string, Map<string, string>>()
   private previews = new Map<string, PreviewState>()
+  private filters = new Map<string, string[]>()
   private locks = new Map<string, Promise<void>>()
   constructor(
     private projects: Projects,
@@ -385,7 +387,7 @@ export class Git {
 
   async status(id: string): Promise<GitStatus> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.statusOf(root)
     this.projects.root(id)
     return status
@@ -394,7 +396,7 @@ export class Git {
   /** Merkt nur Pfade aus dem aktuellen Arbeitsbaum oder neuen Dateien vor und vergleicht den Index. */
   async stage(input: GitStageRequest): Promise<GitStageResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'writes')
     return this.locked(root, () => this.stageLocked(input, root))
   }
 
@@ -413,6 +415,7 @@ export class Git {
       if (!allowed.has(path))
         throw Error('Datei ist nicht mehr geändert oder nicht vormerkbar. Status aktualisieren.')
     }
+    this.requireInside(root, input.paths)
     const beforeEntries = await this.indexEntries(root)
     this.projects.root(input.id)
     const previousOwn = this.own.get(input.id) ?? new Map<string, string>()
@@ -479,7 +482,7 @@ export class Git {
   /** Listet lokale Branches ohne Änderungen an Dateien, Index oder Konfiguration. */
   async branches(id: string): Promise<GitBranches> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.statusOf(root)
     this.projects.root(id)
     const list = await this.branchList(root, status)
@@ -490,7 +493,7 @@ export class Git {
   /** Legt einen lokalen Branch am aktuellen HEAD an, ohne zu wechseln oder Dateien zu ändern. */
   async createBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.createBranchLocked(input, root))
   }
 
@@ -537,7 +540,7 @@ export class Git {
   /** Wechselt nur auf einen vorhandenen lokalen Branch, wenn Arbeitsbaum und Index sauber sind. */
   async switchBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'writes')
     return this.locked(root, () => this.switchBranchLocked(input, root))
   }
 
@@ -562,6 +565,7 @@ export class Git {
           current.changes.length +
           '). Vor dem Branchwechsel Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
       )
+    await this.requireInsideTarget(root, 'refs/heads/' + input.name)
     processes.guard()
     await this.run(
       root,
@@ -619,7 +623,7 @@ export class Git {
   /** Liest Remote, Upstream und Abweichung ohne Netzwerkzugriff. */
   async syncInfo(id: string): Promise<GitSyncInfo> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.statusOf(root)
     this.projects.root(id)
     const state = await this.syncState(root, status)
@@ -732,7 +736,7 @@ export class Git {
   /** Ruft vom konfigurierten Remote ab; mit Upstream nur den Upstream-Branch. Arbeitsbaum und Index bleiben unverändert. */
   async fetch(id: string): Promise<GitFetchResult> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'network')
     return this.locked(root, () => this.fetchLocked(id, root))
   }
 
@@ -787,7 +791,7 @@ export class Git {
   /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward ohne Zusammenführung. */
   async pull(id: string): Promise<GitPullResult> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'writes', 'network')
     return this.locked(root, () => this.pullLocked(id, root))
   }
 
@@ -836,6 +840,7 @@ export class Git {
         'Stand hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
       )
     this.requireClean(fresh)
+    await this.requireInsideTarget(root, remoteCommit)
     processes.guard()
     await this.run(
       root,
@@ -929,7 +934,7 @@ export class Git {
   /** Erstellt im Hauptprozess eine Vorschau, gebunden an Projekt, HEAD und exakten Indexstand. */
   async previewCommit(id: string): Promise<GitCommitPreview> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.previewCommitLocked(id, root))
   }
 
@@ -964,7 +969,7 @@ export class Git {
   /** Committet den bestätigten Baum per CAS und lässt den echten Index unangetastet. */
   async commit(input: GitCommitRequest): Promise<GitCommitResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.commitLocked(input, root))
   }
 
@@ -1113,7 +1118,7 @@ export class Git {
 
   /** Liest Name und E-Mail aus der Git-Konfiguration des Benutzers, ohne sie zu verändern. */
   private identity(root: string): Promise<{ name: string; email: string }> {
-    const executable = this.options.executable ?? 'git'
+    const executable = this.options.executable ?? gitProgram(this.options.env)
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       ...this.options.env,
@@ -1158,7 +1163,7 @@ export class Git {
   /** Liefert den Textdiff einer gemeldeten Änderung, ohne externe Helfer oder Textkonverter. */
   async diff(input: GitDiffRequest): Promise<GitDiff> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
     this.projects.root(input.id)
     if (status.truncated) throw Error('Git-Status ist zu groß.')
@@ -1173,6 +1178,7 @@ export class Git {
           ? (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
           : change.kind !== 'untracked' && change.worktree !== '.'
     if (!allowed) throw Error('Diese Änderungsart gibt es für die Datei nicht.')
+    this.requireInside(root, [change.path])
     const paths =
       change.kind === 'renamed' && change.original ? [change.original, change.path] : [change.path]
     const spec = input.side === 'new' ? ['/dev/null', ...paths] : paths
@@ -1210,11 +1216,63 @@ export class Git {
     return { path: input.path, side: input.side, text, binary: false, truncated: patch.truncated }
   }
 
+  /**
+   * Ein fremder Projektordner bringt eine eigene Git-Konfiguration mit, und die kann Programme
+   * nennen. Lesen bleibt möglich, Schreiben und Netzwerk nur ohne solche Einträge.
+   */
+  private async inspect(root: string, ...needs: ('writes' | 'network')[]) {
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const { out, truncated } = await this.run(
+      root,
+      ['-C', root, 'config', '--list', '--show-scope', '-z'],
+      1024 * 1024,
+      'Git-Konfiguration',
+    )
+    if (truncated) throw Error('Git-Konfiguration des Projekts ist zu groß.')
+    const config = repositoryConfig(decoder.decode(out))
+    this.filters.set(
+      root,
+      config.filters.flatMap((name) => [
+        ...['clean', 'smudge', 'process'].flatMap((key) => ['-c', `filter.${name}.${key}=`]),
+        '-c',
+        `filter.${name}.required=false`,
+      ]),
+    )
+    if (needs.some((need) => !config[need]))
+      throw Error(
+        'Die Git-Konfiguration dieses Projekts legt eigene Programme oder Verbindungseinstellungen fest. NEXUS führt sie nicht aus. Diese Aktion im eigenen Terminal ausführen.',
+      )
+  }
+
+  /** Windows behandelt Ordnerverknüpfungen wie Ordner. Git würde dahinter lesen und schreiben. */
+  private requireInside(root: string, paths: string[]) {
+    const seen = new Set<string>()
+    for (const path of paths)
+      for (let dir = dirname(path); dir !== '.' && !seen.has(dir); dir = dirname(dir)) {
+        seen.add(dir)
+        if (lstatSync(join(root, dir), { throwIfNoEntry: false })?.isSymbolicLink())
+          throw Error('Verknüpfte Ordner gesperrt: ' + dir)
+      }
+  }
+  private async requireInsideTarget(root: string, target: string) {
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'diff-tree', '-r', '--name-only', '-z', 'HEAD', target, '--'],
+      maxOutput,
+      'Git-Stand',
+    )
+    if (truncated) throw Error('Zu viele Änderungen. Diese Aktion im eigenen Terminal ausführen.')
+    this.requireInside(root, decoder.decode(out).split('\0').filter(Boolean))
+  }
+
   /** Eigenes Repository im Projektstamm; eine .git-Datei muss im Projekt bleiben. */
   private repository(root: string) {
     const marker = lstatSync(join(root, '.git'), { throwIfNoEntry: false })
     if (!marker || marker.isSymbolicLink()) return false
-    if (marker.isDirectory()) return realpathSync.native(join(root, '.git')) === join(root, '.git')
+    if (marker.isDirectory()) {
+      this.requireOwnData(root, join(root, '.git'))
+      return realpathSync.native(join(root, '.git')) === join(root, '.git')
+    }
     if (!marker.isFile()) return false
     const invalid = () =>
       Error('Git-Verweis in .git ist ungültig oder zeigt aus dem Projekt heraus.')
@@ -1228,16 +1286,30 @@ export class Git {
       if (target === root || !target.startsWith(root + sep)) throw invalid()
       if (realpathSync.native(target) !== target || !lstatSync(target).isDirectory())
         throw invalid()
+      this.requireOwnData(root, target)
     } catch {
       throw invalid()
     }
     return true
   }
 
+  /** `commondir` verlegt Branches, Objekte und Konfiguration, bei Fremden auch nach außen. */
+  private requireOwnData(root: string, dir: string) {
+    const file = join(dir, 'commondir')
+    const entry = lstatSync(file, { throwIfNoEntry: false })
+    if (!entry) return
+    const target =
+      entry.isFile() && entry.size < 8192 ? resolve(dir, readFileSync(file, 'utf8').trim()) : ''
+    if (!target.startsWith(root + sep) || realpathSync.native(target) !== target)
+      throw Error('Git-Daten dieses Projekts liegen außerhalb des Projektordners.')
+  }
+
   private base(root: string) {
     return [
       '-C',
       root,
+      // Sonst könnte core.worktree auf einen anderen Ordner zeigen.
+      '--work-tree=' + root,
       '--no-optional-locks',
       '--no-pager',
       '-c',
@@ -1260,6 +1332,7 @@ export class Git {
       '--porcelain=v2',
       '--branch',
       '--untracked-files=all',
+      '--ignore-submodules=dirty',
       '-z',
     ]
   }
@@ -1269,6 +1342,7 @@ export class Git {
     if (side === 'index') args.push('--cached')
     if (side === 'new') args.push('--no-index')
     args.push('--no-ext-diff', '--no-textconv', '--no-color', '--unified=3')
+    args.push('--submodule=short', '--ignore-submodules=dirty')
     if (stat) args.push('--numstat', '-z')
     args.push('--', ...paths)
     return args
@@ -1285,7 +1359,7 @@ export class Git {
     extraEnv?: NodeJS.ProcessEnv,
     options?: RunOptions,
   ): Promise<Result> {
-    const executable = this.options.executable ?? 'git'
+    const executable = this.options.executable ?? gitProgram(this.options.env)
     const baseEnv = options?.userConfig ? (this.options.env ?? process.env) : this.options.env
     const env: NodeJS.ProcessEnv = {
       ...baseEnv,
@@ -1295,6 +1369,9 @@ export class Git {
       ...(options?.userConfig ? {} : { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: nullDevice }),
       GIT_CEILING_DIRECTORIES: dirname(root),
       GIT_LITERAL_PATHSPECS: '1',
+      GIT_NO_LAZY_FETCH: '1',
+      GIT_ALLOW_PROTOCOL: options?.network ? 'https:ssh:file' : 'none',
+      NoDefaultCurrentDirectoryInExePath: '1',
       ...(process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec }
         : {}),
@@ -1302,7 +1379,7 @@ export class Git {
     }
     const maxError = 64 * 1024
     return new Promise<Result>((resolveRun, rejectRun) => {
-      const command = [...(this.options.prefix ?? []), ...args]
+      const command = [...(this.options.prefix ?? []), ...(this.filters.get(root) ?? []), ...args]
       const settings: SpawnOptions = {
         cwd: root,
         env,

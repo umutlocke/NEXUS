@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { editNote, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
 import type { Roster } from './roster'
+import { clearText, plain } from '../shared/text'
 import { safeExport } from '../shared/secrets'
 
 import { fileSchema, exportRefs, maxBytes, fields } from '../shared/memory'
@@ -134,6 +135,9 @@ export class Memory {
     const { items } = fileSchema.parse(JSON.parse(text))
     const ids = new Map(items.map((n) => [n.id, randomUUID()]))
     if (ids.size !== items.length) throw Error('Doppelte Kennung.')
+    for (const { title, body, summary, source, tags } of items)
+      if (![title, body, summary, source, ...tags].every(clearText))
+        throw Error('„' + plain(title) + '“ enthält unsichtbare Steuerzeichen. Nichts importiert.')
     return this.atomic(() => {
       for (const n of items) {
         const links = n.links.map((id) => {
