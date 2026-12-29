@@ -27,7 +27,7 @@ tags:
 
 **Anlass:** Zwischen Vorschau und Bestätigung kann sich der Konflikt oder die Datei ändern.
 
-**Wahl:** `gitResolvePreview` bindet die Auflösung an Konfliktcode, Indexstufen und Arbeitsstandshash. `gitResolve` prüft diese Bindung erneut und akzeptiert nur `text`, `side` (`local` oder `remote`) oder `delete`. Es schreibt atomar bzw. löscht, merkt per `git add -A -- <pfad>` ohne Hooks vor und bestätigt Stufe 0.
+**Wahl:** `gitResolvePreview` bindet die Auflösung an Konfliktcode, Indexstufen und Arbeitsstandshash. `gitResolve` prüft diese Bindung erneut und akzeptiert nur `text`, `side` (`local` oder `remote`) oder `delete`. Es schreibt atomar bzw. löscht sicher, merkt per `git add -A -- <pfad>` ohne Hooks vor und bestätigt Stufe 0.
 
 **Begründung:** Eine veraltete oder falsch gebundene Bestätigung darf keine Datei überschreiben. Die ausdrückliche Auswahl verhindert eine automatische Seitenwahl.
 
@@ -80,3 +80,35 @@ tags:
 **Wahl:** Der Branch `freebuff/j08-konflikte` wird auf GitHub von [[Git-Verlauf/a18dc69f91e5]] abgeleitet und trägt die Dokumentation sowie eine komprimierte Patchbeilage des Commits [[Git-Verlauf/ee4e4b1be2a4]]. Der Patch stellt auf `a18dc69` den Baum `32b487af376a` her. Der vollständige Commit bleibt in der lokalen Arbeitskopie.
 
 **Begründung:** So sind Arbeitsstand, Tests und Dokumentation auf GitHub nachvollziehbar gesichert, ohne fremde Arbeit zu verändern oder `main` zu berühren. Die Grenze ist in [[OFFENE-PUNKTE]] festgehalten.
+
+## E9 · Übertragung per Merge, keine Umschreibung veröffentlichter Commits
+
+**Anlass:** Auftrag „Phase 1 – J08 abschließend sichern“ vom 29.12.2026. Der Branch enthielt bereits veröffentlichte Dokumentationscommits; `origin/main` stand inzwischen auf [[Git-Verlauf/1b2f06a08466]].
+
+**Wahl:** Die GitHub-Historie des Branches (`88dc3bdb5966`) und `origin/main` wurden in den lokalen Branch gemergt; kein Rebase, kein Force-Push. Ergebnis ist der Merge-Commit [[Git-Verlauf/3685adebc3a3]] mit beiden Elternteilen.
+
+**Begründung:** Veröffentlichte Commits bleiben erhalten, J07, M06 und die übrige main-Arbeit bleiben vollständig enthalten, und der Branch bleibt ein nachvollziehbarer Aufgabenbranch.
+
+## E10 · Konfliktansicht als eigene Datei `ui/conflict.tsx`
+
+**Anlass:** J07 hatte den Git-Reiter aus `ui/workspace.tsx` nach `ui/git-tab.tsx` ausgelagert. Die alte J08-Oberfläche kollidierte damit.
+
+**Wahl:** Die Konfliktansicht liegt in der neuen Datei `ui/conflict.tsx`. `ui/git-tab.tsx` reicht den ausgewählten Konfliktpfad, einen Hinweis und einen Neuladezähler durch; `ui/workspace.tsx` bindet `ConflictView` im Editorbereich ein und bleibt die gemeinsame Einbindungsstelle.
+
+**Begründung:** Die Regel „eigene Ansicht in eigener Datei, gemeinsame Datei nur einbinden“ bleibt gewahrt. Die manuelle Auflösung und die erneute Versionsprüfung im Hauptprozess bleiben unverändert.
+
+## E11 · Zentrale Dokumente bleiben unangetastet
+
+**Anlass:** Die aktuelle AGENTS.md verlangt, dass Agenten nur `docs/uebergaben/<KENNUNG>.md` und den eigenen Agentenverlauf schreiben; zentrale Dokumente aktualisiert der Integrationsverantwortliche.
+
+**Wahl:** Alle Konflikte in CHANGELOG.md, SECURITY.md, BETA7.md, ARCHITECTURE.md, HANDOVER.md, UMSETZUNG.md, FREEBUFF.md und ROADMAP.md wurden zugunsten des `main`-Stands aufgelöst. Die J08-Texte stehen in [docs/uebergaben/J08.md](../../uebergaben/J08.md).
+
+**Begründung:** Keine Kollision mit parallelen Agenten und keine ungefragte Änderung zentraler Dokumente.
+
+## E12 · Zweite Patchbeilage gegen den aktuellen main-Stand
+
+**Anlass:** Ein direkter Git-Push bleibt in der Freebuff-Cloud ohne Zugangsdaten blockiert; die tatsächlichen Quelldateien sollen auf dem Aufgabenbranch gesichert sein.
+
+**Wahl:** Die Quelldateien werden zusätzlich als komprimierte, geteilte Patchbeilage `j08-main.patch.gz.b64.part*` gegen [[Git-Verlauf/1b2f06a08466]] hochgeladen. Der Patch stellt alle J08-Änderungen in `core/`, `shared/`, `tests/` und `ui/` her.
+
+**Begründung:** Die Beilage ist unabhängig prüfbar und reproduzierbar. Ein vollständiger Git-Push aus einer Arbeitskopie mit Zugangsdaten bleibt als möglicher nächster Schritt dokumentiert.
