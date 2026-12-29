@@ -86,9 +86,9 @@ Geprüft wurde der Stand mit J07 und Obsidian.
 | Oberfläche und Abläufe unter Windows | 23 von 23 Läufen bestanden: Last, Smoke, Projekte mit Push, manipulierte Inhalte, Notstopp, Sicherung, Schlüssel, Wissen, Board, Chats, lange Chats, Graph, Ergebnisse, Verbindungen, Verbrauch, Profile, Leitstand, manuelle Übergabe, Beta 5, Beta-Ablauf, Beta-Bericht, Teambereich, Obsidian |
 | GitHub Actions, Windows x64 | Bestanden, einschließlich Installation und Neustart des Pakets |
 | GitHub Actions, macOS x64 | Bestanden, einschließlich Paket. Erster erfolgreicher Lauf seit T1 |
-| GitHub Actions, macOS arm64 | Nicht gelaufen. GitHub stellte in 15 Minuten keinen Rechner bereit, wie schon in Lauf 21 |
+| GitHub Actions, macOS arm64 | **Nicht geprüft.** GitHub stellte bei zwei Versuchen keinen Rechner bereit, wie schon in den Läufen 21 und 22 |
 
-Die Angaben zu GitHub Actions stammen aus dem Lauf vor Obsidian (0e35539), [Paketlauf 52606241271](https://github.com/umutlocke/NEXUS/actions/runs/52606241271). Neuere Läufe stehen im Pull Request. Der Lauf auf macOS x64 bestätigt auch die Erkennung übrig gebliebener Prozesse aus 9337191.
+Die Angaben zu GitHub Actions gelten für 60802b4, [Paketlauf 52613253721](https://github.com/umutlocke/NEXUS/actions/runs/52613253721) in [Pull Request 2](https://github.com/umutlocke/NEXUS/pull/2). Danach änderten sich nur Dokumente. Die Übernahme ohne macOS arm64 hat ein Entwickler ausdrücklich freigegeben. Die 23 Oberflächenläufe fanden vor `codex/obsidian-sync` statt, danach änderte sich am Code der App nichts. Der Obsidian-Lauf wurde wiederholt.
 
 Nicht geprüft: echte Modellaufrufe, Push zu einem echten Git-Server, mehrstündiger Dauerlauf und die Bedienung des Notstopps auf macOS.
 
@@ -101,13 +101,17 @@ Fertig sind Git bis zum Push (J01 bis J07), Rechte und Projektgrenzen (M01, M02)
 | Punkt | Bedeutung | Nächster Schritt |
 |---|---|---|
 | J08 nicht veröffentlicht | Bereits geleistete Arbeit könnte verloren gehen oder doppelt entstehen | Entwickler klären, wo sie liegt. Danach zuweisen |
-| macOS arm64 | Aktueller Stand dort nicht belegt | Lauf wiederholen, sobald GitHub einen Rechner bereitstellt |
+| macOS arm64 | Aktueller Stand dort nicht belegt. Fehler nur auf Apple Silicon blieben unbemerkt | Lauf wiederholen. Pflicht vor einer Veröffentlichung für diese Rechner |
 | Limits bei gleichzeitigen Starts | Ein Verbrauchslimit kann überschritten werden | M07b |
 | Worktrees und M06 | Die Sperre für Git-Daten außerhalb des Projekts verhindert J09 zunächst | J09a, Entwurf vorher abstimmen |
 | Gleiche Schemanummer in mehreren Branches | Ein Profil aus einem Branch kann im anderen unbrauchbar sein | Nur Testprofile verwenden, Nummer bei der Integration vergeben |
 | Überlast bei Git-Tests | NEXUS 3 beobachtete bei extremer Last abgebrochene Tests | Beobachten. Kein pauschal höheres Zeitlimit |
 | Git LFS | Projekte mit eigenen Filterprogrammen sind für Schreibzugriffe gesperrt | Freigabe je Projekt durch die Entwickler entscheiden |
 | `main` ohne Schutzregeln | Direkte Pushes bleiben technisch möglich | [Empfehlung](../entwicklung/BRANCH-STRATEGIE.md#empfohlene-schutzregeln-für-main) prüfen |
+
+## Ausgangsstand der Aufgaben
+
+Der Merge von Pull Request 2 trägt den Tag `basis-2026-12-29`. Die sechs Aufgabenbranches beginnen genau dort. Die Commit-ID zeigt `git rev-parse basis-2026-12-29^{commit}`.
 
 ## Nächste Schritte
 
