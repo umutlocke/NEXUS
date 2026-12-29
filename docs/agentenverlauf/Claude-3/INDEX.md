@@ -26,7 +26,7 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | Kennung | Aufgabe | Stand |
 |---|---|---|
 | [M04b](Aufgaben/M04b.md) | Löschtest unter Windows | In `main`, in Actions bestätigt |
-| [M05](Aufgaben/M05.md) | Übrig gebliebene Prozesse auf macOS erkennen | In `main`, auf macOS Intel bestätigt, Apple Silicon offen |
+| [M05](Aufgaben/M05.md) | Übrig gebliebene Prozesse auf macOS erkennen | In `main`, auf macOS Intel und Apple Silicon bestätigt |
 | [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
 | L01 | Erststart und Vorlagen, siehe [Auftrag](../../ki-agenten/AUFTRAG-CLAUDE-3.md) | Zugewiesen, nicht begonnen |
 
