@@ -1,7 +1,7 @@
 import type { Secrets } from './secrets'
 import { processes } from './processes'
 import type { Usage } from '../shared/tasks'
-import type { Level } from '../shared/models'
+import { apiModel, type Level } from '../shared/models'
 
 export async function openai(
   secrets: Pick<Secrets, 'use'>,
@@ -12,11 +12,15 @@ export async function openai(
   report?: (u: Usage) => void,
   level?: Level,
 ) {
+  const selection = apiModel(model)
   if (
-    !/^gpt-5\.4(?:-mini)?$/.test(model) ||
+    !selection ||
+    (selection.level && level !== undefined && level !== selection.level) ||
     (level !== undefined && !['low', 'medium', 'high'].includes(String(level)))
   )
     throw Error('OpenAI API: Modell oder Denkstufe nicht unterstützt.')
+  model = selection.model
+  level = selection.level ?? level
   signal.throwIfAborted()
   return secrets.use('openai', async (key) => {
     const timeout = AbortSignal.timeout(180000)
@@ -77,8 +81,12 @@ export async function openai(
             const event = JSON.parse(data)
             if (event.type === 'response.output_text.delta') {
               if (typeof event.delta !== 'string') throw Error()
+              if (
+                output.length + event.delta.length > 1000000 ||
+                (output.slice(-key.length) + event.delta).includes(key)
+              )
+                throw Error()
               output += event.delta
-              if (output.length > 1000000 || output.includes(key)) throw Error()
               publish(output)
             }
             if (

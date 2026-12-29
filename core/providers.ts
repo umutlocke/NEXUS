@@ -91,6 +91,7 @@ export class Providers {
     if (p === 'openai')
       return {
         ready: !!this.api,
+        effortLevels: ['low', 'medium', 'high'],
         label: this.api ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
         version: '',
       }

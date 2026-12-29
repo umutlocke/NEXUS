@@ -146,3 +146,56 @@ it('prüft bezahlte Modelle separat vor der Übertragung', () => {
     db.close()
   }
 })
+import { capabilities } from '../shared/capabilities'
+it('übersetzt die Profilauswahl ohne CLI-Fallback oder Dollar-Schätzung', async () => {
+  const status = await p.probe('openai')
+  expect(capabilities('openai', status, 'gpt-5.4:medium')).toMatchObject({
+    available: true,
+    access: 'api',
+    usd: false,
+  })
+  const run = (model: string) =>
+    p.invoke('openai', 'Test', new AbortController().signal, vi.fn(), model)
+  await expect(run('gpt-5.4:unknown')).rejects.toThrow('Modell')
+  expect(requests).toBe(0)
+  await run('gpt-5.4:medium')
+  expect(received.body).toMatchObject({ model: 'gpt-5.4', reasoning: { effort: 'medium' } })
+})
+it('verwirft unvollständige Antworten und erfasst gemeldete Token', async () => {
+  body = delta('Teil') + end(4).replaceAll('completed', 'incomplete')
+  const report = vi.fn()
+  await expect(call(undefined, undefined, report)).rejects.toThrow('nicht vollständig')
+  expect(report).toHaveBeenCalledWith({ tokens: 4 })
+})
+import { Harness } from '../core/harness'
+it('führt einen freigegebenen Direktauftrag über K02 aus und sperrt bei USD-Limit', async () => {
+  const db = new History(':memory:')
+  try {
+    const position = db.team.save({
+      type: 'position',
+      name: 'Test',
+      unit: null,
+      policy: { online: 'allow', review: 'allow', context: 'allow', paidModels: 'allow' },
+    })
+    const id = db.team.save({
+      type: 'agent',
+      name: 'API',
+      position,
+      instructions: '',
+      model: 'gpt-5.4-mini:low',
+      provider: 'openai',
+    })
+    const h = new Harness(db, p.invoke.bind(p), () => {})
+    const input = { mode: 'direct', prompt: 'Test', author: 'openai', agents: { openai: id } }
+    h.start(input, () => true)
+    await vi.waitFor(() => expect(h.active).toBeNull())
+    expect(db.runs()[0].state).toBe('done')
+    expect(db.usage.totals()).toMatchObject({ calls: 1, tokens: 17, missingUsd: 1 })
+    db.usage.save({ scope: 'all', calls: 0, tokens: 0, hours: 0, usd: 1 })
+    h.start(input, () => true)
+    await vi.waitFor(() => expect(h.active).toBeNull())
+    expect(requests).toBe(1)
+  } finally {
+    db.close()
+  }
+})

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Keys } from './keys'
 import type { Provider, Snapshot } from '../shared/api'
 import { capabilities, connections } from '../shared/capabilities'
-import { labels, type Level } from '../shared/models'
+import { apiModels, apiLevels, labels, type Level } from '../shared/models'
 
 export function levelNames(levels: Level[]) {
   return (
@@ -55,7 +55,12 @@ export function Connections({
                     {c.tokens && 'Token'}
                     {c.usd && ' und USD'} nach Rückmeldung
                   </small>
-                  {c.models === 'discovery' ? (
+                  {p === 'openai' ? (
+                    <small>
+                      {apiModels.join(', ')} · Denkstufen {apiLevels.join(', ')} · nur
+                      Direktaufträge
+                    </small>
+                  ) : c.models === 'discovery' ? (
                     <>
                       <small>Lokale Modelle und Denkstufen</small>
                       {s.models?.map((m) => (

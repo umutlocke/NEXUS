@@ -316,7 +316,6 @@ else
       notify()
       try {
         providers = await probeAll((p, s) => provider.probe(p, s))
-        providers.openai = await provider.probe('openai')
         if (!provider.api) providers.openai = { ready: false, label: 'Deaktiviert', version: '' }
       } finally {
         checking = false
@@ -497,6 +496,7 @@ else
           ? blocked
           : {
               ready: on,
+              effortLevels: ['low', 'medium', 'high'],
               label: on ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
               version: '',
             }

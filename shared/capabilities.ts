@@ -1,5 +1,5 @@
 import type { Provider, Status } from './api'
-import { local, type Level } from './models'
+import { apiModel, local, type Level } from './models'
 
 export const tiers = ['low', 'medium', 'high'] as const
 export type Access = 'subscription' | 'local' | 'api'
@@ -17,7 +17,11 @@ export function capabilities(p: Provider, status: Status, model = '') {
   const available =
     status.ready &&
     (access === 'api' || connections[access].enabled) &&
-    (offline ? !!selected : !model || status.customModel !== false)
+    (p === 'openai'
+      ? !!apiModel(model)
+      : offline
+        ? !!selected
+        : !model || status.customModel !== false)
   const levels: Level[] = !available
     ? []
     : offline

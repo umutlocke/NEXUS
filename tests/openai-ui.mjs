@@ -36,6 +36,16 @@ async function test(restart) {
     await off.click()
     await on.click()
     await off.waitFor()
+    await button('Verbindungen').click()
+    await page.getByLabel('Anbieter für den Entwurf').selectOption('openai')
+    assert.ok(await button('Review').isDisabled())
+    await button('Agenten verwalten').click()
+    await button('Profile').click()
+    await button('Neues Profil').click()
+    await page.locator('form select:has(option[value="openai"])').selectOption('openai')
+    const models = page.getByLabel('API-Modell und Denkstufe')
+    await models.selectOption('gpt-5.4-mini:low')
+    assert.equal(await models.inputValue(), 'gpt-5.4-mini:low')
   } finally {
     await app.close()
   }
