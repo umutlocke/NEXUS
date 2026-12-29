@@ -1,3 +1,5 @@
+import { Connections } from './connections'
+import { capabilities } from '../shared/capabilities'
 import { Collab } from './collab'
 import { Results } from './results'
 import { Files } from 'lucide-react'
@@ -225,8 +227,10 @@ function App() {
       break
     }
     const role = data.team.positions.find((r) => r.id === current.position)
-    if (local(p) && !providers[p].models?.some((m) => m.name === (saved ?? current).model))
-      blocked = 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
+    if (providers[p].ready && !capabilities(p, providers[p], (saved ?? current).model).available)
+      blocked = local(p)
+        ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
+        : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
     for (const key of checks) if (role?.policy[key] === 'ask') permissions.add(rules[key])
     const denied = checks.find((key) => role?.policy[key] === 'deny')
     if (denied) {
@@ -348,7 +352,11 @@ function App() {
                 </option>
               )}
               {options.map((a) => (
-                <option key={a.id} value={a.id}>
+                <option
+                  key={a.id}
+                  value={a.id}
+                  disabled={status.ready && !capabilities(p, status, a.model).available}
+                >
                   {a.name} · {data!.team.positions.find((pos) => pos.id === a.position)?.name}
                 </option>
               ))}
@@ -889,18 +897,7 @@ function App() {
             </div>
           </div>
         </section>
-        {dock === 'links' && (
-          <div className="dockInfo">
-            {Object.entries(providers).map(([key, status]) => (
-              <div key={key}>
-                <strong>{names[key as Provider]}</strong>
-                <small className={status.ready ? 'ok' : 'stopped'}>
-                  {status.label} {status.version}
-                </small>
-              </div>
-            ))}
-          </div>
-        )}
+        {dock === 'links' && <Connections providers={providers} />}
         {dock === 'events' && (
           <div className="dockInfo">
             {!runs.length && <small>Noch keine Einzelaufträge.</small>}

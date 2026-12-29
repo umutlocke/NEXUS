@@ -1,7 +1,8 @@
 import type { Snapshot } from '../shared/api'
 import { labels, local } from '../shared/models'
 import type { Form } from '../shared/tasks'
-import { tiers } from '../shared/router'
+import { capabilities } from '../shared/capabilities'
+import { levelNames } from './connections'
 export function Routing({
   data,
   form,
@@ -81,12 +82,9 @@ export function Routing({
             const entry = config.pool.find((x) => x.id === a.id)
             const others = config.pool.filter((x) => x.id !== a.id)
             const status = data.providers[a.provider]
-            const levels = local(a.provider)
-              ? status.models?.find((x) => x.name === a.model)?.levels
-              : status.effort
-                ? tiers
-                : []
-            const excluded = config.localOnly && !local(a.provider)
+            const { levels, available, usd } = capabilities(a.provider, status, a.model)
+            const excluded =
+              (config.localOnly && !local(a.provider)) || !available || (!!form.usd && !usd)
             return (
               <div className="routeEntry" key={a.id}>
                 <label className="accept">
@@ -107,11 +105,20 @@ export function Routing({
                     }
                   />
                   {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
-                  {excluded ? 'ausgeschlossen' : status.label}
+                  {!status.ready
+                    ? status.label
+                    : !available
+                      ? 'Modell fehlt'
+                      : form.usd && !usd
+                        ? 'Keine USD-Meldung'
+                        : excluded
+                          ? 'ausgeschlossen'
+                          : status.label}
                 </label>
                 {entry && (
                   <div className="bar">
                     <select
+                      disabled={excluded}
                       aria-label={'Leistung von ' + a.name}
                       value={entry.tier}
                       onChange={(e) =>
@@ -135,7 +142,7 @@ export function Routing({
                       <input
                         type="checkbox"
                         checked={entry.effort}
-                        disabled={!levels?.length}
+                        disabled={excluded || !levels.length}
                         onChange={() =>
                           change({
                             ...form,
@@ -146,7 +153,7 @@ export function Routing({
                           })
                         }
                       />
-                      Denkstufe anpassen · {levels?.map(String).join(', ') || 'Standard'}
+                      Denkstufe anpassen · {levelNames(levels)}
                     </label>
                   </div>
                 )}

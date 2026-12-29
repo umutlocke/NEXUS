@@ -1,3 +1,4 @@
+import { capabilities } from '../shared/capabilities'
 import { useEffect, useRef, useState } from 'react'
 import {
   FolderOpen,
@@ -1367,7 +1368,10 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             <option
                               key={a.id}
                               value={a.id}
-                              disabled={!data.providers[a.provider].ready}
+                              disabled={
+                                !capabilities(a.provider, data.providers[a.provider], a.model)
+                                  .available
+                              }
                             >
                               {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
                               {data.providers[a.provider].label}
@@ -1389,6 +1393,11 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                             disabled={
                               busy ||
                               !selected ||
+                              !capabilities(
+                                selected.provider,
+                                data.providers[selected.provider],
+                                selected.model,
+                              ).available ||
                               !instruction.trim() ||
                               !!data.active ||
                               source.text.length > 24000

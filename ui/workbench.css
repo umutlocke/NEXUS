@@ -452,6 +452,27 @@
   min-width: 0;
   border-right: 1px solid var(--line);
 }
+.providerInfo {
+  max-height: 36vh;
+  overflow: auto;
+  align-items: start;
+  overflow-wrap: anywhere;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.providerInfo summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--accent);
+}
+.providerInfo details small {
+  display: block;
+  margin-top: 6px;
+}
+.providerInfo .providerNote {
+  grid-column: 1 / -1;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+}
 .dockInfo b {
   white-space: nowrap;
   overflow: hidden;

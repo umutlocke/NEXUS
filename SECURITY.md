@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## K01 · Prüfstatus
+
+Der vorhandene Anbieterstatus enthält zusätzlich die erkannten Denkstufen und die Unterstützung manueller Modellkennungen. Rohe CLI-Hilfe, Kontodetails und Schlüssel werden dafür nicht an die Oberfläche übertragen. Die Anzeige ersetzt keine Berechtigungsprüfung. Beim Start verifiziert der Adapter die Verbindung und benötigte Optionen erneut.
+
 ## Speicherarme Aufgabenansicht
 
 Die schreibgeschützten Aufrufe `task-cards` und `read-task` durchlaufen dieselbe Absender- und Frameprüfung wie `tasks`. Die Liste nimmt keine Parameter an und enthält nur ID, Version, Titel, Beschreibung, Zustand, Priorität, Zuständigkeit, Fälligkeit und Fortschritt. Der Einzelabruf verlangt eine UUID. Rechte, Schreibwege und Versionsprüfung bleiben unverändert. Der vollständige Abruf bleibt für bestehende Aufrufer verfügbar.

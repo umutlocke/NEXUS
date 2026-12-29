@@ -1,5 +1,11 @@
 # NEXUS
 
+## Anbieter prüfen
+
+Unter **Verbindungen → Funktionen** zeigt NEXUS für Codex, Claude Code, Ollama und LM Studio die Anmeldung, Modellwahl, Denkstufen und möglichen Messwerte. Nach einem Update **Verbindungen prüfen** wählen. CLI-Kennungen bleiben gespeichert. Ob das Konto ein bestimmtes Modell nutzen darf, entscheidet der Anbieter beim Auftrag. Ohne passende Denkstufe bleibt der Modellstandard aktiv.
+
+Lokale Modelle erscheinen nach der Erkennung. Die automatische Auswahl schließt unpassende Profile aus. Eine Fortsetzung verwendet ausgewählten Kontext. API-Schlüssel und Monatsbudgets sind noch in Planung.
+
 Für einen eigenen Teamserver gibt es ein [separates Linux-x64-Paket mit Hostinger-Anleitung](deploy/team/README.md). Nach dem Build erzeugt `node deploy/team/build.mjs` das Archiv und die Prüfsumme unter `release/team`.
 
 Unter **Kontext → Teambereich** könnt ihr Dokumente, Aufgaben und ausgewählte Ergebnisse über einen separaten Teamserver abgleichen. [Einrichtung für zwei Personen und Cloud-Vorbereitung](docs/entwicklung/TEAMBEREICH.md).

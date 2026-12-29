@@ -1,6 +1,6 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
-**Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J07 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex beginnt mit K01 und betreut die K-Reihe. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
+**Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J07 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex betreut die K-Reihe und fährt mit K02 fort. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
 
 T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.
 
@@ -182,7 +182,7 @@ Betroffene Module sind core/providers.ts, core/local.ts, core/skills.ts, core/me
 
 | Kennung und Stand | Ziel | Umsetzung und wichtige Grenzen | Abnahme |
 | ----------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| K01 · teilweise · P0 | Anbieterfähigkeiten | Für jeden Adapter Anmeldung, Modellliste, Streaming, Abbruch, Sitzung, Fortsetzung, Denkstufen und Messwerte kennzeichnen. Unterstützte Funktion zur Laufzeit prüfen. Abo, lokal und API unterscheiden. | Nicht verfügbare Optionen sind deaktiviert. Alte Profile und Modellkennungen bleiben nutzbar. |
+| K01 · fertig · P0 | Anbieterfähigkeiten | Für jeden Adapter Anmeldung, Modellliste, Streaming, Abbruch, Sitzung, Fortsetzung, Denkstufen und Messwerte kennzeichnen. Unterstützte Funktion zur Laufzeit prüfen. Abo, lokal und API unterscheiden. | Nicht verfügbare Optionen sind deaktiviert. Alte Profile und Modellkennungen bleiben nutzbar. Geprüft mit tests/capabilities.test.ts und tests/capabilities-ui.mjs einschließlich erneuter Erkennung. Live-Abnahme separat. |
 | K02 · offen · P0 | Verbrauch vollständig erfassen | Alle Aufrufe einschließlich Chats, Direktmodus, Wiederholungen, Abstimmung und Dateiangeboten separat zählen. Fehlende Werte als unbekannt führen. Grenzen pro Auftrag, Projekt und Zeitraum prüfen. | Kein Doppelzählen nach Neustart. Fehlende Kosten bei gesetztem Kostenlimit pausieren. Echte Kosten nicht aus ungesicherten Schätzungen ableiten. |
 | K03 · offen · P1 | OpenAI API | Nach M04/K02 separaten Adapter mit expliziter Aktivierung, Modellauswahl, Streaming, Abbruch und Verbrauchsdaten bauen. Kein stiller Wechsel vom CLI-Abo. | Testadapter für Erfolg, ungültigen Schlüssel, Limit, Abbruch, Timeout. Kein bezahlter Standardtest. |
 | K04 · offen · P1 | Anthropic API | Analog zu K03 mit eigenem Datenformat und getrennter Abrechnung. Cache-Anteile und unvollständige Antworten berücksichtigen. | Verbrauch und Abbruch korrekt, keine Veränderung der Claude-Code-Anmeldung. |
