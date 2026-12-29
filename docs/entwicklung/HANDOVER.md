@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M05 · Übrig gebliebene Prozesse auf macOS erkennen
+
+Basis 44c9e1e, Branch `claude/ci-fixes-19`, nicht mit main zusammengeführt. Geändert sind `descends` in core/processes.ts und tests/processes.test.ts. Für die Abnahme den Workflow auf diesem Branch von Hand starten und den Lauf für macOS prüfen.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Basis 973d799. Geändert ist nur tests/retention.test.ts. Größere Testdaten in einer Transaktion anlegen, da jeder einzelne Schreibvorgang auf den Windows-Rechnern von GitHub ein Vielfaches kostet.

@@ -1,5 +1,20 @@
 # Umsetzungsprotokoll
 
+## M05 · Übrig gebliebene Prozesse auf macOS erkennen
+
+**Ursache:** `ps` nennt Startzeiten nur in abgeschnittenen ganzen Sekunden. NEXUS verglich sie auf die Millisekunde mit dem gespeicherten Beginn des Elternprozesses. Ein Nachkomme aus derselben Sekunde wirkte dadurch älter und wurde verworfen. Der Eintrag wurde danach gelöscht, sodass auch ein zweiter Versuch nichts fand. Der Test schlug nur fehl, wenn beide Starts in dieselbe Sekunde fielen.
+
+**Änderung:** Außerhalb von Windows gilt für den Beginn dieselbe Toleranz von zwei Sekunden wie bei der direkten Erkennung. Die übrigen Bedingungen sind unverändert: gleiche Prozessgruppe und Start vor dem letzten Lebenszeichen. Windows liefert Millisekunden und behält die genaue Grenze.
+
+**Schutz fremder Prozesse:** Eine Prozess-ID wird nicht neu vergeben, solange eine Gruppe sie trägt. Jeder verwaltete Prozess eröffnet eine eigene Sitzung, der Außenstehende nicht beitreten können. Terminals haben eigene Sitzungen und stehen nicht im Prozessverzeichnis.
+
+| Nachstellung unter Linux (WSL) mit echter `ps`-Ausgabe | Vorher | Jetzt |
+|---|---|---|
+| Erkannte Nachkommen nach 30 Abstürzen | 0 | 30 |
+| Fälschlich erkannte Prozesse unter 2.400 Einträgen, darunter fremde Gruppen und Terminalsitzungen | nicht gemessen | 0 |
+
+Der Absturztest beginnt jetzt am Anfang einer Sekunde und trifft den Fehlerfall damit zuverlässig. Build, 341 Tests und emergency-ui bestanden unter Windows. **Auf macOS nicht geprüft.** Unter Linux lief nur die Erkennung mit echten Prozessdaten, nicht die App.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Der Test legte 300 Datensätze einzeln an. Jeder Eintrag war eine eigene Transaktion mit eigenem Schreibvorgang auf die Platte.

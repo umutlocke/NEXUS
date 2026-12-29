@@ -1,5 +1,9 @@
 # Änderungen
 
+## M05 · Übrig gebliebene Prozesse auf macOS erkennen
+
+Nach einem Absturz übersah NEXUS auf macOS laufende Nachkommen, deren Elternprozess schon beendet war. Das war ein Fehler in der App, nicht im Test (Actions-Lauf 19). Die Erkennung berücksichtigt jetzt, dass das System dort nur ganze Sekunden nennt. Fremde Prozesse und Terminals bleiben ausgenommen. Unter Windows ändert sich nichts. Build und 341 Tests in 44 Dateien bestanden. Der Test auf macOS steht aus.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Der Test zur sicheren Löschung überschritt in den Actions-Läufen 17, 18 und 19 unter Windows das Zeitlimit. Ursache waren die Testdaten, nicht die Löschung. Der Test legt sie jetzt in einer Transaktion an. Zeitlimits und Anwendungscode sind unverändert. Build und 340 Tests in 44 Dateien bestanden.

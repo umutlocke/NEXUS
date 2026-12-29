@@ -123,6 +123,8 @@ it('beendet nichts, wenn das System keine Auskunft gibt', async () => {
   expect(alive(child.pid!)).toBe(true)
 })
 it('findet Nachkommen, deren Elternprozess nicht mehr läuft', async () => {
+  // Start early in a second, so that the child starts in the same one. `ps` shows only seconds.
+  await new Promise((r) => setTimeout(r, 1050 - (Date.now() % 1000)))
   const began = Date.now()
   const code = `const c=require('child_process').spawn(process.execPath,['-e','${idle}'],{stdio:'ignore',detached:${!detached}});console.log(c.pid);${idle}`
   const parent = spawn(process.execPath, ['-e', code], { detached })
@@ -160,8 +162,20 @@ it('vergleicht Startzeit, Namen und Herkunft', () => {
   expect(descends(row, child)).toBe(true)
   // After the last sign of life, the id may belong to someone else.
   expect(descends(row, { ...child, started: 160001 })).toBe(false)
-  expect(descends(row, { ...child, started: 99999 })).toBe(false)
+  expect(descends(row, { ...child, started: 99999 }, 0)).toBe(false)
   expect(descends(row, { ...child, group: 8 })).toBe(false)
+})
+it('berücksichtigt, dass ps nur ganze Sekunden nennt', () => {
+  const row = { row: 1, pid: 7, name: 'codex', began: 100400, until: 100500, alive: 160000 }
+  const child = { pid: 9, group: 7, started: 100000 }
+  expect(descends(row, child, 2000)).toBe(true)
+  // Windows reports milliseconds and keeps the exact limit.
+  expect(descends(row, child, 0)).toBe(false)
+  expect(descends(row, { ...child, started: 98000 }, 2000)).toBe(false)
+  expect(descends(row, { ...child, started: 161000 }, 2000)).toBe(false)
+  expect(descends(row, { ...child, group: 8 }, 2000)).toBe(false)
+  // The process itself is not its own descendant.
+  expect(descends(row, { ...child, pid: 7 }, 2000)).toBe(false)
 })
 it('kennzeichnet einen gestoppten Auftrag und startet keine Prüfung', async () => {
   const wait = vi.fn(

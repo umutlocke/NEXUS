@@ -99,12 +99,15 @@ export function same(row: Row, seen: Seen) {
 /**
  * Windows ends direct children together with NEXUS, but not what those started.
  * While the parent was known to be alive, nobody else could have had its id.
+ * Elsewhere, `ps` cuts start times to whole seconds, so a child can look older than its parent.
+ * That is safe to allow: no id is given out while a process group still carries it, and each
+ * recorded process starts its own session, which no outsider can join.
  */
-export function descends(row: Row, seen: Seen) {
+export function descends(row: Row, seen: Seen, slack = win ? 0 : tolerance) {
   return (
     seen.group === row.pid &&
     seen.pid !== row.pid &&
-    seen.started >= row.began &&
+    seen.started >= row.began - slack &&
     seen.started <= row.alive
   )
 }

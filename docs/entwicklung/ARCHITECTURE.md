@@ -4,7 +4,7 @@
 
 core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.
 
-Nach einem Neustart vergleicht NEXUS ID, Name und Startzeit mit der Systemauskunft. Ein Nachkomme gilt nur als eigener Prozess, wenn er vor dem letzten Lebenszeichen seines Elternprozesses entstand. Bis dahin kann die ID niemand anderem gehört haben.
+Nach einem Neustart vergleicht NEXUS ID, Name und Startzeit mit der Systemauskunft. Ein Nachkomme gilt nur als eigener Prozess, wenn er vor dem letzten Lebenszeichen seines Elternprozesses entstand. Bis dahin kann die ID niemand anderem gehört haben. Außerhalb von Windows zählt die Prozessgruppe. Startzeiten haben dort eine Toleranz von zwei Sekunden, weil `ps` sie auf ganze Sekunden kürzt.
 
 Ausgenommen sind Benutzerterminals, kurze lokale Git-Schritte und die Windows-Abfrage des Codex-Installationsorts. Die Abfrage endet nach höchstens sechs Sekunden.
 
