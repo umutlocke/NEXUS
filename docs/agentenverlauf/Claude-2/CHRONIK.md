@@ -31,7 +31,7 @@ Zeiten in Ortszeit. Commit-Zeiten stammen aus Git, die übrigen aus dem lokalen 
 | 19:29 | Zwei volle Wiederholungen mit je 358 Tests bestanden. D1 und D2 abgeschlossen |
 | 22:39 | Integration durch einen anderen Chat, [[Git-Verlauf/1b2f06a08466]]. Alle fünf Commits sind enthalten. Der Branch `claude/m08-performance` ist zugewiesen |
 | 22:42 | Auftrag zu dieser Dokumentation, dauerhaft für die weitere Arbeit |
-| ab 22:55 | Prüfung vor dem Push: Build bestanden, einzelne Git-Tests überschreiten das Zeitlimit, siehe [F9](FEHLER-UND-LOESUNGEN.md). Dokumentation mit diesem Vermerk veröffentlicht |
+| 22:50 | Prüfung vor dem Push: Build bestanden, einzelne Git-Tests überschreiten das Zeitlimit, siehe [F9](FEHLER-UND-LOESUNGEN.md). Dokumentation mit diesem Vermerk auf `claude/m08-performance` veröffentlicht, [[Git-Verlauf/6633a026d492]] |
 
 Die Commits von 18:10 bis 19:27 gingen nach der damaligen Regel direkt nach `main`. Seit der Integration pusht dieser Chat nur noch auf den eigenen Aufgabenbranch.
 

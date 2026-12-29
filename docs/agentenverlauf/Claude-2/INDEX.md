@@ -27,6 +27,7 @@ Dokumentation des Chats „NEXUS 2“ seit seiner Abzweigung vom Hauptchat „NE
 | [M08a · Belastungstests](Aufgaben/M08a.md) | Abgeschlossen | [[Git-Verlauf/c34264357126]] · [[Git-Verlauf/7889220c3e7b]] |
 | [D1a · Chatverlauf in Ausschnitten lesen](Aufgaben/D1a.md) | Abgeschlossen | [[Git-Verlauf/957e81669d5f]] |
 | [D1b · Lange Chats begrenzt laden und zeichnen](Aufgaben/D1b.md) | Abgeschlossen | [[Git-Verlauf/85fa43fcd224]] · [[Git-Verlauf/4828aea7a40c]] |
+| Arbeitsverlauf seit der Abzweigung | Laufend | [[Git-Verlauf/6633a026d492]] |
 | M08b bis M08e | Nicht begonnen, siehe [Offene Punkte](OFFENE-PUNKTE.md) | |
 
 Der verbindliche Status von M08 steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Alle Messwerte stehen im [Stabilitätsbericht](../../reviews/M08-STABILITAET.md) und werden hier nicht wiederholt.
