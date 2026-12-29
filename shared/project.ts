@@ -101,6 +101,30 @@ export type GitPullResult = {
   previous: string
   commit: string
 }
+export type GitPushCommit = { commit: string; subject: string }
+export type GitPushPreview = {
+  reference: string
+  remote: string
+  url: string
+  branch: string
+  remoteBranch: string
+  upstream: string | null
+  setUpstream: boolean
+  ahead: number
+  behind: number
+  commits: GitPushCommit[]
+}
+export const gitPushRequest = z.strictObject({ id, reference: z.uuid() })
+export type GitPushRequest = z.infer<typeof gitPushRequest>
+export type GitPushResult = {
+  status: GitStatus
+  info: GitSyncInfo
+  remote: string
+  branch: string
+  remoteBranch: string
+  previous: string | null
+  commit: string
+}
 export function validBranchName(name: string) {
   if (name.length < 1 || name.length > 200) return false
   if (name === '@' || name === 'HEAD') return false
@@ -169,6 +193,8 @@ export interface ProjectApi {
   gitSync(id: string): Promise<GitSyncInfo>
   gitFetch(id: string): Promise<GitFetchResult>
   gitPull(id: string): Promise<GitPullResult>
+  gitPushPreview(id: string): Promise<GitPushPreview>
+  gitPush(input: GitPushRequest): Promise<GitPushResult>
   cloneRepo(input: CloneRequest): Promise<Project[]>
   cancelClone(): Promise<void>
   pickCloneTarget(): Promise<string | null>

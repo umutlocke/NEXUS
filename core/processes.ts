@@ -101,10 +101,12 @@ export function same(row: Row, seen: Seen) {
  * While the parent was known to be alive, nobody else could have had its id.
  */
 export function descends(row: Row, seen: Seen) {
+  // ps reports start times in whole seconds; a process can therefore appear before began.
+  const second = Math.floor(row.began / 1000) * 1000
   return (
     seen.group === row.pid &&
     seen.pid !== row.pid &&
-    seen.started >= row.began &&
+    seen.started >= second &&
     seen.started <= row.alive
   )
 }
