@@ -28,6 +28,7 @@ import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
 import { plain } from '../shared/text'
+import { factIds } from '../shared/graph'
 import { redact, safeExport, slot, slots } from '../shared/secrets'
 import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
 import { age, describeRemoval, type Removal } from '../shared/retention'
@@ -671,6 +672,7 @@ else
     handle('gemini-version', z.undefined(), () => geminiVersion())
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
+    handle('graph-texts', factIds, (ids) => history.graphTexts(ids))
     handle('task-cards', z.undefined(), () => history.tasks.cards())
     handle('read-task', z.uuid(), (id) => history.tasks.get(id))
     handle('tasks', z.undefined(), () => history.tasks.list())

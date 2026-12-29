@@ -40,29 +40,42 @@ export function dashboard(db: DatabaseSync): Dashboard {
 // Count letters before joining recipients so a group post is still one message.
 function activity(db: DatabaseSync, now: number): Activity {
   const start = now - 24 * 60 * 60 * 1000
+  // The joins start with the deliveries. SQLite would otherwise look up every letter one by one.
+  const issues = new Map(
+    db
+      .prepare(
+        `
+    SELECT l.room,COUNT(*) n FROM deliveries d CROSS JOIN letters l ON l.id=d.message
+    WHERE d.state IN ('failed','paused') AND l.created>? AND l.created<=?
+    GROUP BY l.room`,
+      )
+      .all(start, now)
+      .map((row) => [row.room, Number(row.n)]),
+  )
   const rooms = db
     .prepare(
       `
-    SELECT r.id,r.title,MAX(l.created) latest,COUNT(*) count,
-      SUM((SELECT COUNT(*) FROM deliveries d WHERE d.message=l.id AND d.state IN ('failed','paused'))) issues
-    FROM letters l JOIN rooms r ON r.id=l.room
-    WHERE l.created>? AND l.created<=?
-    GROUP BY l.room ORDER BY latest DESC, r.id`,
+    SELECT r.id,r.title,l.latest,l.count FROM (
+      SELECT room,MAX(created) latest,COUNT(*) count FROM letters NOT INDEXED
+      WHERE created>? AND created<=? GROUP BY room
+    ) l JOIN rooms r ON r.id=l.room ORDER BY latest DESC, r.id`,
     )
-    .all(start, now) as Activity['rooms']
+    .all(start, now)
+    .map((row) => ({ ...row, issues: issues.get(row.id) ?? 0 })) as Activity['rooms']
 
   // Same relations as the full chat graph, restricted to completed deliveries and final answers.
   const links = db
     .prepare(
       `
     WITH pairs AS (
-      SELECT l.sender src, d.target dst FROM letters l
-      JOIN deliveries d ON d.message=l.id
-      WHERE d.state='done' AND l.created>:start AND l.created<=:end
+      SELECT l.sender src, d.target dst, count(*) n FROM deliveries d
+      CROSS JOIN letters l ON l.id=d.message
+      WHERE d.state='done' AND l.created>:start AND l.created<=:end GROUP BY src,dst
       UNION ALL
-      SELECT sender,'user' FROM letters WHERE kind='answer' AND created>:start AND created<=:end
+      SELECT sender,'user',count(*) FROM letters
+      WHERE kind='answer' AND created>:start AND created<=:end GROUP BY sender
     )
-    SELECT min(src,dst) a,max(src,dst) b,count(*) weight
+    SELECT min(src,dst) a,max(src,dst) b,sum(n) weight
     FROM pairs WHERE src<>dst GROUP BY a,b ORDER BY weight DESC,a,b LIMIT 3`,
     )
     .all({ ':start': start, ':end': now }) as Activity['links']

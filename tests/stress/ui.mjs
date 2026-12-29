@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict'
 import { cpSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { _electron } from 'playwright'
 import { History } from '../../dist/core/history.js'
 import { counts, median, mib, scaled, seed, temporary } from './data.mjs'
+import { alive, ended, launch, started } from './window.mjs'
 
 const factors = (process.env.NEXUS_STRESS_FACTORS ?? '1,2,4').split(',').map(Number)
 const rounds = Number(process.env.NEXUS_STRESS_ROUNDS ?? 30)
@@ -15,73 +15,6 @@ const views = {
   Ergebnisse: '.resultRows button',
   Wissen: '.library button',
   Graph: '.mapHost canvas.sigma-nodes',
-}
-const started = new Set()
-const alive = (pid) => {
-  try {
-    return process.kill(pid, 0)
-  } catch {
-    return false
-  }
-}
-async function ended(pids) {
-  const limit = performance.now() + 10000
-  while (pids.some(alive)) {
-    if (performance.now() > limit) throw Error('Prozesse laufen weiter: ' + pids.filter(alive))
-    await new Promise((resolve) => setTimeout(resolve, 20))
-  }
-}
-async function launch(dir) {
-  const app = await _electron.launch({
-    args: [
-      'tests/stress/host.cjs',
-      '--smoke',
-      '--user-data-dir=' + dir,
-      '--disable-background-timer-throttling',
-      '--disable-renderer-backgrounding',
-      '--disable-backgrounding-occluded-windows',
-    ],
-  })
-  // On Windows app.process() is only the shell around Electron.
-  const pid = await app.evaluate(() => process.pid)
-  started.add(pid)
-  const page = await app.firstWindow()
-  page.setDefaultTimeout(60000)
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.getByRole('button', { name: 'Leitstand', exact: true }).waitFor()
-  // A hidden window draws about once per second. Beside the screen it draws at the usual rate.
-  await app.evaluate(({ BrowserWindow }) => {
-    const [win] = BrowserWindow.getAllWindows()
-    win.setSkipTaskbar(true)
-    win.setPosition(-20000, 0)
-    win.showInactive()
-  })
-  const frames = await page.evaluate(async () => {
-    const start = performance.now()
-    for (let i = 0; i < 20; i++) await new Promise(requestAnimationFrame)
-    return 20000 / (performance.now() - start)
-  })
-  assert.ok(frames > 20, 'Fenster zeichnet zu selten: ' + frames.toFixed(1) + ' Bilder je Sekunde')
-  // Polling would compete with the work it measures, and timers of a hidden window are slowed.
-  await page.evaluate(() => {
-    window.when = (check, label) =>
-      new Promise((resolve, reject) => {
-        const observer = new MutationObserver(test)
-        const limit = setTimeout(() => finish(reject, Error('Zeitlimit: ' + label)), 60000)
-        function finish(done, value) {
-          observer.disconnect()
-          clearTimeout(limit)
-          done(value)
-        }
-        function test() {
-          if (check()) finish(resolve)
-        }
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true })
-        test()
-      })
-  })
-  return { app, page, errors, pid }
 }
 /** Clicks inside the page and waits until the result is laid out. Excludes the test driver. */
 const press = (page, button, ready, count = 1) =>
