@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Privates NEXUS-Chatarchiv
+
+Basis a2669ba. Lokaler Chatimport und Aufgabenverknüpfungen auf codex/obsidian-chats. Build und 370 Tests bestanden. Windows-Aufgabe und Wiki-Verweise geprüft. Freebuff benötigt einen bereitgestellten Export. Bei Änderungen der lokalen Sitzungsformate den Parser erneut prüfen. Keine Gesprächsinhalte im Repository.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

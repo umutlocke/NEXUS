@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## Privates NEXUS-Chatarchiv
+
+Optional nach dem Vault-Abgleich mit `./install-chat-archive.ps1` einrichten. Die Windows-Aufgabe NEXUS-Obsidian-Chats läuft bei Anmeldung und alle 15 Minuten. In der Aufgabenplanung deaktivierbar. Der Status steht unter %LOCALAPPDATA%/NEXUS-VaultSync/chat-status.txt. Die Kopie des Skripts aktualisiert sich nicht selbst.
+
+Das lokale Archiv verarbeitet Codex-Sitzungen mit Titelanfang NEXUS sowie Claude-Projektsitzungen im NEXUS-Ordner oder mit entsprechender Titelmarkierung. Für Freebuff geprüfte Text- oder Markdown-Exporte als NEXUS-1.md oder NEXUS-2.txt in Dokumente/NEXUS Freebuff Import ablegen. Keine Anmeldung oder Fernsteuerung. Importdateien als Klartext behandeln und nur bereinigte sichtbare Nachrichten bereitstellen.
+
+Im Vault NEXUS-Chats/Index öffnen. Automatische Links basieren auf Aufgabenkennungen und eindeutigen Hash-Präfixen. Erwähnungen belegen keine Urheberschaft. Forks können gemeinsame Vorgeschichte enthalten. Das lokale Archiv behält Daten nach Löschung der Quelle. Vor Entfernung Aufgabe stoppen und Archiv, Import und chat-state.json getrennt prüfen. Lokale Änderungen können den Abgleich blockieren. Eigene Ergänzungen separat halten. Schlüsselmaskierung ist unvollständig. Vault privat halten und nicht in Git einchecken. Keine automatische KI-Freigabe.
+
 ## Vault-Abgleich
 
 Die Windows-Aufgabe nutzt eine geprüfte lokale Skriptkopie ohne automatische Codeupdates. Alle GitHub-Branches des Projekts werden mit vorhandener Git-Anmeldung gelesen. Kein Checkout oder Push. Der Zwischenspeicher enthält die Git-Historie. Vault und Cache vertraulich behandeln. Markdown aus fremden Branches als ungeprüft behandeln, keine externen Inhalte oder ausführenden Plugins automatisch zulassen.
