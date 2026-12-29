@@ -27,6 +27,16 @@ it('findet Codex im Store-Paket und fragt bei jeder Prüfung neu', async () => {
   )
 })
 
+it('bevorzugt die neue Registrierung, wenn der geerbte Store-Pfad noch existiert', async () => {
+  const updated = store.replace('1.2.3.0', '1.4.0.0')
+  const next = updated + '\\app\\resources\\codex.exe'
+  const system = host([inStore, next], { env: { PATH: store + '\\app\\resources' } })
+  system.installedPackages.mockResolvedValue([updated])
+  expect(await locateCli('codex', '.', undefined, system)).toBe(next)
+  system.installedPackages.mockResolvedValue([])
+  expect(await locateCli('codex', '.', undefined, system)).toBe(inStore)
+})
+
 it('bevorzugt die Variable und danach den Suchpfad vor dem Store-Paket', async () => {
   const onPath = 'D:\\bin\\codex.exe'
   const variable = host([onPath, inStore], {

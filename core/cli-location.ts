@@ -41,6 +41,7 @@ const system = {
   isFile,
   installedPackages,
 }
+const storeFolder = /^OpenAI\.Codex_[\d.]+_(x64|arm64|x86|neutral)__2p2nqsd0c76g0$/i
 export async function locateCli(p: Provider, cwd: string, signal?: AbortSignal, host = system) {
   signal?.throwIfAborted()
   const { windows, home, env } = host
@@ -56,17 +57,17 @@ export async function locateCli(p: Provider, cwd: string, signal?: AbortSignal, 
     .filter((dir) => path.isAbsolute(dir))
     .map((dir) => path.join(dir, windows ? p + '.exe' : p))
     .find(host.isFile)
-  if (found || !windows || p !== 'codex') return found
+  if (!windows || p !== 'codex') return found
+  // An inherited Store PATH can point at an older package that still exists.
+  if (found && !storeFolder.test(path.basename(path.resolve(found, '../../..')))) return found
 
   // Store updates replace the versioned folder. Resolve it again for every check.
   const packages = await host.installedPackages(cwd, signal)
   signal?.throwIfAborted()
-  return packages
-    .filter(
-      (dir) =>
-        /^[a-z]:\\/i.test(dir) &&
-        /^OpenAI\.Codex_[\d.]+_(x64|arm64|x86|neutral)__2p2nqsd0c76g0$/i.test(path.basename(dir)),
-    )
-    .map((dir) => path.join(dir, 'app', 'resources', 'codex.exe'))
-    .find(host.isFile)
+  return (
+    packages
+      .filter((dir) => /^[a-z]:\\/i.test(dir) && storeFolder.test(path.basename(dir)))
+      .map((dir) => path.join(dir, 'app', 'resources', 'codex.exe'))
+      .find(host.isFile) ?? found
+  )
 }

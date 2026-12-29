@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Windows · Codex nach einem Store-Update
+
+Basis dc107f3. 340616d enthält bereits die automatische Paketsuche. Bleibt ein älterer Store-Ordner im geerbten Suchpfad gültig, hat jetzt die aktuelle Registrierung Vorrang. Ein eigener absoluter Pfad und normale CLI-Installationen bleiben vorrangig. Der erste Pakettest las den Zwischenstatus während des Starts. Der Test wartet jetzt auf die sichtbare Statusanzeige. Die gepackte und die installierte EXE zeigten beim Start und nach manueller Aktualisierung jeweils ChatGPT. Keine Modellaufrufe. Ein echter nächster Store-Versionswechsel steht naturgemäß noch aus.
+
 ## Pull Request #1 · Workbench und Speicherverbrauch
 
 Basis eb15899, Beitrag von brkstm aus 8b4823d. Der Upload geht von f53e7ed aus. Elf Pfade kollidierten mit späteren Änderungen. Die Workbench war bereits über 693f435 integriert. Die zusätzlichen Dateien im Stamm wurden mit [WORKBENCH.md](WORKBENCH.md) und [RAM.md](RAM.md) abgeglichen. Die Unterlagen bleiben unter `docs/entwicklung`, die Beta-Anleitung unter `docs/beta`. Der Start ohne festgeschriebenen Store-Pfad, die Git-Funktionen bis J06 und der einmalige Eintrag für `test:ram` bleiben erhalten. Die Erklärung der Lesezugriffe wurde in SECURITY.md ergänzt.

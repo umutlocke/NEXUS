@@ -1,5 +1,7 @@
 # Entwicklungsplan
 
+Die Windows-Erkennung der Codex-CLI wurde am installierten Paket beim Start und nach erneutem Verbindungscheck geprüft. Der Test mit zwei gleichzeitig vorhandenen Versionspfaden ist automatisiert. Die Live-Modellabnahme A02 bleibt separat.
+
 J06 ergänzt den Git-Reiter um die Anzeige von Remote, Upstream und Abweichung vor jedem Netzwerkzugriff sowie um Abrufen und Fast-forward ohne automatische Zusammenführung. Divergenz und ungesicherte Änderungen stoppen ohne Verlust. Als Nächstes folgt J07 (Push). R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.
 
 T4b bereitet ein eigenständiges Serverpaket für Ubuntu x64 mit HTTPS und täglicher Sicherung vor. Die nächste Abnahme T4c setzt einen tatsächlich bereitgestellten Host und eine passende Domain voraus. Bis dahin bleibt der öffentliche Betrieb aus.

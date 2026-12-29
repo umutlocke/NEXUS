@@ -1,5 +1,9 @@
 # Änderungen
 
+## Windows · Codex aus dem Microsoft Store
+
+Bei einem noch vorhandenen alten Store-Pfad prüft NEXUS die aktuelle Paketregistrierung neu. Build, 278 Tests und zwölf RAM-Prüfungen bestanden. Die installierte Windows-App erkannte Codex ohne Eintrag im Suchpfad. Ein Versionswechsel wurde simuliert. Bei der nächsten Store-Aktualisierung die Anzeige erneut prüfen.
+
 ## Workbench · PR #1
 
 Den Upload von brkstm mit der aktuellen Ordnerstruktur und den Git-Änderungen bis J06 zusammengeführt. Details der speichersparenden Aufgabenzugriffe ergänzt. Windows-Build, 277 Tests, zwölf RAM-Prüfungen und Lasttest bestanden. Die neue Paketprüfung folgt separat.
