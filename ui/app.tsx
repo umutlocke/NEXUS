@@ -5,6 +5,8 @@ import { capabilities } from '../shared/capabilities'
 import { VaultPicker } from './vault'
 import { Collab } from './collab'
 import { Results } from './results'
+import { Setup, SetupBanner } from './onboarding'
+import type { Onboarding } from '../shared/onboarding'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
@@ -15,6 +17,7 @@ import {
   Plus,
   FolderOpen,
   LayoutDashboard,
+  Compass,
   ClipboardCheck,
   RefreshCw,
   ArrowRight,
@@ -182,9 +185,10 @@ function App() {
   const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
-    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
+    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'setup'
   >('home')
   const [direct, goTo] = useState('')
+  const [setup, setSetup] = useState<Onboarding>()
   function visit(next: typeof page, target = '') {
     setDock(null)
     goTo(target)
@@ -236,6 +240,9 @@ function App() {
   useEffect(() => {
     bottom.current?.scrollIntoView()
   }, [messages])
+  useEffect(() => {
+    api.onboarding({ type: 'read' }).then(setSetup, fail)
+  }, [])
   const openRun = useRef<(id: string) => void>(null!)
   openRun.current = open
   if (!data) return <main>{error || 'NEXUS wird geladen …'}</main>
@@ -245,6 +252,16 @@ function App() {
   const second = other(first)
   const review = (run?.mode ?? mode) === 'review'
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
+  // Offered to empty profiles or after a pause. An existing profile only shows the entry on the left.
+  const inviting =
+    setup?.status === 'open' ||
+    (setup?.status === 'new' &&
+      setup.fresh &&
+      !runs.length &&
+      !data.rooms.length &&
+      !data.team.units.length &&
+      !data.team.positions.length &&
+      !data.team.agents.length)
   const total = messages.reduce((n, m) => n + (chosen.includes(m.sender) ? m.body.length : 0), 0)
   const value = following ? question : prompt
   const participants: Provider[] = review ? [first, second] : [first]
@@ -533,6 +550,13 @@ function App() {
           <button onClick={() => manage(true)}>
             <Users /> Agenten verwalten
           </button>
+          <button
+            className={page === 'setup' ? 'selected' : ''}
+            disabled={!setup}
+            onClick={() => visit('setup')}
+          >
+            <Compass /> Einrichtung
+          </button>
           <h4>
             <History />
             Verlauf <span>{runs.length}</span>
@@ -561,7 +585,8 @@ function App() {
           <button title="Seitenleiste" onClick={() => toggle(!sidebar)}>
             <PanelLeft />
           </button>
-          Arbeitsbereich <ChevronRight />
+          <span className="workspaceName">{setup?.workspace || 'Arbeitsbereich'}</span>{' '}
+          <ChevronRight />
           <b>
             {page === 'results'
               ? 'Ergebnisse'
@@ -575,9 +600,11 @@ function App() {
                       ? 'Aufgaben'
                       : chats
                         ? 'Nachrichten'
-                        : run
-                          ? 'Auftrag'
-                          : 'Neuer Auftrag'}
+                        : page === 'setup'
+                          ? 'Einrichtung'
+                          : run
+                            ? 'Auftrag'
+                            : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
@@ -607,6 +634,16 @@ function App() {
             }}
           />
         )}
+        {page === 'setup' && setup && (
+          <Setup
+            state={setup}
+            data={data}
+            change={setSetup}
+            close={() => visit('home')}
+            start={() => open('')}
+            manage={() => manage(true)}
+          />
+        )}
         {dash && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}
         {graph && (
           <Suspense fallback={<p>Graph wird geladen …</p>}>
@@ -625,6 +662,13 @@ function App() {
         {board && <Board initial={direct} data={data} hidden={false} />}
         {library && <Library initial={direct} hidden={false} data={data} />}
         <section hidden={page !== 'home'} className={'bench' + (run ? ' executionView' : '')}>
+          {!run && setup && inviting && (
+            <SetupBanner
+              state={setup}
+              open={() => visit('setup')}
+              hide={() => void api.onboarding({ type: 'hide' }).then(setSetup, fail)}
+            />
+          )}
           <div className="bar benchTitle">
             {!run && <h1>Neuer Auftrag</h1>}
             {run ? (
