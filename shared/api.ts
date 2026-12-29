@@ -248,6 +248,9 @@ export interface Bridge extends ProjectApi {
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
+  profileBackup(
+    action: import('./backup').ProfileAction,
+  ): Promise<import('./backup').ProfileResult | null>
   onPreview(callback: (text: string) => void): () => void
   importNotes(text: string): Promise<number>
   exportNotes(refs: { id: string; version: number }[]): Promise<string>

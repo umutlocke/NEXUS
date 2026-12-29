@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M03c · Profilsicherung in der App bedienen
+
+Basis a18dc69. K13a hat die Schemaversion bereits auf 2 erhöht, der Desktop-Test liest die Nummer deshalb aus core/schema.ts. Der Kanal `profile-backup` nimmt nur `save`, `verify` oder `restore` an. Pfade wählt allein der Hauptprozess über native Dialoge. Während eines Auftrags ist der Bereich gesperrt. NEXUS wechselt nach dem Zurückspielen nicht selbst das Profil, sondern zeigt den Startparameter `--user-data-dir`. Ein dauerhafter Wechsel des aktiven Profils ist nicht vorgesehen und wäre eine eigene Entscheidung.
+
+Ein erster Testweg schloss das Fenster mit `window.close()` aus der Oberfläche. Das umgeht das Schließereignis und hinterließ eine Sicherung ohne Manifest, die NEXUS später abweist. Die App nutzt diesen Weg nicht, der Test schließt jetzt wie die Titelleiste.
+
+J12 kann auf M03 aufbauen: Schemaänderung in core/history.ts innerhalb der Transaktion ergänzen, `schema` erhöhen und tests/schema.test.ts erweitern. Als Nächstes folgt M04. K03 wartet darauf.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.

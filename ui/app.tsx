@@ -1,4 +1,5 @@
 import { Connections } from './connections'
+import { Backup } from './backup'
 import { capabilities } from '../shared/capabilities'
 import { Collab } from './collab'
 import { Results } from './results'
@@ -133,7 +134,7 @@ function App() {
   const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
-  const [dock, setDock] = useState<'terminal' | 'links' | 'events' | null>(null)
+  const [dock, setDock] = useState<'terminal' | 'links' | 'events' | 'backup' | null>(null)
   const terminal = dock === 'terminal'
   const [search, setSearch] = useState('')
   const [split, setSplit] = useState(false)
@@ -899,6 +900,7 @@ function App() {
           </div>
         </section>
         {dock === 'links' && <Connections providers={providers} />}
+        {dock === 'backup' && <Backup active={!!active} />}
         {dock === 'events' && (
           <div className="dockInfo">
             {!runs.length && <small>Noch keine Einzelaufträge.</small>}
@@ -939,6 +941,12 @@ function App() {
             onClick={() => setDock(dock === 'events' ? null : 'events')}
           >
             Verlauf
+          </button>
+          <button
+            aria-pressed={dock === 'backup'}
+            onClick={() => setDock(dock === 'backup' ? null : 'backup')}
+          >
+            Sicherung
           </button>
           <i className={active ? 'live' : ''} />
           {active ? names[active] + ' aktiv' : 'Leerlauf'}

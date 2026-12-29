@@ -1,5 +1,11 @@
 # Umsetzungsprotokoll
 
+## M03c · Profilsicherung in der App bedienen
+
+Der Desktop-Test startet NEXUS mit einem künstlichen Altprofil aus 0.3.0. Er prüft die automatische Sicherung vor dem Upgrade, den Abbruch im Dialog, Sichern, Prüfen und Zurückspielen. Danach öffnet er die wiederhergestellte Kopie neben dem laufenden Original und vergleicht Aufträge und Team. Eine beschädigte Sicherung wird abgewiesen, das aktive Profil bleibt bytegleich. Schließen während einer Sicherung hinterlässt einen vollständigen Ordner. Die Darstellung wurde bei 930 × 660 geprüft.
+
+Build und 313 Tests in 40 Dateien unter Windows bestanden, dazu zwölf RAM-Prüfungen und 14 weitere Desktop-Tests (smoke, memory-ui, board-ui, chat-ui, graph-ui, dashboard-ui, beta-run, beta-ui, project-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, manual-ui). Die Desktop-Tests und das Paket liefen auf 474c7d2 mit M03c. Nach dem Zusammenführen mit K06a und K13a liefen Build, alle Vitest-Tests, die RAM-Prüfungen sowie smoke, usage-ui, capabilities-ui und backup-ui erneut, nach K15a Build, alle Vitest-Tests, smoke, profiles-ui und backup-ui. Der Ablauf und `tests/package.mjs` bestanden auch mit dem gepackten Programm unter `release/win-unpacked`. Kein neuer Installer und keine Modellaufrufe. Offen: macOS, A05 mit vollem Datenträger, entzogenem Schreibrecht und Absturz, sowie der Umstieg mit einer Kopie eines echten Profils. Nächster Schritt ist M04.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.

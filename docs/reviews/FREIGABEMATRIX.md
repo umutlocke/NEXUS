@@ -19,7 +19,7 @@ Die wichtigsten Gründe gegen eine Freigabe:
 1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 bis S3 sind behoben. Offen sind die Prüfung auf macOS und der Lauf mit echten Modellen.
 2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
-4. **Verbrauch, Sicherung und Notstopp sind offen** (K02, M03, M05).
+4. **Der Notstopp ist offen** (M05). Verbrauch (K02) und Sicherung (M03) sind umgesetzt, auf macOS aber nicht geprüft.
 
 ## Lesart
 
@@ -53,7 +53,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
-| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs` | Sicherung und Wiederherstellung (M03, A05) |
+| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
@@ -102,7 +102,7 @@ Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt se
 
 **S3 · P1 · Aufträge ohne Profil. Behoben am 28.12.2026.** NEXUS fragt jetzt vor jedem Start ohne Profil nach. Auf 7736f94 startete ein Review über die Auswahl „Standard“ ohne Freigabedialog.
 
-**S4 · P0 · Lokale Daten.** Die SQLite-Daten sind unverschlüsselt. Sicherung und Migration (M03), Umgang mit Geheimnissen (M04) und manipulierte Inhalte (M06) sind offen.
+**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). Umgang mit Geheimnissen (M04) und manipulierte Inhalte (M06) sind offen.
 
 **S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts können beim Vormerken laufen.
 
@@ -133,7 +133,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Echte CLI-Kette nach Kontingentfreigabe abnehmen | 3, 5, 11, 14 | Beide | A02 |
 | P0 | Zwei Praxisberichte, Abstimmung und Dateivorschlag persönlich abnehmen | 2, 6, 12 | Beide | A01, A04 |
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
-| P0 | Sicherung, Migration und Wiederherstellung | 10 | Beide | M03, A05 |
+| P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
 | P0 | Globaler Notstopp für alle verwalteten Prozesse | 11 | Beide | M05 |
 | P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
@@ -157,7 +157,7 @@ Im Repository liegt kein ausgefüllter Bericht. Alle Punkte stehen in der [Arbei
 | A02 Echte CLI-Kette | Teilweise, L1 und L2 vom 25.12.2026 | Fehlt | Auf aktuellem Stand wiederholen |
 | A03 Lokale Modelle | Fehlt | Fehlt | `local.test.ts` mit simulierten Diensten |
 | A04 Abstimmung und Datei | Fehlt | Fehlt | `runner`, `rights` und `project-ui` mit Testdaten |
-| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. M03 fehlt |
+| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows, persönliche Abnahme fehlt |
 | O05 Durchgängiger Praxistest | Fehlt | Fehlt | Planung und Zusammenfassung (O01, O02) offen |
 
 ## Berücksichtigte Vorarbeiten

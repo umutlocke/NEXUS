@@ -1,5 +1,15 @@
 # NEXUS
 
+## Profil sichern und wiederherstellen
+
+Unten in der Fußleiste **Sicherung** öffnen.
+
+1. **Jetzt sichern** wählen und einen Speicherort außerhalb von Projekten und geteilten Ordnern angeben. NEXUS legt dort einen Ordner `NEXUS-Sicherung-…` an.
+2. Mit **Sicherung prüfen** kontrollieren, ob der Ordner vollständig und unbeschädigt ist.
+3. **In neuen Ordner** spielt eine Sicherung getrennt zurück. Das geöffnete Profil bleibt unverändert. Zum Öffnen der Kopie NEXUS mit dem angezeigten Startparameter `--user-data-dir="…"` aufrufen.
+
+Enthalten sind Aufträge, Chats, Aufgaben, Wissen, Agenten, Rechte und Projektpfade. Projektdateien, Entwürfe und Anmeldungen der CLI sind nicht enthalten. Die Sicherung ist nicht verschlüsselt. Vor einem Upgrade mit neuem Datenschema sichert NEXUS automatisch in den Ordner `backups` des Profils. Startet NEXUS mit dem bisherigen Profil nicht mehr, mit `--user-data-dir` und einem leeren Ordner starten und dort die Sicherung zurückspielen.
+
 ## Modell im Profil wechseln
 
 Öffne **Agenten verwalten**, wähle das Profil und ändere Anbieter oder Modellkennung. Prüfe den Empfänger und bestätige den Wechsel vor dem Speichern. „Modelländerung verwerfen“ behält die übrigen Eingaben. Für eine Rücknahme öffne das Profil innerhalb desselben Verwaltungsfensters erneut, wähle „Vorheriges Modell wieder einsetzen“, bestätige und speichere. Nur der letzte Wechsel in diesem Fenster ist dafür verfügbar.

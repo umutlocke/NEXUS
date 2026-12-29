@@ -1,6 +1,6 @@
 # Claude · Sicherheit, Stabilität und Freigabe
 
-Beginne mit **M03** für lokale Desktop-Profile. Die Teamserver-Sicherung aus T4a deckt diesen Fall nicht ab. Lies [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für M03 bis M08](FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Bearbeite je Durchgang eine offene Kennung.
+**M03** ist unter Windows umgesetzt, die Prüfung auf macOS und A05 bleiben offen. Fahre mit **M04** fort. Lies [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für M03 bis M08](FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Bearbeite je Durchgang eine offene Kennung.
 
 | Reihenfolge | Arbeitsumfang |
 |---|---|

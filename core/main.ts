@@ -26,7 +26,8 @@ import {
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
-import { backupBeforeUpgrade, database } from './backup'
+import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
 import { Providers } from './providers'
@@ -109,10 +110,10 @@ else
       else quitting = false
     })
     let quitting = false
+    let copying = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')
-      if (quitting && !harness.active && !chat.active && !runner.active && !proposals.active)
-        win.close()
+      if (quitting && !copying && !active()) win.close()
     }
     const approve = (details: string[]) =>
       dialog.showMessageBoxSync(win, {
@@ -257,6 +258,45 @@ else
       const result = history.memory.edit(input)
       notify()
       return result
+    })
+    const pickFolder = (title: string) =>
+      dialog.showOpenDialogSync(win, {
+        title,
+        properties: ['openDirectory', 'createDirectory'],
+      })?.[0]
+    handle('profile-backup', profileAction, async (action): Promise<ProfileResult | null> => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      if (copying) throw Error('Eine Sicherung läuft bereits.')
+      // Copy and check run to the end before the window may close.
+      copying = true
+      try {
+        const stamp = new Date().toLocaleString('sv-SE').replace(/\D/g, '-')
+        const source =
+          action === 'save' ? join(base, database) : pickFolder('Ordner der Sicherung wählen')
+        if (!source) return null
+        if (action === 'verify') {
+          const { date, app } = await verifyProfile(source)
+          return { action, path: source, date, app }
+        }
+        const parent = pickFolder(
+          action === 'save'
+            ? 'Speicherort für die unverschlüsselte Sicherung wählen'
+            : 'Speicherort für den neuen Profilordner wählen',
+        )
+        if (!parent) return null
+        const path = join(
+          parent,
+          (action === 'save' ? 'NEXUS-Sicherung-' : 'NEXUS-Profil-') + stamp,
+        )
+        const { date, app: version } =
+          action === 'save'
+            ? await saveProfile(source, path, app.getVersion())
+            : await restoreProfile(source, path)
+        return { action, path, date, app: version }
+      } finally {
+        copying = false
+        if (quitting) notify()
+      }
     })
     const projects = history.projects
     const git = new Git(projects)
@@ -490,6 +530,9 @@ else
         quitting = true
         if (runner.active) runner.pause()
         else stop()
+      } else if (copying) {
+        e.preventDefault()
+        quitting = true
       }
     })
     win.on('closed', () => {

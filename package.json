@@ -20,6 +20,7 @@
     "test:desktop": "npm run build && node tests/memory-ui.mjs && node tests/board-ui.mjs && node tests/chat-ui.mjs && node tests/graph-ui.mjs && node tests/smoke.mjs",
     "test:results": "npm run build && node tests/results-ui.mjs",
     "test:ram": "npm run build && node --test tests/ram-checks.mjs && node tests/ram.mjs",
+    "test:backup": "npm run build && node tests/backup-ui.mjs",
     "test:load": "npm run build && node tests/load.mjs",
     "start": "npm run build && electron .",
     "smoke": "npm run build && node tests/smoke.mjs",

@@ -6,7 +6,7 @@ K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten un
 
 ## M03 · Profilsicherungen
 
-Eine Sicherung enthält alle lokalen Aufträge, Chats, Aufgaben, Notizen, Rechte und Projektpfade unverschlüsselt. Sie ist so vertraulich wie das Profil selbst und gehört weder in ein Repository noch in einen geteilten Ordner. Projektdateien und Anmeldedaten der CLI sind nicht enthalten. Verschlüsselung und Aufbewahrung folgen mit M04.
+Eine Sicherung enthält alle lokalen Aufträge, Chats, Aufgaben, Notizen, Rechte und Projektpfade unverschlüsselt. Sie ist so vertraulich wie das Profil selbst und gehört weder in ein Repository noch in einen geteilten Ordner. Projektdateien und Anmeldedaten der CLI sind nicht enthalten. Verschlüsselung und Aufbewahrung folgen mit M04. Der IPC-Kanal `profile-backup` nimmt nur die drei Aktionen Sichern, Prüfen und Wiederherstellen an, nie einen Pfad.
 
 Die Prüfsumme erkennt Übertragungs- und Speicherfehler. Sie beweist keine Herkunft, denn wer die Datenbank ändert, kann auch das Manifest ändern. Nur eigene Sicherungen zurückspielen. Eine wiederhergestellte Kopie bringt ihre damaligen Rechte mit. Die Sitzungsfreigabe zum Bearbeiten eines Projekts wird nicht gespeichert.
 

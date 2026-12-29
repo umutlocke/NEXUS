@@ -30,7 +30,7 @@ J06 ergänzt den Git-Reiter um die Anzeige von Remote, Upstream und Abweichung v
 
 T4b bereitet ein eigenständiges Serverpaket für Ubuntu x64 mit HTTPS und täglicher Sicherung vor. Die nächste Abnahme T4c setzt einen tatsächlich bereitgestellten Host und eine passende Domain voraus. Bis dahin bleibt der öffentliche Betrieb aus.
 
-T4a ergänzt Sicherung, Wiederherstellung und Schlüsselwechsel des Teamservers. T4b bündelt den separaten Dienst für einen Server. Der lokale Profilumzug M03 bleibt getrennt.
+T4a ergänzt Sicherung, Wiederherstellung und Schlüsselwechsel des Teamservers. T4b bündelt den separaten Dienst für einen Server. Der lokale Profilumzug M03 bleibt getrennt und ist unter Windows umgesetzt.
 
 T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textbereich. Für den Betrieb über das Internet sind Host, HTTPS-Endpunkt und ein Abnahmetest zwischen zwei Geräten offen. Weitere Schritte sind die Übernahme gemeinsamer Agentenvorlagen und die Zusammenarbeit an Dokumenten.
 

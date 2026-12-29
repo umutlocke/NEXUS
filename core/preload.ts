@@ -4,6 +4,7 @@ const api: Bridge = {
   teamConnect: (login) => ipcRenderer.invoke('team-connect', login),
   teamExchange: (command) => ipcRenderer.invoke('team-exchange', command),
   teamDisconnect: () => ipcRenderer.invoke('team-disconnect'),
+  profileBackup: (action) => ipcRenderer.invoke('profile-backup', action),
   cloneRepo: (input) => ipcRenderer.invoke('clone-repo', input),
   cancelClone: () => ipcRenderer.invoke('cancel-clone'),
   pickCloneTarget: () => ipcRenderer.invoke('pick-clone-target'),

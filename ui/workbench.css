@@ -473,6 +473,26 @@
   padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
+.backupInfo {
+  max-height: 36vh;
+  overflow: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.backupInfo > div {
+  align-content: start;
+  justify-items: start;
+}
+.backupInfo button {
+  border: 1px solid var(--line);
+}
+.backupInfo .providerNote {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+.backupInfo code {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .dockInfo b {
   white-space: nowrap;
   overflow: hidden;

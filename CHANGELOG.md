@@ -1,5 +1,9 @@
 # Änderungen
 
+## M03c · Profilsicherung in der App bedienen
+
+In der Fußleiste gibt es den Bereich **Sicherung** mit **Jetzt sichern**, **Sicherung prüfen** und **In neuen Ordner**. Die Ordner werden in nativen Dialogen gewählt. Beim Schließen des Fensters wartet NEXUS auf eine laufende Sicherung. M03 ist damit unter Windows umgesetzt. Build, 313 Tests in 40 Dateien und der neue Test `npm run test:backup` bestanden, auch mit dem gepackten Windows-Programm. Weiter mit M04.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.
