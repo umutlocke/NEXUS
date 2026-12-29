@@ -102,3 +102,13 @@ Um 21:43:03 UTC folgte der Auftrag, den Fork-Verlauf zu dokumentieren, möglichs
 - Die Zeitangaben vor 16:25 UTC sind aus Sitzungsbeginn, Dateizeitstempeln und Protokollen abgeleitet und teilweise gerundet.
 - Der GitHub-Upload des vollständigen Commits per Git steht aus; die Patchbeilage ist der geprüfte Ersatzweg (siehe [[Anhang/README]]).
 - Die Obsidian-Übernahme hängt von der bereits eingerichteten Synchronisierung ab; hier wurde kein weiterer Dienst installiert.
+
+## Nachtrag 29.12.2026 · Phase 1: J08 auf aktuellen main-Stand übertragen
+
+- Cloud-Reset erneut behoben: `.git` aus der Sicherung `.freebuff-own-git-20261229T221800Z-bc7074` wiederhergestellt, `origin/main` = [[Git-Verlauf/1b2f06a08466]] abgerufen.
+- Geprüft: J08 war nicht auf `main` integriert; Patchprüfsummen stimmten (`b1098007…`, `b6226e95…`).
+- `origin/main` in `freebuff/j08-konflikte` gemergt; GitHub-Historie des Branches erhalten; Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Eltern [[Git-Verlauf/1b2f06a08466]] und `e95676f25749`).
+- 13 Konfliktdateien gelöst: [[J07]] (`core/git-remote.ts`, `ui/git-tab.tsx`), M06 und main-Dokumente erhalten; J08-Kanäle und -Typen vereinigt; `ConflictView` in neuer Datei `ui/conflict.tsx`; manuelle Auflösung und erneute Versionsprüfung unverändert.
+- Tests: `npm run build` bestanden; `tests/git.test.ts` 45/45 inklusive drei J08-Tests; Gesamtlauf mit 30 s Limit 383 bestanden, 1 übersprungen in 49 Dateien; Standardlauf mit 5 s hatte zwei umgebungsbedingte Zeitüberschreitungen (`context`, `retention`).
+- Oberflächentests weiterhin nicht ausführbar (keine Electron-Systembibliotheken, kein Display).
+- Übergabe: [docs/uebergaben/J08.md](../../uebergaben/J08.md) und [[Uebergaben/2026-12-29-j08-main]]; zweite Patchbeilage gegen [[Git-Verlauf/1b2f06a08466]] unter [[Anhang/README]].
