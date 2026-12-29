@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M04b · Löschtest unter Windows in GitHub Actions
+
+Basis 973d799. Geändert ist nur tests/retention.test.ts. Größere Testdaten in einer Transaktion anlegen, da jeder einzelne Schreibvorgang auf den Windows-Rechnern von GitHub ein Vielfaches kostet.
+
+Actions startet nur bei Änderungen an den in packages.yml genannten Dateien. Dieser Commit löst keinen Lauf aus. Den nächsten Lauf auf den Löschtest prüfen oder den Workflow von Hand starten. Zwei weitere Fehler aus Lauf 19 stehen in UMSETZUNG.md und sind nicht behoben.
+
 ## M05 · Globaler Notstopp
 
 Basis 72ec82b. core/processes.ts hält Sperre und Prozessverzeichnis.

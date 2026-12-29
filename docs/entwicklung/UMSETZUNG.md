@@ -1,5 +1,24 @@
 # Umsetzungsprotokoll
 
+## M04b · Löschtest unter Windows in GitHub Actions
+
+Der Test legte 300 Datensätze einzeln an. Jeder Eintrag war eine eigene Transaktion mit eigenem Schreibvorgang auf die Platte.
+
+| Abschnitt, lokal gemessen | Einzeln | In einer Transaktion |
+|---|---|---|
+| Testdaten anlegen | 382 bis 418 ms | 4 bis 5 ms |
+| Löschen und Datei neu aufbauen | 6 bis 7 ms | 6 ms |
+| Ganzer Test | 390 ms | 22 bis 33 ms |
+| Ganzer Test unter Plattenlast | bis 2.425 ms | bis 442 ms |
+
+**Löschung:** Vor dem Löschen stehen alle vier Suchwörter in der Datenbankdatei, danach keines. Ohne `VACUUM`, ohne `secure_delete` und ohne beides schlägt der Test jeweils fehl, vor und nach der Änderung.
+
+**Sperren:** Hält ein anderes Programm die Datenbank, bricht das Löschen nach gut einer Sekunde ab. Alle Daten bleiben erhalten, ein zweiter Versuch nach der Freigabe löscht vollständig. Ein neuer Test prüft das. Eine Sperre war nicht die Ursache.
+
+Der geänderte Test bestand 25 Wiederholungen ohne und zehn mit Plattenlast. Build und zwei Gesamtläufe mit 340 Tests in 44 Dateien bestanden unter Windows. Das Überschreiten der fünf Sekunden ließ sich lokal nicht nachstellen. Die Bestätigung in GitHub Actions steht aus.
+
+**Weiter offen aus Lauf 19 (973d799):** Unter Windows überschritten drei Tests in tests/clone.test.ts (Zeilen 407, 450, 488) das Zeitlimit. Unter macOS x64 fand `processes` den verwaisten Nachkommen nicht (tests/processes.test.ts:145). Das betrifft die Erkennung übrig gebliebener Prozesse aus M05.
+
 ## M05 · Globaler Notstopp
 
 | Bereich | Verhalten beim Notstopp |

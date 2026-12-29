@@ -1,5 +1,9 @@
 # Änderungen
 
+## M04b · Löschtest unter Windows in GitHub Actions
+
+Der Test zur sicheren Löschung überschritt in den Actions-Läufen 17, 18 und 19 unter Windows das Zeitlimit. Ursache waren die Testdaten, nicht die Löschung. Der Test legt sie jetzt in einer Transaktion an. Zeitlimits und Anwendungscode sind unverändert. Build und 340 Tests in 44 Dateien bestanden.
+
 ## M05 · Globaler Notstopp
 
 **Notstopp** in der Kopfzeile oder Strg/Cmd+Umschalt+X beendet alle Aufträge und die dafür gestarteten Programme. Danach startet nichts Neues, auch nicht nach einem Neustart von NEXUS, bis der Notstopp ausdrücklich aufgehoben wird. Unterbrochene Aufgaben lassen sich fortsetzen, offene Zustellungen bleiben sichtbar. Eigene Terminals laufen weiter. Nach einem Absturz zeigt NEXUS übrig gebliebene Prozesse und beendet sie auf Wunsch. Schema 4. Build und 339 Tests in 44 Dateien bestanden. Weiter mit M06.

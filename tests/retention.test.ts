@@ -118,10 +118,13 @@ it('löscht mit „Alle“ auch Neues, aber weder Offenes noch Wissen und Verbra
 })
 it('überschreibt gelöschte Inhalte in der Datenbankdatei', () => {
   const words = ['Auftragstext', 'Chattext', 'Geheimnotiz', 'geheimnotiz']
+  // One transaction. 300 separate disk writes took longer than the time limit on slow machines.
+  db.exec('BEGIN')
   for (let i = 0; i < 30; i++) {
     run(200)
     room(200, 199)
   }
+  db.exec('COMMIT')
   const note = history.memory.edit({
     type: 'save',
     form: { title: 'Notiz', body: 'Geheimnotiz '.repeat(200) },
@@ -138,4 +141,13 @@ it('nimmt bei einem Fehler alles zurück', () => {
   db.exec("CREATE TRIGGER halt BEFORE DELETE ON tasks BEGIN SELECT RAISE(ABORT,'Halt'); END")
   expect(() => history.removeHistory(90)).toThrow('Halt')
   expect(history.previewRemoval(90)).toEqual({ runs: 1, rooms: 0, tasks: 1 })
+})
+it('ändert nichts, solange ein anderes Programm die Datenbank sperrt', () => {
+  run(200)
+  db.exec('BEGIN IMMEDIATE')
+  expect(() => history.removeHistory(90)).toThrow('locked')
+  db.exec('ROLLBACK')
+  expect(history.previewRemoval(90).runs).toBe(1)
+  expect(history.removeHistory(90).runs).toBe(1)
+  expect(readFileSync(path).includes('Auftragstext')).toBe(false)
 })
