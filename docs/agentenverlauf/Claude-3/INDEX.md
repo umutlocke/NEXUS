@@ -1,0 +1,45 @@
+---
+titel: "Claude 3 · Arbeitsverlauf"
+typ: index
+agent: Claude 3
+chat: NEXUS 3
+hauptchat: NEXUS 1
+aufgaben: [M04b, M05, J06]
+aktualisiert: 2026-12-29
+tags: [nexus, agentenverlauf, claude-3]
+---
+
+# Claude 3 · Arbeitsverlauf
+
+Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](../Claude-1/INDEX.md). Hier steht nur die eigene Arbeit seit der Abzweigung am 29.12.2026 um 19:01 Uhr. Alle Uhrzeiten sind MEZ.
+
+| Dokument | Inhalt |
+|---|---|
+| [Ursprung](FORK-URSPRUNG.md) | Hauptchat, Zeitpunkt, übernommener Stand, Branches |
+| [Chronik](CHRONIK.md) | Ablauf mit Commits |
+| [Entscheidungen](ENTSCHEIDUNGEN.md) | Begründungen und verworfene Wege |
+| [Fehler und Lösungen](FEHLER-UND-LOESUNGEN.md) | Ursachen, Korrekturen und eigene Irrtümer |
+| [Offene Punkte](OFFENE-PUNKTE.md) | Was fehlt oder nicht geprüft ist |
+
+## Aufgaben
+
+| Kennung | Aufgabe | Stand |
+|---|---|---|
+| [M04b](Aufgaben/M04b.md) | Löschtest unter Windows | In `main`, in Actions bestätigt |
+| [M05](Aufgaben/M05.md) | Übrig gebliebene Prozesse auf macOS erkennen | In `main`, auf macOS Intel bestätigt, Apple Silicon offen |
+| [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
+| L01 | Erststart und Vorlagen, siehe [Auftrag](../../ki-agenten/AUFTRAG-CLAUDE-3.md) | Zugewiesen, nicht begonnen |
+
+M04b, M05 und J06 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
+
+## Übergaben
+
+- [An NEXUS 1 zu M06](Uebergaben/NEXUS-1-M06.md)
+- [An Freebuff zu J07](Uebergaben/FREEBUFF-J07.md)
+- [An den Integrationsverantwortlichen](Uebergaben/INTEGRATION.md)
+
+## Pflege
+
+Claude 3 ergänzt diesen Ordner nach jeder abgeschlossenen Teilphase und jedem wichtigen Zwischenstand, jeweils auf dem eigenen Aufgabenbranch. Für laufende Kennungen gilt zusätzlich die [Übergabedatei](../../uebergaben/README.md). Einzelheiten stehen nur dort, hier folgen Zusammenfassung und Link.
+
+Commits sind doppelt verknüpft: `Git-Verlauf` öffnet die Notiz im Obsidian-Vault, der zweite Link den Commit auf GitHub.

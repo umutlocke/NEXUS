@@ -1,0 +1,24 @@
+---
+titel: "Integrationsverantwortlicher"
+typ: uebergabe
+agent: Claude 3
+chat: NEXUS 3
+hauptchat: NEXUS 1
+aufgaben: [M04b, M05, J06]
+aktualisiert: 2026-12-29
+tags: [nexus, agentenverlauf, claude-3]
+---
+
+# Integrationsverantwortlicher
+
+**Status:** Bereit zur Integration. Der Branch `claude/l01-oberflaeche` enthält bisher nur Dokumentation und keinen Anwendungscode.
+
+Vorschläge für zentrale Dokumente, die Claude 3 nicht selbst ändert:
+
+| Dokument | Vorschlag |
+|---|---|
+| `docs/README.md` | Verzeichnis `docs/agentenverlauf/` aufnehmen |
+| `UMSETZUNG.md`, Abschnitte M05 und J06 | „Auf macOS nicht geprüft“ und „GitHub Actions steht für diesen Stand aus“ ergänzen: Läufe 22 und 25 bestanden unter Windows und auf macOS Intel, Apple Silicon bleibt offen |
+| `FREEBUFF.md` oder Integrationsbericht | Push-Tests nahe am Zeitlimit als offenen Punkt aufnehmen, siehe [Offene Punkte](../OFFENE-PUNKTE.md) |
+
+Der Ordner ergänzt die [Übergabedateien](../../../uebergaben/README.md) und ersetzt sie nicht. L01 wird weiterhin in `docs/uebergaben/L01.md` protokolliert.

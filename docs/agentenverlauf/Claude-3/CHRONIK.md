@@ -1,0 +1,48 @@
+---
+titel: "Chronik"
+typ: chronik
+agent: Claude 3
+chat: NEXUS 3
+hauptchat: NEXUS 1
+aufgaben: [M04b, M05, J06]
+aktualisiert: 2026-12-29
+tags: [nexus, agentenverlauf, claude-3]
+---
+
+# Chronik
+
+Alle Einträge vom 29.12.2026, Uhrzeiten in MEZ. Die Vorgeschichte steht im [Ursprung](FORK-URSPRUNG.md).
+
+## 19:01 bis 19:09 · Löschtest, [M04b](Aufgaben/M04b.md)
+
+- **19:01** Abzweigung und Auftrag zu [Actions-Lauf 18](https://github.com/umutlocke/NEXUS/actions/runs/52573365523).
+- Derselbe Test schlug auch in den Läufen 17 und 19 fehl. Die Messung trennte Testdaten und Löschung. Langsam waren nur die Testdaten.
+- **19:09** [[Git-Verlauf/44c9e1e80189]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/44c9e1e80189d0bb72d8074960eb1a028dcafd3d)) auf `main`. Lauf 19 enthielt zwei weitere Fehler, die gemeldet und zunächst nicht bearbeitet wurden.
+
+## 19:10 bis 19:33 · Fehler aus Lauf 19
+
+- **19:10** Auftrag für beide Fehler: eigener Arbeitsordner, Branch `claude/ci-fixes-19`, keine Zusammenführung mit `main`.
+- **19:13** [[Git-Verlauf/93371912fb36]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/93371912fb3653517443bdc56d5bb4dc9b18e2e2)) behebt die Erkennung übrig gebliebener Prozesse, siehe [M05](Aufgaben/M05.md).
+- **19:12 bis 19:19** M06 und D1b erscheinen auf `main`. M06 setzt für drei Git-Testdateien 20 Sekunden und übergibt die Rücknahme.
+- **19:26** [[Git-Verlauf/a4b4b8093f6d]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/a4b4b8093f6d56635d2c12f6dae8eb1242eb71f2)) beschleunigt die Abgleichtests, siehe [J06](Aufgaben/J06.md).
+- **19:32** [[Git-Verlauf/7aa9c9682b94]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/7aa9c9682b94640fcfb0e1b61dcb3218119ecec2)) hält [Lauf 20](https://github.com/umutlocke/NEXUS/actions/runs/52583570649) fest: Windows grün und damit M04b bestätigt. Auf beiden macOS-Architekturen schlug nur der Prozesstest fehl, noch ohne die Korrektur.
+- **19:33** NEXUS 1 stimmt die Zeitlimits ab. Claude 3 führt nicht zusammen, weil die Freigabe des Nutzers fehlt, und fragt nach.
+
+## 20:00 bis 20:56 · Zusammenführung mit `main`
+
+- **20:00** Der Nutzer gibt Zusammenführung und Veröffentlichung ausdrücklich frei.
+- `main` mit M06 und D1b wird übernommen, die Zeitlimits entfallen, die Git-Tests laufen mit 4 und 2 Prozessorkernen.
+- `emergency-ui` bleibt hängen. Der Vergleich zeigt denselben Fehler auf `main` und auf dem Branch vor der Übernahme. Der Test wird korrigiert.
+- Die Tests aus J07 bestehen in einer Wegwerfkopie mit der neuen Testvorlage.
+- **20:53** [[Git-Verlauf/a6beff31e402]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/a6beff31e402cc774606d50a867ae53dd182dcac)) auf Branch und `main`.
+- **20:55** [[Git-Verlauf/bf5146af8158]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/bf5146af8158e6aae972c1904f8dc85769b4c696)) hält fest, dass Actions nicht automatisch startete. Danach angehalten.
+
+## Danach durch andere
+
+- **21:22** Die Integration führt J07 mit M06 zusammen ([[Git-Verlauf/0e355397470c]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/0e355397470cdf1695f042819d1d692b3a234704))) und behält die Prozesserkennung aus [[Git-Verlauf/93371912fb36]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/93371912fb3653517443bdc56d5bb4dc9b18e2e2)).
+- **21:22 und 22:03** Die Läufe [22](https://github.com/umutlocke/NEXUS/actions/runs/52606241271) und [25](https://github.com/umutlocke/NEXUS/actions/runs/52613253721) bestehen unter Windows und auf macOS Intel. Für Apple Silicon stellte GitHub keinen Rechner bereit.
+- **22:39** [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)) ist der neue Hauptstand. Claude 3 erhält L01.
+
+## 22:42 · Diese Dokumentation
+
+Auftrag zur rückwirkenden und fortlaufenden Dokumentation. L01 wurde nicht begonnen. Der Build bestand. In vier Testläufen fielen drei Push-Tests zeitweise durch Zeitüberschreitung aus, siehe [Offene Punkte](OFFENE-PUNKTE.md). Geändert wurde nur Dokumentation.
