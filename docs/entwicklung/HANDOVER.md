@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M03a · Schemaversion und Migration in einer Transaktion
+
+Basis fd90b22. `History` öffnet eine Transaktion, prüft die Schemaversion, richtet alle Speichermodule ein und schließt erst danach ab. Neue Module gehören deshalb innerhalb des `try`-Blocks vor `PRAGMA user_version`. Sie dürfen dort kein eigenes `BEGIN` verwenden, sondern `SAVEPOINT` wie core/roster.ts. Wer gespeicherte Tabellen oder Daten ändert, erhöht `schema` in core/schema.ts.
+
+Mit K02a und K02b zusammengeführt: `UsageLog` wird in derselben Transaktion eingerichtet, der Profiltest prüft `model_calls` mit. M03 entsteht in einem eigenen Worktree. Beim ersten Versuch im gemeinsamen Ordner trafen beide Änderungen in core/history.ts aufeinander. Die eigenen Zeilen wurden dort entfernt, der K02-Stand blieb erhalten.
+
 ## K02b · Grenzen vor jedem Aufruf
 
 Ab a06573d gelten lokal kombinierbare Regeln pro Auftrag, Projekt und Zeitfenster. Fehlende Messwerte bei aktivem Limit stoppen weitere Starts. Pausierte Aufgaben behalten ihren Fortschritt. Bereits laufende Aufrufe können die Grenze überschreiten.

@@ -1,5 +1,11 @@
 # Umsetzungsprotokoll
 
+## M03a · Schemaversion und Migration in einer Transaktion
+
+Die Version steht in `PRAGMA user_version`, ältere Profile haben den Wert 0, der aktuelle Stand ist 1 (core/schema.ts). Der Test nutzt ein künstliches Profil mit den Tabellen aus 0.3.0. Er prüft Inhalte vor und nach zwei Starts, einen Fehler in einem späten Migrationsschritt mit anschließendem Bytevergleich der Datei und die Ablehnung einer neueren Version.
+
+Build und 294 Tests in 37 Dateien unter Windows bestanden. Keine Modellaufrufe. Grenzen: Ältere NEXUS-Versionen kennen die Schemaversion nicht und öffnen ein neueres Profil weiterhin. Nächster Schritt ist M03b.
+
 ## K02b · Grenzen vor jedem Aufruf
 
 Ab a06573d gelten lokal kombinierbare Regeln pro Auftrag, Projekt und Zeitfenster. Fehlende Messwerte bei aktivem Limit stoppen weitere Starts. Pausierte Aufgaben behalten ihren Fortschritt. Bereits laufende Aufrufe können die Grenze überschreiten.

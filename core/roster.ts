@@ -40,15 +40,16 @@ export class Roster {
       )
         db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + name + ' ' + definition)
     }
-    db.exec('BEGIN')
+    // A savepoint also works inside the profile upgrade.
+    db.exec('SAVEPOINT roster_columns')
     try {
       add('positions', 'unit', 'TEXT REFERENCES units(id)')
       add('positions', 'policy', 'TEXT')
       add('agents', 'state', "TEXT NOT NULL DEFAULT 'active'")
       add('agents', 'model', "TEXT NOT NULL DEFAULT ''")
-      db.exec('COMMIT')
+      db.exec('RELEASE roster_columns')
     } catch (error) {
-      db.exec('ROLLBACK')
+      db.exec('ROLLBACK TO roster_columns; RELEASE roster_columns')
       throw error
     }
     this.rights = new Rights(db)

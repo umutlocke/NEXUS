@@ -1,5 +1,9 @@
 # Änderungen
 
+## M03a · Schemaversion und Migration in einer Transaktion
+
+Das lokale Profil trägt jetzt eine Schemaversion. Einrichtung, Migration und Bereinigung nach einem Neustart laufen in einer gemeinsamen SQLite-Transaktion. Scheitert ein Schritt, bleibt die Profildatei unverändert. Ein Profil aus einer neueren NEXUS-Version wird nicht geöffnet. Build und 294 Tests in 37 Dateien bestanden. Weiter mit M03b für Sicherung und Wiederherstellung.
+
 ## K02b · Grenzen vor jedem Aufruf
 
 Ab a06573d gelten lokal kombinierbare Regeln pro Auftrag, Projekt und Zeitfenster. Fehlende Messwerte bei aktivem Limit stoppen weitere Starts. Pausierte Aufgaben behalten ihren Fortschritt. Bereits laufende Aufrufe können die Grenze überschreiten. Build und 291 Tests bestanden, einschließlich Neustart, Projekttrennung, Zeitfenster, Chatpause und Wiederaufnahme. Keine Live-Aufträge. Weiter mit K02c im Leitstand.
