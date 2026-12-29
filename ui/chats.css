@@ -60,6 +60,15 @@
 }
 .letters {
   padding: 10px 0;
+  /* The list restores its position itself after reading on. */
+  overflow-anchor: none;
+}
+.jumps {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.jumps button:disabled {
+  opacity: 0.45;
 }
 .letters > p,
 .createChat p {
