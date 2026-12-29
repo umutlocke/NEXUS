@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M08a · Belastungstests und erster Stabilitätsbericht
+
+Basis 72ec82b. Nur neue Dateien unter `tests/stress/`, das Skript `test:stress` und Dokumentation. Die Tests laufen nicht in `npm test`. Der [Bericht](../reviews/M08-STABILITAET.md) nennt die Befunde D1 bis D5 mit Empfehlungen. Nächster Schritt für M08 ist D1 in ui/chats.tsx, danach D2. Vorher mit allen abstimmen, die am Chat arbeiten.
+
+Beim Schreiben weiterer Fenstertests beachten: Unter Windows ist `app.process()` von Playwright nur die Shell um Electron. Für einen Absturz die Prozess-ID aus `app.evaluate(() => process.pid)` beenden. `waitForSelector` und `waitForFunction` können Elementverweise halten und ein Speicherleck vortäuschen. Lokale Modelldienste nutzen feste Ports, der Test leitet `fetch` deshalb auf einen eigenen Server um und erreicht nie ein echtes Ollama.
+
 ## M04b · Aufbewahrung, Löschung und Exportregeln
 
 Basis af55618. core/retention.ts wählt und löscht in einer Transaktion. Neue Tabellen mit Bezug auf Aufträge, Chats oder Aufgaben dort in Auswahl und Löschreihenfolge ergänzen, sonst verhindert der Fremdschlüssel das Löschen oder es bleiben Inhalte zurück. Das gilt besonders für J12 und K07. Nach dem Löschen läuft `VACUUM`. Zeilennummern (`rowid`) können sich dabei ändern, ihre Reihenfolge nicht. Deshalb keine `rowid` als dauerhafte Referenz speichern.

@@ -94,7 +94,7 @@ Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automa
 
 Unter **Ergebnisse** Aufträge, Aufgaben, Chats und Wissen lokal durchsuchen. Über **Ursprung öffnen** direkt zum Treffer wechseln. Eine Projektzuordnung dient als Filter. Aufgaben lassen sich als Board oder kompakte Liste anzeigen. Details stehen in der [Bedienungsanleitung](docs/entwicklung/WORKBENCH.md).
 
-`npm run test:results` prüft die vier Sprungziele mit Testdaten. `npm run test:ram` führt zwölf Prüfungen und eine lokale Messreihe aus.
+`npm run test:results` prüft die vier Sprungziele mit Testdaten. `npm run test:ram` führt zwölf Prüfungen und eine lokale Messreihe aus. `npm run test:stress` prüft große Datenmengen, Abbrüche und das Fenster mit künstlichen Daten.
 
 ## Leitstand
 

@@ -1,0 +1,125 @@
+# M08a · Stabilität und Belastung
+
+Stand 72ec82b (M04b), gemessen am 29.12.2026 unter Windows 11 mit Node 26.15.1, Electron 45.8.2 und 32 GB RAM. Alle Daten sind künstlich und liegen in temporären Profilen. Keine Modellaufrufe, keine kostenpflichtigen Dienste.
+
+## Ergebnis
+
+NEXUS verlor in den geprüften Fällen keine bestätigten Datensätze und hinterließ keine Prozesse. Ein Speicherleck wurde nicht gefunden. Das größte Problem sind sehr lange Chats. Bei 10.000 Nachrichten in einem Chat blockiert jedes getippte Zeichen das Fenster für etwa 160 ms.
+
+M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
+
+## Datenmengen
+
+| Daten | Stufe 1 | Stufe 2 | Stufe 4 |
+|---|---:|---:|---:|
+| Projekte | 50 | 100 | 200 |
+| Agenten | 100 | 200 | 400 |
+| Aufgaben | 1.000 | 2.000 | 4.000 |
+| Chatnachrichten | 5.000 | 10.000 | 20.000 |
+| davon in einem Chat | 2.500 | 5.000 | 10.000 |
+| Aufträge | 500 | 1.000 | 2.000 |
+| Notizen | 250 | 500 | 1.000 |
+| Datenbank | 11,6 MiB | 23,0 MiB | 45,8 MiB |
+
+## Ladezeiten im Fenster
+
+Zeit vom Klick bis zur fertig berechneten Ansicht im echten Electron-Fenster. Median aus fünf Wechseln, beim langen Chat aus drei. Werte in Millisekunden.
+
+| Ansicht | Stufe 1 | Stufe 2 | Stufe 4 |
+|---|---:|---:|---:|
+| Leitstand | 55 | 97 | 209 |
+| Aufgaben | 24 | 48 | 96 |
+| Chats | 23 | 40 | 80 |
+| Ergebnisse, einschließlich kurzer Eingabepause | 261 | 310 | 406 |
+| Wissen | 22 | 44 | 98 |
+| Graph, bis zur Zeichenfläche | 93 | 62 | 101 |
+| **Langen Chat öffnen** | 486 | 1.130 | **3.283** |
+| **Ein Zeichen im langen Chat tippen** | 35 | 76 | **163** |
+| **Senden bis zur Anzeige** | 227 | 453 | **1.142** |
+
+Mit geöffnetem langem Chat belegte der Renderer 378, 545 und 1.184 MiB. Der Programmstart dauerte zwischen 0,6 und 0,8 Sekunden, der erste Start nach dem Build 2,1 Sekunden.
+
+## Lesezeiten im Hauptprozess
+
+| Vorgang | Stufe 1 | Stufe 2 | Stufe 4 |
+|---|---:|---:|---:|
+| Profil öffnen | 6,2 ms | 9,9 ms | 16,9 ms |
+| Aufgabenkarten | 5,5 ms | 11,0 ms | 20,2 ms |
+| Langen Chat lesen | 10,8 ms | 22,3 ms | 46,1 ms |
+| Leitstand | 20,2 ms | 44,1 ms | 110,8 ms |
+| Graph lesen | 38,7 ms | 70,2 ms | 138,2 ms |
+| Ergebnisse ohne Treffer durchsuchen | 33,9 ms | 67,0 ms | 127,8 ms |
+| Chatnachricht speichern | 1,6 ms | 1,6 ms | 1,7 ms |
+| Aufgabe speichern | 1,4 ms | 1,4 ms | 1,6 ms |
+| Profil sichern und prüfen | 91 ms | 179 ms | 454 ms |
+
+Die Lesezeiten wachsen ungefähr mit der Datenmenge. Das Speichern bleibt gleich schnell. Ein Projektordner mit 2.000 Dateien wird in 31 ms gelesen, größere Ordner weist NEXUS wie vorgesehen ab. Der Git-Status mit 5.001 neuen Dateien dauerte 67 ms.
+
+## Speicher bei wiederholten Aktionen
+
+30 Durchläufe durch alle sechs Ansichten auf Stufe 1, jeweils mit Öffnen des langen Chats. Gemessen nach Speicherbereinigung.
+
+| Durchlauf | Heap Renderer | DOM-Knoten | Listener | Heap Hauptprozess | Renderer gesamt |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 9,3 MiB | 7.907 | 751 | 24,3 MiB | 197 MiB |
+| 10 | 9,4 MiB | 7.907 | 751 | 24,1 MiB | 205 MiB |
+| 20 | 9,4 MiB | 7.907 | 751 | 14,2 MiB | 215 MiB |
+| 30 | 9,5 MiB | 7.907 | 751 | 14,2 MiB | 202 MiB |
+
+Im Datenkern blieb der Heap über 60 Durchläufe auf Stufe 4 bei 9,6 bis 9,7 MiB.
+
+**Vergleich mit dem Ausgangsstand.** `tests/ram.mjs` ergab früher unter Windows 10,68 MiB nach fünf und 10,60 MiB nach 25 Zyklen. Auf b94a94f waren es 10,81 und 10,73 MiB. Die Werte in [RAM.md](../entwicklung/RAM.md) stammen von macOS und sind nicht direkt vergleichbar. Für das Fenster gab es bisher keinen Ausgangswert. Die Tabellen oben sind der erste.
+
+## Abbrüche und Neustarts
+
+| Prüfung | Ergebnis |
+|---|---|
+| 600 Chataufträge an einen nachgestellten lokalen Dienst, davon 500 mit Verbindungsabbruch, defekter Antwort, Serverfehler oder Stopp | Jeder Auftrag endet mit dem richtigen Zustand. Der folgende Auftrag läuft normal. Am Ende blieb nur eine ruhende Verbindung. |
+| 3.000 Aufträge in einem längeren Einzellauf auf b94a94f | Heap zwischen 16,7 und 18,3 MiB, kein dauerhafter Anstieg |
+| 15 Neustarts des Teamservers, 30 Antworten gehen nach dem Speichern verloren | 90 Einträge vorhanden, keine Dubletten |
+| 20 abgebrochene Befehle mit eigenem Kindprozess | Beide Prozesse nach höchstens 139 ms beendet |
+| 25 harte Abstürze während laufender Schreibvorgänge | 1.372 bestätigte Datensätze vorhanden, Datenbankprüfung ohne Fehler, keine Einträge mehr im Zustand „läuft“ |
+| Unterbrochene Aufgabe fortsetzen | Abgeschlossen, ein Teilergebnis, zwei gezählte Aufrufe |
+| 100 Neustarts des Profils | Datenbestand gleich, Öffnen unverändert bei rund 6 ms |
+| 3 harte Abstürze der ganzen App während eines Chatauftrags | Alle Prozesse beendet, Neustart in 0,4 Sekunden, Auftrag als unterbrochen sichtbar |
+
+## Auffälligkeiten
+
+| Kennung | Priorität | Befund | Ursache und Empfehlung |
+|---|---|---|---|
+| D1 | P1 | Lange Chats reagieren träge und brauchen viel Speicher. Ab etwa 5.000 Nachrichten ist es beim Tippen spürbar. | [ui/chats.tsx](../../ui/chats.tsx) zeichnet bei jedem Zeichen alle Nachrichten neu und sucht für jede Antwort die Bezugsnachricht in der ganzen Liste. Zuerst die Nachrichtenliste vom Eingabefeld trennen und Bezüge über eine Zuordnung nach ID auflösen. Danach nur sichtbare Nachrichten darstellen oder seitenweise laden. |
+| D2 | P1 | Eine Nachricht an vier Profile löste in einer Einzelmessung fünf Aktualisierungen aus. Jede lädt den ganzen Chat neu, auf Stufe 4 sind das 8,4 MiB. | Nur neue oder geänderte Nachrichten nachladen oder Aktualisierungen zusammenfassen. |
+| D3 | P2 | Leitstand und Graph lesen im Hauptprozess. Auf Stufe 4 ist er dabei 111 und 138 ms belegt. Der Graph überträgt 25,9 MiB, weil alle Nachrichtentexte enthalten sind. | Texte erst bei Auswahl laden. Alternativ in den vorhandenen Hintergrundprozess der Ergebnissuche verlagern. |
+| D4 | P2 | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
+| D5 | P2 | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
+
+Alle Befunde sind nur dokumentiert. Am Anwendungscode wurde nichts geändert.
+
+**Kein Befund.** Direkt nach dem Verlassen eines langen Chats sind dessen DOM-Knoten kurz noch vorhanden. Nach 1,5 Sekunden sind sie freigegeben. Eine erste Messung mit stetigem Anstieg lag an Elementverweisen der Testautomatisierung. Aus demselben Grund beginnt die Speichertabelle erst bei Durchlauf 5. Davor stand ein erhöhter Wert von 96.559 Knoten, der danach nicht wieder auftrat. Seine genaue Ursache wurde nicht untersucht.
+
+## Grenzen und offene Punkte für M08
+
+- macOS und das gepackte Programm sind nicht geprüft.
+- Der längste zusammenhängende Lauf im Fenster dauerte rund eine Minute. Ein Dauerbetrieb über mehrere Stunden fehlt.
+- Die Speicherfreigabe nach dem Schließen eines Chats wurde im Fenster mit 2.500 Nachrichten geprüft, nicht mit 10.000.
+- Verbindungsabbrüche sind über lokale Verbindungen nachgestellt. Echte Netzwechsel, Ruhezustand und die Anbieter-CLIs fehlen.
+- Terminals, Klonen und Git-Netzwerkbefehle unter Last sind nicht enthalten.
+- Ein harter Absturz beendet den Prozess. Stromausfall und voller Datenträger gehören zu A05.
+- D1 und D2 widersprechen dem Kriterium „keine blockierte Oberfläche“ und sind vor dem Abschluss von M08 zu beheben.
+
+## Wiederholen
+
+```sh
+npm run test:stress
+```
+
+Der Lauf dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich über 1 GB Arbeitsspeicher. Die Skripte liegen unter `tests/stress/` und laufen nicht im Standardtest.
+
+| Variable | Wirkung |
+|---|---|
+| `NEXUS_STRESS_FACTORS` | Stufen im Fenster, Vorgabe `1,2,4` |
+| `NEXUS_STRESS_ROUNDS` | Durchläufe für den Speicher, Vorgabe 30 |
+| `NEXUS_STRESS_STREAMS` | Aufträge mit Verbindungsabbruch, Vorgabe 600, durch sechs teilbar |
+| `NEXUS_REPORT` | Datei für die Messwerte. Bei `test:stress` überschreibt sie jedes Skript, daher einzeln verwenden. |
+
+Zeiten sind Messwerte und keine Testgrenzen. Der Test schlägt fehl bei verlorenen Datensätzen, falschen Zuständen, verbliebenen Prozessen oder dauerhaft wachsendem Speicher.

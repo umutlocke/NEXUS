@@ -1,5 +1,13 @@
 # Umsetzungsprotokoll
 
+## M08a · Belastungstests und erster Stabilitätsbericht
+
+Drei Skripte unter `tests/stress/` prüfen Datenmengen, Abbrüche und das echte Electron-Fenster mit künstlichen Daten. Der [Bericht](../reviews/M08-STABILITAET.md) enthält Messwerte, fünf Befunde (D1 bis D5) und Grenzen.
+
+Unter Windows bestanden Build, 323 Tests in 42 Dateien und alle drei Belastungsskripte. 25 harte Abstürze beim Schreiben verloren keinen der 1.372 bestätigten Datensätze. Speicher und DOM-Knoten blieben über 30 Durchläufe stabil. Bei 10.000 Nachrichten in einem Chat dauert das Öffnen 3,3 Sekunden und jedes getippte Zeichen 163 ms. Keine Modellaufrufe, keine Änderung am Anwendungscode.
+
+Offen für M08 sind D1 und D2, ein mehrstündiger Lauf, macOS und das gepackte Programm.
+
 ## M04b · Aufbewahrung, Löschung und Exportregeln
 
 | Daten | Regel |

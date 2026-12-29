@@ -1,5 +1,9 @@
 # Änderungen
 
+## M08a · Belastungstests und erster Stabilitätsbericht
+
+Neuer Test `npm run test:stress` für bis zu 200 Projekte, 400 Agenten, 4.000 Aufgaben und 20.000 Chatnachrichten sowie für Verbindungsabbrüche und Abstürze. Keine bestätigten Datensätze verloren, kein Speicherleck gefunden. Sehr lange Chats reagieren träge (D1, D2). Der Anwendungscode ist unverändert. Build und 323 Tests in 42 Dateien bestanden. M08 bleibt teilweise offen. [Bericht](docs/reviews/M08-STABILITAET.md)
+
 ## M04b · Aufbewahrung, Löschung und Exportregeln
 
 Der Bereich **Sicherung** in der Fußleiste heißt jetzt **Daten** und bietet zusätzlich **Verläufe löschen** nach Alter. Vor dem Löschen zeigt NEXUS die Anzahl und fragt nach. Gemerktes, offene Aufgaben und alles, worauf Verbleibendes verweist, bleiben erhalten. NEXUS löscht nichts von selbst. Gelöschte Inhalte werden auch aus der Datenbankdatei entfernt. M04 ist damit unter Windows umgesetzt. Build und 323 Tests in 42 Dateien bestanden. Weiter mit M05.
