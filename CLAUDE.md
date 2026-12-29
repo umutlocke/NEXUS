@@ -4,6 +4,14 @@ Es gelten die gemeinsamen Regeln aus AGENTS.md. Dort stehen auch die Aufgabenlis
 
 @AGENTS.md
 
-Dein Einstieg ist [Auftrag für Claude](docs/ki-agenten/AUFTRAG-CLAUDE.md). Beginne bei der ersten noch offenen Kennung.
+Dein Auftrag richtet sich nach dem Branch deiner Arbeitskopie:
 
-Regeln nur in AGENTS.md ändern, damit Codex, Claude Code und Freebuff denselben Stand lesen. Persönliche Hinweise gehören in `CLAUDE.local.md`. Diese Datei wird nicht versioniert.
+| Branch | Auftrag |
+|---|---|
+| `claude/m07-ressourcen` | [Claude 1](docs/ki-agenten/AUFTRAG-CLAUDE-1.md) |
+| `claude/m08-performance` | [Claude 2](docs/ki-agenten/AUFTRAG-CLAUDE-2.md) |
+| `claude/l01-oberflaeche` | [Claude 3](docs/ki-agenten/AUFTRAG-CLAUDE-3.md) |
+
+Auf jedem anderen Branch zuerst nachfragen und nichts ändern, außer der Benutzer hat dich ausdrücklich mit etwas anderem beauftragt.
+
+Regeln nur in AGENTS.md ändern, damit alle Agenten denselben Stand lesen. Persönliche Hinweise gehören in `CLAUDE.local.md`. Diese Datei wird nicht versioniert.

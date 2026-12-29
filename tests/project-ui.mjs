@@ -151,6 +151,9 @@ try {
         switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
         fetch: await call(() => window.nexus.gitFetch(id)),
         pull: await call(() => window.nexus.gitPull(id)),
+        push: await call(() =>
+          window.nexus.gitPush({ id, reference: '00000000-0000-4000-8000-000000000000' }),
+        ),
       }
     },
     { id: lockedId },
@@ -329,16 +332,58 @@ try {
   assert.equal(git('status', '--porcelain').trim(), '')
   await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
   assert.ok(await pullButton.isDisabled())
+  const pushButton = syncPane.getByRole('button', { name: 'Push prüfen', exact: true })
+  const pushConfirm = syncPane.getByRole('group', { name: 'Push bestätigen' })
+  await writeFile(join(root, 'push.txt'), 'per Push\n')
+  git('add', 'push.txt')
+  git('commit', '-q', '-m', 'Push-Inhalt')
+  const pushedHead = git('rev-parse', 'HEAD').trim()
+  await refreshGit()
+  await syncPane.getByText('Abweichung: ↑1 ↓0 · lokal voraus', { exact: true }).waitFor()
+  await pushButton.click()
+  await pushConfirm.getByText(/Ziel: origin · .*remote\.git$/).waitFor()
+  await pushConfirm
+    .getByText('Branch: main → origin/main · Upstream eingerichtet', { exact: true })
+    .waitFor()
+  await pushConfirm.getByText('Ausgehende Commits: 1', { exact: true }).waitFor()
+  await pushConfirm.locator('li').filter({ hasText: 'Push-Inhalt' }).waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), remoteHead)
+  await pushConfirm.getByRole('button', { name: 'Push ausführen', exact: true }).click()
+  await syncPane.getByText(/Push ausgeführt: main → origin\/main · [0-9a-f]{7}/).waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), pushedHead)
+  assert.equal(git('rev-parse', 'HEAD').trim(), pushedHead)
+  await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
+  assert.ok(await pushButton.isEnabled())
   await writeFile(join(root, 'lokal.txt'), 'lokal\n')
   git('add', 'lokal.txt')
   git('commit', '-q', '-m', 'Lokal')
   const localHead = git('rev-parse', 'HEAD').trim()
+  runGit(second, 'pull', '-q', '--ff-only')
   await writeFile(join(second, 'remote2.txt'), 'Remote 2\n')
   runGit(second, 'add', '-A')
   runGit(second, 'commit', '-q', '-m', 'Remote 2')
   runGit(second, 'push', '-q', 'origin', 'main')
+  const remote2Head = runGit(second, 'rev-parse', 'HEAD').trim()
   await refreshGit()
   await syncPane.getByText('Abweichung: ↑1 ↓0 · lokal voraus', { exact: true }).waitFor()
+  await pushButton.click()
+  await pushConfirm
+    .getByText('Branch: main → origin/main · Upstream eingerichtet', { exact: true })
+    .waitFor()
+  await pushConfirm.locator('li').filter({ hasText: 'Lokal' }).waitFor()
+  await pushConfirm.getByRole('button', { name: 'Push ausführen', exact: true }).click()
+  await page
+    .getByRole('alert')
+    .getByText(
+      /Push abgewiesen: Remote hat neuere Commits\. Zuerst abrufen\. Der lokale Commit bleibt erhalten\./,
+    )
+    .waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), remote2Head)
+  assert.equal(git('rev-parse', 'HEAD').trim(), localHead)
+  assert.equal(await readFile(join(root, 'lokal.txt'), 'utf8'), 'lokal\n')
+  assert.equal(existsSync(join(root, 'remote2.txt')), false)
+  assert.equal(git('status', '--porcelain').trim(), '')
+  assert.equal(git('stash', 'list').trim(), '')
   await fetchButton.click()
   await syncPane
     .getByText('Abweichung: ↑1 ↓1 · divergiert – keine automatische Zusammenführung', {
@@ -534,7 +579,7 @@ try {
   await click('Zurück')
   await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
   console.log(
-    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches, Abrufen, Fast-forward und Klonen OK',
+    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches, Abrufen, Fast-forward, Push und Klonen OK',
   )
 } finally {
   await app.close()

@@ -258,6 +258,20 @@
 .workspace .git .sync .stageBar button {
   padding: 5px 8px;
 }
+.workspace .git .sync .confirm {
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
+}
+.workspace .git .sync .confirm ul {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 12px;
+}
+.workspace .git .sync .confirm code {
+  color: var(--accent);
+}
 .workspace .git .branchList {
   display: flex;
   flex-direction: column;

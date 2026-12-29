@@ -1,6 +1,6 @@
 # Projektübersicht
 
-Arbeitsaufträge für [Freebuff](ki-agenten/AUFTRAG-FREEBUFF.md) und [Claude](ki-agenten/AUFTRAG-CLAUDE.md) führen zur gemeinsamen [Statusliste](ki-agenten/FREEBUFF.md).
+Sechs KI-Agenten arbeiten parallel. Die [Koordination](ki-agenten/KOORDINATION.md) nennt Zuständigkeiten und Aufträge, die [Branch-Strategie](entwicklung/BRANCH-STRATEGIE.md) den Ablauf mit Git, die [Aufgabenliste](ki-agenten/FREEBUFF.md) den Status.
 
 Unter [deploy/team](../deploy/team/README.md) liegen Paketbau, Installationsanleitung und die lokalen Linux-Prüfungen für den Teamserver.
 
@@ -43,10 +43,11 @@ Nur lokal vorhanden und nicht versioniert sind `node_modules/`, `dist/` (Build) 
 | Ordner | Dokumente |
 |---|---|
 | `planung/` | [Zielbild](planung/PROJECT_SPEC.md), [Entwicklungsplan](planung/ROADMAP.md), [Umstrukturierung](planung/UMSTRUKTURIERUNG.md) |
-| `entwicklung/` | [Architektur](entwicklung/ARCHITECTURE.md), [Umsetzungsprotokoll](entwicklung/UMSETZUNG.md), [Übergabe](entwicklung/HANDOVER.md) |
+| `entwicklung/` | [Architektur](entwicklung/ARCHITECTURE.md), [Umsetzungsprotokoll](entwicklung/UMSETZUNG.md), [Übergabe](entwicklung/HANDOVER.md), [Branch-Strategie](entwicklung/BRANCH-STRATEGIE.md), [Projektgedächtnis](entwicklung/PROJEKTGEDAECHTNIS.md) |
 | `beta/` | [Gemeinsamer Betatest](beta/BETA.md), [Beta 5](beta/BETA5.md), [Beta 6](beta/BETA6.md), [Beta 7 und bisherige Teile von Beta 8](beta/BETA7.md) |
-| `reviews/` | [Offene Punkte zu Beta 8](reviews/BETA8-OFFENE-PUNKTE.md), [Freigabematrix](reviews/FREIGABEMATRIX.md), [Stabilität und Belastung](reviews/M08-STABILITAET.md) |
-| `ki-agenten/` | [Gemeinsame Aufgabenliste](ki-agenten/FREEBUFF.md), [Starttext](ki-agenten/FREEBUFF-START.txt) |
+| `reviews/` | [Offene Punkte zu Beta 8](reviews/BETA8-OFFENE-PUNKTE.md), [Freigabematrix](reviews/FREIGABEMATRIX.md), [Stabilität und Belastung](reviews/M08-STABILITAET.md), [Integration vom 29.12.2026](reviews/INTEGRATION-2026-12-29.md) |
+| `ki-agenten/` | [Gemeinsame Aufgabenliste](ki-agenten/FREEBUFF.md), [Koordination](ki-agenten/KOORDINATION.md) mit allen Aufträgen |
+| `uebergaben/` | Je Kennung eine [Übergabedatei](uebergaben/README.md) des zuständigen Agenten |
 
 ## Ablageregeln
 

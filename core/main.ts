@@ -19,6 +19,7 @@ import {
   gitDiffRequest,
   gitStageRequest,
   gitCommitRequest,
+  gitPushRequest,
   gitBranchRequest,
   projectRight,
   id as projectId,
@@ -188,6 +189,7 @@ else
       'git-switch-branch',
       'git-fetch',
       'git-pull',
+      'git-push',
       'run-task',
       'post',
       'start',
@@ -592,6 +594,17 @@ else
       projects.requireWrite(id)
       return git.pull(id)
     })
+    handle('git-push-preview', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.previewPush(id)
+    })
+    handle('git-push', gitPushRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
+      return git.push(input)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -618,7 +631,7 @@ else
             message: 'Editor und Git-Schreiben für dieses Projekt freischalten?',
             detail:
               plain(root) +
-              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet, Branches angelegt oder gewechselt und der Remote-Stand abgerufen und per Fast-forward übernommen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
+              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt, Änderungen vorgemerkt und committet, Branches angelegt oder gewechselt, der Remote-Stand abgerufen und per Fast-forward übernommen sowie bestätigte Commits per Push hochgeladen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
             buttons: ['Abbrechen', 'Bearbeiten erlauben'],
             defaultId: 0,
             cancelId: 0,

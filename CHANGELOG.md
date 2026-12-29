@@ -1,5 +1,25 @@
 # Änderungen
 
+## Obsidian · Automatischer GitHub-Abgleich
+
+Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.
+
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Mit dem Integrationsbranch zusammengeführt, siehe [Integrationsbericht](docs/reviews/INTEGRATION-2026-12-29.md#obsidian). Bei der Zusammenführung kamen Schutz vor versteckten Zeichen, eine eindeutige Rückfrage und die Ablehnung eines Vaults im Git-Ordner hinzu. Zusammen mit J07 bestanden unter Windows Build, 381 Tests, 12 RAM-Prüfungen und 23 Oberflächenläufe. Die geräteübergreifende Synchronisierung ist offen (OB08).
+
+## Integration · J07 mit M06 zusammengeführt
+
+- Push aus J07 ist mit allen Schutzmaßnahmen aus M06 in einem Stand vereint.
+- Der Push zeigt und verwendet das tatsächliche Ziel, auch wenn das Projekt ein abweichendes Push-Ziel (`pushurl`) festlegt. Mehrere Push-Ziele werden abgelehnt.
+- Empfangsprogramme (`receivepack`) aus der Projektkonfiguration werden nicht mehr ausgeführt.
+- Unsichtbare und umkehrende Zeichen in Commit-Nachrichten sind in der Push-Vorschau sichtbar.
+- GitHub Actions prüft Pull Requests und Integrationsbranches auf Windows und beiden macOS-Architekturen.
+
+## Beta 8 · J07 · Push
+
+Der Reiter **Git** zeigt im Bereich **Remote und Abgleich** jetzt **Push prüfen**. Vor dem Push erscheinen Ziel, Branch, Ziel-Branch, Upstream und alle ausgehenden Commits; **Push ausführen** sendet erst nach dieser Bestätigung und ohne Zwang. Ein neuer Branch ohne Upstream wird auf den gleichnamigen Remote-Branch gepusht und mit Upstream eingerichtet. Weist der Remote den Push ab, weil er neuere Commits hat, bleibt der lokale Commit erhalten und NEXUS zeigt eine klare Meldung. Nach Erfolg vergleicht NEXUS die Remote-Commit-ID mit dem lokalen Commit. **Bearbeiten erlauben** umfasst jetzt auch Push; während Klon oder Auftrag bleibt Push gesperrt. Mit dem Remote-Stand 973d799 (M05, D1a; zuvor 7889220 mit M08a; davor 72ec82b mit K06a, K13a, K15a, M03c, M04a, M04b) zusammengeführt. Build und 345 Tests in 44 Dateien sowie tests/project-ui.mjs unter Xvfb bestanden. R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.
+
 ## J06 · Git-Tests unter Windows beschleunigen
 
 Drei Tests zum Remote-Abgleich überschritten in Actions-Lauf 19 unter Windows das Zeitlimit. Sie starteten bis zu 64 Git-Prozesse nacheinander. Die Vorbereitung in tests/clone.test.ts und tests/git.test.ts entsteht jetzt einmal und wird kopiert, unabhängige Fälle sind getrennte Tests. Alle Prüfungen bleiben. Die vorübergehenden 20 Sekunden aus M06 entfallen, es gelten wieder fünf Sekunden ohne Ausnahme. Build und 366 Tests in 46 Dateien bestanden.
@@ -27,7 +47,6 @@ Der Test zur sicheren Löschung überschritt in den Actions-Läufen 17, 18 und 1
 ## D1a · Chatverlauf in Ausschnitten lesen
 
 Der Datenkern liest einen Chat oder Thread jetzt in Ausschnitten von höchstens 121 Nachrichten. Bei 10.000 Nachrichten dauert das 0,6 statt 49 ms und überträgt 0,1 statt 8,4 MiB. Die Oberfläche nutzt den Weg ab D1b. Build und 328 Tests in 43 Dateien bestanden.
-
 ## M08a · Belastungstests und erster Stabilitätsbericht
 
 Neuer Test `npm run test:stress` für bis zu 200 Projekte, 400 Agenten, 4.000 Aufgaben und 20.000 Chatnachrichten sowie für Verbindungsabbrüche und Abstürze. Keine bestätigten Datensätze verloren, kein Speicherleck gefunden. Sehr lange Chats reagieren träge (D1, D2). Der Anwendungscode ist unverändert. Build und 323 Tests in 42 Dateien bestanden. M08 bleibt teilweise offen. [Bericht](docs/reviews/M08-STABILITAET.md)
@@ -459,120 +478,4 @@ Der lokale Beta-Test prüft zusätzlich die Fehleranzeige und den nächsten Auft
 
 Stopp wirkt bereits während der CLI-Prüfung. Zwei zusätzliche Regressionstests und ein lokaler Desktop-Durchlauf prüfen Abbruch und Wiederanlauf. Die Prüfung mit echten Konten ist separat.
 
-## 0.8.2 · 8c
-
-NEXUS baut jetzt DMGs für beide Mac-Architekturen. Build, 96 Tests, YAML-Prüfung und lokaler Windows-Pakettest bestanden. [GitHub Actions](https://github.com/umutlocke/NEXUS/actions/runs/51851793934) bestätigte Installation, Terminal und Neustart unter Windows x64, macOS arm64 und macOS x64. Die Übergabe enthält alle Zwischenstände für 7a bis 8c. Signierung für die Verteilung, Notarisierung und die Live-Abnahme stehen aus.
-
-## 0.8.1 · 8b
-
-Windows-Installer und Paketprüfung erstellen. Saubere Installation mit npm ci, npm ls, Build, 96 Tests, NSIS-Bau und npm run test:package bestanden. npm audit meldete anschließend null Treffer. Nicht signierter Testbuild mit Electron-Standardsymbol. Der lokale Test startete den gepackten Programmordner, der Installationsassistent wurde lokal nicht ausgeführt. 8c ergänzt macOS und die Paketprüfung in GitHub Actions.
-
-## 0.8.0 · 8a
-
-Vorschau entkoppeln und Stabilität prüfen. Build und 96 Tests bestanden. npm audit für Produktionsabhängigkeiten meldete keine bekannten Schwachstellen. Alle fünf Windows-Proben inklusive realer Terminal-Tabs bestanden. Die Lastmessung ist ein Einzelwert in einer In-Memory-Datenbank. 8b ergänzt das Windows-Paket.
-
-## 0.7.2 · 7c
-
-Freigegebene Quellen für Aufträge auswählen. Build, 93 Tests und Windows-Probe mit isoliertem Anbieter und Kurzfassung bestanden. Kein automatischer Wissensversand in Gruppenchats oder Boardläufen. Antworten können Inhalte der Quellen zitieren und bleiben im lokalen Verlauf. Phase 8 beginnt mit Stabilitäts-, Integrations- und Lastprüfungen.
-
-## 0.7.1 · 7b
-
-Querverweise, Wissensgraph und JSON-Austausch verbinden. Build und 89 Tests bestanden. Der Austausch umfasst höchstens 500 Einträge und 5 MiB. Alte Versionen bleiben lokal. 7c ergänzt explizite Kontextauswahl.
-
-## 0.7.0 · 7a
-
-Lokales Wissen versionieren und durchsuchen. Build, 87 Tests und Windows-Probe mit Neuladen, früherer Version und Archiv bestanden. Lokale Daten sind unverschlüsselt im Benutzerprofil. 7b verbindet Wissen, Verweise und Dateiaustausch.
-
-## 0.6.3 · 6d
-
-Zeitleiste und schreibgeschütztes Replay mit Export. Build, 84 Tests und Windows-Proben für Graph, Chat und Aufgabenboard bestanden. Der Datenvergleich vor und nach dem Replay war identisch. Windows-Abnahme mit Testdaten. Reale Modellaufrufe und macOS wurden in Phase 6 nicht getestet. Ältere Aufträge haben teils nur Textprotokolle. Phase 7 ergänzt abgeschirmte Wissensbereiche mit Quellen und Versionierung.
-
-## 0.6.2 · 6c
-
-Sieben Graphansichten und kombinierbare Filter ergänzen. Build, 82 Tests und Windows-Graphprobe inklusive Organisation, Tag und lokaler Nachbarschaft bestanden. Es gibt bislang einen lokalen Projektbereich. Wissensspeicher und Quellenversionen folgen in Phase 7. 6d ergänzt Zeitleiste und Replay.
-
-## 0.6.1 · 6b
-
-Interaktives Netzwerk mit WebGL darstellen. Build, 79 Tests und node tests/graph-ui.mjs unter Windows bestanden. Fixierungen gelten für die geöffnete Ansicht. Die Grafik benötigt WebGL. 6c ergänzt Filter und Fachansichten.
-
-## 0.6.0 · 6a
-
-Graphdaten aus lokalen Ereignissen ableiten. Build und 78 Tests bestanden. Alte Aufgabeneinträge ohne Profil-ID bleiben ohne Personenzuordnung. 6b ergänzt die interaktive Graphansicht.
-
-## 0.5.5 · 5f
-
-Aufgaben pausieren und vom Checkpoint fortsetzen. Build, 75 Tests sowie Board-, Chat- und Desktop-Test mit zwei PowerShell-Tabs unter Windows bestanden. Der unterbrochene Schritt kann erneut Kontingent verbrauchen. Die Abnahme mit echten Anbietern für Phase 5 und macOS bleibt offen. Phase 6 beginnt mit einer Graphansicht aus gespeicherten Ereignissen.
-
-## 0.5.4 · 5e
-
-Agentenergebnisse freigeben und Rückfragen klären. Build, 71 Tests und Windows-Boardtest mit Freigabe bestanden. Nur ausdrücklich markierte Rückfragen halten den Plan automatisch an. 5f ergänzt Checkpoints.
-
-## 0.5.3 · 5d
-
-Laufzeit und gemeldeten Verbrauch begrenzen. Build und 68 Tests einschließlich Zeitabbruch, fehlender Messung und Grenzwerten bestanden. Eine Antwort kann die Messgrenze überschreiten. Claude-USD sind CLI-Werte ohne Abrechnungsgarantie. 5e ergänzt Freigabe und Klärung.
-
-## 0.5.2 · 5c
-
-Voraussetzungen und unabhängiges Review prüfen. Build und 63 Tests bestanden. Das Review liefert Text, die Abnahme bleibt beim Menschen. 5d ergänzt Laufzeit und Verbrauch.
-
-## 0.5.1 · 5b
-
-Unteraufgaben passenden Profilen zuweisen. Build, 60 Tests und Windows-Boardtest bestanden. Regelbasierte Auswahl, keine semantische Zerlegung. Die Anbieter sind im Test simuliert. 5c ergänzt Abhängigkeiten und Review.
-
-## 0.5.0 · 5a
-
-Lokales Kanban-Board. Build, 57 Tests und node tests/board-ui.mjs unter Windows bestanden. Das Board ist lokal pro Installation. 5b ergänzt die Delegation.
-
-## 0.4.3 · 4d
-
-Automatische Aufgabenübergabe mit Abbruchgrenzen. Build und 55 Tests bestanden. Windows-Chat-Test mit verweigertem Versand und Live-Test Codex → Claude Code mit zufälliger Prüfkennung und Thread bestanden. Eine unterbrochene Kette erfordert einen neuen Benutzerauftrag. Für Prioritäten gibt es noch keinen übergreifenden Scheduler. Nächster Schritt ist Phase 5 mit Aufgabensteuerung und Checkpoints.
-
-## 0.4.2 · 4c
-
-Erwähnungen, Weitergabe und Threads. Build und 50 Tests bestanden, einschließlich Mehrfachnennung, Leerzeichen, Zielprüfung und Kontaktverbot. Die Weitergabe wird hier noch durch den Benutzer ausgelöst. 4d ergänzt automatische Übergaben mit festen Grenzen.
-
-## 0.4.1 · 4b
-
-Direkt- und Gruppenchats. Build und 47 Tests mit Testadaptern bestanden. Der isolierte Windows-Test erstellte Gruppen- und Direktchat, prüfte die Versandsperre und lud die Räume neu. Mitglieder sind nach Erstellung fest. 4c ergänzt Erwähnungen und Gesprächsfäden.
-
-## 0.4.0 · 4a
-
-Persistente Nachrichten und Zustellungen. Build und 43 Tests bestanden, einschließlich Neustart, Doppelversand, ungültiger Bezüge und Abbruch. Anhänge sind nur als Metadaten vorgesehen. 4b verbindet Direkt- und Gruppenchats mit der Oberfläche.
-
-## 0.3.1 · Phase 3b · 25.12.2026
-
-Modellkennungen pro Profil für Codex und Claude Code, Kopieren, Deaktivieren, Archivieren und Wiederherstellen. Organisationseinheiten können Untereinheiten und Positionen enthalten. Die Position regelt Online-Aufrufe, Reviews und Folgekontext mit einmaliger Freigabe, Erlaubnis oder Verbot. Ein gesperrtes Profil blockiert den Auftrag auch nach einer früheren Freigabe. Die Profilauswahl bleibt nach dem Schließen der Verwaltung erhalten.
-
-39 automatisierte Tests bestanden. Keine Online-Modellanfrage in dieser Phase. Die Verfügbarkeit konkreter Modellkennungen bleibt kontenabhängig. Als Nächstes folgt die persistente Nachrichtenvermittlung.
-
-## 0.3.0 · Phase 3a · 25.12.2026
-
-Frei benennbare Positionen und Profile mit Anbieter und Rollenhinweisen angelegt. Profilwahl bei Direktaufträgen und pro Review-Schritt. Historische Besetzung bleibt nach Änderungen erhalten. Build, 30 Tests und Windows-Desktop-Test bestanden. Die Profilübergabe wurde mit einem Testadapter geprüft. Modellwahl und Archivierung sind offen.
-
-## 0.2.2 · Phase 2b.3 · 25.12.2026
-
-Einzelne Nachrichten für Folgefragen auswählen, Gesprächszweige speichern und zum Ursprung zurückkehren. 26 Tests und Live-Test im Direktmodus mit Neustart bestanden. Native CLI-Sitzungen werden nicht fortgesetzt. Als Nächstes folgen Positionen und Agentenprofile.
-
-## GitHub-Anbindung · 25.12.2026
-
-Projektverläufe zusammengeführt und das Vorgehen für künftige Phasen in AGENTS.md festgehalten. Nächster Schritt ist die kontrollierte Fortsetzung früherer Gespräche.
-
-## 0.2.1 · Phase 2b.2 · 25.12.2026
-
-Live-Vorschau für strukturierte CLI-Antworten, getrennt von dauerhaft gespeicherten Nachrichten. Erneutes Öffnen des ausgewählten Verlaufs leert die Ansicht nicht mehr. 21 Tests und erneuter Live-Review mit Neustart bestanden. Codex liefert je nach Ereignisfolge nur eine fertige Nachricht. Sitzungsfortsetzung folgt separat.
-
-## 0.2.0 · Phase 2b.1 · 25.12.2026
-
-Lokales Benutzerterminal mit mehreren Tabs und automatischer Größenanpassung. Zwei PowerShell-Sitzungen in Electron getestet. WSL, macOS und geteilte Bereiche bleiben offen. Anschließend folgt die Live-Anzeige der CLI-Antworten.
-
-## Phase 2a · 25.12.2026
-
-Windows-Liveprüfung mit beiden angemeldeten CLIs und Neustart bestanden. Separaten Test mit ausdrücklicher Kontingentfreigabe ergänzt. Windows-Schnellstart und PowerShell-Anleitung getrennt. Noch offen bleiben der Live-Abbruch und macOS. Als Nächstes folgt das Benutzerterminal.
-
-## 0.1.0 · 25.12.2026
-
-Electron-Desktop mit Direktauftrag und Review, Rollenwechsel, drei Vorlagen, Hell- und Dunkelmodus, einklappbarer Historie und lokalem SQLite-Speicher. Anbieterprüfung über native CLIs, begrenzte Textübergabe und Abbruch. Windows-Starter, Vitest-Suite und Desktop-Test ergänzt. Live-Review und macOS-Abnahme stehen aus.
-
-## 2026-12-25 · Phase 0
-
-Lokales Git-Repository, unveränderte Projektspezifikation, Architekturentscheidungen, Sicherheitsgrenzen, Abnahmekriterien und Entwicklungsplan angelegt.
+Ältere Einträge bis 0.8.2: [Archiv](docs/entwicklung/CHANGELOG-ARCHIV.md).

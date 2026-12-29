@@ -19,12 +19,15 @@ import {
   type GitFetchResult,
   type GitIndexDiff,
   type GitPullResult,
+  type GitPushPreview,
+  type GitPushRequest,
+  type GitPushResult,
   type GitStageRequest,
   type GitStageResult,
   type GitStatus,
   type GitSyncInfo,
 } from '../shared/project'
-import { cloneSource } from './clone'
+import { GitRemote } from './git-remote'
 import { processes } from './processes'
 import { gitProgram, repositoryConfig } from './git-program'
 import type { Projects } from './projects'
@@ -32,7 +35,6 @@ import type { Projects } from './projects'
 const maxOutput = 8 * 1024 * 1024
 const maxDiff = 512 * 1024
 const timeout = 10000
-const networkTimeout = 120000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
 
@@ -158,14 +160,6 @@ export function parseStatus(output: string): GitStatus {
 type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
 type RunOptions = { timeoutMs?: number; userConfig?: boolean; network?: boolean }
-type SyncState = {
-  info: GitSyncInfo
-  remote: string | null
-  address: string | null
-  remoteError: string | null
-  upstreamBranch: string | null
-  mergeRef: string | null
-}
 
 const staged = (change: GitStatus['changes'][number]) =>
   (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
@@ -247,10 +241,26 @@ export class Git {
   private previews = new Map<string, PreviewState>()
   private filters = new Map<string, string[]>()
   private locks = new Map<string, Promise<void>>()
+  private remote: GitRemote
   constructor(
     private projects: Projects,
     private options: Options = {},
-  ) {}
+  ) {
+    this.remote = new GitRemote({
+      project: (id) => this.projects.root(id),
+      inspect: (root, ...needs) => this.inspect(root, ...needs),
+      requireInsideTarget: (root, target) => this.requireInsideTarget(root, target),
+      base: (root) => this.base(root),
+      run: (root, args, max, label, difference, failure, input, extraEnv, options) =>
+        this.run(root, args, max, label, difference, failure, input, extraEnv, options),
+      statusOf: (root) => this.statusOf(root),
+      locked: (root, work) => this.locked(root, work),
+      forget: (id) => {
+        this.clearPreviews(id)
+        this.own.delete(id)
+      },
+    })
+  }
 
   private async locked<T>(root: string, work: () => Promise<T>): Promise<T> {
     const previous = this.locks.get(root) ?? Promise.resolve()
@@ -272,6 +282,7 @@ export class Git {
   private clearPreviews(id: string) {
     for (const [reference, state] of this.previews)
       if (state.id === id) this.previews.delete(reference)
+    this.remote.clear(id)
   }
 
   private async headOf(root: string, status: GitStatus): Promise<HeadState> {
@@ -621,314 +632,28 @@ export class Git {
   }
 
   /** Liest Remote, Upstream und Abweichung ohne Netzwerkzugriff. */
-  async syncInfo(id: string): Promise<GitSyncInfo> {
-    const root = this.projects.root(id)
-    await this.inspect(root)
-    const status = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, status)
-    this.projects.root(id)
-    return state.info
+  syncInfo(id: string): Promise<GitSyncInfo> {
+    return this.remote.syncInfo(id)
   }
 
-  private async syncState(root: string, status: GitStatus): Promise<SyncState> {
-    const branch = status.detached ? null : status.branch
-    let upstreamRemote: string | null = null
-    let upstreamBranch: string | null = null
-    let mergeRef: string | null = null
-    if (branch) {
-      const { out, truncated } = await this.run(
-        root,
-        [
-          ...this.base(root),
-          'for-each-ref',
-          '--format=%(refname)%00%(objectname)%00%(upstream:remotename)%00%(upstream:remoteref)',
-          'refs/heads',
-        ],
-        maxOutput,
-        'Branches',
-      )
-      if (truncated) throw Error('Branches-Liste ist zu groß.')
-      const records = decoder.decode(out).split('\n')
-      if (records.at(-1) === '') records.pop()
-      const target = 'refs/heads/' + branch
-      for (const record of records) {
-        const parts = record.split('\0')
-        if (parts.length !== 4 || !parts[0].startsWith('refs/heads/'))
-          throw Error('Git-Ausgabe unverständlich.')
-        if (!validBranchName(parts[0].slice('refs/heads/'.length)))
-          throw Error('Git-Ausgabe unverständlich.')
-        if (parts[0] !== target) continue
-        const [, , name, ref] = parts
-        if (!name && !ref) break
-        if (!validBranchName(name) || !ref.startsWith('refs/heads/')) break
-        const upstreamName = ref.slice('refs/heads/'.length)
-        if (!validBranchName(upstreamName)) break
-        upstreamRemote = name
-        upstreamBranch = upstreamName
-        mergeRef = ref
-        break
-      }
-    }
-    const remotesRun = await this.run(root, [...this.base(root), 'remote'], 64 * 1024, 'Remotes')
-    if (remotesRun.truncated) throw Error('Remote-Liste ist zu groß.')
-    const remotes = decoder.decode(remotesRun.out).split('\n').filter(Boolean)
-    if (remotes.some((name) => !validBranchName(name))) throw Error('Git-Ausgabe unverständlich.')
-    const hasUpstream =
-      !!upstreamRemote && !!upstreamBranch && !!mergeRef && remotes.includes(upstreamRemote)
-    let remote: string | null = null
-    if (hasUpstream) remote = upstreamRemote
-    else if (remotes.includes('origin')) remote = 'origin'
-    else if (remotes.length === 1) remote = remotes[0]
-    let url: string | null = null
-    let address: string | null = null
-    let remoteError: string | null = null
-    if (remote) {
-      const urlRun = await this.run(
-        root,
-        [...this.base(root), 'remote', 'get-url', '--', remote],
-        8192,
-        'Remote',
-      )
-      if (urlRun.truncated) throw Error('Remote-Adresse unzulässig.')
-      const raw = decoder.decode(urlRun.out).trim()
-      if (!raw || /[\0\r\n]/.test(raw)) throw Error('Remote-Adresse ungültig.')
-      try {
-        address = cloneSource(raw).address
-        url = raw
-      } catch (error) {
-        remoteError = error instanceof Error ? error.message : 'Remote-Adresse ungültig.'
-      }
-    }
-    const upstream =
-      hasUpstream && upstreamRemote && upstreamBranch ? upstreamRemote + '/' + upstreamBranch : null
-    const info: GitSyncInfo = {
-      branch,
-      detached: status.detached,
-      commit: status.commit,
-      remote,
-      url,
-      remoteError,
-      upstream,
-      upstreamBranch: upstream ? upstreamBranch : null,
-      hasUpstream: !!upstream,
-      ahead: upstream ? status.ahead : 0,
-      behind: upstream ? status.behind : 0,
-      clean: status.changes.length === 0,
-      fastForward:
-        !status.detached &&
-        !!upstream &&
-        !!address &&
-        status.changes.length === 0 &&
-        status.behind > 0 &&
-        status.ahead === 0,
-    }
-    return {
-      info,
-      remote,
-      address,
-      remoteError,
-      upstreamBranch: upstream ? upstreamBranch : null,
-      mergeRef: upstream ? mergeRef : null,
-    }
+  /** Ruft vom konfigurierten Remote ab. Arbeitsbaum und Index bleiben unverändert. */
+  fetch(id: string): Promise<GitFetchResult> {
+    return this.remote.fetch(id)
   }
 
-  /** Ruft vom konfigurierten Remote ab; mit Upstream nur den Upstream-Branch. Arbeitsbaum und Index bleiben unverändert. */
-  async fetch(id: string): Promise<GitFetchResult> {
-    const root = this.projects.root(id)
-    await this.inspect(root, 'network')
-    return this.locked(root, () => this.fetchLocked(id, root))
+  /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward. */
+  pull(id: string): Promise<GitPullResult> {
+    return this.remote.pull(id)
   }
 
-  private async fetchLocked(id: string, root: string): Promise<GitFetchResult> {
-    const before = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, before)
-    this.projects.root(id)
-    if (!state.remote) throw Error('Kein Remote eingerichtet.')
-    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
-    await this.run(
-      root,
-      [
-        ...this.base(root),
-        '-c',
-        'protocol.https.allow=always',
-        '-c',
-        'protocol.ssh.allow=always',
-        '-c',
-        'protocol.file.allow=always',
-        '-c',
-        'submodule.recurse=false',
-        '-c',
-        'gc.auto=0',
-        '-c',
-        'maintenance.auto=false',
-        'fetch',
-        '--no-tags',
-        '--no-recurse-submodules',
-        '--no-prune',
-        state.remote,
-        ...(state.mergeRef && state.upstreamBranch
-          ? [`+${state.mergeRef}:refs/remotes/${state.remote}/${state.upstreamBranch}`]
-          : []),
-      ],
-      maxOutput,
-      'Abrufen',
-      false,
-      'Abrufen nicht möglich.',
-      undefined,
-      undefined,
-      { timeoutMs: networkTimeout, userConfig: true, network: true },
-    )
-    this.projects.root(id)
-    const status = await this.statusOf(root)
-    this.projects.root(id)
-    const after = await this.syncState(root, status)
-    this.projects.root(id)
-    return { status, info: after.info }
+  /** Erstellt eine an Projekt, Branch, HEAD, Remote und ausgehende Commits gebundene Push-Vorschau. */
+  previewPush(id: string): Promise<GitPushPreview> {
+    return this.remote.previewPush(id)
   }
 
-  /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward ohne Zusammenführung. */
-  async pull(id: string): Promise<GitPullResult> {
-    const root = this.projects.root(id)
-    await this.inspect(root, 'writes', 'network')
-    return this.locked(root, () => this.pullLocked(id, root))
-  }
-
-  private async pullLocked(id: string, root: string): Promise<GitPullResult> {
-    const initial = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, initial)
-    this.projects.root(id)
-    if (initial.detached || !initial.branch)
-      throw Error('Losgelöster Stand. Zum Aktualisieren zuerst einen Branch wählen.')
-    if (!state.info.hasUpstream || !state.remote || !state.upstreamBranch || !state.mergeRef)
-      throw Error('Kein Upstream für diesen Branch eingerichtet. Fast-forward nicht möglich.')
-    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
-    this.requireClean(initial)
-    const fetched = await this.fetchLocked(id, root)
-    const current = fetched.status
-    if (current.detached || current.branch !== initial.branch)
-      throw Error(
-        'Branch hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
-      )
-    this.requireClean(current)
-    const head = current.commit
-    if (!head) throw Error('Zuerst einen Commit anlegen. Fast-forward nicht möglich.')
-    const upstreamRef = `refs/remotes/${state.remote}/${state.upstreamBranch}`
-    const remoteCommit = await this.resolveCommit(root, upstreamRef)
-    this.projects.root(id)
-    const behind = await this.countRange(root, head + '..' + remoteCommit)
-    this.projects.root(id)
-    const ahead = await this.countRange(root, remoteCommit + '..' + head)
-    this.projects.root(id)
-    if (behind === 0) {
-      const after = await this.statusOf(root)
-      this.projects.root(id)
-      const info = (await this.syncState(root, after)).info
-      this.projects.root(id)
-      return { status: after, info, updated: false, previous: head, commit: head }
-    }
-    if (ahead > 0)
-      throw Error(
-        'Branch ist auseinandergelaufen. Keine automatische Zusammenführung. Der lokale Stand bleibt erhalten.',
-      )
-    const fresh = await this.statusOf(root)
-    this.projects.root(id)
-    if (fresh.detached || fresh.branch !== initial.branch || fresh.commit !== head)
-      throw Error(
-        'Stand hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
-      )
-    this.requireClean(fresh)
-    await this.requireInsideTarget(root, remoteCommit)
-    processes.guard()
-    await this.run(
-      root,
-      [
-        ...this.base(root),
-        '-c',
-        'submodule.recurse=false',
-        '-c',
-        'merge.autoStash=false',
-        '-c',
-        'rebase.autoStash=false',
-        '-c',
-        'commit.gpgsign=false',
-        '-c',
-        'gc.auto=0',
-        '-c',
-        'maintenance.auto=false',
-        'merge',
-        '--ff-only',
-        '--no-edit',
-        '--no-verify',
-        '--no-autostash',
-        '--no-overwrite-ignore',
-        remoteCommit,
-      ],
-      maxOutput,
-      'Fast-forward',
-      false,
-      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
-    )
-    this.projects.root(id)
-    const after = await this.statusOf(root)
-    this.projects.root(id)
-    if (
-      after.detached ||
-      after.branch !== initial.branch ||
-      after.commit !== remoteCommit ||
-      after.changes.length
-    )
-      throw Error('Fast-forward nicht bestätigt. Status prüfen.')
-    this.clearPreviews(id)
-    this.own.delete(id)
-    const info = (await this.syncState(root, after)).info
-    this.projects.root(id)
-    return { status: after, info, updated: true, previous: head, commit: remoteCommit }
-  }
-
-  private requireClean(status: GitStatus) {
-    if (status.changes.some((change) => change.kind === 'unmerged'))
-      throw Error(
-        'Ungelöste Konflikte zuerst lösen. Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
-      )
-    if (status.changes.length)
-      throw Error(
-        'Ungesicherte Änderungen (' +
-          status.changes.length +
-          '). Vor dem Aktualisieren Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
-      )
-  }
-
-  private async resolveCommit(root: string, ref: string): Promise<string> {
-    const { out, truncated } = await this.run(
-      root,
-      [...this.base(root), 'rev-parse', '--verify', '--quiet', ref + '^{commit}'],
-      4096,
-      'Remote-Branch',
-      false,
-      'Remote-Branch nicht gefunden.',
-    )
-    if (truncated) throw Error('Remote-Branch nicht gefunden.')
-    const commit = decoder.decode(out).trim()
-    if (!/^[0-9a-f]{40,64}$/.test(commit)) throw Error('Git-Ausgabe unverständlich.')
-    return commit
-  }
-
-  private async countRange(root: string, range: string): Promise<number> {
-    const { out, truncated } = await this.run(
-      root,
-      [...this.base(root), 'rev-list', '--count', range],
-      4096,
-      'Abgleich',
-      false,
-      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
-    )
-    if (truncated) throw Error('Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.')
-    const text = decoder.decode(out).trim()
-    if (!/^\d+$/.test(text)) throw Error('Git-Ausgabe unverständlich.')
-    return Number(text)
+  /** Pusht nur bestätigte Commits ohne Zwang und vergleicht die Remote-Commit-ID. */
+  push(input: GitPushRequest): Promise<GitPushResult> {
+    return this.remote.push(input)
   }
 
   /** Erstellt im Hauptprozess eine Vorschau, gebunden an Projekt, HEAD und exakten Indexstand. */
@@ -1478,6 +1203,32 @@ export class Git {
             return rejectRun(
               Error(
                 'Fast-forward würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
+              ),
+            )
+          if (/non-fast-forward|fetch first|\[rejected\]/i.test(message))
+            return rejectRun(
+              Error(
+                label === 'Push'
+                  ? 'Push abgewiesen: Remote hat neuere Commits. Zuerst abrufen. Der lokale Commit bleibt erhalten.'
+                  : failure,
+              ),
+            )
+          if (
+            /\[remote rejected\]|remote: error:|hook declined|protected branch|remote unpack failed|unpacker error/i.test(
+              message,
+            )
+          )
+            return rejectRun(
+              Error(
+                label === 'Push'
+                  ? 'Push vom Remote abgewiesen. Der lokale Commit bleibt erhalten.'
+                  : failure,
+              ),
+            )
+          if (/failed to push some refs/i.test(message))
+            return rejectRun(
+              Error(
+                label === 'Push' ? 'Push abgewiesen. Der lokale Commit bleibt erhalten.' : failure,
               ),
             )
           if (

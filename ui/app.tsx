@@ -2,6 +2,7 @@ import { Connections } from './connections'
 import { Backup } from './backup'
 import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
+import { VaultPicker } from './vault'
 import { Collab } from './collab'
 import { Results } from './results'
 import { Files } from 'lucide-react'
@@ -44,7 +45,7 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
-import { contextLimit, rules, type Policy } from '../shared/api'
+import { askText, contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
@@ -178,6 +179,7 @@ function App() {
   const terminal = dock === 'terminal'
   const [search, setSearch] = useState('')
   const [split, setSplit] = useState(false)
+  const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
     'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
@@ -254,9 +256,9 @@ function App() {
     const wanted = run ? saved?.id : agents[p]
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
     if (review) checks.push('review')
-    if (following || knowledge?.length) checks.push('context')
+    if (following || vault || knowledge?.length) checks.push('context')
     if (!wanted) {
-      for (const key of checks) permissions.add(rules[key])
+      for (const key of checks) permissions.add(askText(key, following ? '' : vault))
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
       continue
     }
@@ -279,7 +281,8 @@ function App() {
       blocked = local(p)
         ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
         : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
-    for (const key of checks) if (role?.policy[key] === 'ask') permissions.add(rules[key])
+    for (const key of checks)
+      if (role?.policy[key] === 'ask') permissions.add(askText(key, following ? '' : vault))
     const denied = checks.find((key) => role?.policy[key] === 'deny')
     if (denied) {
       blocked = role?.name + ' verbietet die Aktion „' + rules[denied] + '“.'
@@ -289,6 +292,8 @@ function App() {
   const unavailable = participants.find((p) => !providers[p].ready)
   function startIssue() {
     if (data?.emergency.since) return 'Notstopp aktiv.'
+    if (!following && vault && (!local(author) || mode !== 'direct' || knowledge?.length))
+      return 'Obsidian entfernen oder lokalen Direktauftrag ohne weiteres Wissen wählen.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -327,6 +332,7 @@ function App() {
     visit('chats', key)
   }
   function open(key: string) {
+    setVault('')
     attach(undefined)
     visit('home')
     if (key !== id) resetContext()
@@ -352,6 +358,7 @@ function App() {
               mode,
               author,
               knowledge,
+              vault: vault || undefined,
               agents:
                 mode === 'review'
                   ? { [author]: agents[author], [second]: agents[second] }
@@ -833,6 +840,11 @@ function App() {
                   </div>
                   {!following && (
                     <div className="tray">
+                      <VaultPicker
+                        value={vault}
+                        change={setVault}
+                        enabled={local(author) && mode === 'direct' && !knowledge?.length}
+                      />
                       <MemoryPicker
                         team={data.team}
                         ids={participants.map((p) => agents[p])}

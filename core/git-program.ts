@@ -21,7 +21,7 @@ export function gitProgram(env: NodeJS.ProcessEnv = process.env) {
 /** Programs and connection settings that a repository brings along in its own configuration. */
 export type RepositoryConfig = { filters: string[]; writes: boolean; network: boolean }
 const network =
-  /^(?:core\.(?:sshcommand|gitproxy|askpass|alternaterefscommand)|remote\.(?:.*\.)?(?:uploadpack|vcs|proxy)|protocol\..*|http\.(?:.*\.)?(?:proxy.*|ssl.*|curloptresolve|cookiefile|savecookies))$/s
+  /^(?:core\.(?:sshcommand|gitproxy|askpass|alternaterefscommand)|remote\.(?:.*\.)?(?:uploadpack|receivepack|vcs|proxy)|protocol\..*|http\.(?:.*\.)?(?:proxy.*|ssl.*|curloptresolve|cookiefile|savecookies))$/s
 const helpers = /^(?:|cache|store|manager|manager-core|wincred|osxkeychain|libsecret)$/
 
 /** Expects `git config --list --show-scope -z`. Reading the configuration starts nothing. */
@@ -43,7 +43,8 @@ export function repositoryConfig(output: string): RepositoryConfig {
     // Conditional includes may only apply after a branch change, too late for this check.
     if (key.startsWith('includeif.')) result.writes = result.network = false
     const helper = /^credential\.(?:.*\.)?helper$/s.test(key) && !helpers.test(value)
-    if (helper || (network.test(key) && value !== 'git-upload-pack')) result.network = false
+    if (helper || (network.test(key) && !['git-upload-pack', 'git-receive-pack'].includes(value)))
+      result.network = false
   }
   return { filters: [...filters], ...result }
 }
