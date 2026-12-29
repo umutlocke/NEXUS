@@ -258,6 +258,22 @@ import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 import type { ProjectApi } from './project'
 export interface Bridge extends ProjectApi {
+  worktreeList(project: string): Promise<import('./worktrees').Worktree[]>
+  worktreeCreate(
+    input: import('./worktrees').WorktreeCreateRequest,
+  ): Promise<import('./worktrees').Worktree[]>
+  worktreeCompare(
+    input: import('./worktrees').WorktreeCompareRequest,
+  ): Promise<import('./worktrees').WorktreeCompare>
+  worktreeAdopt(
+    input: import('./worktrees').WorktreeAdoptRequest,
+  ): Promise<import('./worktrees').WorktreeAdoptResult>
+  worktreeRemovePreview(
+    input: import('./worktrees').WorktreeRemovePreviewRequest,
+  ): Promise<import('./worktrees').WorktreeRemovePreview>
+  worktreeRemove(
+    input: import('./worktrees').WorktreeRemoveRequest,
+  ): Promise<import('./worktrees').WorktreeRemoveResult>
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
