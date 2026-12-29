@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## J06 · Git-Abgleichtests unter Windows beschleunigen
+
+Basis 9337191, Branch `claude/ci-fixes-19`, nicht mit main zusammengeführt. core/git.ts ist unverändert.
+
+**Überschneidung mit M06:** M06 (30a831e, auf main) setzt für tests/clone.test.ts, tests/git.test.ts und tests/hostile-git.test.ts ein Zeitlimit von 20 Sekunden je Datei und ergänzt je Git-Aktion einen weiteren Prozess. Dieser Branch baut noch auf dem Stand davor auf. Die Rücknahme der Zeitlimits steht nach dem Zusammenführen an.
+
+**Vorschlag, nicht umgesetzt:** `syncState` in core/git.ts startet je Aufruf vier Prozesse, `fetch` und `pull` rufen es mehrfach auf. Weniger Aufrufe würden auch die App unter Windows beschleunigen. Erst nach M06 angehen.
+
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
 Basis 44c9e1e, Branch `claude/ci-fixes-19`, nicht mit main zusammengeführt. Geändert sind `descends` in core/processes.ts und tests/processes.test.ts. Für die Abnahme den Workflow auf diesem Branch von Hand starten und den Lauf für macOS prüfen.

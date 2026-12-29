@@ -1,5 +1,9 @@
 # Änderungen
 
+## J06 · Git-Abgleichtests unter Windows beschleunigen
+
+Drei Tests zum Remote-Abgleich überschritten in Actions-Lauf 19 unter Windows das Zeitlimit. Sie starteten bis zu 64 Git-Prozesse nacheinander. Die Vorbereitung entsteht jetzt einmal und wird kopiert, unabhängige Fälle sind getrennte Tests. Zeitlimits, Prüfungen und Anwendungscode sind unverändert. Build und 345 Tests in 44 Dateien bestanden. Die Bestätigung in Actions steht aus.
+
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
 Nach einem Absturz übersah NEXUS auf macOS laufende Nachkommen, deren Elternprozess schon beendet war. Das war ein Fehler in der App, nicht im Test (Actions-Lauf 19). Die Erkennung berücksichtigt jetzt, dass das System dort nur ganze Sekunden nennt. Fremde Prozesse und Terminals bleiben ausgenommen. Unter Windows ändert sich nichts. Build und 341 Tests in 44 Dateien bestanden. Der Test auf macOS steht aus.

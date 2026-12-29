@@ -1,7 +1,8 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterAll, afterEach, beforeAll } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -86,26 +87,49 @@ function worktreeHashes(folder: string) {
   walk(folder, '')
   return files
 }
-function remoteFixture() {
-  const base = temp()
-  const remote = join(base, 'remote.git')
-  git(base, 'init', '-q', '--bare', '-b', 'main', remote)
-  const first = join(base, 'eins')
-  git(base, 'clone', '-q', remote, first)
-  git(first, 'config', 'user.name', 'Test')
-  git(first, 'config', 'user.email', 'test@example.invalid')
+/** Remote with one commit and two clones. Built once and copied, as every Git call starts a process. */
+let template = ''
+beforeAll(() => {
+  template = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-clone-vorlage-')))
+  const remote = join(template, 'remote.git')
+  const first = join(template, 'eins')
+  git(template, 'init', '-q', '--bare', '-b', 'main', remote)
+  git(template, 'clone', '-q', remote, first)
   writeFileSync(join(first, 'basis.txt'), 'Basis\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Basis')
   git(first, 'push', '-q', '-u', 'origin', 'main')
-  return { base, remote, first }
+  git(template, 'clone', '-q', remote, join(template, 'zweit'))
+}, 30000)
+afterAll(() => {
+  if (template) rmSync(template, { recursive: true, force: true, maxRetries: 5 })
+})
+function remoteFixture() {
+  const base = temp()
+  cpSync(template, base, { recursive: true, preserveTimestamps: true })
+  const [first, second] = ['eins', 'zweit'].map((name) => join(base, name))
+  // Git stores the address of the remote as an absolute, escaped path.
+  const escaped = (path: string) => path.replaceAll('\\', '\\\\')
+  for (const folder of [first, second]) {
+    const config = join(folder, '.git', 'config')
+    const before = readFileSync(config, 'utf8')
+    const after = before.replace(escaped(template), escaped(base))
+    if (after === before) throw Error('Adresse in der Vorlage nicht gefunden.')
+    writeFileSync(config, after)
+  }
+  return { base, remote: join(base, 'remote.git'), first, second }
 }
-function cloneOf(base: string, remote: string, name: string) {
-  const folder = join(base, name)
-  git(base, 'clone', '-q', remote, folder)
-  git(folder, 'config', 'user.name', 'Test')
-  git(folder, 'config', 'user.email', 'test@example.invalid')
-  return folder
+/** Commit, branch, stash and changes in one call. */
+function state(repo: string) {
+  const lines = git(repo, 'status', '--porcelain=v2', '--branch', '--show-stash').split('\n')
+  const value = (key: string) =>
+    lines.find((l) => l.startsWith('# ' + key + ' '))?.slice(key.length + 3)
+  return {
+    head: value('branch.oid'),
+    branch: value('branch.head'),
+    stash: Number(value('stash') ?? 0),
+    changes: lines.filter((l) => l && !l.startsWith('#')),
+  }
 }
 function open() {
   db = new History(':memory:')
@@ -115,7 +139,7 @@ const text = (file: string) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 afterEach(() => {
   db?.close()
   db = undefined
-  while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true })
+  while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true, maxRetries: 5 })
 })
 
 it('prüft Quellen streng', () => {
@@ -404,10 +428,9 @@ it('R5: bindet das Klonziel an die Auswahl und prüft Identität und Leerstand e
   expect(text(join(fresh, 'hallo.txt'))).toBe('Inhalt\n')
 })
 
-it('J06: zeigt Remote und Branch ohne Netzwerk und ruft danach Abweichungen ab', async () => {
+it('J06: zeigt Remote und Branch ohne Netzwerk', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { base, first } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   const before = await module.syncInfo(id)
@@ -428,7 +451,14 @@ it('J06: zeigt Remote und Branch ohne Netzwerk und ruft danach Abweichungen ab',
   expect(offline.remote).toBe('origin')
   expect(offline.url).toMatch(/fehlt\.git$/)
   await expect(module.fetch(id)).rejects.toThrow(/nicht gefunden/)
-  git(first, 'remote', 'set-url', 'origin', remote)
+})
+
+it('J06: zeigt Abweichungen erst nach dem Abrufen und übernimmt sie nicht', async () => {
+  const projects = open()
+  const { first, second } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
+  const head = state(first).head
   writeFileSync(join(second, 'neu.txt'), 'vom Remote\n')
   git(second, 'add', '-A')
   git(second, 'commit', '-q', '-m', 'Remote-Änderung')
@@ -442,15 +472,14 @@ it('J06: zeigt Remote und Branch ohne Netzwerk und ruft danach Abweichungen ab',
   expect(fetched.info.behind).toBe(1)
   expect(fetched.info.ahead).toBe(0)
   expect(fetched.info.fastForward).toBe(true)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(before.commit)
+  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(existsSync(join(first, 'neu.txt'))).toBe(false)
   expect((await module.syncInfo(id)).behind).toBe(1)
 })
 
 it('J06: übernimmt einen sauberen Fast-forward ohne Merge-Commit und ohne Ablage', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { first, second } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   writeFileSync(join(second, 'neu.txt'), 'vom Remote\n')
@@ -458,8 +487,8 @@ it('J06: übernimmt einen sauberen Fast-forward ohne Merge-Commit und ohne Ablag
   git(second, 'add', '-A')
   git(second, 'commit', '-q', '-m', 'Remote-Änderung')
   git(second, 'push', '-q', 'origin', 'main')
-  const target = git(second, 'rev-parse', 'HEAD').trim()
-  const previous = git(first, 'rev-parse', 'HEAD').trim()
+  const target = state(second).head
+  const previous = state(first).head
   const pulled = await module.pull(id)
   expect(pulled.updated).toBe(true)
   expect(pulled.previous).toBe(previous)
@@ -469,36 +498,48 @@ it('J06: übernimmt einen sauberen Fast-forward ohne Merge-Commit und ohne Ablag
   expect(pulled.status.changes).toEqual([])
   expect(pulled.info.behind).toBe(0)
   expect(pulled.info.fastForward).toBe(false)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(target)
-  expect(git(first, 'branch', '--show-current').trim()).toBe('main')
+  expect(state(first)).toEqual({ head: target, branch: 'main', stash: 0, changes: [] })
   expect(readFileSync(join(first, 'neu.txt'), 'utf8')).toBe('vom Remote\n')
   expect(readFileSync(join(first, 'basis.txt'), 'utf8')).toBe('Basis geändert\n')
-  expect(git(first, 'rev-list', '--merges', 'HEAD').trim()).toBe('')
-  expect(git(first, 'rev-list', '--count', 'HEAD').trim()).toBe('2')
-  expect(git(first, 'stash', 'list').trim()).toBe('')
+  // Two commits, the newer one with a single parent.
+  expect(git(first, 'log', '--format=%H %P').trim().split('\n')).toEqual([
+    target + ' ' + previous,
+    previous,
+  ])
   expect(existsSync(join(first, '.git', 'MERGE_HEAD'))).toBe(false)
-  expect(git(first, 'status', '--porcelain')).toBe('')
+})
+
+it('J06: meldet nach einem Fast-forward keinen neuen Stand', async () => {
+  const projects = open()
+  const { first, second } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
+  writeFileSync(join(second, 'neu.txt'), 'vom Remote\n')
+  git(second, 'add', '-A')
+  git(second, 'commit', '-q', '-m', 'Remote-Änderung')
+  git(second, 'push', '-q', 'origin', 'main')
+  git(first, 'pull', '-q', '--ff-only')
+  const target = state(first).head
   const again = await module.pull(id)
   expect(again.updated).toBe(false)
   expect(again.previous).toBe(target)
   expect(again.commit).toBe(target)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(target)
+  expect(state(first).head).toBe(target)
 })
 
 it('J06: stoppt bei divergierten Branches ohne Verlust', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { first, second } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   writeFileSync(join(first, 'lokal.txt'), 'lokal\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Lokal')
-  const localHead = git(first, 'rev-parse', 'HEAD').trim()
+  const localHead = state(first).head
   writeFileSync(join(second, 'basis.txt'), 'Remote\n')
   git(second, 'commit', '-q', '-am', 'Remote')
   git(second, 'push', '-q', 'origin', 'main')
-  const remoteHead = git(second, 'rev-parse', 'HEAD').trim()
+  const remoteHead = state(second).head
   const fetched = await module.fetch(id)
   expect(fetched.status.ahead).toBe(1)
   expect(fetched.status.behind).toBe(1)
@@ -507,26 +548,22 @@ it('J06: stoppt bei divergierten Branches ohne Verlust', async () => {
   const before = worktreeHashes(first)
   const index = readFileSync(join(first, '.git', 'index'))
   await expect(module.pull(id)).rejects.toThrow(/auseinandergelaufen|Zusammenführung/)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(localHead)
-  expect(git(first, 'branch', '--show-current').trim()).toBe('main')
   expect(worktreeHashes(first)).toEqual(before)
   expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
   expect(readFileSync(join(first, 'basis.txt'), 'utf8')).toBe('Basis\n')
   expect(readFileSync(join(first, '.git', 'index')).equals(index)).toBe(true)
-  expect(git(first, 'status', '--porcelain')).toBe('')
-  expect(git(first, 'stash', 'list').trim()).toBe('')
+  expect(state(first)).toEqual({ head: localHead, branch: 'main', stash: 0, changes: [] })
   expect(existsSync(join(first, '.git', 'MERGE_HEAD'))).toBe(false)
   expect(existsSync(join(first, '.git', 'rebase-merge'))).toBe(false)
   expect(existsSync(join(first, '.git', 'rebase-apply'))).toBe(false)
   expect(git(first, 'rev-list', '--count', 'HEAD').trim()).toBe('2')
-  expect(git(second, 'rev-parse', 'HEAD').trim()).toBe(remoteHead)
+  expect(state(second).head).toBe(remoteHead)
   expect((await module.syncInfo(id)).behind).toBe(1)
 })
 
 it('J06: blockiert Fast-forward bei ungesicherten Änderungen ohne Verlust', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { first, second } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   writeFileSync(join(second, 'neu.txt'), 'vom Remote\n')
@@ -556,7 +593,8 @@ it('J06: überschreibt ignorierte lokale Dateien beim Fast-forward nicht', async
   git(first, 'add', '.gitignore')
   git(first, 'commit', '-q', '-m', 'Ignorieren')
   git(first, 'push', '-q', 'origin', 'main')
-  const second = cloneOf(base, remote, 'zweit')
+  const second = join(base, 'dritt')
+  git(base, 'clone', '-q', remote, second)
   writeFileSync(join(second, 'lokal.txt'), 'vom Remote\n')
   git(second, 'add', '-f', 'lokal.txt')
   git(second, 'commit', '-q', '-m', 'Ignorierte Datei versionieren')
@@ -572,11 +610,10 @@ it('J06: überschreibt ignorierte lokale Dateien beim Fast-forward nicht', async
   await expect(module.pull(id)).rejects.toThrow(/überschreiben|Fast-forward/)
   expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
-  expect(git(first, 'status', '--porcelain')).toBe('')
-  expect(git(first, 'stash', 'list').trim()).toBe('')
+  expect(state(first)).toMatchObject({ stash: 0, changes: [] })
 })
 
-it('J06: verweigert Pull ohne Upstream, im losgelösten Stand und bei ungültigem Remote', async () => {
+it('J06: verweigert Pull ohne Upstream', async () => {
   const projects = open()
   const { remote, first } = remoteFixture()
   const id = projects.add(first)[0].id
@@ -596,6 +633,13 @@ it('J06: verweigert Pull ohne Upstream, im losgelösten Stand und bei ungültige
   expect(git(first, 'rev-parse', 'refs/remotes/origin/main').trim()).toBe(
     git(remote, 'rev-parse', 'refs/heads/main').trim(),
   )
+})
+
+it('J06: verweigert Pull im losgelösten Stand', async () => {
+  const projects = open()
+  const { first } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
   git(first, 'switch', '--detach', '-q', 'HEAD')
   const detached = await module.syncInfo(id)
   expect(detached.detached).toBe(true)
@@ -603,7 +647,13 @@ it('J06: verweigert Pull ohne Upstream, im losgelösten Stand und bei ungültige
   expect(detached.hasUpstream).toBe(false)
   expect(detached.fastForward).toBe(false)
   await expect(module.pull(id)).rejects.toThrow(/Losgelöster Stand/)
-  git(first, 'switch', '-q', 'main')
+})
+
+it('J06: verweigert Abrufen und Pull bei ungültigem oder fehlendem Remote', async () => {
+  const projects = open()
+  const { first } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
   git(first, 'remote', 'set-url', 'origin', 'https://nutzer:geheim@example.invalid/repo.git')
   const invalid = await module.syncInfo(id)
   expect(invalid.remote).toBe('origin')

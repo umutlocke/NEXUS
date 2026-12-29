@@ -1,5 +1,24 @@
 # Umsetzungsprotokoll
 
+## J06 · Git-Abgleichtests unter Windows beschleunigen
+
+**Ursache:** Kein Hänger, keine Sperre und kein Netzwerk. Jeder Test startete 29 bis 64 Git-Prozesse nacheinander, unter Windows je etwa 40 ms. Das ergab schon lokal 1,6 bis 3,3 Sekunden. Auf den langsameren Rechnern von GitHub reichten 5 Sekunden nicht. `EPERM` beim Aufräumen war eine Folge: Nach dem Abbruch lief noch ein Git-Prozess im Testordner. Beides trat lokal einmal ebenso auf.
+
+**Änderung nur in tests/clone.test.ts:**
+
+- Remote und zwei Klone entstehen einmal je Testlauf und werden je Test kopiert.
+- Commit, Branch, Ablage und Änderungen liest ein Aufruf statt vier.
+- Drei Tests mit mehreren unabhängigen Fällen sind in sieben getrennt. Alle Prüfungen bleiben erhalten.
+
+| Messung der J06-Tests | Vorher | Jetzt |
+|---|---|---|
+| Git-Aufrufe der Testvorbereitung und Kontrolle je Test | 14 bis 22 | höchstens 10 |
+| Längster Test ohne Last | 3,1 bis 3,3 s | 2,1 bis 2,8 s |
+| Längster Test unter Prozessorlast, drei Läufe | 17,6 / 4,5 / 3,2 s | 3,2 / 2,2 / 2,0 s |
+| Abbrüche unter Prozessorlast | 2 von 18 | 0 von 30 |
+
+Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-ignore` einer. Build und zwei Gesamtläufe mit 345 Tests bestanden unter Windows. Den größten Teil der Restzeit verbrauchen die Git-Aufrufe von NEXUS selbst, bis zu 40 je Test.
+
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
 **Ursache:** `ps` nennt Startzeiten nur in abgeschnittenen ganzen Sekunden. NEXUS verglich sie auf die Millisekunde mit dem gespeicherten Beginn des Elternprozesses. Ein Nachkomme aus derselben Sekunde wirkte dadurch älter und wurde verworfen. Der Eintrag wurde danach gelöscht, sodass auch ein zweiter Versuch nichts fand. Der Test schlug nur fehl, wenn beide Starts in dieselbe Sekunde fielen.
