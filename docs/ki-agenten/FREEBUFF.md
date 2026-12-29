@@ -1,6 +1,6 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
-**Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J08 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex betreut die K-Reihe. K02 ist fertig. K03 benötigt M04. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
+**Koordination für parallele Arbeit.** Wer welche Kennung auf welchem Branch bearbeitet, steht in der [Koordination](KOORDINATION.md). Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei. Ihn ändert nur der Integrationsverantwortliche, Vorschläge kommen aus den [Übergabedateien](../uebergaben/README.md). K03 kann beginnen, M04 und K02 sind fertig. T4c wartet auf einen Server.
 
 T3 ergänzt CH-01 und LO-11 um den Chat zwischen Teammitgliedern und Aufgabenentwürfe. AG-02 erhält lokale und gemeinsame Textvorlagen. Gemeinsame KI-Aufrufe im Teamchat, private Untergruppen und automatisch synchronisierte Rechte gehören nicht zum aktuellen Stand.
 
@@ -101,9 +101,9 @@ Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler.
 ## In einer Minute anfangen
 
 1. Freebuff selbst im lokalen NEXUS-Repository öffnen. Keine Profile, privaten Chats, Zugangsdaten oder Datenbanken hochladen. Für einen fremden Dienst nur dafür freigegebene Projektinhalte verwenden.
-2. Den Text aus [FREEBUFF-START.txt](FREEBUFF-START.txt) einfügen. Dort `KENNUNG` durch den gewünschten Auftrag ersetzen. J01 bis J07, M01 und M02 sind fertig. Für einen reinen Dokumentationsauftrag die gewünschte Kennung ausdrücklich nennen.
+2. Den Startprompt aus der passenden [Auftragsdatei](KOORDINATION.md#zuständigkeiten) einfügen. Für weitere Kennungen dient [FREEBUFF-START.txt](FREEBUFF-START.txt). Dort `KENNUNG` und `BRANCH` ersetzen.
 3. Pro Sitzung eine Zeile bearbeiten. Nur diese Einleitung, die passende Tabelle und die betroffenen Dateien lesen. Lange historische Protokolle nach Stichwort oder Kennung durchsuchen. Wenn ein Punkt groß wird, den kleinsten testbaren Teil als z. B. J04a dokumentieren. Keinen kompletten Projektverlauf in den Chat kopieren.
-4. Eine Aufgabe erst nach geprüftem Ergebnis abhaken. Den Stand in der ersten Spalte durch `fertig`, `teilweise` oder `blockiert` ersetzen, die Kennung beibehalten und den Nachweis in HANDOVER.md eintragen. Kommt parallel ein Commit des anderen Entwicklers hinzu, dessen Arbeit erhalten und die betroffenen Tests erneut ausführen.
+4. Ergebnis, Nachweis und einen Vorschlag für den Status in die Übergabedatei der Kennung eintragen. Bei der Integration wird der Stand in der ersten Spalte auf `fertig`, `teilweise` oder `blockiert` gesetzt.
 
 **Leseschlüssel** · P0 ist eine Voraussetzung oder Freigabeprüfung. P1 gehört zum angestrebten Funktionsumfang. P2 ist ein späterer Ausbau. „Prüfen“ bedeutet, dass es bereits eine Grundlage gibt. Nur die belegte Lücke ergänzen. Einträge mit „Mensch“ brauchen eine persönliche Entscheidung, Zugang oder einen echten Rechner. Für die erste produktive Version gilt [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md), nicht die Zahl der erledigten Zeilen.
 
@@ -117,11 +117,10 @@ Gemeinsame Aufgabenliste für Codex, Claude Code, Freebuff und beide Entwickler.
 
 ## Regeln für jeden Auftrag
 
-- Zuerst AGENTS.md beachten, `git fetch origin main`, `git status -sb`, `git log -3 --oneline` prüfen. Bei unklaren fremden Änderungen den betroffenen Bereich auslassen und die Kollision melden. Kein Force-Push, Reset, automatisches Auflösen von Konflikten oder pauschales Staging.
+- Es gelten [AGENTS.md](../../AGENTS.md) und die [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md). Bei unklaren fremden Änderungen den betroffenen Bereich auslassen und die Kollision melden. Kein Reset, kein automatisches Auflösen von Konflikten, kein pauschales Staging.
 - Vor Änderungen betroffene offizielle Schnittstellen und installierte Versionen prüfen. Bestehende Module ergänzen. IPC im Hauptprozess strikt validieren, Renderer ohne Node-Zugriff lassen. Tests mit temporären Ordnern, künstlichen Daten und Testadaptern. Keine echten Provider-Aufrufe, bezahlten Fallbacks, Schlüssel, Telemetrie oder externen Test-Pushes ohne gesonderte Freigabe.
 - Bei jedem abgegrenzten Zwischenstand zuerst gezielt testen. Vor dem Commit `npm run build`, `npm test` und `git diff --cached --check` ausführen. In PowerShell ggf. `npm.cmd` nutzen. Für frische Arbeitskopien Node 26 und `npm ci`. Dateitests benötigen echte Verknüpfungen in einem temporären Verzeichnis. Blockierte Tests als offen nennen.
-- HANDOVER.md mit Ausgangscommit, Entscheidungen, Fehlversuchen und nächstem Schritt ergänzen. UMSETZUNG.md mit tatsächlichen Ergebnissen und Grenzen, CHANGELOG.md mit sichtbaren Änderungen, ROADMAP.md bei Phasenwechsel aktualisieren. Bei Rechten oder IPC auch SECURITY.md und bei Architekturänderungen ARCHITECTURE.md pflegen. Neue Bedienung in README.md und Beta-Anleitung erklären.
-- Nur zugehörige Dateien nach Sichtprüfung committen. Für freigegebene Repository-Arbeiten wie bisher jeden geprüften Zwischenstand inklusive Doku auf GitHub sichern. Vor dem Push erneut fetch und `git merge-base --is-ancestor origin/main HEAD` prüfen. Bei Abweichung beide Arbeiten erhalten und neu testen. Auf dem vereinbarten main-Branch `git push origin main`, danach `git rev-parse HEAD` mit `git ls-remote origin refs/heads/main` vergleichen. Blockierte Pushes offen melden. Dies gilt für die Entwicklung von NEXUS. In der App selbst braucht jeder externe Git-Schreibvorgang eine eigene ausdrückliche Nutzeraktion.
+- Nur zugehörige Dateien nach Sichtprüfung committen. Dies gilt für die Entwicklung von NEXUS. In der App selbst braucht jeder externe Git-Schreibvorgang eine eigene ausdrückliche Nutzeraktion.
 - Bei einer neuen Paketversion Version und Lockdatei zusammen ändern, Upgrade-Test für den Vorgänger erweitern, temporäres Altprofil prüfen, alle Jobs aus .github/workflows/packages.yml und Downloads kontrollieren. Erst erfolgreiche Pakete in BETA.md verlinken. Keine Binärdateien ins Git legen.
 
 ## Gegenprüfung J01 bis J05

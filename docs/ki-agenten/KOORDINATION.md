@@ -1,0 +1,57 @@
+# Koordination der parallelen Entwicklung
+
+Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zuständigkeiten und Reihenfolge. Status und Abnahmekriterien stehen nur in [FREEBUFF.md](FREEBUFF.md), die Regeln in [AGENTS.md](../../AGENTS.md), der Ablauf mit Git in der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md).
+
+## Zuständigkeiten
+
+| Agent | Branch | Kennung | Auftrag |
+|---|---|---|---|
+| Codex | `codex/k03-api` | K03 | [OpenAI-API](AUFTRAG-CODEX.md) |
+| Freebuff 1 | `freebuff/j09-worktrees` | J09 | [Git-Worktrees](AUFTRAG-FREEBUFF-1.md) |
+| Freebuff 2 | `freebuff/j10-projektmanifest` | J10 | [Projektmanifest](AUFTRAG-FREEBUFF-2.md) |
+| Claude 1 | `claude/m07-ressourcen` | M07 | [Warteschlange und Limits](AUFTRAG-CLAUDE-1.md) |
+| Claude 2 | `claude/m08-performance` | M08 | [Langzeitstabilität](AUFTRAG-CLAUDE-2.md) |
+| Claude 3 | `claude/l01-oberflaeche` | L01 | [Erststart und Vorlagen](AUFTRAG-CLAUDE-3.md) |
+
+Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
+
+## Abhängigkeiten
+
+| Kennung | Voraussetzung | Erfüllt | Wirkt auf |
+|---|---|---|---|
+| K03 | M04, K02 | ja | K04, K05, Anbieterauswahl in L01 |
+| J09 | M01, M02, J05 | ja | Parallele Agenten. Die Anbindung an Aufträge folgt nach M07 |
+| J10 | keine | ja | J11 |
+| M07 | K02, M05 | ja | K14, O01 bis O04, J09 |
+| M08 | M08a | ja | Abschlussmessung erst nach M07 |
+| L01 | keine | ja | Bietet nur Anbieter an, die `main` bereits kennt |
+
+**J08 (Konflikte) hat keinen Agenten.** Die Arbeit ist nicht auf GitHub, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-29.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
+
+## Berührungspunkte
+
+| Stelle | Beteiligt | Regelung |
+|---|---|---|
+| `core/runner.ts`, `core/chat.ts`, `core/harness.ts`, `core/bus.ts` | M07 | Gehören während dieser Runde M07. Andere ändern sie nicht |
+| `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K03 | Gehören K03. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
+| `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
+| `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | Gehören J09. J10 liest das Manifest über die Projektgrenzen, nicht über Git |
+| `core/projects.ts` | J10, J09 | J10 ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
+| `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
+| `ui/app.tsx` | L01, M08 | Gehört L01. M08 beschleunigt die Seitenleiste erst nach der Integration von L01 |
+| `core/tasks.ts` | M07, M08 | Gehört M07. Befund D4 aus M08 wartet darauf |
+| `core/schema.ts` | alle | Nummer nach der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien) |
+
+## Empfohlene Reihenfolge der Integration
+
+1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien.
+2. **M07**. Ändert den Kern der Ausführung und sollte nicht lange getrennt bleiben.
+3. **J09**, danach die Anbindung von Worktrees an Aufträge.
+4. **L01** mit den dann vorhandenen Anbietern.
+5. **M08** mit der Abschlussmessung auf dem gemeinsamen Stand. Einzelne Verbesserungen können früher kommen.
+
+Nach jeder Integration übernehmen die übrigen Agenten `main` in ihren Branch.
+
+## Blockaden
+
+Hängt eine Aufgabe an einer Entscheidung, den Vorschlag in die [Übergabedatei](../uebergaben/README.md) schreiben, pushen und an einem unabhängigen Teil weiterarbeiten. Nicht in fremde Bereiche ausweichen.

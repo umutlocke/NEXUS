@@ -1,6 +1,8 @@
 # Freebuff · Git und Projektbearbeitung
 
-Beginne mit **J08**. Der Benutzer startet die Sitzung selbst. Nutze [FREEBUFF-START.txt](FREEBUFF-START.txt) mit jeweils einer Kennung. Prüfe vorab [AGENTS.md](../../AGENTS.md) und die [verbindlichen Kriterien für J07 bis J15](FREEBUFF.md#beta-8--git-und-zusammenarbeit). Überspringe bereits abgenommene Kennungen.
+Freebuff arbeitet in zwei getrennten Sitzungen: [Freebuff 1](AUFTRAG-FREEBUFF-1.md) mit J09 und [Freebuff 2](AUFTRAG-FREEBUFF-2.md) mit J10. Der Benutzer startet jede Sitzung selbst. Die Startprompts stehen in den Auftragsdateien.
+
+Die weitere Git-Reihe folgt in eigenen Branches, sobald sie in der [Koordination](KOORDINATION.md) zugewiesen ist. Status und Kriterien stehen in der [Aufgabenliste](FREEBUFF.md#beta-8--git-und-zusammenarbeit).
 
 | Reihenfolge | Arbeitsumfang |
 |---|---|
@@ -13,5 +15,3 @@ Beginne mit **J08**. Der Benutzer startet die Sitzung selbst. Nutze [FREEBUFF-ST
 | J13 | Editor mit Tabs, Suche, Diff und Wiederherstellung erweitern. |
 | J14 | Dateioperationen mit Vorschau und Rücknahme absichern. |
 | J15 | Mehrdateiänderungen nach J13 und M03 gemeinsam prüfen und zurücknehmen. |
-
-Bei blockierter Abhängigkeit eine unabhängige Kennung vorziehen. Änderungen auf Git, Projekte und Editor begrenzen. Vor Änderungen an gemeinsamem IPC und Datenbankschema die Übergabe prüfen. Für parallele Arbeit einen eigenen Klon oder Worktree verwenden. Je Zwischenstand Build, Tests und Dokumentation gemäß AGENTS.md. Status und offene Punkte nur in der gemeinsamen Tabelle und der Übergabe pflegen.

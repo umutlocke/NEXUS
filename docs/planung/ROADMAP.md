@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Parallele Entwicklung ab 29.12.2026
+
+Als Nächstes laufen K03, J09, J10, M07, M08 und L01 gleichzeitig auf getrennten Branches. Zuständigkeiten, Abhängigkeiten und die Reihenfolge der Integration stehen in der [Koordination](../ki-agenten/KOORDINATION.md). J08 bleibt offen und ist keinem Agenten zugewiesen.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.
@@ -50,7 +54,7 @@ J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zei
 
 ## Übergabe nach Beta 7
 
-[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. J01 bis J07 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
+[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Koordination der Agenten](../ki-agenten/KOORDINATION.md). Die Kennungen beschreiben geplante Arbeit. J01 bis J07 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
