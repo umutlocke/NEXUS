@@ -19,6 +19,8 @@
 
 Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-ignore` einer. Build und zwei Gesamtläufe mit 345 Tests bestanden unter Windows. Den größten Teil der Restzeit verbrauchen die Git-Aufrufe von NEXUS selbst, bis zu 40 je Test.
 
+Zusammen mit M06 lokal erprobt, ohne dessen 20-Sekunden-Grenze in tests/clone.test.ts: alle 363 Tests bestanden, der längste J06-Test brauchte unter Last 3,1 Sekunden. Diese Zusammenführung wurde nicht veröffentlicht.
+
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
 **Ursache:** `ps` nennt Startzeiten nur in abgeschnittenen ganzen Sekunden. NEXUS verglich sie auf die Millisekunde mit dem gespeicherten Beginn des Elternprozesses. Ein Nachkomme aus derselben Sekunde wirkte dadurch älter und wurde verworfen. Der Eintrag wurde danach gelöscht, sodass auch ein zweiter Versuch nichts fand. Der Test schlug nur fehl, wenn beide Starts in dieselbe Sekunde fielen.
@@ -32,7 +34,7 @@ Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-igno
 | Erkannte Nachkommen nach 30 Abstürzen | 0 | 30 |
 | Fälschlich erkannte Prozesse unter 2.400 Einträgen, darunter fremde Gruppen und Terminalsitzungen | nicht gemessen | 0 |
 
-Der Absturztest beginnt jetzt am Anfang einer Sekunde und trifft den Fehlerfall damit zuverlässig. Build, 341 Tests und emergency-ui bestanden unter Windows. **Auf macOS nicht geprüft.** Unter Linux lief nur die Erkennung mit echten Prozessdaten, nicht die App.
+Der Absturztest beginnt jetzt am Anfang einer Sekunde und trifft den Fehlerfall damit zuverlässig. Build, 341 Tests und emergency-ui bestanden unter Windows. **Auf macOS nicht geprüft.** Lauf 20 ohne diese Änderung zeigt den Fehler auf macOS arm64 und x64, dort als einzigen fehlgeschlagenen Test. Unter Linux lief nur die Erkennung mit echten Prozessdaten, nicht die App.
 
 ## M04b · Löschtest unter Windows in GitHub Actions
 
@@ -49,7 +51,7 @@ Der Test legte 300 Datensätze einzeln an. Jeder Eintrag war eine eigene Transak
 
 **Sperren:** Hält ein anderes Programm die Datenbank, bricht das Löschen nach gut einer Sekunde ab. Alle Daten bleiben erhalten, ein zweiter Versuch nach der Freigabe löscht vollständig. Ein neuer Test prüft das. Eine Sperre war nicht die Ursache.
 
-Der geänderte Test bestand 25 Wiederholungen ohne und zehn mit Plattenlast. Build und zwei Gesamtläufe mit 340 Tests in 44 Dateien bestanden unter Windows. Das Überschreiten der fünf Sekunden ließ sich lokal nicht nachstellen. Die Bestätigung in GitHub Actions steht aus.
+Der geänderte Test bestand 25 Wiederholungen ohne und zehn mit Plattenlast. Build und zwei Gesamtläufe mit 340 Tests in 44 Dateien bestanden unter Windows. Das Überschreiten der fünf Sekunden ließ sich lokal nicht nachstellen. GitHub Actions bestätigt den Löschtest: In [Lauf 20](https://github.com/umutlocke/NEXUS/actions/runs/52583570649) bestanden alle Tests unter Windows.
 
 **Weiter offen aus Lauf 19 (973d799):** Unter Windows überschritten drei Tests in tests/clone.test.ts (Zeilen 407, 450, 488) das Zeitlimit. Unter macOS x64 fand `processes` den verwaisten Nachkommen nicht (tests/processes.test.ts:145). Das betrifft die Erkennung übrig gebliebener Prozesse aus M05.
 
