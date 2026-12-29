@@ -1,8 +1,12 @@
 # NEXUS · Arbeitsliste ab Beta 7
 
+## Obsidian · Automatischer GitHub-Abgleich
+
+Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.
+
 ## Obsidian · Lokale Projektnotizen
 
-Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Automatische Aktualisierung und geräteübergreifende Synchronisierung sind offen.
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Vor Integration mit parallel bearbeiteten Dateien abgleichen. Die geräteübergreifende Synchronisierung bleibt offen.
 
 **Koordination für parallele Arbeit.** [Freebuff](AUFTRAG-FREEBUFF.md) übernimmt J07 bis J15, [Claude](AUFTRAG-CLAUDE.md) M03 bis M08 sowie die Pflege der bestehenden Freigabematrix N01. Codex betreut die K-Reihe. K02 ist fertig. K03 benötigt M04. T4c wartet auf einen Server. Der verbindliche Status steht ausschließlich in den Tabellen dieser Datei.
 
