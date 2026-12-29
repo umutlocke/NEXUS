@@ -199,6 +199,8 @@ export const other = (p: Provider): Provider =>
   (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
 export type Status = {
   effort?: boolean
+  effortLevels?: Array<'low' | 'medium' | 'high'>
+  customModel?: boolean
   models?: import('./models').Model[]
   ready: boolean
   label: string

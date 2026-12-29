@@ -1,3 +1,4 @@
+import { reportsUsd } from '../shared/capabilities'
 import { calculation, decision, proposal } from '../shared/router'
 import { local } from '../shared/models'
 import type { Runtime } from '../shared/skills'
@@ -64,7 +65,7 @@ export class TaskRunner {
       return
     }
     const participants = steps.flatMap((s) => (s.alternative ? [s, s.alternative] : [s]))
-    if (task.usd && participants.some((s) => s.agent.provider !== 'claude'))
+    if (task.usd && participants.some((s) => !reportsUsd(s.agent.provider)))
       throw Error('USD-Limit erfordert Kostenmeldungen von Claude für jeden Schritt.')
     const resume = action.type === 'resume'
     if (resume) {

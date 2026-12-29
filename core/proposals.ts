@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { rules, type Right } from '../shared/api'
 import type { Snapshot, Provider } from '../shared/api'
+import { capabilities } from '../shared/capabilities'
 import { local, labels } from '../shared/models'
 import type { Proposal } from '../shared/project'
 import type { History } from './history'
@@ -43,8 +44,7 @@ export class Proposals {
       if (value === 'ask') asked.push(rules[action])
     }
     const status = providers[a.provider]
-    if (!status.ready || (local(a.provider) && !status.models?.some((m) => m.name === a.model)))
-      throw Error('Modell nicht verfügbar.')
+    if (!capabilities(a.provider, status, a.model).available) throw Error('Modell nicht verfügbar.')
     const check = () => {
       const s = projects.source(input)
       if (s.version !== input.version) throw Error('Datei geändert. Bitte neu laden.')

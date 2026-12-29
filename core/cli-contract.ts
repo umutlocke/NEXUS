@@ -1,5 +1,16 @@
 import type { Provider } from '../shared/api'
 import { modelId } from '../shared/api'
+import { tiers } from '../shared/capabilities'
+
+export function cliCapabilities(help: string) {
+  const block = help.match(/^[ \t]*(?:-\w,\s*)?--effort\s+[<[].*(?:\r?\n[ \t]+(?![ \t-]).*)*/m)?.[0]
+  const effortLevels = tiers.filter((t) => block && new RegExp('\\b' + t + '\\b', 'i').test(block))
+  return {
+    effortLevels,
+    effort: effortLevels.length > 0,
+    customModel: /^\s*(?:-\w,\s*)?--model\s+[<[]/m.test(help),
+  }
+}
 
 export function modelArgs(model = '') {
   const value = modelId.parse(model)

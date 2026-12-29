@@ -4,7 +4,8 @@ import { local, type Level } from './models'
 import type { Runtime } from './skills'
 import type { Form } from './tasks'
 
-export const tiers = ['low', 'medium', 'high'] as const
+import { capabilities, reportsUsd, tiers } from './capabilities'
+export { tiers }
 export const routing = z.strictObject({
   localOnly: z.boolean(),
   vote: z.enum(['level', 'switch']).optional(),
@@ -55,11 +56,10 @@ export function complexity(t: Form, line: string, review = false) {
 }
 export function eligible(t: Form, a: Agent, r: Runtime) {
   const p = a.provider
-  if (local(p) && r.providers && !r.providers[p].models?.some((m) => m.name === a.model))
-    return false
+  if (r.providers && !capabilities(p, r.providers[p], a.model).available) return false
   if (!t.routing) return true
   if (t.routing.localOnly && !local(p)) return false
-  if (t.usd && p !== 'claude') return false
+  if (t.usd && !reportsUsd(p)) return false
   return t.routing.pool.some((x) => x.id === a.id) || a.id === t.owner || a.id === t.reviewer
 }
 export function distance(t: Form, a: Agent, target: number) {
@@ -71,12 +71,7 @@ export function routeStep(t: Form, a: Agent, line: string, review: boolean, r: R
   const target = complexity(t, line, review)
   const status = r.providers?.[a.provider]
   const entry = t.routing?.pool.find((x) => x.id === a.id)
-  const values = local(a.provider)
-    ? status?.models?.find((m) => m.name === a.model)?.levels
-    : status?.effort
-      ? [...tiers]
-      : []
-  const supported: Level[] = entry?.effort && values ? values : []
+  const supported = entry?.effort && status ? capabilities(a.provider, status, a.model).levels : []
   const options: Level[] = [false, ...tiers, true]
   const levels = options.filter((v) => supported.includes(v))
   const level = levels.includes(tiers[target])

@@ -91,6 +91,8 @@ export function parse(p: Provider, out: string): string {
   return stream.finish()
 }
 
+import { cliCapabilities } from './cli-contract'
+import { capabilities } from '../shared/capabilities'
 export { modelArgs } from './cli-contract'
 
 export class Providers {
@@ -153,7 +155,7 @@ export class Providers {
       if (help.code !== 0) throw Error()
       if (missingOptions(p, help.out).length)
         return { version, ready: false, label: 'CLI aktualisieren' }
-      const effort = /--effort\s/.test(help.out)
+      const options = cliCapabilities(help.out)
       const { code, out, err } = await command(
         file,
         p === 'codex' ? ['login', 'status'] : ['auth', 'status'],
@@ -163,7 +165,7 @@ export class Providers {
       )
       if (p === 'codex') {
         if (!code && /Logged in using ChatGPT/i.test(out + err))
-          return { version, effort, ready: true, label: 'ChatGPT' }
+          return { version, ...options, ready: true, label: 'ChatGPT' }
       } else {
         const status = JSON.parse(out)
         if (
@@ -172,7 +174,7 @@ export class Providers {
           status.authMethod === 'claude.ai' &&
           status.apiProvider === 'firstParty'
         )
-          return { version, effort, ready: true, label: 'Claude.ai' }
+          return { version, ...options, ready: true, label: 'Claude.ai' }
       }
       return { version, ready: false, label: code ? 'Anmeldung nötig' : 'Kontotyp prüfen' }
     } catch {
@@ -194,10 +196,9 @@ export class Providers {
     const { file, status, locks } = await this.probeCli(p, signal)
     const name = p === 'codex' ? 'Codex' : 'Claude Code'
     if (!file || !status.ready) throw Error(name + ' ist nicht bereit: ' + status.label + '.')
-    if (
-      level !== undefined &&
-      (!status.effort || typeof level !== 'string' || !['low', 'medium', 'high'].includes(level))
-    )
+    const features = capabilities(p, status, model)
+    if (!features.available) throw Error('Diese CLI unterstützt keine Modellkennung.')
+    if (level !== undefined && (typeof level !== 'string' || !features.levels.includes(level)))
       throw Error('Denkstufe nicht verfügbar.')
     const { code, err } = await command(
       file,

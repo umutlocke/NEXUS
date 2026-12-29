@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## K01 · Fähigkeiten zur Laufzeit
+
+shared/capabilities.ts verbindet Anbindungsart und aktuellen Prüfstatus. Die CLI-Hilfe muss die benötigten Pflichtoptionen enthalten. Für optionale Modellkennungen und Denkstufen gelten die deklarierten Schalter und die im jeweiligen Hilfeabschnitt genannten Stufen. Das Konto kann einzelne Modelle weiter einschränken. Lokale Listen und Stufen kommen aus der Modellerkennung. Vor Ausführung prüft der Adapter erneut. Früher gespeicherte Kennungen bleiben erhalten.
+
+Streaming und Abbruch sind Eigenschaften der vorhandenen Adapter. Tokenzahlen und Claude-USD sind optionale Rückmeldungen. Fortsetzungen nutzen ausgewählten NEXUS-Kontext ohne native dauerhafte Anbietersitzung. API-Schlüssel sind noch deaktiviert. Keine Datenbankmigration.
+
 ## Teamsynchronisierung
 
 Ein NEXUS-Desktop bleibt mit seinem privaten Profil lokal. Der Teamserver läuft als separater Node-Prozess mit eigener SQLite-Datei. Ein Server bedient einen Arbeitsbereich. Der Renderer erhält Textdaten über die geprüfte IPC-Brücke. Der Hauptprozess sendet an den bestätigten Endpunkt. Die Datenformen stehen in `shared/collab.ts`. Die UI fragt den Server nur bei geöffnetem Dialog regelmäßig ab. Schreibvorgänge prüfen ID und erwartete Version in einer SQL-Anweisung. Ein gelöschter Datensatz behält ID und Versionszähler, damit veraltete Clients ihn nicht erneut einfügen.
