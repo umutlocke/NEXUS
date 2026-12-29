@@ -4,6 +4,12 @@ K13a · usage-rate speichert ausschließlich drei geprüfte Auswahlwerte je been
 
 K06a · gemini-version liest auf ausdrücklichen Klick nur npm-Paketmetadaten und liefert eine geprüfte Versionszeichenfolge oder einen leeren Wert. Kein Start, Login, Schlüsselzugriff oder Modellauftrag. Die Angabe bestätigt keine Echtheit. [Gemini Headless](https://geminicli.com/docs/cli/headless/) bietet strukturierte Antworten und Werkzeugereignisse. Vor einer Aktivierung bleiben Kontotyp, Werkzeugabschaltung und Kontextisolation zu prüfen. [OpenRouter](https://openrouter.ai/docs/api_reference/overview) kommt als optionaler Endpunkt nach M04/K05 mit ausdrücklicher Empfängerfreigabe infrage.
 
+## M04 · Aufbewahrung und Löschung
+
+NEXUS bewahrt Verläufe unbegrenzt auf und löscht nur auf ausdrückliche Bestätigung im nativen Dialog. Danach überschreibt SQLite die freien Bereiche und baut die Datei neu auf. Frühere Dateiblöcke auf dem Datenträger, Schattenkopien, Cloud-Kopien und eigene Sicherungen erreicht NEXUS nicht. Nach dem Löschen einzelner Notizen können kurze Reste bis zum nächsten Neuaufbau in der Datei bleiben.
+
+Die Datenbank und ihre Sicherungen sind nicht verschlüsselt. BitLocker oder FileVault aktivieren. NEXUS schreibt keine eigenen Protokolldateien. Fehlerausgaben der CLI werden festen Texten zugeordnet und nicht gespeichert.
+
 ## M04 · API-Schlüssel
 
 Die Oberfläche nennt nur den Anbieter. Der Hauptprozess liest den Schlüssel aus der Zwischenablage, prüft das Format, zeigt im nativen Dialog die letzten vier Zeichen und leert danach die Zwischenablage. Der Renderer erhält weder den Schlüssel noch Teile davon oder die Kennung der Datei. Windows schützt den Inhalt über DPAPI, macOS über den Schlüsselbund. Unter Linux lehnt NEXUS den unverschlüsselten Ersatzspeicher ab.

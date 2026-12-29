@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M04b · Aufbewahrung, Löschung und Exportregeln
+
+Basis af55618. core/retention.ts wählt und löscht in einer Transaktion. Neue Tabellen mit Bezug auf Aufträge, Chats oder Aufgaben dort in Auswahl und Löschreihenfolge ergänzen, sonst verhindert der Fremdschlüssel das Löschen oder es bleiben Inhalte zurück. Das gilt besonders für J12 und K07. Nach dem Löschen läuft `VACUUM`. Zeilennummern (`rowid`) können sich dabei ändern, ihre Reihenfolge nicht. Deshalb keine `rowid` als dauerhafte Referenz speichern.
+
+Eine automatische Löschfrist gibt es bewusst nicht. Sie wäre eine Entscheidung der Verantwortlichen. Als Nächstes folgt M05.
+
 ## M04a · API-Schlüssel im Systemspeicher
 
 Basis b94a94f. **Schnittstelle für K03 und K04:** `history.secrets(...)` wird in core/main.ts einmal erzeugt. Ein Adapter erreicht den Schlüssel nur über

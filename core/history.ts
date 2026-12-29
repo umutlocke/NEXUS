@@ -14,6 +14,8 @@ import { collect } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
+import { previewRemoval, removeHistory } from './retention'
+import type { Age } from '../shared/retention'
 import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
 export class History {
@@ -28,7 +30,10 @@ export class History {
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     try {
-      this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000; BEGIN IMMEDIATE')
+      // Deleted text is overwritten in the file and does not remain in free pages.
+      this.db.exec(
+        'PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000; PRAGMA secure_delete=ON; BEGIN IMMEDIATE',
+      )
       // Setup, upgrade and restart repair succeed together or leave the profile as it was.
       checkSchema(this.db)
       this.db.exec(`
@@ -48,6 +53,7 @@ export class History {
           senders TEXT NOT NULL,
           CHECK(child <> source)
         );
+        CREATE INDEX IF NOT EXISTS continuation_source ON continuations(source);
         UPDATE runs SET state='stopped', error='Beim letzten Beenden unterbrochen.'
           WHERE state='running';
       `)
@@ -69,6 +75,12 @@ export class History {
   }
   secrets(dir: string, vault: Vault) {
     return new Secrets(this.db, dir, vault)
+  }
+  previewRemoval(days: Age) {
+    return previewRemoval(this.db, days)
+  }
+  removeHistory(days: Age) {
+    return removeHistory(this.db, days)
   }
   bookmark(input: import('../shared/results').Bookmark) {
     mark(this.db, input)

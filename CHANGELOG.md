@@ -1,5 +1,9 @@
 # Änderungen
 
+## M04b · Aufbewahrung, Löschung und Exportregeln
+
+Der Bereich **Sicherung** in der Fußleiste heißt jetzt **Daten** und bietet zusätzlich **Verläufe löschen** nach Alter. Vor dem Löschen zeigt NEXUS die Anzahl und fragt nach. Gemerktes, offene Aufgaben und alles, worauf Verbleibendes verweist, bleiben erhalten. NEXUS löscht nichts von selbst. Gelöschte Inhalte werden auch aus der Datenbankdatei entfernt. M04 ist damit unter Windows umgesetzt. Build und 323 Tests in 42 Dateien bestanden. Weiter mit M05.
+
 ## M04a · API-Schlüssel im Systemspeicher
 
 Unter **Verbindungen → API-Schlüssel** übernimmt NEXUS einen Schlüssel für OpenAI oder Anthropic aus der Zwischenablage und verschlüsselt ihn mit dem Schlüsselspeicher des Systems. SQLite, Profilsicherungen und Oberfläche enthalten ihn nicht. Ohne lesbaren Schlüssel startet der zugehörige Adapter nicht. Exporte und Teameinträge mit erkennbaren Schlüsseln werden gestoppt. Schema 3. Die Kopiermeldung im manuellen Chat wartet jetzt auf den tatsächlichen Kopiervorgang. Build und 319 Tests in 41 Dateien bestanden. API-Aufträge folgen mit K03 und K04.

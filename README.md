@@ -1,8 +1,14 @@
 # NEXUS
 
+## API-Schlüssel und Verläufe
+
+Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. API-Aufträge sind noch nicht verfügbar.
+
+Unter **Daten → Verläufe löschen** das Alter wählen und die angezeigte Anzahl prüfen. NEXUS löscht nichts von selbst. Gemerktes, offene Aufgaben, Wissen und Verbrauchswerte bleiben erhalten.
+
 ## Profil sichern und wiederherstellen
 
-Unten in der Fußleiste **Sicherung** öffnen.
+Unten in der Fußleiste **Daten** öffnen.
 
 1. **Jetzt sichern** wählen und einen Speicherort außerhalb von Projekten und geteilten Ordnern angeben. NEXUS legt dort einen Ordner `NEXUS-Sicherung-…` an.
 2. Mit **Sicherung prüfen** kontrollieren, ob der Ordner vollständig und unbeschädigt ist.

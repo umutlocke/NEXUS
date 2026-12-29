@@ -1,5 +1,22 @@
 # Umsetzungsprotokoll
 
+## M04b · Aufbewahrung, Löschung und Exportregeln
+
+| Daten | Regel |
+|---|---|
+| Aufträge, Chats, abgeschlossene und abgebrochene Aufgaben | Unbegrenzt, bis der Benutzer sie nach Alter löscht |
+| Offene Aufgaben, Gemerktes, verknüpfte Vorgänger | Bleiben beim Löschen erhalten |
+| Wissen | Einzeln löschbar wie bisher |
+| Verbrauchswerte und Bewertungen | Bleiben, da sie keine Inhalte enthalten und die Grenzen darauf beruhen |
+| Automatische Sicherungen im Profil | Auf Wunsch im selben Dialog löschen |
+| Eigene Sicherungen und Exporte | Verantwortung des Benutzers |
+| API-Schlüssel | Einzeln entfernbar, nie in Sicherung oder Export |
+| Verschlüsselung | Nur API-Schlüssel. Für alles andere gilt die Laufwerksverschlüsselung des Systems |
+
+Ein Test sucht nach dem Löschen in den Rohdaten der Datei. Er fand zunächst Reste von Chattexten, obwohl `secure_delete` aktiv war: SQLite hinterlässt beim Umsortieren Kopien in weiter genutzten Seiten. NEXUS baut die Datei nach dem Löschen deshalb mit `VACUUM` neu auf. Die Reihenfolge der Listen bleibt dabei erhalten.
+
+Build, 323 Tests in 42 Dateien, zwölf RAM-Prüfungen und der Lasttest bestanden unter Windows. Dazu backup-ui und package mit dem gepackten Programm sowie secrets-ui, smoke, memory-ui, board-ui, chat-ui, results-ui, capabilities-ui und usage-ui. Keine Modellaufrufe. Offen: macOS samt Schlüsselbund, der Schlüsselspeicher im gepackten Programm und der Nachweis mit einem echten API-Adapter (K03, K04). Nächster Schritt ist M05.
+
 ## M04a · API-Schlüssel im Systemspeicher
 
 Verschlüsselte Dateien liegen im Profilordner unter `secrets`, die Tabelle `secret_refs` enthält nur Anbieter, zufällige Kennung und Zeitpunkt. Der Unit-Test nutzt einen Ersatzspeicher. Er prüft Datenbank, Status, Sicherung und Wiederherstellung, gesperrten Speicher, defekte und vertauschte Dateien, Ersetzen, Entfernen und Fehlertexte.

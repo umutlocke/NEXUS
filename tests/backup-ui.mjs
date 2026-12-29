@@ -51,8 +51,8 @@ try {
         return next ? [next] : undefined
       }
     }, folders)
-  await page.getByRole('button', { name: 'Sicherung', exact: true }).click()
-  const panel = page.getByRole('region', { name: 'Profilsicherung' })
+  await page.getByRole('button', { name: 'Daten', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Daten und Sicherung' })
   const click = (name) => panel.getByRole('button', { name, exact: true }).click()
 
   await pick(null)
@@ -101,6 +101,33 @@ try {
     page.evaluate(() => window.nexus.profileBackup('C:\\')),
     /Ungültige Eingabe/,
   )
+
+  // Deleting needs the native confirmation and can include the automatic backup.
+  const answer = (response, checkboxChecked) =>
+    app.evaluate(
+      ({ dialog }, result) => {
+        dialog.showMessageBox = async (_win, options) => {
+          globalThis.asked = options
+          return result
+        }
+      },
+      { response, checkboxChecked },
+    )
+  await panel.getByText('2 Aufträge, 0 Chats, 0 Aufgaben', { exact: true }).waitFor()
+  await answer(0, true)
+  await click('Löschen …')
+  await page.waitForFunction(() => document.querySelector('.backupInfo select')?.disabled === false)
+  assert.equal((await content(page)).runs.length, 2)
+  const question = await app.evaluate(() => globalThis.asked)
+  assert.match(question.message, /2 Aufträge.*endgültig löschen/)
+  assert.match(question.checkboxLabel, /automatische Sicherungen/)
+  await answer(1, true)
+  await click('Löschen …')
+  await panel.getByText(/^Gelöscht · 2 Aufträge/).waitFor()
+  assert.equal((await content(page)).runs.length, 0)
+  assert.ok(!readdirSync(profile).includes('backups'))
+  assert.ok(!readFileSync(join(profile, 'nexus.sqlite')).includes('Alter Auftrag'))
+  if (process.env.NEXUS_PREVIEW) await page.screenshot({ path: process.env.NEXUS_PREVIEW })
 
   // Closing during a backup waits for the finished folder.
   await pick(target)

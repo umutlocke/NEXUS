@@ -1,7 +1,7 @@
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
 import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
-import { mkdirSync, realpathSync } from 'node:fs'
+import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
@@ -28,6 +28,7 @@ import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
 import { redact, safeExport, slot, slots } from '../shared/secrets'
 import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
@@ -304,6 +305,40 @@ else
         copying = false
         if (quitting) notify()
       }
+    })
+    handle('history-preview', age, (days) => history.previewRemoval(days))
+    handle('history-remove', age, async (days): Promise<Removal | null> => {
+      const free = () => {
+        if (active()) throw Error('Auftrag zuerst beenden.')
+        if (copying) throw Error('Eine Sicherung läuft bereits.')
+      }
+      free()
+      const found = history.previewRemoval(days)
+      if (!found.runs && !found.rooms && !found.tasks) return found
+      const backups = join(base, 'backups')
+      const { response, checkboxChecked } = await dialog.showMessageBox(win, {
+        type: 'warning',
+        title: 'NEXUS · Verläufe löschen',
+        message: describeRemoval(found) + ' endgültig löschen?',
+        detail:
+          'Das lässt sich nur mit einer vorhandenen Profilsicherung rückgängig machen. Selbst angelegte Sicherungen und Exporte bleiben bestehen und enthalten die Daten weiterhin.',
+        ...(existsSync(backups)
+          ? { checkboxLabel: 'Auch automatische Sicherungen in diesem Profil löschen' }
+          : {}),
+        buttons: ['Abbrechen', 'Endgültig löschen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (response !== 1) return null
+      free()
+      const current = history.previewRemoval(days)
+      if (JSON.stringify(current) !== JSON.stringify(found))
+        throw Error('Der Bestand hat sich geändert. Bitte erneut prüfen.')
+      const removed = history.removeHistory(days)
+      if (checkboxChecked) rmSync(backups, { recursive: true, force: true, maxRetries: 5 })
+      notify()
+      return removed
     })
     const secrets = history.secrets(join(base, 'secrets'), {
       // Without a real key store, Linux would only obfuscate the text.

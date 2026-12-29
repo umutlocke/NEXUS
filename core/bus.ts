@@ -24,6 +24,7 @@ export class MessageBus {
     attachments TEXT NOT NULL DEFAULT '[]');
    CREATE INDEX IF NOT EXISTS chat_room ON letters(room);
    CREATE INDEX IF NOT EXISTS chat_task ON letters(task);
+   CREATE INDEX IF NOT EXISTS chat_reply ON letters(reply);
    CREATE TABLE IF NOT EXISTS chat_plans(task TEXT PRIMARY KEY REFERENCES letters(id),plan TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS deliveries(
     message TEXT NOT NULL REFERENCES letters(id),target TEXT NOT NULL,

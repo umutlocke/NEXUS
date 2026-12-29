@@ -946,7 +946,7 @@ function App() {
             aria-pressed={dock === 'backup'}
             onClick={() => setDock(dock === 'backup' ? null : 'backup')}
           >
-            Sicherung
+            Daten
           </button>
           <i className={active ? 'live' : ''} />
           {active ? names[active] + ' aktiv' : 'Leerlauf'}

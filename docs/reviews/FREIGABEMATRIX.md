@@ -102,7 +102,7 @@ Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt se
 
 **S3 · P1 · Aufträge ohne Profil. Behoben am 28.12.2026.** NEXUS fragt jetzt vor jedem Start ohne Profil nach. Auf 7736f94 startete ein Review über die Auswahl „Standard“ ohne Freigabedialog.
 
-**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). Umgang mit Geheimnissen (M04) und manipulierte Inhalte (M06) sind offen.
+**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). API-Schlüssel liegen seit dem 29.12.2026 verschlüsselt im Systemspeicher, Verläufe sind löschbar (M04, unter Windows geprüft). Manipulierte Inhalte (M06) sind offen.
 
 **S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts können beim Vormerken laufen.
 
@@ -135,7 +135,8 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
 | P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
 | P0 | Globaler Notstopp für alle verwalteten Prozesse | 11 | Beide | M05 |
-| P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
+| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Adaptern nachweisen | 12 | Beide | M04, K03, K04 |
+| P0 | Manipulierte Inhalte | 12 | Beide | M06 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Cleanup } from './cleanup'
 import type { ProfileAction, ProfileResult } from '../shared/backup'
 
 const done = { save: 'Sicherung erstellt und geprüft', verify: 'Sicherung ist in Ordnung' }
@@ -20,7 +21,7 @@ export function Backup({ active }: { active: boolean }) {
     }
   }
   return (
-    <div className="dockInfo backupInfo" role="region" aria-label="Profilsicherung">
+    <div className="dockInfo backupInfo" role="region" aria-label="Daten und Sicherung">
       <div>
         <strong>Profil sichern</strong>
         <small>
@@ -45,6 +46,7 @@ export function Backup({ active }: { active: boolean }) {
           In neuen Ordner
         </button>
       </div>
+      <Cleanup active={active || busy} />
       <div className="providerNote" role="status">
         {active && <small>Zuerst den laufenden Auftrag beenden.</small>}
         {busy && <small>Bitte warten …</small>}
