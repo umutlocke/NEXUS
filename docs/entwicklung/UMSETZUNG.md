@@ -24,6 +24,8 @@ Gegenprobe: Ohne `--ff-only` schlagen zwei Tests fehl, ohne `--no-overwrite-igno
 
 **Gesamtprüfung nach der Zusammenführung mit M06 und D1b unter Windows:** Build, 366 Tests in 46 Dateien in fünf vollständigen Läufen, zwölf RAM-Prüfungen und Lasttest. Dazu hostile-ui, emergency-ui, project-ui, smoke, letters-ui, chat-ui, board-ui, memory-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, graph-ui, dashboard-ui, manual-ui, beta-ui, collab-ui und secrets-ui. Keine Modellaufrufe. Das gepackte Programm wurde nicht geprüft.
 
+**GitHub Actions steht für diesen Stand aus** (Windows, macOS Intel und macOS Apple Silicon). a6beff3 ändert keine Datei, die den Workflow auslöst, er muss von Hand gestartet werden. Lauf 21 auf dem Stand davor (4828aea) war unter Windows vollständig grün, dort noch mit 20 Sekunden. Auf macOS Intel scheiterte nur der Nachkommen-Test, den diese Änderung behebt. Für Apple Silicon stellte GitHub keinen Rechner bereit.
+
 ## M05 · Übrig gebliebene Prozesse auf macOS erkennen
 
 **Ursache:** `ps` nennt Startzeiten nur in abgeschnittenen ganzen Sekunden. NEXUS verglich sie auf die Millisekunde mit dem gespeicherten Beginn des Elternprozesses. Ein Nachkomme aus derselben Sekunde wirkte dadurch älter und wurde verworfen. Der Eintrag wurde danach gelöscht, sodass auch ein zweiter Versuch nichts fand. Der Test schlug nur fehl, wenn beide Starts in dieselbe Sekunde fielen.
