@@ -1,4 +1,4 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterEach, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import {
   mkdtempSync,
@@ -26,6 +26,9 @@ import {
   sensitivePath,
   validBranchName,
 } from '../shared/project'
+
+// Each test starts many Git processes. 5 seconds are too short on a busy computer.
+vi.setConfig({ testTimeout: 20000 })
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []

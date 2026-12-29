@@ -4,6 +4,7 @@ import { rules, type Right } from '../shared/api'
 import type { Snapshot, Provider } from '../shared/api'
 import { capabilities } from '../shared/capabilities'
 import { local, labels } from '../shared/models'
+import { steeringCount } from '../shared/text'
 import type { Proposal } from '../shared/project'
 import type { History } from './history'
 import type { Invoke } from './harness'
@@ -94,6 +95,8 @@ export class Proposals {
       }
       body = body.replace(/^\uFEFF/, '').replace(/\r\n?|\n/g, text.includes('\r\n') ? '\r\n' : '\n')
       if (text.startsWith('\uFEFF')) body = '\uFEFF' + body
+      if (steeringCount(body) > steeringCount(text))
+        throw Error('Vorschlag enthält unsichtbare Steuerzeichen. Datei bleibt unverändert.')
       if (body === text) throw Error('Keine Änderung vorgeschlagen.')
       return body
     } finally {

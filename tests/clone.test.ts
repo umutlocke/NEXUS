@@ -1,4 +1,4 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterEach, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -19,6 +19,9 @@ import { join } from 'node:path'
 import { History } from '../core/history'
 import { Clones, bindCloneTarget, cloneSource } from '../core/clone'
 import { Git } from '../core/git'
+
+// Each test starts many Git processes. 5 seconds are too short on a busy computer.
+vi.setConfig({ testTimeout: 20000 })
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []

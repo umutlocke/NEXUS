@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { clearName, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
 export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
@@ -9,7 +10,7 @@ const label = z
   .min(1)
   .max(48)
   .regex(/^[^\r\n\t\0]+$/)
-  .refine((value) => !/[\uD800-\uDFFF]/u.test(value))
+  .refine((value) => !/[\uD800-\uDFFF]/u.test(value) && clearName(value))
 export const modelId = z
   .string()
   .trim()
@@ -118,7 +119,7 @@ export const profileData = z.strictObject({
     .string()
     .trim()
     .max(2000)
-    .refine((value) => !value.includes('\0')),
+    .refine((value) => !value.includes('\0') && !steeringCount(value)),
   model: modelId,
 })
 export type ProfileData = z.infer<typeof profileData>

@@ -1,5 +1,9 @@
 # Änderungen
 
+## M06 · Manipulierte Inhalte
+
+Fremde Inhalte lösen in NEXUS weder Programme noch Freigaben aus. Die wichtigste Korrektur betrifft Projektordner aus fremder Hand: Bisher konnte deren Git-Konfiguration schon beim Anzeigen des Status eigene Programme starten. NEXUS schaltet sie jetzt ab und sperrt Vormerken, Branchwechsel, Abrufen und Fast-forward, wenn sie davon abhängen. Projekte mit Git LFS oder eigenen Verbindungseinstellungen in der Projektkonfiguration brauchen für diese Schritte das eigene Terminal. Namen und Importe mit unsichtbaren Steuerzeichen weist NEXUS ab. Sicherungen mit fremden Datenbank-Auslösern lassen sich nicht zurückspielen. Neuer Test `npm run test:hostile`. Build und 357 Tests in 46 Dateien bestanden. Weiter mit M07.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Der Test zur sicheren Löschung überschritt in den Actions-Läufen 17, 18 und 19 unter Windows das Zeitlimit. Ursache waren die Testdaten, nicht die Löschung. Der Test legt sie jetzt in einer Transaktion an. Zeitlimits und Anwendungscode sind unverändert. Build und 340 Tests in 44 Dateien bestanden.

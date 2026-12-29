@@ -1,5 +1,17 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## M06 · Manipulierte Inhalte
+
+Basis 973d799. Neu sind core/git-program.ts und shared/text.ts. Schema und IPC-Kanäle sind unverändert.
+
+- Neue Git-Aktionen beginnen mit `inspect(root, …)`. `'writes'` angeben, wenn Git Dateien in den Index oder Arbeitsbaum schreibt, `'network'` bei Verbindungen. Git nie über den bloßen Namen `git` starten, sondern über `gitProgram`.
+- Neue Namen, die in Freigaben erscheinen, mit `clearName` prüfen. Neue Importe mit `clearText`. Texte in nativen Dialogen durch `plain` führen.
+- Neue Auslöser oder Sichten in der Datenbank erkennt die Sicherungsprüfung selbst, solange `History` sie anlegt. Wer einen Auslöser später ändert oder entfernt, muss ältere Fassungen in core/backup.ts weiter zulassen.
+- K03, K04, K05: Antworten fremder Dienste mit Obergrenze lesen, siehe `limited` in core/local.ts.
+- Werkzeuge und MCP: Eine Modellantwort darf nie selbst eine Freigabe sein. Neue Wege in tests/hostile-ui.mjs ergänzen.
+
+Offen für die Verantwortlichen ist, ob Projekte mit Git LFS eine ausdrückliche Freigabe je Projekt erhalten sollen. Als Nächstes folgt M07.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Basis 973d799. Geändert ist nur tests/retention.test.ts. Größere Testdaten in einer Transaktion anlegen, da jeder einzelne Schreibvorgang auf den Windows-Rechnern von GitHub ein Vielfaches kostet.

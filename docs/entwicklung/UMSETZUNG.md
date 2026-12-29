@@ -1,5 +1,29 @@
 # Umsetzungsprotokoll
 
+## M06 · Manipulierte Inhalte
+
+Zuerst entstanden die Angriffe als Tests, dann die Korrekturen. Gegen den Stand vor M06 schlugen sie wie folgt fehl:
+
+| Fund | Folge vorher | Jetzt |
+|---|---|---|
+| Filter in `.git/config` | Fremdes Programm lief beim Anzeigen von Status und Diff | Beim Lesen abgeschaltet, Schreiben gesperrt |
+| `uploadpack` und `sshCommand` in `.git/config` | Fremdes Programm lief beim Abrufen | Abrufen gesperrt |
+| `git.exe` im Projektordner | Windows fand sie vor dem installierten Git | Git nur aus absoluten Ordnern des Suchpfads |
+| `core.worktree` | Dateien außerhalb des Projekts erschienen im Status | Arbeitsordner ist fest der Projektordner |
+| Ordnerverknüpfung im Projekt | Diff zeigte Dateien dahinter | Diff, Vormerken, Branchwechsel und Fast-forward sperren sie |
+| Langer Text aus `sk-`-Teilen | Schlüsselsuche blockierte die App bis zu 42 Sekunden | Unter einer Sekunde |
+| Unsichtbare Zeichen in Importen | Versteckte Anweisungen, täuschende Namen in Freigaben | Abgewiesen |
+| Auslöser in einer fremden Sicherung | Hätten nach dem Zurückspielen Rechte ändern können | Sicherung wird abgewiesen |
+| Antwort eines lokalen Dienstes | Unbegrenzt gelesen | Modellliste und Modellangaben höchstens 5 MiB |
+
+Zusätzlich gesperrt sind Git-Daten außerhalb des Projekts (`commondir`) und bedingte Einbindungen in der Git-Konfiguration. Änderungen innerhalb von Submodulen zeigt der Status nicht mehr an, da Git dafür deren Konfiguration ausführen würde.
+
+Schon vorher wirksam waren die Prüfung von IDs, Pfaden, Versionen und Zusatzfeldern an der Desktopbrücke, die Schemas für Importe und Teamdaten sowie die Anzeige als reiner Text. Der Test `hostile-ui` belegt das im echten Fenster mit HTML, Skripten, Links und eingebetteten Anweisungen in Chats, Aufgaben, Wissen, Profilen und Modellantworten. Er besucht 17 Ansichten und versucht 18 unzulässige Aufrufe. Kein Skript lief, nichts verließ die App, kein weiterer Modellaufruf startete und keine Freigabe entstand.
+
+Unter Windows bestanden Build, 357 Tests in 46 Dateien, zwölf RAM-Prüfungen, der Lasttest sowie hostile-ui, emergency-ui, smoke, memory-ui, board-ui, chat-ui, results-ui, capabilities-ui, usage-ui, profiles-ui, graph-ui, dashboard-ui, manual-ui, project-ui, beta-ui, collab-ui und secrets-ui. Keine Modellaufrufe. Ein erster Gesamtlauf brach beim Fast-forward-Test nach 5 Sekunden ab. Die Prüfung der Git-Konfiguration kostet je Aktion einen weiteren Git-Aufruf. Die Git-Tests haben jetzt 20 Sekunden Zeit, zwei weitere vollständige Läufe bestanden. Nach der Zusammenführung mit dem Löschtest aus M04b bestanden Build, 358 Tests, hostile-ui und smoke erneut.
+
+Grenzen: macOS, das gepackte Programm und Netzabrufe von echten Servern sind nicht geprüft. Ob ein Modell eingebetteten Anweisungen inhaltlich folgt, kann NEXUS nicht verhindern. Nächster Schritt ist M07.
+
 ## M04b · Löschtest unter Windows in GitHub Actions
 
 Der Test legte 300 Datensätze einzeln an. Jeder Eintrag war eine eigene Transaktion mit eigenem Schreibvorgang auf die Platte.

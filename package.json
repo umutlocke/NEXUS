@@ -21,6 +21,7 @@
     "test:results": "npm run build && node tests/results-ui.mjs",
     "test:ram": "npm run build && node --test tests/ram-checks.mjs && node tests/ram.mjs",
     "test:emergency": "npm run build && node tests/emergency-ui.mjs",
+    "test:hostile": "npm run build && vitest run tests/hostile.test.ts tests/hostile-git.test.ts && node tests/hostile-ui.mjs",
     "test:secrets": "npm run build && node tests/secrets-ui.mjs",
     "test:backup": "npm run build && node tests/backup-ui.mjs",
     "test:load": "npm run build && node tests/load.mjs",
