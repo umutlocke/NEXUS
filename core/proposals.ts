@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { rules, type Right } from '../shared/api'
 import type { Snapshot, Provider } from '../shared/api'
@@ -79,7 +80,10 @@ export class Proposals {
     const signal = AbortSignal.any([this.control.signal, AbortSignal.timeout(180000)])
     this.notify()
     try {
-      const raw = await this.invoke(a.provider, prompt, signal, () => {}, a.model)
+      const raw = await this.history.usage.track(
+        { source: 'Dateivorschlag', item: randomUUID(), project: input.id },
+        this.invoke,
+      )(a.provider, prompt, signal, () => {}, a.model)
       signal.throwIfAborted()
       check()
       let body: string

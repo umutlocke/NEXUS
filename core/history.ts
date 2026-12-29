@@ -13,7 +13,9 @@ import { Tasks } from './tasks'
 import { collect } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
+import { UsageLog } from './usage'
 export class History {
+  readonly usage: UsageLog
   private db: DatabaseSync
   readonly projects: Projects
   readonly rights: Rights
@@ -52,6 +54,7 @@ export class History {
     this.bus = new MessageBus(this.db)
     this.tasks = new Tasks(this.db)
     setupResults(this.db)
+    this.usage = new UsageLog(this.db)
   }
   bookmark(input: import('../shared/results').Bookmark) {
     mark(this.db, input)

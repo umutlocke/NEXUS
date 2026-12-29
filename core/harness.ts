@@ -44,6 +44,7 @@ export class Harness {
     this.controller?.abort()
   }
   private async execute(id: string, input: Request, signal: AbortSignal, cast: Cast) {
+    const project = this.history.usage.project('Auftrag', input.context?.source)
     const step = async (p: Provider, prompt: string) => {
       signal.throwIfAborted()
       const agent = cast[p]
@@ -65,7 +66,15 @@ export class Harness {
       let answer: string
       try {
         answer = (
-          await this.invoke(
+          await this.history.usage.track(
+            {
+              item: id,
+              project,
+              source:
+                input.mode === 'direct' ? 'Direkt' : p === input.author ? 'Entwurf' : 'Prüfung',
+            },
+            this.invoke,
+          )(
             p,
             prompt,
             signal,

@@ -111,6 +111,7 @@ export class TaskRunner {
     }
   }
   private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
+    const project = this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
@@ -242,24 +243,34 @@ export class TaskRunner {
                   'Bei fehlenden Entscheidungen oder Widersprüchen beginne deine Antwort mit KLÄRUNG: und stelle eine konkrete Rückfrage.',
               })
           let u: Usage = {}
-          meter.calls++
-          inFlight = Date.now()
-          save(
-            { meter, state: voting || review ? 'Im Review' : 'Wartet auf Agent' },
-            (voting ? 'Abstimmung · ' : raised ? 'Erhöhung · ' : '') +
-              agent.name +
-              ' · ' +
-              agent.provider +
-              ' ' +
-              (agent.model || 'Standard') +
-              ' · Aufruf ' +
-              meter.calls +
-              ' von ' +
-              task.calls +
-              (route ? ' · Stufe ' + (level ?? 'Standard') : ''),
+          const invoke = this.db.usage.track(
+            {
+              item: task.id,
+              project,
+              source: voting ? 'Abstimmung' : raised ? 'Erhöhung' : review ? 'Review' : 'Aufgabe',
+              onStart: () => {
+                meter.calls++
+                inFlight = Date.now()
+                save(
+                  { meter, state: voting || review ? 'Im Review' : 'Wartet auf Agent' },
+                  (voting ? 'Abstimmung · ' : raised ? 'Erhöhung · ' : '') +
+                    agent.name +
+                    ' · ' +
+                    agent.provider +
+                    ' ' +
+                    (agent.model || 'Standard') +
+                    ' · Aufruf ' +
+                    meter.calls +
+                    ' von ' +
+                    task.calls +
+                    (route ? ' · Stufe ' + (level ?? 'Standard') : ''),
+                )
+              },
+            },
+            this.invoke,
           )
           try {
-            text = await this.invoke(
+            text = await invoke(
               agent.provider,
               prompt,
               bounded,
@@ -271,8 +282,8 @@ export class TaskRunner {
               level,
             )
           } finally {
+            if (inFlight !== undefined) charge(meter, u)
             inFlight = undefined
-            charge(meter, u)
             elapsed()
           }
           bounded.throwIfAborted()

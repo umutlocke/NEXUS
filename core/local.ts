@@ -134,9 +134,9 @@ export async function localChat(
   } finally {
     await reader.cancel().catch(() => {})
     reader.releaseLock()
+    report?.({ tokens })
   }
   if (!done || !output.trim() || /<think(?:ing)?>/i.test(output))
     throw Error('Keine vollständige lokale Textantwort.')
-  report?.({ tokens })
   return output
 }

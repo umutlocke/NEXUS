@@ -158,6 +158,7 @@ it('trennt mehrere Profile desselben Providers und erhält Teilergebnisse', asyn
   expect(rows.map((m) => m.name)).toEqual(['Du', 'Atlas', 'Gamma'])
   expect(rows[0].receipts.map((r) => r.state)).toEqual(['done', 'failed', 'done'])
   chat.start(post)
+  expect(db.usage.recent().map((r) => r.state)).toEqual(['beendet', 'Fehler', 'beendet'])
   expect(db.bus.read(room)).toHaveLength(3)
 })
 it('verhindert Versand nach Ablehnung und bei inaktiven Teilnehmern', () => {

@@ -209,9 +209,9 @@ export class Providers {
       180000,
       (chunk) => stream.push(chunk),
       false,
-    )
+    ).finally(() => report?.(stream.usage()))
     if (code !== 0) {
-      stream.usage() // Wertet auch eine letzte Zeile ohne Umbruch aus.
+      stream.usage()
       throw Error(
         name +
           ' beendet (Exit ' +
@@ -221,6 +221,6 @@ export class Providers {
             'Ursache unbekannt. Netzwerk, CLI-Version und Kontingent prüfen.'),
       )
     }
-    return stream.finish(report)
+    return stream.finish()
   }
 }

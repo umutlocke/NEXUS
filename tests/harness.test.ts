@@ -37,6 +37,7 @@ it('leitet den gespeicherten Entwurf einmal zur Prüfung weiter', async () => {
   const id = harness.start(review, ready)
   expect(() => harness.start(review, ready)).toThrow('läuft')
   await completed
+  expect(store.usage.recent().map((r) => r.source)).toEqual(['Prüfung', 'Entwurf'])
   expect(calls.map((c) => c[0])).toEqual(['codex', 'claude'])
   expect(calls[1][1]).toContain('TEST-ENTWURF')
   expect(calls[1][1]).toContain('Testauftrag')
@@ -73,6 +74,7 @@ it('Direktmodus benötigt nur einen Anbieter', async () => {
   const id = harness.start({ ...review, mode: 'direct' }, (p) => p === 'codex')
   await completed
   expect(store.messages(id)).toHaveLength(2)
+  expect(store.usage.recent()[0].source).toBe('Direkt')
 })
 it('weist ungültige Daten und fehlende Anmeldungen vor dem Speichern ab', () => {
   const { harness } = setup(async () => '?')
@@ -98,6 +100,7 @@ it('behält den Entwurf bei Prüfungsfehlern', async () => {
   const id = harness.start(review, ready)
   await completed
   expect(store.messages(id)).toHaveLength(2)
+  expect(store.usage.recent()[0]).toMatchObject({ source: 'Prüfung', state: 'Fehler' })
   expect(store.runs()[0]).toMatchObject({ state: 'failed', error: 'Testfehler' })
 })
 it('weist leere und zu große Antworten ab', async () => {

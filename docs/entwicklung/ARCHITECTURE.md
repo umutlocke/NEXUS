@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## K02a · Lokales Verbrauchsprotokoll
+
+Die Tabelle model_calls erhält pro gestartetem Adapterversuch eine Zeile. Aufträge, Chatnachrichten und Aufgaben verwenden ihre jeweilige ID, Dateivorschläge eine eigene zufällige ID. Projektbezug beim Start aus Aufgabe, fortgesetztem Auftrag, beantworteter Nachricht oder Datei übernehmen. Spätere Änderungen schreiben die Historie nicht um.
+
+Eine Abschlussmeldung aktualisiert dieselbe Zeile. Beim nächsten Start markiert NEXUS offene Zeilen einmalig als unterbrochen. Fehlende Werte bleiben NULL. Gemeldete USD sind Anbieterangaben und keine bestätigte Rechnung. Aufgabenzähler dienen weiterhin der Wiederaufnahme und werden nie zum Protokoll addiert. Vor K02 liegende Aufrufe lassen sich nicht zuverlässig rekonstruieren.
+
 ## K01 · Fähigkeiten zur Laufzeit
 
 shared/capabilities.ts verbindet Anbindungsart und aktuellen Prüfstatus. Die CLI-Hilfe muss die benötigten Pflichtoptionen enthalten. Für optionale Modellkennungen und Denkstufen gelten die deklarierten Schalter und die im jeweiligen Hilfeabschnitt genannten Stufen. Das Konto kann einzelne Modelle weiter einschränken. Lokale Listen und Stufen kommen aus der Modellerkennung. Vor Ausführung prüft der Adapter erneut. Früher gespeicherte Kennungen bleiben erhalten.

@@ -1,5 +1,9 @@
 # Sicherheitsgrenzen
 
+## K02a · Lokale Verbrauchsdaten
+
+Das Desktopprofil speichert für Adapterversuche IDs, Quelle, Anbieter, angeforderte Modellkennung, Start, Dauer, Status und gemeldete Token und USD. Das Protokoll enthält weder Auftragstexte noch Antworten, Dateipfade oder Fehlertexte. Lokale Modellkennungen können vertraulich sein. Die Daten bleiben im Profil und werden nicht an den Teamserver übertragen.
+
 ## K01 · Prüfstatus
 
 Der vorhandene Anbieterstatus enthält zusätzlich die erkannten Denkstufen und die Unterstützung manueller Modellkennungen. Rohe CLI-Hilfe, Kontodetails und Schlüssel werden dafür nicht an die Oberfläche übertragen. Die Anzeige ersetzt keine Berechtigungsprüfung. Beim Start verifiziert der Adapter die Verbindung und benötigte Optionen erneut.

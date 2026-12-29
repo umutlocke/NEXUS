@@ -114,6 +114,12 @@ it('führt nach zwei Limitpausen nur die genehmigte Alternative und Abschlusspr�
     )
   }
   expect(log).toEqual(['ollama', 'claude', 'codex', 'claude'])
+  expect(
+    db.usage
+      .recent()
+      .reverse()
+      .map((r) => r.source),
+  ).toEqual(['Aufgabe', 'Abstimmung', 'Erhöhung', 'Review'])
   const done = db.tasks.get(task.id)
   expect(done.outputs?.map((x) => x.name)).toEqual(['codex', 'claude'])
   expect(done.readyForApproval).toBe(true)

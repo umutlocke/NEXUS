@@ -134,6 +134,7 @@ it('schickt erst nach Freigabe den Dateiinhalt ohne Projektpfad und schreibt nie
   await expect(start()).rejects.toThrow(/freischalten/)
   p.permit(id, () => true)
   expect(await start()).toBe('neu\r\n')
+  expect(db.usage.recent().map((r) => r.source)).toEqual(['Dateivorschlag'])
   expect(p.source(ref).text).toBe('Ä\r\n')
 })
 it.each([

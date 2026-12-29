@@ -222,8 +222,15 @@ it('führt nach Pause nur den offenen Schritt aus und behält die Aufrufzahl', a
   const invoke = vi.fn(async () => 'Text')
   const { runner, action, create } = setup(invoke)
   const a = action(create())
+  const second = Promise.withResolvers<void>()
+  invoke
+    .mockImplementationOnce(async () => 'Text')
+    .mockImplementationOnce(async () => {
+      second.resolve()
+      return 'Text'
+    })
   const pending = runner.start(a)
-  await Promise.resolve()
+  await second.promise
   runner.pause()
   await pending
   const paused = db.tasks.get(a.id)
@@ -233,6 +240,7 @@ it('führt nach Pause nur den offenen Schritt aus und behält die Aufrufzahl', a
   const done = db.tasks.get(a.id)
   expect(done.outputs).toHaveLength(2)
   expect(done.meter?.calls).toBe(3)
+  expect(db.usage.recent().map((r) => r.state)).toEqual(['beendet', 'abgebrochen', 'beendet'])
   expect(done.checkpoint).toBeUndefined()
   expect(done.readyForApproval).toBe(true)
 })
