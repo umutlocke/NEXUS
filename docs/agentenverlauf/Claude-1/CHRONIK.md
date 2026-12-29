@@ -1,0 +1,84 @@
+---
+titel: "Chronik von Claude-1"
+typ: chronik
+agent: Claude-1
+chat: NEXUS 1
+kennungen: [N01, M03, M04, M05, M06, J07, OB01, OB02]
+status: laufend
+von: 2026-12-28
+bis: 2026-12-30
+aktualisiert: 2026-12-30
+tags: [nexus, agentenverlauf, claude-1]
+---
+
+# Chronik von Claude-1
+
+Zurück zum [Index](INDEX.md). Zeiten in MEZ.
+
+## Vorgeschichte aus Git, nicht aus diesem Chat
+
+| Zeitraum | Inhalt | Beleg |
+|---|---|---|
+| 25.12. | Spezifikation und Architektur. Ziel ist eine lokale Arbeitsumgebung für mehrere KI-Agenten unter Windows und macOS, in der der Benutzer die letzte Entscheidung hat | [f324c3f](https://github.com/umutlocke/NEXUS/commit/f324c3f0c19a798164e8c91014b84d02d8cb845a) · [[Git-Verlauf/f324c3f0c19a]], [Zielbild](../../planung/PROJECT_SPEC.md) |
+| 25.12. bis 27.12. | Phasen 2 bis 8 und Beta 1 bis 7: CLI-Adapter, Terminals, Chats, Board, Graph, Wissen, Pakete, Projekte | bis [427f21e](https://github.com/umutlocke/NEXUS/commit/427f21ee9a59df0153638ba9ae296bc2a37fd214) · [[Git-Verlauf/427f21ee9a59]] |
+| 27.12. bis 28.12. | Git-Funktionen J01 bis J05 durch Freebuff, Korrekturen R1 bis R7, Dokumentation neu geordnet | bis [21de97c](https://github.com/umutlocke/NEXUS/commit/21de97c6ae91787c245f12899467fd830fb31455) · [[Git-Verlauf/21de97c6ae91]] |
+| 28.12. | Workbench und Teambereich T1 bis T4b | bis [7736f94](https://github.com/umutlocke/NEXUS/commit/7736f94b2bbe138d664d9192a05ac393415a6bb1) · [[Git-Verlauf/7736f94b2bbe]] |
+
+## 28.12.2026 · Freigabematrix und Rechte
+
+| Zeit | Auftrag des Benutzers | Ergebnis | Commit |
+|---|---|---|---|
+| 12:53 | N01 auf eigenem Branch, ohne Codeänderung, ohne Modellaufrufe | Alle 15 Kriterien bewertet. Keine Freigabe für 1.0 empfohlen | [47bdb50](https://github.com/umutlocke/NEXUS/commit/47bdb50ae75ac36960c9f7f641d4f0b75daa5e37) · [[Git-Verlauf/47bdb50ae75a]] |
+| 13:22 | Veralteten Test korrigieren | `smoke` wählt das Feld über seine Beschriftung | [f54082e](https://github.com/umutlocke/NEXUS/commit/f54082e0198496d9bfa536464223863622461f7e) · [[Git-Verlauf/f54082e01984]] |
+| 13:33 | In `main` übernehmen, lokalen Ordner angleichen | Fast-forward. Vier fremde, ungesicherte Dateien blieben erhalten | [f54082e](https://github.com/umutlocke/NEXUS/commit/f54082e0198496d9bfa536464223863622461f7e) · [[Git-Verlauf/f54082e01984]] |
+| 13:37 | Die vier Dateien prüfen, ergänzen, committen | Suche nach Codex aus dem Microsoft Store mit acht Tests | [340616d](https://github.com/umutlocke/NEXUS/commit/340616dffa6e1eec9465ba66315df5e7eaaf3ab3) · [[Git-Verlauf/340616dffa6e]] |
+| 13:57 | Q3 | CLI-Fähigkeiten statt Version prüfen, Fehlerursachen nennen | [4a128b5](https://github.com/umutlocke/NEXUS/commit/4a128b592426f26b705c8ee9efb8ba64fe421c03) · [[Git-Verlauf/4a128b592426]] |
+| 14:07 | S1 | Delegationsrecht wirkt, wirkungslose Rechte gekennzeichnet | [d89af87](https://github.com/umutlocke/NEXUS/commit/d89af8719476b4165e184e4c254d76cc4db598f9) · [[Git-Verlauf/d89af8719476]] |
+| 14:25 | S2 | Codex startet ohne Shell- und Bildwerkzeug | [5b40ceb](https://github.com/umutlocke/NEXUS/commit/5b40cebc0c59f4fc95a01306d5a0bb89ccb4b202) · [[Git-Verlauf/5b40cebc0c59]] |
+| 14:35 | S3: vor Aufträgen ohne Profil nachfragen | Ein Dialog je Auftrag, Ablehnen speichert nichts | [278a434](https://github.com/umutlocke/NEXUS/commit/278a434c8da790a696e6d9507316bae4be468d4c) · [[Git-Verlauf/278a434c8da7]] |
+| 16:03 | Live-Prüfung mit sechs Modellaufrufen | Codex-Kontingent erschöpft. Der spätere Versuch endete ohne Ergebnis. A02 bleibt offen | keiner |
+
+## 29.12.2026 · M03 bis M06
+
+| Zeit | Auftrag | Ergebnis | Commit |
+|---|---|---|---|
+| 16:44 | M03 | Schemaversion und Migration in einer Transaktion | [9612f0d](https://github.com/umutlocke/NEXUS/commit/9612f0d8248028c31da821a17817f07cf2a453a1) · [[Git-Verlauf/9612f0d82480]] |
+| | | Profil sichern, prüfen, getrennt wiederherstellen | [474c7d2](https://github.com/umutlocke/NEXUS/commit/474c7d2bc95233b17639913c8d5c3182d71f65b0) · [[Git-Verlauf/474c7d2bc952]] |
+| | | Bedienung in der App | [b94a94f](https://github.com/umutlocke/NEXUS/commit/b94a94f7c1bf2f2dadc6a828ec06dce2b4dabeff) · [[Git-Verlauf/b94a94f7c1bf]] |
+| 17:32 | M04 | API-Schlüssel im Systemspeicher | [af55618](https://github.com/umutlocke/NEXUS/commit/af5561804a815eb058f7697b7354390c38ea8717) · [[Git-Verlauf/af5561804a81]] |
+| | | Aufbewahrung, Löschung, Exportregeln | [72ec82b](https://github.com/umutlocke/NEXUS/commit/72ec82b91412e4dd7021ee6d25591fb25c0a61a1) · [[Git-Verlauf/72ec82b91412]] |
+| 17:34 | Abzweigung | NEXUS 2 übernimmt M08a, siehe [Forks](FORKS.md) | |
+| 17:54 | M05 | Globaler Notstopp | [973d799](https://github.com/umutlocke/NEXUS/commit/973d79916e3191744d2fe2309242de5b7526cc62) · [[Git-Verlauf/973d79916e31]] |
+| 18:44 | M06 | Schutz vor manipulierten Inhalten | [30a831e](https://github.com/umutlocke/NEXUS/commit/30a831ec7e5c3ad2028deb1a14144244e197d3ac) · [[Git-Verlauf/30a831ec7e5c]] |
+| 19:01 | Abzweigung | NEXUS 3 beginnt mit eigenem Auftrag zu den Fehlern in GitHub Actions | |
+| 19:17 | Testzeitlimits NEXUS 3 überlassen, M06 abschließen | Übergabe dokumentiert | [b829de9](https://github.com/umutlocke/NEXUS/commit/b829de9c5fa3f20b55afc6a4ccb08121cc67c904) · [[Git-Verlauf/b829de9c5fa3]] |
+
+## 29.12.2026 · Integration
+
+| Zeit | Ereignis | Commit |
+|---|---|---|
+| 21:06 | Auftrag zur vorübergehenden Integrationsverantwortung: Bestand, Zusammenführung, sechs Agenten, Bericht | |
+| 21:22 | J07 mit M06 vereint, drei Lücken im Push geschlossen | [0e35539](https://github.com/umutlocke/NEXUS/commit/0e355397470cdf1695f042819d1d692b3a234704) · [[Git-Verlauf/0e355397470c]] |
+| 21:26 | Regeln, Branch-Strategie, Koordination, sechs Aufträge | [b2b619d](https://github.com/umutlocke/NEXUS/commit/b2b619d8b4ae32eb95482ab9c70b87f6996c4fa6) · [[Git-Verlauf/b2b619d8b4ae]] |
+| 21:40 | Prüfergebnisse und Freigabematrix | [431a6d1](https://github.com/umutlocke/NEXUS/commit/431a6d1796d02bd460f2307b44d7187dc631d657) · [[Git-Verlauf/431a6d1796d0]] |
+| 21:41 | Auftrag ergänzt: `codex/obsidian` einbeziehen | [0f908d6](https://github.com/umutlocke/NEXUS/commit/0f908d669031d4c05e9e2d650d47382dcc9ead90) · [[Git-Verlauf/0f908d669031]] |
+| 22:00 | Obsidian integriert, drei Lücken geschlossen, OB01 bis OB09 angelegt | [4cf06a8](https://github.com/umutlocke/NEXUS/commit/4cf06a8e0012698bfde84c82b71e02b7c42addd8) · [[Git-Verlauf/4cf06a8e0012]] |
+| 22:01 | Pull Request 2 wurde vom Benutzer geöffnet | |
+| 22:03 | Automatischer Abgleich `codex/obsidian-sync` integriert | [60802b4](https://github.com/umutlocke/NEXUS/commit/60802b4b3dc077ee26f2d460a1b84bc289c3b89b) · [[Git-Verlauf/60802b4b3dc0]] |
+| 22:19 | Windows und macOS x64 bestanden, macOS arm64 ohne Rechner von GitHub | |
+| 22:22 | Wiederholung auf Wunsch des Benutzers, erneut kein Rechner | |
+| 22:38 | Benutzer gibt die Übernahme ohne macOS arm64 frei, Bericht ergänzt | [b6de230](https://github.com/umutlocke/NEXUS/commit/b6de23021320792d9cd50796d1d3e87b61957a09) · [[Git-Verlauf/b6de23021320]] |
+| 22:39 | Pull Request 2 in `main`, Tag `basis-2026-12-29`, sechs Branches, vier Arbeitsordner | [1b2f06a](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f) · [[Git-Verlauf/1b2f06a08466]] |
+| 22:43 | Obsidian-Vault mit dem neuen Hauptstand ergänzt | |
+| 22:44 | Auftrag zu dieser Wissensdokumentation | |
+
+## 29. bis 30.12.2026 · M07
+
+| Datum | Ereignis | Commit |
+|---|---|---|
+| 29.12. | Auftrag zur zentralen Ressourcensteuerung, Stand und Schnittstellen geprüft | |
+| 29.12. | Warteschlange, gemeinsame Grenzen, Reservierung | [4124ecc](https://github.com/umutlocke/NEXUS/commit/4124ecccf79c4f109d5c1f93509d93a3fcc389e1) · [[Git-Verlauf/4124ecccf79c]] |
+| 30.12. | Chat, Board und Direktauftrag angebunden, Wiederaufnahme | [deea436](https://github.com/umutlocke/NEXUS/commit/deea436b5a4c1ef0e63cc8d2e49031ff5da177b6) · [[Git-Verlauf/deea436b5a4c]] |
+| 30.12. | Bedienfeld, Test mit beendetem Prozess und Notstopp | [60ed0b6](https://github.com/umutlocke/NEXUS/commit/60ed0b66f959acb21efdf7cd1bbcdfbe11756b91) · [[Git-Verlauf/60ed0b66f959]] |
+| 30.12. | Vergleich mit dem Ausgangsstand: Zeitlimits der Git-Tests treten auch ohne M07 auf | [1b2f06a](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f) · [[Git-Verlauf/1b2f06a08466]] |
+| 30.12. | Probeweise Zusammenführung mit K03, L01, M08, J07 und J08, nichts davon übernommen | |
