@@ -137,7 +137,7 @@ export function Chats({
     }
   }
   async function send() {
-    if (!room || busy || data.active || !text.trim() || routing.error || conflict) return
+    if (!room || busy || !text.trim() || routing.error || conflict) return
     lock(true)
     warn('')
     try {
@@ -383,7 +383,7 @@ export function Chats({
                 <div className="spacer" />
                 <button
                   className="primary"
-                  disabled={busy || !!data.active || !text.trim() || !!routing.error || conflict}
+                  disabled={busy || !text.trim() || !!routing.error || conflict}
                   onClick={send}
                 >
                   {chain ? 'Übergabe starten' : 'Senden'}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Keys } from './keys'
 import type { Provider, Snapshot } from '../shared/api'
 import { capabilities, connections } from '../shared/capabilities'
-import { labels, type Level } from '../shared/models'
+import { apiModels, apiLevels, labels, type Level } from '../shared/models'
 
 export function levelNames(levels: Level[]) {
   return (
@@ -17,6 +17,9 @@ export function Connections({
   providers: Snapshot['providers']
   active: boolean
 }) {
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const enabled = providers.openai.ready
   const [version, setVersion] = useState<string>()
   return (
     <section className="dockInfo providerInfo" aria-label="Anbieterfähigkeiten">
@@ -34,11 +37,13 @@ export function Connections({
             <details>
               <summary>Funktionen</summary>
               <small>
-                {c.login === 'none'
-                  ? 'Ohne Anmeldung'
-                  : c.login === 'verified'
-                    ? 'Anmeldung bestätigt'
-                    : 'Anmeldung unbestätigt'}
+                {c.login === 'key'
+                  ? 'Keine Online-Prüfung'
+                  : c.login === 'none'
+                    ? 'Ohne Anmeldung'
+                    : c.login === 'verified'
+                      ? 'Anmeldung bestätigt'
+                      : 'Anmeldung unbestätigt'}
               </small>
               {s.ready ? (
                 <>
@@ -50,7 +55,12 @@ export function Connections({
                     {c.tokens && 'Token'}
                     {c.usd && ' und USD'} nach Rückmeldung
                   </small>
-                  {c.models === 'discovery' ? (
+                  {p === 'openai' ? (
+                    <small>
+                      {apiModels.join(', ')} · Denkstufen {apiLevels.join(', ')} · nur
+                      Direktaufträge
+                    </small>
+                  ) : c.models === 'discovery' ? (
                     <>
                       <small>Lokale Modelle und Denkstufen</small>
                       {s.models?.map((m) => (
@@ -79,6 +89,30 @@ export function Connections({
       })}
       <Keys active={active} />
       <div className="providerNote">
+        <strong>OpenAI API · separate Abrechnung</strong>
+        <small>
+          Freigabe gilt bis zum Beenden von NEXUS oder bis zum Schlüsselwechsel. Keine automatische
+          Nutzung des ChatGPT-Abos.
+        </small>
+        <button
+          disabled={busy || active}
+          onClick={async () => {
+            setBusy(true)
+            setProblem('')
+            try {
+              await window.nexus.setOpenAI(!enabled)
+            } catch (e) {
+              setProblem(String(e).split('Error: ').pop() || 'Freigabe fehlgeschlagen')
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          {enabled ? 'OpenAI API deaktivieren' : 'OpenAI API aktivieren'}
+        </button>
+        {problem && <small role="alert">{problem}</small>}
+      </div>
+      <div className="providerNote">
         <button
           disabled={version === '…'}
           onClick={async () => {
@@ -99,7 +133,9 @@ export function Connections({
       </div>
       <small className="providerNote">
         Fortsetzung mit ausgewähltem Kontext · Keine dauerhafte Anbietersitzung ·{' '}
-        {connections.api.name} derzeit deaktiviert
+        {enabled
+          ? 'OpenAI API für diese Sitzung aktiv'
+          : connections.api.name + ' derzeit deaktiviert'}
       </small>
     </section>
   )

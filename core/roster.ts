@@ -195,7 +195,7 @@ export class Roster {
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
       const team = this.list()
-      for (const provider of ['codex', 'claude', 'ollama', 'studio'] as const) {
+      for (const provider of ['codex', 'claude', 'ollama', 'studio', 'openai'] as const) {
         const agentId = input.agents[provider]
         if (!agentId) continue
         const agent = team.agents.find((a) => a.id === agentId)
@@ -211,15 +211,25 @@ export class Roster {
         cast[provider] = { ...agent, role: position.name }
       }
     }
+    this.authorize(input, cast, approve)
+    if (Object.keys(cast).length)
+      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
+    return cast
+  }
+  /** Checks profiles and rights as they are now. Also used right before a waiting run starts. */
+  authorize(input: Request, cast: Cast, approve?: (details: string[]) => boolean) {
     const team = this.list()
     if (
       local(input.author) &&
       (!cast[input.author]?.model || (input.mode === 'review' && !cast[other(input.author)]?.model))
     )
       throw Error('Lokales Profil mit Modellkennung erforderlich.')
+    if (input.author === 'openai' && !cast.openai?.model)
+      throw Error('OpenAI API erfordert ein Profil mit Modell.')
     const asks: string[] = []
     const required = (provider: Provider) => {
       const checks: (keyof Policy)[] = local(provider) ? [] : ['online']
+      if (provider === 'openai') checks.push('paidModels')
       if (input.mode === 'review') checks.push('review')
       if (input.context || input.vault || input.knowledge?.length) checks.push('context')
       return checks
@@ -260,8 +270,5 @@ export class Roster {
       }
     }
     if (asks.length && !approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
-    if (Object.keys(cast).length)
-      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
-    return cast
   }
 }

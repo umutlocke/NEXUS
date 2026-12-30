@@ -5,6 +5,8 @@ import { capabilities } from '../shared/capabilities'
 import { VaultPicker } from './vault'
 import { Collab } from './collab'
 import { Results } from './results'
+import { Setup, SetupBanner } from './onboarding'
+import type { Onboarding } from '../shared/onboarding'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
@@ -15,6 +17,7 @@ import {
   Plus,
   FolderOpen,
   LayoutDashboard,
+  Compass,
   ClipboardCheck,
   RefreshCw,
   ArrowRight,
@@ -70,6 +73,7 @@ const names = { ...labels, user: 'Du' }
 const icons = {
   ollama: Database,
   studio: Database,
+  openai: Terminal,
   codex: Terminal,
   claude: Asterisk,
   user: UserRound,
@@ -182,9 +186,10 @@ function App() {
   const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
-    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
+    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'setup'
   >('home')
   const [direct, goTo] = useState('')
+  const [setup, setSetup] = useState<Onboarding>()
   function visit(next: typeof page, target = '') {
     setDock(null)
     goTo(target)
@@ -236,15 +241,31 @@ function App() {
   useEffect(() => {
     bottom.current?.scrollIntoView()
   }, [messages])
+  useEffect(() => {
+    api.onboarding({ type: 'read' }).then(setSetup, fail)
+  }, [])
   const openRun = useRef<(id: string) => void>(null!)
   openRun.current = open
   if (!data) return <main>{error || 'NEXUS wird geladen …'}</main>
   const { providers, active, runs } = data
   const run = runs.find((r) => r.id === id)
+  // Other jobs may run at the same time. Only this one may show its progress here.
+  const job = data.queue.jobs.find((j) => j.kind === 'Auftrag' && j.item === id)
+  const working = job?.state === 'läuft' ? active : null
   const first = run?.author ?? author
   const second = other(first)
   const review = (run?.mode ?? mode) === 'review'
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
+  // Offered to empty profiles or after a pause. An existing profile only shows the entry on the left.
+  const inviting =
+    setup?.status === 'open' ||
+    (setup?.status === 'new' &&
+      setup.fresh &&
+      !runs.length &&
+      !data.rooms.length &&
+      !data.team.units.length &&
+      !data.team.positions.length &&
+      !data.team.agents.length)
   const total = messages.reduce((n, m) => n + (chosen.includes(m.sender) ? m.body.length : 0), 0)
   const value = following ? question : prompt
   const participants: Provider[] = review ? [first, second] : [first]
@@ -255,10 +276,12 @@ function App() {
     const saved = run?.cast?.[p]
     const wanted = run ? saved?.id : agents[p]
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
+    if (p === 'openai') checks.push('paidModels')
     if (review) checks.push('review')
     if (following || vault || knowledge?.length) checks.push('context')
     if (!wanted) {
       for (const key of checks) permissions.add(askText(key, following ? '' : vault))
+      if (p === 'openai') blocked = 'OpenAI-API-Profil mit Modell wählen.'
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
       continue
     }
@@ -278,9 +301,12 @@ function App() {
     }
     const role = data.team.positions.find((r) => r.id === current.position)
     if (providers[p].ready && !capabilities(p, providers[p], (saved ?? current).model).available)
-      blocked = local(p)
-        ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
-        : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
+      blocked =
+        p === 'openai'
+          ? 'API-Modell im Profil prüfen.'
+          : local(p)
+            ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
+            : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
     for (const key of checks)
       if (role?.policy[key] === 'ask') permissions.add(askText(key, following ? '' : vault))
     const denied = checks.find((key) => role?.policy[key] === 'deny')
@@ -294,6 +320,8 @@ function App() {
     if (data?.emergency.since) return 'Notstopp aktiv.'
     if (!following && vault && (!local(author) || mode !== 'direct' || knowledge?.length))
       return 'Obsidian entfernen oder lokalen Direktauftrag ohne weiteres Wissen wählen.'
+    if (unavailable === 'openai')
+      return 'OpenAI API unter Verbindungen für diese Sitzung aktivieren.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -304,7 +332,6 @@ function App() {
           : ' in der CLI anmelden und Verbindung prüfen.')
       )
     if (busy) return 'Auftrag wird gestartet …'
-    if (active) return 'Ein Auftrag läuft bereits.'
     if (following && run?.state !== 'done') return 'Auftrag noch nicht abgeschlossen.'
     if (following && total > contextLimit) return 'Weniger Kontext auswählen.'
     if (following && !chosen.length) return 'Nachrichten für die Folgefrage auswählen.'
@@ -382,7 +409,7 @@ function App() {
     const selected = options.find((a) => a.id === agents[p])
     const old = run?.cast?.[p]
     return (
-      <article className={active === p && run?.state === 'running' ? 'working' : ''}>
+      <article className={working === p && run?.state === 'running' ? 'working' : ''}>
         <Avatar id={p} />
         <div>
           <small className="roleLabel">
@@ -431,7 +458,7 @@ function App() {
             ? completed
               ? 'Fertig'
               : run.state === 'running'
-                ? active === p
+                ? working === p
                   ? 'Aktiv'
                   : 'Wartet'
                 : 'Kein Ergebnis'
@@ -533,6 +560,13 @@ function App() {
           <button onClick={() => manage(true)}>
             <Users /> Agenten verwalten
           </button>
+          <button
+            className={page === 'setup' ? 'selected' : ''}
+            disabled={!setup}
+            onClick={() => visit('setup')}
+          >
+            <Compass /> Einrichtung
+          </button>
           <h4>
             <History />
             Verlauf <span>{runs.length}</span>
@@ -561,7 +595,8 @@ function App() {
           <button title="Seitenleiste" onClick={() => toggle(!sidebar)}>
             <PanelLeft />
           </button>
-          Arbeitsbereich <ChevronRight />
+          <span className="workspaceName">{setup?.workspace || 'Arbeitsbereich'}</span>{' '}
+          <ChevronRight />
           <b>
             {page === 'results'
               ? 'Ergebnisse'
@@ -575,9 +610,11 @@ function App() {
                       ? 'Aufgaben'
                       : chats
                         ? 'Nachrichten'
-                        : run
-                          ? 'Auftrag'
-                          : 'Neuer Auftrag'}
+                        : page === 'setup'
+                          ? 'Einrichtung'
+                          : run
+                            ? 'Auftrag'
+                            : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
@@ -607,6 +644,16 @@ function App() {
             }}
           />
         )}
+        {page === 'setup' && setup && (
+          <Setup
+            state={setup}
+            data={data}
+            change={setSetup}
+            close={() => visit('home')}
+            start={() => open('')}
+            manage={() => manage(true)}
+          />
+        )}
         {dash && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}
         {graph && (
           <Suspense fallback={<p>Graph wird geladen …</p>}>
@@ -625,11 +672,19 @@ function App() {
         {board && <Board initial={direct} data={data} hidden={false} />}
         {library && <Library initial={direct} hidden={false} data={data} />}
         <section hidden={page !== 'home'} className={'bench' + (run ? ' executionView' : '')}>
+          {!run && setup && inviting && (
+            <SetupBanner
+              state={setup}
+              open={() => visit('setup')}
+              hide={() => void api.onboarding({ type: 'hide' }).then(setSetup, fail)}
+            />
+          )}
           <div className="bar benchTitle">
             {!run && <h1>Neuer Auftrag</h1>}
             {run ? (
               <h3>
-                {review ? 'Review' : 'Direkt'} · {states[run.state]}
+                {review ? 'Review' : 'Direkt'} ·{' '}
+                {job?.state === 'wartet' ? 'Wartet' : states[run.state]}
               </h3>
             ) : (
               <div className="tabs" role="group" aria-label="Auftragsmodus">
@@ -644,6 +699,7 @@ function App() {
                 <button
                   aria-pressed={review}
                   className={review ? 'selected' : ''}
+                  disabled={author === 'openai'}
                   onClick={() => setMode('review')}
                 >
                   <Workflow />
@@ -670,15 +726,18 @@ function App() {
                 <select
                   aria-label="Anbieter für den Entwurf"
                   value={author}
-                  onChange={(e) => setAuthor(e.target.value as Provider)}
+                  onChange={(e) => {
+                    if (e.target.value === 'openai') setMode('direct')
+                    setAuthor(e.target.value as Provider)
+                  }}
                 >
-                  {(['codex', 'claude', 'ollama', 'studio'] as const).map((p) => (
+                  {(['codex', 'claude', 'ollama', 'studio', 'openai'] as const).map((p) => (
                     <option key={p} value={p}>
                       {names[p]}
                     </option>
                   ))}
                 </select>
-                {!review && (
+                {!review && author !== 'openai' && (
                   <button onClick={() => setAuthor(second)}>
                     <ArrowLeftRight /> Anbieter wechseln
                   </button>
@@ -742,21 +801,26 @@ function App() {
                     </div>
                   ))}
                   {run.state === 'running' &&
-                    active &&
+                    working &&
                     preview &&
-                    !messages.some((m) => m.sender === active) && (
+                    !messages.some((m) => m.sender === working) && (
                       <div className="msg partial">
-                        <Avatar id={active} />
+                        <Avatar id={working} />
                         <div>
-                          <b>{names[active]}</b> <small>Live-Vorschau · unvollständig</small>
+                          <b>{names[working]}</b> <small>Live-Vorschau · unvollständig</small>
                           <p>{preview}</p>
                         </div>
                       </div>
                     )}
-                  {run.state === 'running' && active && (
+                  {run.state === 'running' && working && (
                     <p className="line">
                       <LoaderCircle className="spin" />
-                      {names[active]} arbeitet …
+                      {names[working]} arbeitet …
+                    </p>
+                  )}
+                  {job?.state === 'wartet' && (
+                    <p className="line" role="status">
+                      In der Warteschlange · {job.reason}
                     </p>
                   )}
                   {run.error && <p className="hint">{run.error}</p>}
@@ -773,7 +837,6 @@ function App() {
                   {run.state === 'done' && (
                     <button
                       className="primary"
-                      disabled={!!active}
                       onClick={() => {
                         setFollowing(true)
                         document.querySelector('.scroll')?.scrollTo(0, 0)
@@ -865,7 +928,7 @@ function App() {
                   <h2>Ablauf</h2>
                   {(['user', ...participants] as const).map((sender, i) => {
                     const item = messages.find((m) => m.sender === sender)
-                    const live = run.state === 'running' && sender === active
+                    const live = run.state === 'running' && sender === working
                     return (
                       <div key={sender} className="step">
                         <span className={item ? 'done' : live ? 'stopped' : ''}>

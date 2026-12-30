@@ -2,7 +2,7 @@ import { setupResults, assign, mark } from './results'
 import type { Assignment } from '../shared/results'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import type { Request, Run, Message } from '../shared/api'
+import type { Cast, Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import { Projects } from './projects'
 import { Rights } from './rights'
@@ -14,13 +14,17 @@ import { collect, texts } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
+import { Queue } from './queue'
 import { previewRemoval, removeHistory } from './retention'
 import type { Age } from '../shared/retention'
 import { setupProcesses, type Processes } from './processes'
 import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
+import { Onboarding } from './onboarding'
+import { setupWorktrees } from './worktrees'
 export class History {
   readonly usage: UsageLog
+  readonly queue: Queue
   private db: DatabaseSync
   readonly projects: Projects
   readonly rights: Rights
@@ -28,6 +32,7 @@ export class History {
   readonly bus: MessageBus
   readonly tasks: Tasks
   readonly memory: Memory
+  readonly onboarding: Onboarding
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     try {
@@ -66,8 +71,14 @@ export class History {
       this.tasks = new Tasks(this.db)
       setupResults(this.db)
       this.usage = new UsageLog(this.db)
+      this.queue = new Queue(this.db)
+      this.queue.shares = (a, b) => this.usage.shares(a, b)
+      this.usage.permit = (item) => this.queue.permit(item)
+      this.usage.retries = () => this.queue.settings().retries
       setupSecrets(this.db)
       setupProcesses(this.db)
+      setupWorktrees(this.db)
+      this.onboarding = new Onboarding(this.db, this.team, this.projects)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
     } catch (error) {
       // Closing rolls back whatever is still open.
@@ -88,6 +99,7 @@ export class History {
     return previewRemoval(this.db, days)
   }
   removeHistory(days: Age) {
+    if (this.queue.size) throw Error('Warteschlange zuerst leeren.')
     return removeHistory(this.db, days)
   }
   bookmark(input: import('../shared/results').Bookmark) {
@@ -147,6 +159,47 @@ export class History {
   add(id: string, sender: Message['sender'], body: string) {
     this.db.prepare('INSERT INTO messages VALUES(?,?,?,?)').run(id, sender, body, Date.now())
   }
+  /** True if the same new question to the same provider is already open. */
+  asked({ author, mode, prompt }: Request) {
+    return !!this.db
+      .prepare(
+        `SELECT 1 FROM runs r JOIN jobs j ON j.kind='Auftrag' AND j.item=r.id
+           JOIN messages m ON m.run_id=r.id AND m.sender='user'
+         WHERE j.state IN ('wartet','läuft') AND r.author=? AND r.mode=? AND m.body=?`,
+      )
+      .get(author, mode, prompt)
+  }
+  /** Rebuilds an interrupted run from its stored parts. A saved draft is not requested again. */
+  reopen(id: string) {
+    const run = this.db.prepare('SELECT author,mode,state FROM runs WHERE id=?').get(id)
+    if (!run || (run.state !== 'stopped' && run.state !== 'failed'))
+      throw Error('Dieser Auftrag lässt sich nicht fortsetzen.')
+    const messages = this.messages(id)
+    const link = this.db.prepare('SELECT source,senders FROM continuations WHERE child=?').get(id)
+    const cast = this.db.prepare('SELECT profiles FROM run_agents WHERE run=?').get(id)
+    const notes = this.db.prepare('SELECT refs FROM run_notes WHERE run=?').get(id)
+    const input = {
+      prompt: messages.find((m) => m.sender === 'user')!.body,
+      author: run.author,
+      mode: run.mode,
+      ...(link
+        ? { context: { source: link.source, senders: JSON.parse(String(link.senders)) } }
+        : notes
+          ? { knowledge: JSON.parse(String(notes.refs)) }
+          : {}),
+    } as Request
+    const profiles: Cast = cast ? JSON.parse(String(cast.profiles)) : {}
+    return {
+      input,
+      cast: profiles,
+      selected: this.resolve(input),
+      knowledge: input.knowledge ? this.memory.context(input.knowledge, profiles, input.mode) : [],
+      draft: messages.find((m) => m.sender === input.author)?.body,
+    }
+  }
+  restart(id: string) {
+    this.db.prepare("UPDATE runs SET state='running',error='' WHERE id=?").run(id)
+  }
   finish(id: string, state: Exclude<Run['state'], 'running'>, error = '') {
     this.db.prepare('UPDATE runs SET state=?,error=? WHERE id=?').run(state, error, id)
   }
@@ -170,7 +223,7 @@ export class History {
       .all(id) as Message[]
   }
   beginReview(id: string) {
-    this.db.prepare('INSERT INTO review_starts VALUES(?,?)').run(id, Date.now())
+    this.db.prepare('INSERT OR REPLACE INTO review_starts VALUES(?,?)').run(id, Date.now())
   }
   dashboard() {
     return dashboard(this.db)

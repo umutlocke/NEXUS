@@ -1,5 +1,5 @@
 import { capabilities } from '../shared/capabilities'
-import { local, labels } from '../shared/models'
+import { apiModels, apiModel, apiLevels, local, labels } from '../shared/models'
 import { useEffect, useRef, useState } from 'react'
 import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
 import { ProfileTransfer } from './profile-transfer'
@@ -108,7 +108,10 @@ export function TeamEditor({
       agent.position !== prior.position ||
       agent.provider !== prior.provider ||
       agent.model !== prior.model)
-  const valid = modelId.safeParse(agent.model).success && (!local(agent.provider) || !!agent.model)
+  const valid =
+    (agent.provider !== 'openai' || !!apiModel(agent.model)) &&
+    modelId.safeParse(agent.model).success &&
+    (!local(agent.provider) || !!agent.model)
   useEffect(() => {
     ref.current?.showModal()
   }, [])
@@ -542,20 +545,49 @@ export function TeamEditor({
                     <option value="claude">Claude Code</option>
                     <option value="ollama">Ollama · lokal</option>
                     <option value="studio">LM Studio · lokal</option>
+                    <option value="openai">OpenAI API · separat berechnet</option>
                   </select>
                 </label>
               </div>
               <label>
-                Modellkennung
-                <input
-                  list="models"
-                  maxLength={100}
-                  value={agent.model}
-                  placeholder={
-                    local(agent.provider) ? 'Lokale Modellkennung wählen' : 'Leer für CLI-Standard'
-                  }
-                  onChange={(e) => edit({ ...agent, model: e.target.value })}
-                />
+                {agent.provider === 'openai' ? (
+                  <>
+                    API-Modell und Denkstufe
+                    <select
+                      aria-label="API-Modell und Denkstufe"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Modell auswählen</option>
+                      {apiModels.flatMap((m) =>
+                        ['', ...apiLevels].map((l) => (
+                          <option key={m + l} value={l ? m + ':' + l : m}>
+                            {m} · {l || 'Standard'}
+                          </option>
+                        )),
+                      )}
+                    </select>
+                    <small>
+                      Nur Direktaufträge. Die Position braucht Online-Zugriff und die Erlaubnis für
+                      kostenpflichtige Modelle.
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    Modellkennung
+                    <input
+                      list="models"
+                      maxLength={100}
+                      value={agent.model}
+                      placeholder={
+                        local(agent.provider)
+                          ? 'Lokale Modellkennung wählen'
+                          : 'Leer für CLI-Standard'
+                      }
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    />
+                  </>
+                )}
               </label>
               {switching && prior && (
                 <div className="roleReview">

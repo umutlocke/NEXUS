@@ -1,5 +1,23 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 4 · J09
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j09-worktrees` (f0252af). Bei der Integration kamen die gemeinsame Sperre, der Hinweis auf ignorierte Dateien und die Tabelle in der abgesicherten Schemaaktualisierung hinzu. `worktrees` und `worktrees-ui` prüfen den Ablauf jetzt auch unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J09.md).
+
+## Zweite Gesamtintegration · Etappe 3 · M07 und L01
+
+Stand vom 30.12.2026. Übernommen sind `claude/m07-ressourcen` (66fd74a) und `claude/l01-oberflaeche` (644f819). Die Schemanummer ist 6. Die Oberfläche sperrt neue Direktaufträge, Folgefragen und Chatnachrichten nicht mehr, während etwas läuft, und kennzeichnet wartende Aufträge. `queue-ui` prüft das, `openai` prüft wartende API-Aufträge. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben zu [M07](../uebergaben/M07.md) und [L01](../uebergaben/L01.md).
+
+## Zweite Gesamtintegration · Etappe 2 · Chatarchiv und Agentenverläufe
+
+Stand vom 30.12.2026. Übernommen sind `codex/obsidian-chats` (6d0fdfb), `freebuff/agentenverlauf` (0268ad4) und `claude/nexus-1-verlauf` (8b9c791). Beim Chatarchiv kam die Sperre für einen Vault im Git-Ordner mit eigenem Test hinzu. Seine gleichlautenden Abschnitte in sieben Dokumenten sind durch je einen passenden Text ersetzt. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
+## Zweite Gesamtintegration · Etappe 1 · J07-Tests und K03
+
+Stand vom 30.12.2026 auf `integration/2026-12-30`, Ausgangspunkt 1b2f06a. Übernommen sind `claude/j07-testlaufzeit` (12d6bb7) und `codex/k03-api` (64348e2). Einzelheiten stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), in [K03](../uebergaben/K03.md) und in [J07](../uebergaben/J07.md).
+
+Unter Windows bestanden Build, 401 Tests in 50 Dateien und sieben Oberflächentests. Echte API-Aufrufe sind nicht geprüft. Nächster Schritt: Chatarchiv und Agentenverläufe, danach M07 und L01.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

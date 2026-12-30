@@ -29,7 +29,8 @@ export function Keys({ active }: { active: boolean }) {
       <strong>API-Schlüssel</strong>
       <small>
         Den Schlüssel beim Anbieter kopieren und hier übernehmen. NEXUS verschlüsselt ihn mit dem
-        Schlüsselspeicher des Systems und zeigt ihn nicht an. API-Aufträge folgen mit K03 und K04.
+        Schlüsselspeicher des Systems und zeigt ihn nicht an. OpenAI muss danach separat aktiviert
+        werden. Anthropic bleibt deaktiviert.
       </small>
       {rows.map((r) => (
         <div key={r.slot}>

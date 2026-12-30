@@ -10,7 +10,15 @@ import { probeAll, geminiVersion } from './extensions'
 import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
+import { Worktrees } from './worktrees'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
+import {
+  worktreeCreateRequest,
+  worktreeCompareRequest,
+  worktreeAdoptRequest,
+  worktreeRemovePreviewRequest,
+  worktreeRemoveRequest,
+} from '../shared/worktrees'
 import {
   proposeFile,
   changeFile,
@@ -35,6 +43,7 @@ import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
+import { openaiSession } from '../shared/openai'
 import { Providers } from './providers'
 import { processes } from './processes'
 import type { Interrupted } from '../shared/emergency'
@@ -42,11 +51,13 @@ import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
+import { onboardingAction } from '../shared/onboarding'
 import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
 import { TaskRunner } from './runner'
+import { queueAction } from '../shared/queue'
 import { taskAction } from '../shared/plan'
 import { lookup, editNote, exportRefs, maxBytes } from '../shared/memory'
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -79,6 +90,7 @@ else
       claude: pending,
       ollama: pending,
       studio: pending,
+      openai: pending,
     }
     const blocked = { version: '', ready: false, label: 'Notstopp' }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
@@ -116,7 +128,10 @@ else
         }) === 1
       )
         event.preventDefault()
-      else quitting = false
+      else {
+        quitting = false
+        history.queue.pump()
+      }
     })
     let quitting = false
     let copying = false
@@ -124,18 +139,55 @@ else
       if (!win.isDestroyed()) win.webContents.send('changed')
       if (quitting && !copying && !active()) win.close()
     }
-    const approve = (details: string[]) =>
-      dialog.showMessageBoxSync(win, {
-        type: 'question',
-        title: 'NEXUS · Freigabe',
-        message: 'Diese Aktionen für einen Auftrag erlauben?',
-        detail:
-          details.map(plain).join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
-        buttons: ['Abbrechen', 'Einmal erlauben'],
-        defaultId: 0,
-        cancelId: 0,
-        noLink: true,
-      }) === 1
+    const question = (details: string[]) => ({
+      type: 'question' as const,
+      title: 'NEXUS · Freigabe',
+      message: 'Diese Aktionen für einen Auftrag erlauben?',
+      detail:
+        details.map(plain).join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
+      buttons: ['Abbrechen', 'Einmal erlauben'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    })
+    class Pending extends Error {
+      constructor(readonly details: string[]) {
+        super('Freigabe offen.')
+      }
+    }
+    let granted: string | undefined
+    const approve = (details: string[]) => {
+      if (granted !== undefined) return JSON.stringify(details) === granted
+      // A blocking dialog would freeze running jobs until their time is up. See `release`.
+      if (active()) throw new Pending(details)
+      return dialog.showMessageBoxSync(win, question(details)) === 1
+    }
+    /** Adds a job. If others are running, the question is asked without blocking them. */
+    async function release<T>(add: () => T | Promise<T>) {
+      try {
+        return await add()
+      } catch (error) {
+        if (!(error instanceof Pending)) throw error
+        const asked = question(error.details)
+        // The dialog locks the window and its emergency stop.
+        const { response } = await dialog.showMessageBox(win, {
+          ...asked,
+          buttons: [...asked.buttons, 'Notstopp'],
+        })
+        if (response === 2) halt()
+        if (response !== 1) throw Error('Auftrag nicht freigegeben.')
+        processes.guard()
+        granted = JSON.stringify(error.details)
+        let added: T | Promise<T>
+        try {
+          // Everything up to the approval runs without a pause.
+          added = add()
+        } finally {
+          granted = undefined
+        }
+        return await added
+      }
+    }
     const harness = new Harness(
       history,
       provider.invoke.bind(provider),
@@ -146,12 +198,18 @@ else
           win.webContents.send('preview', text)
       },
     )
+    // Until M07 checks paidModels at every start, only a roster-approved direct run may use the API.
+    const unpaid: typeof provider.invoke = async (...args) => {
+      if (args[0] === 'openai')
+        throw Error('OpenAI API nur für Direktaufträge mit freigegebenem Profil.')
+      return provider.invoke(...args)
+    }
     const chat = new Chat(
       history,
-      provider.invoke.bind(provider),
+      unpaid,
       notify,
       approve,
-      (p) => providers[p].ready,
+      (p) => p !== 'openai' && providers[p].ready,
     )
     const runtime = {
       ...catalog(join(app.getAppPath(), 'skills')),
@@ -161,24 +219,25 @@ else
     }
     const runner = new TaskRunner(
       history,
-      provider.invoke.bind(provider),
+      unpaid,
       notify,
       approve,
-      (p) => providers[p].ready,
+      (p) => p !== 'openai' && providers[p].ready,
       runtime,
     )
-    const proposals = new Proposals(history, provider.invoke.bind(provider), notify, approve)
+    const proposals = new Proposals(history, unpaid, notify, approve)
     const active = () => harness.active ?? chat.active ?? runner.active ?? proposals.active
     handle('propose-file', proposeFile, (input) => {
       if (active()) throw Error('Auftrag läuft.')
-      return proposals.start(input, providers)
+      return proposals.start(input, providers).finally(() => history.queue.pump())
     })
     const stop = () => {
       proposals.stop()
-      harness.stop()
-      chat.stop()
-      runner.stop()
+      history.queue.stop()
     }
+    history.queue.changed = notify
+    history.queue.blocked = () =>
+      quitting || checking || !!proposals.active || processes.since !== null
     // These channels start a program, a model call or a change to a repository.
     const starting = new Set([
       'propose-file',
@@ -191,35 +250,47 @@ else
       'git-fetch',
       'git-pull',
       'git-push',
+      'worktree-create',
+      'worktree-adopt',
+      'worktree-remove-preview',
+      'worktree-remove',
       'run-task',
       'post',
       'start',
+      'openai-session',
+      'resume-job',
       'refresh',
     ])
     const lock = () => {
-      providers = { codex: blocked, claude: blocked, ollama: blocked, studio: blocked }
+      provider.api = undefined
+      providers = {
+        codex: blocked,
+        claude: blocked,
+        ollama: blocked,
+        studio: blocked,
+        openai: blocked,
+      }
     }
     processes.changed = notify
     function halt() {
       const items: Interrupted[] = []
       if (processes.since === null)
         try {
-          const run = harness.active && history.runs().find((r) => r.state === 'running')
-          if (run) items.push({ kind: 'Auftrag', title: run.title })
-          if (chat.active) items.push({ kind: 'Chat', title: history.bus.room(chat.room).title })
-          if (runner.active)
-            items.push({ kind: 'Aufgabe', title: history.tasks.get(runner.id).title })
+          for (const { kind, title, state } of history.queue.view().jobs)
+            if (state === 'läuft' || state === 'wartet') items.push({ kind, title })
           if (proposals.active) items.push({ kind: 'Dateivorschlag', title: '' })
           if (clones.active) items.push({ kind: 'Klon', title: '' })
         } catch {
           // Stopping comes first, even if a title cannot be read.
         }
-      harness.stop('halt')
-      chat.stop('halt')
-      runner.pause('halt')
       proposals.stop()
       lock()
-      processes.halt(items)
+      try {
+        history.queue.halt()
+      } finally {
+        // Ends every process, even if the queue could not be stored.
+        processes.halt(items)
+      }
       if (processes.left.length) void processes.endLeft().catch(notify)
     }
     handle('halt', z.undefined(), halt)
@@ -291,14 +362,22 @@ else
     }
     async function probe() {
       checking = true
-      providers = { codex: pending, claude: pending, ollama: pending, studio: pending }
+      providers = {
+        codex: pending,
+        claude: pending,
+        ollama: pending,
+        studio: pending,
+        openai: pending,
+      }
       notify()
       try {
         providers = await probeAll((p, s) => provider.probe(p, s))
+        if (!provider.api) providers.openai = { ready: false, label: 'Deaktiviert', version: '' }
       } finally {
         checking = false
         if (processes.since !== null) lock()
         notify()
+        history.queue.pump()
       }
     }
     function handle<T>(channel: string, shape: z.ZodType<T>, fn: (arg: T) => unknown) {
@@ -467,6 +546,40 @@ else
       encrypt: (text) => safeStorage.encryptStringAsync(text),
       decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
     })
+    function apiAccess(on: boolean) {
+      provider.api = on ? secrets : undefined
+      providers.openai =
+        processes.since !== null
+          ? blocked
+          : {
+              ready: on,
+              effortLevels: ['low', 'medium', 'high'],
+              label: on ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
+              version: '',
+            }
+      notify()
+    }
+    handle('openai-session', openaiSession, async (enabled) => {
+      if (!enabled) return apiAccess(false)
+      if (!(await secrets.list()).some((s) => s.slot === 'openai' && s.state === 'hinterlegt'))
+        throw Error('Zuerst OpenAI-Schlüssel hinterlegen.')
+      processes.guard()
+      if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
+      if (
+        dialog.showMessageBoxSync(win, {
+          type: 'question',
+          title: 'NEXUS · OpenAI API',
+          message: 'OpenAI API für diese Sitzung aktivieren?',
+          detail:
+            'OpenAI berechnet API-Aufträge separat vom ChatGPT-Abo. Aufträge senden Eingaben, Rollenhinweise und freigegebenen Kontext an OpenAI. Keine direkten Obsidian-Anhänge. Nur Direktaufträge mit freigegebenem Profil sind möglich.',
+          buttons: ['Abbrechen', 'Kostenpflichtige API aktivieren'],
+          defaultId: 0,
+          cancelId: 0,
+          noLink: true,
+        }) === 1
+      )
+        apiAccess(true)
+    })
     handle('secret-states', z.undefined(), () => secrets.list())
     // The renderer names the provider only. The key goes from the clipboard to the main process.
     handle('secret-save', slot, async (name) => {
@@ -489,6 +602,7 @@ else
         noLink: true,
       })
       if (choice === 1) {
+        if (name === 'openai') apiAccess(false)
         await secrets.save(name, key)
         if ((await clipboard.readText()) === copied) clipboard.clear()
       }
@@ -506,12 +620,21 @@ else
         cancelId: 0,
         noLink: true,
       })
-      if (choice === 1) secrets.remove(name)
+      if (choice === 1) {
+        if (name === 'openai') apiAccess(false)
+        secrets.remove(name)
+      }
       return secrets.list()
     })
     const projects = history.projects
     const git = new Git(projects)
     const clones = new Clones(projects)
+    const worktrees = new Worktrees(
+      history.inspect((db) => db),
+      projects,
+      history.team,
+      git.locked.bind(git),
+    )
     let cloneTargetPick: BoundTarget | undefined
     const rights = history.rights
     handle('pick-clone-target', z.undefined(), () => {
@@ -606,6 +729,32 @@ else
       projects.requireWrite(input.id)
       return git.push(input)
     })
+    handle('worktree-list', projectId, (project) => worktrees.list(project))
+    handle('worktree-compare', worktreeCompareRequest, (input) => worktrees.compare(input))
+    handle('worktree-create', worktreeCreateRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.create(input)
+    })
+    handle('worktree-adopt', worktreeAdoptRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.adopt(input)
+    })
+    handle('worktree-remove-preview', worktreeRemovePreviewRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.previewRemove(input)
+    })
+    handle('worktree-remove', worktreeRemoveRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.project)
+      return worktrees.remove(input)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -621,6 +770,7 @@ else
     })
     handle('forget-project', projectId, (id) => {
       rights.forget(id)
+      worktrees.forget(id)
       return projects.forget(id)
     })
     handle('permit-project', projectId, (id) =>
@@ -668,6 +818,7 @@ else
     handle('usage-save', usageRule, (r) => {
       if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
       history.usage.save(r)
+      history.queue.pump()
     })
     handle('gemini-version', z.undefined(), () => geminiVersion())
     handle('dashboard', z.undefined(), () => history.dashboard())
@@ -679,26 +830,60 @@ else
     handle('save-task', saveTask, (data) => {
       if (runner.active) throw Error('Aufgabenlauf aktiv.')
       const saved = history.tasks.save(data)
+      history.queue.pump()
       notify()
       return saved
     })
     handle('decision', decision, (data) => {
       if (active()) throw Error('Auftrag läuft.')
       const task = history.tasks.decide(data)
+      history.queue.pump()
       notify()
       return task
     })
     handle('pause-task', z.uuid(), (id) => {
-      if (runner.id === id) runner.pause()
+      runner.pause('pause', id)
     })
-    handle('run-task', taskAction, (action) => {
-      if (active()) throw Error('Auftrag läuft.')
-      return runner.start(action)
+    handle('run-task', taskAction, (action) => release(() => runner.start(action)))
+    // Allowed during an emergency stop. Nothing starts while `blocked` is set.
+    handle('queue-action', queueAction, (action) => {
+      const { queue } = history
+      if (action.type === 'hold') queue.hold()
+      else if (action.type === 'release') queue.release()
+      else if (action.type === 'cancel') queue.cancel(action.id)
+      else {
+        if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
+        const { type: _, ...settings } = action
+        queue.configure(settings)
+      }
+      notify()
+    })
+    handle('resume-job', z.uuid(), (id) => {
+      const { kind, item } = history.queue.resumable(id)
+      return release(() => {
+        if (kind === 'Auftrag') harness.resume(item, (p) => providers[p].ready)
+        else if (kind === 'Chat') chat.resume(item)
+        else return runner.resume(item)
+      })
     })
     handle('save-team', teamAction, (action) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       history.team.save(action)
       notify()
+    })
+    handle('onboarding', onboardingAction, (action) => {
+      if (action.type === 'pick-folder') {
+        const folder = dialog.showOpenDialogSync(win, {
+          title: 'Projektordner für die Einrichtung wählen',
+          properties: ['openDirectory', 'createDirectory'],
+        })?.[0]
+        return folder ? history.onboarding.addFolder(folder) : history.onboarding.read()
+      }
+      if (action.type !== 'apply') return history.onboarding.act(action)
+      if (active()) throw Error('Vor der Übernahme den laufenden Auftrag abschließen oder stoppen.')
+      const result = history.onboarding.act(action)
+      notify()
+      return result
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
       ...runtime,
@@ -723,6 +908,7 @@ else
         checked: processes.checked,
       },
       preview: harness.preview,
+      queue: history.queue.view(),
       providers,
     }))
     handle('messages', z.uuid(), (id) => history.messages(id))
@@ -746,14 +932,10 @@ else
       }
       return { id, copied: false }
     })
-    handle('post', chatInput, (input) => {
-      if (active()) throw Error('Auftrag läuft.')
-      chat.start(input)
-    })
-    handle('start', z.unknown(), (input) => {
-      if (active()) throw Error('Auftrag läuft.')
-      return harness.start(input, (p) => providers[p].ready)
-    })
+    handle('post', chatInput, (input) => release(() => chat.start(input)))
+    handle('start', z.unknown(), (input) =>
+      release(() => harness.start(input, (p) => providers[p].ready)),
+    )
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
     let forced = false
@@ -762,8 +944,8 @@ else
       if (active()) {
         e.preventDefault()
         quitting = true
-        if (runner.active) runner.pause()
-        else stop()
+        proposals.stop()
+        history.queue.abort(undefined, 'pause')
       } else if (copying) {
         e.preventDefault()
         quitting = true
