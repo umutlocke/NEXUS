@@ -1,6 +1,15 @@
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
-import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  session,
+  dialog,
+  clipboard,
+  safeStorage,
+  shell,
+} from 'electron'
 import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -11,6 +20,20 @@ import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
 import { Worktrees } from './worktrees'
+import { FileOps } from './file-ops'
+import {
+  fileCancelInput,
+  fileCopyInput,
+  fileCreateInput,
+  fileDeleteInput,
+  fileDuplicateInput,
+  fileHistoryInput,
+  fileListInput,
+  fileMoveInput,
+  filePreviewInput,
+  fileRevealInput,
+  fileUndoInput,
+} from '../shared/file-ops'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
 import {
   worktreeCreateRequest,
@@ -767,11 +790,6 @@ else
       })
       return choice?.[0] ? projects.add(choice[0]) : projects.list()
     })
-    handle('forget-project', projectId, (id) => {
-      rights.forget(id)
-      worktrees.forget(id)
-      return projects.forget(id)
-    })
     handle('permit-project', projectId, (id) =>
       projects.permit(
         id,
@@ -788,6 +806,21 @@ else
           }) === 1,
       ),
     )
+    // J14: user-triggered file manager. No agent rights or agent-facing API.
+    const fileOps = new FileOps(projects, join(base, 'file-journal'), (target) => {
+      shell.showItemInFolder(target)
+    })
+    handle('file-list', fileListInput, (input) => fileOps.list(input))
+    handle('file-preview', filePreviewInput, (input) => fileOps.preview(input))
+    handle('file-create', fileCreateInput, (input) => fileOps.create(input))
+    handle('file-move', fileMoveInput, (input) => fileOps.move(input))
+    handle('file-copy', fileCopyInput, (input) => fileOps.copy(input))
+    handle('file-duplicate', fileDuplicateInput, (input) => fileOps.duplicate(input))
+    handle('file-delete', fileDeleteInput, (input) => fileOps.delete(input))
+    handle('file-undo', fileUndoInput, (input) => fileOps.undo(input))
+    handle('file-history', fileHistoryInput, (input) => fileOps.history(input))
+    handle('file-cancel', fileCancelInput, (input) => fileOps.cancel(input))
+    handle('file-reveal', fileRevealInput, (input) => fileOps.reveal(input))
     handle('write-source', changeFile, (input) => projects.write(input))
     handle('create-source', file, (input) => projects.create(input))
     handle('entries', file, (ref) => projects.entries(ref))
