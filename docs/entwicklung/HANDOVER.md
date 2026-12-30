@@ -6,6 +6,12 @@
 
 **Offen:** Das Manifest lehnt Projekte mit mehr als 2000 Dateien ab, weil es auch von Git ignorierte Ordner zählt. J08 ist nicht integriert. Auf seinem Branch fehlen `core/git.ts` und `tests/git.test.ts`, beide stehen nur in der geprüften Patchbeilage.
 
+## Zweite Gesamtintegration · K04
+
+**Für Codex:** K05 kann auf dem neuen `main` beginnen. Neue extern berechnete Anbieter in `paidApi` aufnehmen, sonst greifen die Sperren für Chat, Board und Dateivorschläge nicht. `provider` kennt jetzt sechs Werte.
+
+**Für L03:** Die vorbereitete Oberfläche baut mit K04 ohne Änderung. Bei der Anbindung die Anbieterauswahl in `ui/app.tsx` und `ui/team.tsx` erhalten.
+
 ## Zweite Gesamtintegration · Etappe 4
 
 **Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Schema 7.

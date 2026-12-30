@@ -1,3 +1,4 @@
+import { paidApi } from '../shared/models'
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
 import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
@@ -48,6 +49,7 @@ import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
+import { anthropicSession } from '../shared/anthropic'
 import { openaiSession } from '../shared/openai'
 import { Providers } from './providers'
 import { processes } from './processes'
@@ -96,6 +98,7 @@ else
       ollama: pending,
       studio: pending,
       openai: pending,
+      anthropic: pending,
     }
     const blocked = { version: '', ready: false, label: 'Notstopp' }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
@@ -203,10 +206,9 @@ else
           win.webContents.send('preview', text)
       },
     )
-    // Until M07 checks paidModels at every start, only a roster-approved direct run may use the API.
+    // Chat, board and file proposals do not check paidModels yet, so only direct runs may use an API.
     const unpaid: typeof provider.invoke = async (...args) => {
-      if (args[0] === 'openai')
-        throw Error('OpenAI API nur für Direktaufträge mit freigegebenem Profil.')
+      if (paidApi(args[0])) throw Error('API nur für Direktaufträge mit freigegebenem Profil.')
       return provider.invoke(...args)
     }
     const chat = new Chat(
@@ -214,7 +216,7 @@ else
       unpaid,
       notify,
       approve,
-      (p) => p !== 'openai' && providers[p].ready,
+      (p) => !paidApi(p) && providers[p].ready,
     )
     const runtime = {
       ...catalog(join(app.getAppPath(), 'skills')),
@@ -227,7 +229,7 @@ else
       unpaid,
       notify,
       approve,
-      (p) => p !== 'openai' && providers[p].ready,
+      (p) => !paidApi(p) && providers[p].ready,
       runtime,
     )
     const proposals = new Proposals(history, unpaid, notify, approve)
@@ -263,17 +265,20 @@ else
       'post',
       'start',
       'openai-session',
+      'anthropic-session',
       'resume-job',
       'refresh',
     ])
     const lock = () => {
       provider.api = undefined
+      provider.anthropic = undefined
       providers = {
         codex: blocked,
         claude: blocked,
         ollama: blocked,
         studio: blocked,
         openai: blocked,
+        anthropic: blocked,
       }
     }
     processes.changed = notify
@@ -373,10 +378,13 @@ else
         ollama: pending,
         studio: pending,
         openai: pending,
+        anthropic: pending,
       }
       notify()
       try {
         providers = await probeAll((p, s) => provider.probe(p, s))
+        if (!provider.anthropic)
+          providers.anthropic = { ready: false, label: 'Deaktiviert', version: '' }
         if (!provider.api) providers.openai = { ready: false, label: 'Deaktiviert', version: '' }
       } finally {
         checking = false
@@ -551,40 +559,52 @@ else
       encrypt: (text) => safeStorage.encryptStringAsync(text),
       decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
     })
-    function apiAccess(on: boolean) {
-      provider.api = on ? secrets : undefined
-      providers.openai =
+
+    function apiAccess(name: 'openai' | 'anthropic', on: boolean) {
+      provider[name === 'openai' ? 'api' : 'anthropic'] = on ? secrets : undefined
+      providers[name] =
         processes.since !== null
           ? blocked
           : {
               ready: on,
-              effortLevels: ['low', 'medium', 'high'],
+              effortLevels: name === 'openai' ? ['low', 'medium', 'high'] : [],
               label: on ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
               version: '',
             }
       notify()
     }
-    handle('openai-session', openaiSession, async (enabled) => {
-      if (!enabled) return apiAccess(false)
-      if (!(await secrets.list()).some((s) => s.slot === 'openai' && s.state === 'hinterlegt'))
-        throw Error('Zuerst OpenAI-Schlüssel hinterlegen.')
-      processes.guard()
-      if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
-      if (
-        dialog.showMessageBoxSync(win, {
-          type: 'question',
-          title: 'NEXUS · OpenAI API',
-          message: 'OpenAI API für diese Sitzung aktivieren?',
-          detail:
-            'OpenAI berechnet API-Aufträge separat vom ChatGPT-Abo. Aufträge senden Eingaben, Rollenhinweise und freigegebenen Kontext an OpenAI. Keine direkten Obsidian-Anhänge. Nur Direktaufträge mit freigegebenem Profil sind möglich.',
-          buttons: ['Abbrechen', 'Kostenpflichtige API aktivieren'],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-        }) === 1
+    for (const name of ['openai', 'anthropic'] as const) {
+      handle(
+        name + '-session',
+        name === 'openai' ? openaiSession : anthropicSession,
+        async (enabled) => {
+          if (!enabled) return apiAccess(name, false)
+          const label = slots[name]
+          if (!(await secrets.list()).some((s) => s.slot === name && s.state === 'hinterlegt'))
+            throw Error('Zuerst Schlüssel für ' + label + ' hinterlegen.')
+          processes.guard()
+          if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
+          const vendor = name === 'openai' ? 'OpenAI' : 'Anthropic'
+          if (
+            dialog.showMessageBoxSync(win, {
+              type: 'question',
+              title: 'NEXUS · ' + label,
+              message: label + ' für diese Sitzung aktivieren?',
+              detail:
+                vendor +
+                ' berechnet API-Aufträge separat vom Abo. Eingaben, Rollenhinweise und freigegebener Kontext gehen an ' +
+                vendor +
+                '. Keine direkten Obsidian-Anhänge. Nur Direktaufträge mit freigegebenem Profil.',
+              buttons: ['Abbrechen', 'Kostenpflichtige API aktivieren'],
+              defaultId: 0,
+              cancelId: 0,
+              noLink: true,
+            }) === 1
+          )
+            apiAccess(name, true)
+        },
       )
-        apiAccess(true)
-    })
+    }
     handle('secret-states', z.undefined(), () => secrets.list())
     // The renderer names the provider only. The key goes from the clipboard to the main process.
     handle('secret-save', slot, async (name) => {
@@ -607,7 +627,7 @@ else
         noLink: true,
       })
       if (choice === 1) {
-        if (name === 'openai') apiAccess(false)
+        apiAccess(name, false)
         await secrets.save(name, key)
         if ((await clipboard.readText()) === copied) clipboard.clear()
       }
@@ -626,7 +646,7 @@ else
         noLink: true,
       })
       if (choice === 1) {
-        if (name === 'openai') apiAccess(false)
+        apiAccess(name, false)
         secrets.remove(name)
       }
       return secrets.list()

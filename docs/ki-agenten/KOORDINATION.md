@@ -6,7 +6,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
-| Codex | neuer Branch von `main` | K04 | Anthropic-API, [bisheriger Auftrag](AUFTRAG-CODEX.md). K03 ist integriert |
+| Codex | neuer Branch von `main` | K05 | Kompatible Endpunkte, [bisheriger Auftrag](AUFTRAG-CODEX.md). K03 und K04 sind integriert |
 | Freebuff 1 | `freebuff/j12-projekttrennung` | J12 | [Bisheriger Auftrag zu J09](AUFTRAG-FREEBUFF-1.md). J09 ist bis auf die Anbindung an Aufträge integriert |
 | Freebuff 2 | `freebuff/j10-projektmanifest` | J10 | [Projektmanifest](AUFTRAG-FREEBUFF-2.md) |
 | Claude 1 | `integration/2026-12-30` | Integration | [Bericht](../reviews/INTEGRATION-2026-12-30.md). M07 ist integriert |
@@ -19,7 +19,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 | Kennung | Voraussetzung | Erfüllt | Wirkt auf |
 |---|---|---|---|
-| K04 | K03 | ja | K05 |
+| K05 | M04, K04 | ja | |
 | J09 | M01, M02, J05 | ja | Parallele Agenten. Die Anbindung an Aufträge ist seit der Integration von M07 möglich |
 | J10 | keine | ja | J11 |
 | M08 | M08a | ja | Abschlussmessung nach der Integration von M07, also auf `main` |
@@ -32,7 +32,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | Stelle | Beteiligt | Regelung |
 |---|---|---|
 | `core/runner.ts`, `core/chat.ts`, `core/harness.ts`, `core/bus.ts` | M07 | M07 ist integriert. Änderungen vorher abstimmen |
-| `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K04 | Gehören K04. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
+| `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K05 | Gehören K05. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | J09 ist integriert. J08 ändert `core/git.ts`, J10 liest das Manifest über die Projektgrenzen, nicht über Git |
 | `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |

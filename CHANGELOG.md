@@ -8,6 +8,12 @@
 - Die Reiter im Projektbereich brechen um, statt aus der Seitenleiste zu ragen.
 - Das Profil verwendet Schema 8.
 
+## Anthropic API für Direktaufträge
+
+- Direktaufträge können Claude Haiku 4.5 und Claude Sonnet 4.6 über die Anthropic API verwenden. Sie wird getrennt vom Claude-Abo berechnet und ist je Sitzung einzeln freizugeben.
+- Die Verbrauchsanzeige führt Claude Code und Anthropic API getrennt. Gelesene und angelegte Cache-Token zählen mit, Kosten bleiben unbekannt.
+- Die Anmeldung von Claude Code bleibt unverändert.
+
 ## Worktrees für parallele Agentenarbeit
 
 - Der Projektbereich hat einen Reiter **Worktrees**. Jeder freigegebene Auftrag kann einen eigenen Branch und Arbeitsordner erhalten.

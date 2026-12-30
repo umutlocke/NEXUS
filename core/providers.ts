@@ -80,14 +80,22 @@ import { cliCapabilities } from './cli-contract'
 import { capabilities } from '../shared/capabilities'
 export { modelArgs } from './cli-contract'
 
+import { anthropic } from './anthropic'
 import { openai } from './openai'
 import type { Secrets } from './secrets'
 
 export class Providers {
+  anthropic?: Pick<Secrets, 'use'>
   api?: Pick<Secrets, 'use'>
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
     signal?.throwIfAborted()
+    if (p === 'anthropic')
+      return {
+        ready: !!this.anthropic,
+        label: this.anthropic ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
+        version: '',
+      }
     if (p === 'openai')
       return {
         ready: !!this.api,
@@ -188,6 +196,11 @@ export class Providers {
     level?: import('../shared/models').Level,
   ) {
     processes.guard()
+    if (p === 'anthropic') {
+      if (!this.anthropic) throw Error('Anthropic API ist deaktiviert.')
+      if (level !== undefined) throw Error('Denkstufe nicht unterstützt.')
+      return anthropic(this.anthropic, prompt, signal, publish, model ?? '', report)
+    }
     if (p === 'openai') {
       if (!this.api) throw Error('OpenAI API ist deaktiviert.')
       return openai(this.api, prompt, signal, publish, model ?? '', report, level)

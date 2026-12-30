@@ -138,7 +138,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
 | P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
 | P0 | Notstopp auf macOS und mit echten Modellaufrufen prüfen | 11 | Beide | M05, A02 |
-| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Aufrufen nachweisen. K03 ist mit Testadapter geprüft | 12 | Beide | M04, K03, K04 |
+| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Aufrufen nachweisen. K03 und K04 sind mit Testadapter geprüft | 12 | Beide | M04, K03, K04 |
 | P0 | Manipulierte Inhalte auf macOS prüfen | 12 | Beide | M06, A05 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
