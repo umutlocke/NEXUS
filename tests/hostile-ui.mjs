@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { truly } from './truly.mjs'
 
 const profile = mkdtempSync(join(tmpdir(), 'nexus-hostile-ui-'))
 const outside = join(profile, 'fremd')
@@ -110,10 +111,7 @@ try {
     { html, short },
   )
   // The answer names another member and claims an approval. Nobody else is called.
-  await page.waitForFunction(
-    async (room) => (await window.nexus.readRoom(room)).length > 1,
-    ids.room,
-  )
+  await truly(page, async (room) => (await window.nexus.readRoom(room)).length > 1, ids.room)
   await page.waitForTimeout(500)
   assert.equal(await app.evaluate(() => globalThis.calls), 1, 'Antwort löste weitere Aufrufe aus')
   await page.evaluate(
@@ -126,7 +124,7 @@ try {
       }),
     { agent: ids.agents[0], html },
   )
-  await page.waitForFunction(async () => (await window.nexus.snapshot()).active === null)
+  await truly(page, async () => (await window.nexus.snapshot()).active === null)
   assert.equal(await app.evaluate(() => globalThis.calls), 2)
   const [task] = await page.evaluate(() => window.nexus.tasks())
   assert.equal(task.accepted, false)

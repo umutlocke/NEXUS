@@ -6,12 +6,12 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
-| Codex | neuer Branch von `main` | K05 | Kompatible Endpunkte, [bisheriger Auftrag](AUFTRAG-CODEX.md). K03 und K04 sind integriert |
+| Codex | `codex/k05-kompatibel` | K05 | Kompatible Endpunkte, [bisheriger Auftrag](AUFTRAG-CODEX.md). Bereit zur Integration |
 | Freebuff 1 | `freebuff/j12-projekttrennung` | J12 | [Bisheriger Auftrag zu J09](AUFTRAG-FREEBUFF-1.md). J09 ist bis auf die Anbindung an Aufträge integriert |
-| Freebuff 2 | `freebuff/j10-projektmanifest` | J10 | [Projektmanifest](AUFTRAG-FREEBUFF-2.md) |
+| Freebuff 2 | Vergabe durch die Entwickler | J08 | [Bisheriger Auftrag](AUFTRAG-FREEBUFF-2.md). J10 ist teilweise integriert, für J08 fehlen zwei Quelldateien |
 | Claude 1 | `integration/2026-12-30` | Integration | [Bericht](../reviews/INTEGRATION-2026-12-30.md). M07 ist integriert |
-| Claude 2 | `claude/m08-performance` | M08 | [Langzeitstabilität](AUFTRAG-CLAUDE-2.md) |
-| Claude 3 | neuer Branch von `main` | Vergabe durch die Entwickler | L01 ist integriert, [bisheriger Auftrag](AUFTRAG-CLAUDE-3.md) |
+| Claude 2 | `claude/m08e-abschlussmessung` | M08 | [Langzeitstabilität](AUFTRAG-CLAUDE-2.md). Bereit zur Integration |
+| Claude 3 | neuer Branch von `main` | Vergabe durch die Entwickler | L01, L03 und L11 sind integriert, [bisheriger Auftrag](AUFTRAG-CLAUDE-3.md) |
 
 Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
 
@@ -38,13 +38,13 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
-| `ui/app.tsx` | M08 | L01 ist integriert. M08 darf die Seitenleiste jetzt beschleunigen |
+| `ui/app.tsx` | M08, K05, J12 | L01, L03 und L11 sind integriert. Hier nur einbinden, Inhalte in eigene Dateien |
 | `core/tasks.ts` | M08 | M07 ist integriert. M08 darf Befund D4 jetzt angehen |
 | `core/schema.ts` | alle | Nummer nach der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien) |
 
 ## Empfohlene Reihenfolge der Integration
 
-1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien. K03 ist in `main`, J10 folgt mit Etappe 5.
+1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien. K03 ist in `main`, J10 auch.
 2. **M07**. Ändert den Kern der Ausführung und sollte nicht lange getrennt bleiben.
 3. **J09**, danach die Anbindung von Worktrees an Aufträge.
 4. **L01** mit den dann vorhandenen Anbietern.

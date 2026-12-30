@@ -1,5 +1,14 @@
 # Änderungen
 
+## Arbeitsoberfläche und Bedienkomfort
+
+- **Arbeitsoberfläche:** Mitarbeiter, Chats, Projekte, Aufgaben und weitere Ansichten öffnen sich als Tabs in bis zu sechs Bereichen. Rechts stehen offene Entscheidungen, unten Terminal, Fehler, Prozesse und Ereignisse. Die Anordnung bleibt nach einem Neustart erhalten.
+- **Einstellungen und Suche:** Strg+Komma öffnet alle Einstellungen, Strg+K sucht in jeder Ansicht und lässt sich auf ein Projekt begrenzen. F1 erklärt die geöffnete Ansicht.
+- **Darstellung:** Farben nach dem System, Schriftgröße, Skalierung und Animationen sind einstellbar.
+- **Neustart:** NEXUS öffnet die letzte Ansicht und den angefangenen Auftrag. Das lässt sich abschalten.
+- **Benachrichtigungen** des Betriebssystems sind anfangs aus und enthalten keine Titel oder Inhalte.
+- Neun Wartestellen in fünf Oberflächentests warten jetzt wirklich auf das Ergebnis der App.
+
 ## Gemeinsames Projektmanifest
 
 - Der Projektbereich hat einen Reiter **Manifest**. `nexus.project.json` enthält Kennung, Name und relative Dateipfade, aber keine Inhalte, Rechte oder Zugangsdaten.

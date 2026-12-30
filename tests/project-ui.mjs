@@ -5,6 +5,7 @@ import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, realpathSync } from 'node:fs'
+import { truly } from './truly.mjs'
 const profile = realpathSync.native(await mkdtemp(join(tmpdir(), 'nexus-project-ui-')))
 const root = join(profile, 'sample')
 await mkdir(join(root, 'src'), { recursive: true })
@@ -429,17 +430,17 @@ try {
   if (process.env.RIGHTS_PREVIEW) await page.screenshot({ path: process.env.RIGHTS_PREVIEW })
   assert.equal(await page.getByLabel('Test: Dateien lesen').inputValue(), 'default')
   await rightSelect.selectOption('allow')
-  await page.waitForFunction(async () => {
+  await truly(page, async () => {
     const rows = await window.nexus.projectRights()
     return rows.length === 1 && rows[0].action === 'filesDelete' && rows[0].policy === 'allow'
   })
   await rightSelect.selectOption('deny')
-  await page.waitForFunction(async () => {
+  await truly(page, async () => {
     const rows = await window.nexus.projectRights()
     return rows.length === 1 && rows[0].policy === 'deny'
   })
   await rightSelect.selectOption('default')
-  await page.waitForFunction(async () => (await window.nexus.projectRights()).length === 0)
+  await truly(page, async () => (await window.nexus.projectRights()).length === 0)
   await click('Dateien')
   await click('src')
   await click('demo.ts')

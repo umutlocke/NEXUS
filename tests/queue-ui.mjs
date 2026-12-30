@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
+import { truly } from './truly.mjs'
 
 const profile = mkdtempSync(join(tmpdir(), 'nexus-queue-ui-'))
 const policy = { online: 'ask', review: 'allow', context: 'allow', contact: 'allow' }
@@ -37,7 +38,7 @@ async function open() {
   page = await app.firstWindow()
   page.setDefaultTimeout(15000)
   await page.setViewportSize({ width: 930, height: 660 })
-  await page.waitForFunction(async () => (await window.nexus.snapshot()).providers.codex.ready)
+  await truly(page, async () => (await window.nexus.snapshot()).providers.codex.ready)
 }
 const calls = () => app.evaluate(() => calls.map((c) => c.prompt))
 const answer = (index, text) => app.evaluate((_e, [i, t]) => calls[i].answer(t), [index, text])
@@ -170,7 +171,7 @@ try {
     .getByRole('button', { name: /Wartet beim Absturz.*entfernen/ })
     .click()
   await until(async () => (await states()).length === 1, 'Eintrag bleibt')
-  await page.waitForFunction(async () => (await window.nexus.snapshot()).providers.codex.ready)
+  await truly(page, async () => (await window.nexus.snapshot()).providers.codex.ready)
   await panel()
     .getByRole('button', { name: /Karte Alpha.*fortsetzen/ })
     .click()

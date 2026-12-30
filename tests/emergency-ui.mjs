@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
+import { truly } from './truly.mjs'
 
 const profile = mkdtempSync(join(tmpdir(), 'nexus-emergency-ui-'))
 const alive = (pid) => {
@@ -62,7 +63,7 @@ const start = (page, prompt) =>
   )
 const state = (page) => page.evaluate(async () => (await window.nexus.snapshot()).emergency)
 const ready = (page) =>
-  page.waitForFunction(async () => (await window.nexus.snapshot()).providers.codex.ready)
+  truly(page, async () => (await window.nexus.snapshot()).providers.codex.ready)
 const bystander = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' })
 let current
 let orphan
