@@ -1,0 +1,347 @@
+.workspace .codeEditor {
+  --tok-keyword: #c792ea;
+  --tok-string: #c3e88d;
+  --tok-comment: #7f8c98;
+  --tok-number: #f78c6c;
+  --tok-operator: #89ddff;
+  --tok-punct: #a6accd;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.shell.light .workspace .codeEditor {
+  --tok-keyword: #8a3ab9;
+  --tok-string: #2e6b2e;
+  --tok-comment: #6b7280;
+  --tok-number: #b45309;
+  --tok-operator: #0369a1;
+  --tok-punct: #4b5563;
+}
+.workspace .editorTabStrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  flex: none;
+  padding-bottom: 2px;
+}
+.workspace .editorTab {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 260px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.workspace .editorTab.active {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.workspace .editorTab .editorTabSelect {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  border: 0;
+  background: transparent;
+  padding: 5px 8px;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace .editorTab .editorTabClose {
+  flex: none;
+  width: auto;
+  border: 0;
+  background: transparent;
+  padding: 5px 6px;
+  color: var(--muted);
+}
+.workspace .editorTab .editorTabClose:hover {
+  color: var(--warn);
+}
+.workspace .editorTab .dirtyDot {
+  color: var(--accent);
+  font-size: 11px;
+  margin-right: 4px;
+}
+.workspace .editorTabStrip .restoreTab {
+  flex: none;
+  width: auto;
+  padding: 5px 8px;
+}
+.workspace .editorToolbar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.workspace .editorToolbar .editorPath {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 80px;
+}
+.workspace .editorToolbar button {
+  flex: none;
+}
+.workspace .editorToolbar button.active {
+  background: var(--wash);
+  color: var(--accent);
+}
+.workspace .editorFind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  flex: none;
+}
+.workspace .editorFind input[type='text'],
+.workspace .editorFind input:not([type]) {
+  flex: 1 1 140px;
+  min-width: 100px;
+  padding: 5px 7px;
+}
+.workspace .editorFind label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.workspace .editorFind input[type='checkbox'] {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.workspace .editorFind .findCount {
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 56px;
+}
+.workspace .editorFind button {
+  flex: none;
+  padding: 5px 8px;
+}
+.workspace .editorBody {
+  display: flex;
+  flex: 1;
+  min-height: 160px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.workspace .editorGutter {
+  flex: none;
+  overflow: hidden;
+  padding: 12px 6px 12px 8px;
+  text-align: right;
+  color: var(--muted);
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  user-select: none;
+  min-width: 44px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+.workspace .editorGutter div {
+  min-height: 1.65em;
+}
+.workspace .editorGutter div.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+.workspace .editorSurface {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.workspace .editorHighlight,
+.workspace .editorArea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+}
+.workspace .editorHighlight {
+  pointer-events: none;
+  color: var(--ink);
+  background: transparent;
+  scrollbar-width: none;
+}
+.workspace .editorHighlight::-webkit-scrollbar {
+  display: none;
+}
+.workspace .editorArea {
+  color: transparent;
+  background: transparent;
+  caret-color: var(--ink);
+  resize: none;
+  outline: none;
+  -webkit-text-fill-color: transparent;
+  z-index: 1;
+}
+.workspace .editorArea::selection {
+  background: #4a8cff55;
+}
+.workspace .editorHighlight.wrap,
+.workspace .editorArea.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workspace .tok-keyword {
+  color: var(--tok-keyword);
+}
+.workspace .tok-string {
+  color: var(--tok-string);
+}
+.workspace .tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.workspace .tok-number {
+  color: var(--tok-number);
+}
+.workspace .tok-operator {
+  color: var(--tok-operator);
+}
+.workspace .tok-punct {
+  color: var(--tok-punct);
+}
+.workspace .editorStatus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  flex: none;
+}
+.workspace .editorDiff,
+.workspace .editorConflict {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.workspace .editorConflict {
+  flex: none;
+  max-height: 42%;
+  border-color: var(--warn);
+}
+.workspace .editorDiff h4,
+.workspace .editorConflict h4 {
+  margin: 0;
+  font-size: 13px;
+}
+.workspace .diffHunk {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.workspace .diffHunk > .diffHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--wash);
+  font-size: 12px;
+}
+.workspace .diffHunk > .diffHead label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.workspace .diffHunk > .diffHead input[type='checkbox'] {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.workspace .diffLines {
+  font:
+    13px/1.55 Consolas,
+    monospace;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.workspace .diffLines .diffLine {
+  display: flex;
+  white-space: pre;
+  padding: 0 8px;
+}
+.workspace .diffLines .diffNo {
+  flex: none;
+  width: 44px;
+  color: var(--muted);
+  user-select: none;
+  text-align: right;
+  padding-right: 8px;
+}
+.workspace .diffLines .diffLine.add {
+  background: #32c68c26;
+}
+.workspace .diffLines .diffLine.del {
+  background: #ed546326;
+}
+.workspace .diffLines .diffSign {
+  flex: none;
+  width: 14px;
+  color: var(--muted);
+}
+.workspace .diffLines .inlineChanged {
+  background: #ed546355;
+  border-radius: 2px;
+}
+.workspace .diffLines .diffLine.add .inlineChanged {
+  background: #32c68c55;
+}
+.workspace .editorRecovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--wash);
+  font-size: 12px;
+  flex: none;
+}
+.workspace .editorRecovery button {
+  flex: none;
+  padding: 4px 8px;
+}
+.workspace .codeEditor .suggestion {
+  flex: none;
+}
