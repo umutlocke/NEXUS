@@ -6,8 +6,8 @@ chat: NEXUS 1
 kennungen: [N01, M03, M04, M05, M06, J07, OB01]
 status: laufend
 von: 2026-12-28
-bis: 2026-12-29
-aktualisiert: 2026-12-29
+bis: 2026-12-30
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-1]
 ---
 
@@ -59,6 +59,15 @@ Zurück zum [Index](INDEX.md).
 - **Live-Prüfung A02.** Der erste Aufruf scheiterte am erschöpften Kontingent, die Fehleranzeige aus Q3 war dabei richtig. Der spätere Lauf endete mit Code 4 ohne Ausgabe. Ursache unbekannt, nicht wiederholt.
 - **Git-Push abgelehnt.** Mehrfach waren neue Commits anderer eingetroffen. Jedes Mal zusammengeführt und erneut geprüft, nie erzwungen.
 
+## Warteschlange M07 · 29. und 30.12.
+
+- **Wartende Aufgabe unsichtbar.** Die Oberfläche erhielt beim Einreihen keine Meldung. Gefunden durch `queue-ui`, behoben in [deea436](https://github.com/umutlocke/NEXUS/commit/deea436b5a4c1ef0e63cc8d2e49031ff5da177b6) · [[Git-Verlauf/deea436b5a4c]].
+- **Zugriff auf geschlossene Datenbank.** Ein endender Auftrag wollte beim Schließen den nächsten starten. Gefunden durch `queue-work`, behoben in [deea436](https://github.com/umutlocke/NEXUS/commit/deea436b5a4c1ef0e63cc8d2e49031ff5da177b6) · [[Git-Verlauf/deea436b5a4c]].
+- **Runden doppelt gezählt.** Die Summe über alle Auslöser enthielt Vorgänger mehrfach. Jetzt zählt der höchste Stand der Kette.
+- **Pausen im Test nicht steuerbar.** `node:timers/promises` folgt der Testuhr nicht. Durch eine eigene abbrechbare Pause ersetzt.
+- **Zeitlimits der Git-Tests.** Vier von 418 Tests überschritten fünf Sekunden. Der unveränderte Ausgangsstand verlor in zwei Läufen neun und sieben Tests. Ein Diagnoselauf mit 30 Sekunden bestand vollständig. Auch mit den kürzeren Tests aus [12d6bb7](https://github.com/umutlocke/NEXUS/commit/12d6bb756df80a21d3e5ba51de22a2388a9d8e63) · [[Git-Verlauf/12d6bb756df8]] blieben Überschreitungen. Vermutete Ursache ist die Auslastung des Rechners, ein voller Lauf dauerte rund 100 statt 43 Sekunden.
+- **Eigener Fehlalarm.** `project-ui` brach am Limit des Sammellaufs ab. Einzeln bestand der Test.
+
 ## Leistungswerte
 
 | Messung | Wert | Stand |
@@ -79,5 +88,6 @@ Zurück zum [Index](INDEX.md).
 | Nach M06 | 358 in 46 Dateien | [30a831e](https://github.com/umutlocke/NEXUS/commit/30a831ec7e5c3ad2028deb1a14144244e197d3ac) · [[Git-Verlauf/30a831ec7e5c]] |
 | Integration mit J07 | 376 in 46 Dateien | [0e35539](https://github.com/umutlocke/NEXUS/commit/0e355397470cdf1695f042819d1d692b3a234704) · [[Git-Verlauf/0e355397470c]] |
 | Integration mit Obsidian | 381 in 49 Dateien | [60802b4](https://github.com/umutlocke/NEXUS/commit/60802b4b3dc077ee26f2d460a1b84bc289c3b89b) · [[Git-Verlauf/60802b4b3dc0]] |
+| M07 auf eigenem Branch | 418 in 51 Dateien | [60ed0b6](https://github.com/umutlocke/NEXUS/commit/60ed0b66f959acb21efdf7cd1bbcdfbe11756b91) · [[Git-Verlauf/60ed0b66f959]] |
 
 Der Zuwachs stammt von allen Beteiligten, nicht nur aus diesem Chat.

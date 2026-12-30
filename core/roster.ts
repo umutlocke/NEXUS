@@ -211,6 +211,13 @@ export class Roster {
         cast[provider] = { ...agent, role: position.name }
       }
     }
+    this.authorize(input, cast, approve)
+    if (Object.keys(cast).length)
+      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
+    return cast
+  }
+  /** Checks profiles and rights as they are now. Also used right before a waiting run starts. */
+  authorize(input: Request, cast: Cast, approve?: (details: string[]) => boolean) {
     const team = this.list()
     if (
       local(input.author) &&
@@ -263,8 +270,5 @@ export class Roster {
       }
     }
     if (asks.length && !approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
-    if (Object.keys(cast).length)
-      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
-    return cast
   }
 }

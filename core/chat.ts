@@ -7,9 +7,13 @@ import { chatInput, type Post } from '../shared/chat'
 import { route } from '../shared/routing'
 
 import { UsagePause } from './usage'
+import type { Outcome, StopReason } from './queue'
+type Quote = { sender: string; name: string; body: string }
 export class Chat {
-  active: Provider | null = null
-  private controller?: AbortController
+  private working = new Map<string, Provider>()
+  get active(): Provider | null {
+    return this.working.values().next().value ?? null
+  }
   constructor(
     private history: History,
     private invoke: Invoke,
@@ -33,7 +37,64 @@ export class Chat {
     const input = chatInput.parse(data)
     const bus = this.history.bus
     if (bus.has(input.id)) return
-    if (this.active) throw Error('Ein Chat ist bereits aktiv.')
+    this.history.queue.admit()
+    const { asks, granted } = this.prepare(input)
+    if (asks.length && !this.approve(asks)) throw Error('Versand nicht freigegeben.')
+    if (!bus.post(input)) return
+    this.enqueue(input, granted, [], [])
+  }
+  /** Continues an interrupted order after a new release. */
+  resume(task: string) {
+    this.history.queue.admit('Chat', task)
+    const { input, done, open, answers } = this.history.bus.reopen(task)
+    if (!open) throw Error('Alle Empfänger haben geantwortet.')
+    const { asks, granted } = this.prepare(input, done)
+    const all = [...asks, ...this.history.usage.warning(task)]
+    if (all.length && !this.approve(all)) throw Error('Versand nicht freigegeben.')
+    this.history.bus.requeue(task)
+    this.enqueue(input, granted, done, answers)
+  }
+  private enqueue(
+    input: Post,
+    granted: string,
+    done: string[],
+    answers: { name: string; body: string }[],
+  ) {
+    const { bus, queue, usage } = this.history
+    const project = usage.project('Chat', input.reply ?? input.id)
+    queue.add(
+      { kind: 'Chat', item: input.id, project, lane: input.room, seconds: input.chain?.seconds },
+      {
+        run: async (signal) => {
+          let current: ReturnType<Chat['prepare']>
+          try {
+            // Members, rights and connections may have changed while waiting.
+            current = this.prepare(input, done)
+            if (current.granted !== granted) throw Error('Besetzung oder Rechte geändert.')
+          } catch (e) {
+            const reason = 'Freigabe nicht mehr gültig. ' + (e instanceof Error ? e.message : '')
+            bus.stop(input.id, reason, 'paused')
+            return { state: 'pausiert', reason }
+          }
+          return this.dispatch(
+            input,
+            current.allowed,
+            current.quote,
+            signal,
+            project,
+            done,
+            answers,
+          )
+        },
+        drop: (state, reason) =>
+          bus.stop(input.id, reason, state === 'pausiert' ? 'paused' : 'stopped'),
+        settled: this.notify,
+      },
+    )
+  }
+  /** Checks recipients and rights as they are now. Changes nothing. */
+  private prepare(input: Post, done: string[] = []) {
+    const bus = this.history.bus
     const room = bus.room(input.room)
     const routing = route(input.body, room.members)
     if (
@@ -47,7 +108,7 @@ export class Chat {
         'Bitte zwei bis maximal ' + input.chain.maxCalls + ' verschiedene Profile auswählen.',
       )
     const team = this.history.team.list()
-    const quote = input.reply ? bus.quote(room.id, input.reply) : undefined
+    const quote: Quote | undefined = input.reply ? bus.quote(room.id, input.reply) : undefined
     if (input.reply && !quote) throw Error('Antwortbezug ungültig.')
     const asks: string[] = []
     const allowed = new Map<string, Agent>()
@@ -70,7 +131,7 @@ export class Chat {
       )
         throw Error('Besetzung geändert oder inaktiv. Bitte neuen Chat anlegen.')
       const receives = input.targets.includes(id)
-      if (receives && !this.ready(agent.provider))
+      if (receives && !done.includes(id) && !this.ready(agent.provider))
         throw Error(agent.name + ' benötigt eine CLI-Anmeldung.')
       const checks: (keyof Policy)[] = receives && !local(agent.provider) ? ['online'] : []
       if (relay || input.chain) checks.push('contact')
@@ -105,56 +166,48 @@ export class Chat {
           input.chain.seconds +
           ' Sekunden',
       )
-    if (asks.length && !this.approve(asks)) throw Error('Versand nicht freigegeben.')
-    if (!bus.post(input)) return
-    this.controller = new AbortController()
-    void this.dispatch(
-      input,
+    return {
+      asks,
       allowed,
-      quote ? JSON.stringify({ von: quote.name, text: quote.body }) : undefined,
-      this.controller.signal,
-    )
+      quote: quote ? JSON.stringify({ von: quote.name, text: quote.body }) : undefined,
+      granted: JSON.stringify([asks, ...allowed.values()]),
+    }
   }
-  room = ''
-  stop(reason?: 'halt') {
-    this.controller?.abort(reason)
+  stop(reason?: StopReason) {
+    this.history.queue.abort('Chat', reason)
   }
   private async dispatch(
     input: Post,
     allowed: Map<string, Agent>,
     quote: string | undefined,
     signal: AbortSignal,
-  ) {
+    project: string,
+    done: string[],
+    earlier: { name: string; body: string }[],
+  ): Promise<Outcome> {
     const bus = this.history.bus
-    const project = this.history.usage.project('Chat', input.reply)
     const plan = input.chain
-    const visited = new Set<string>()
-    const answers = new Set<string>()
-    let previous: { von: string; text: string } | undefined
-    let expired = false
-    const timer = plan
-      ? setTimeout(() => {
-          expired = true
-          this.controller?.abort()
-        }, plan.seconds * 1000)
-      : undefined
+    const order = input.targets.filter((id) => !done.includes(id))
+    let step = 0
+    const same = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+    const answers = new Set(earlier.map((a) => same(a.body)))
+    const last = plan && earlier.at(-1)
+    let previous = last && { von: last.name, text: last.body }
+    let failed = false
+    const pause = (reason: string): Outcome => {
+      bus.stop(input.id, reason, 'paused')
+      return { state: 'pausiert', reason }
+    }
     try {
       while (!signal.aborted) {
         const job = bus.claim(input.id)
         if (!job) break
-        if (
-          visited.has(job.target) ||
-          visited.size >= (plan?.maxCalls ?? 8) ||
-          job.target !== input.targets[visited.size]
-        ) {
-          bus.stop(input.id, 'Ziel wiederholt oder Aufruflimit erreicht.', 'paused')
-          break
-        }
-        visited.add(job.target)
+        if (done.length + step >= (plan?.maxCalls ?? 8) || job.target !== order[step])
+          return pause('Ziel wiederholt oder Aufruflimit erreicht.')
+        step++
         const agent = allowed.get(job.target)
         if (!agent) throw Error('Ziel nicht freigegeben.')
-        this.active = agent.provider
-        this.room = input.room
+        this.working.set(input.id, agent.provider)
         this.notify()
         try {
           const prompt =
@@ -172,37 +225,36 @@ export class Chat {
             this.invoke,
           )(agent.provider, prompt, signal, () => {}, agent.model)
           if (signal.aborted) break
-          const next = plan ? input.targets[visited.size] : undefined
+          const next = plan ? order[step] : undefined
           bus.complete(job, agent, answer, next ? [next] : [])
           if (next) {
-            const normalized = answer.trim().replace(/\s+/g, ' ').toLowerCase()
-            if (answers.has(normalized)) {
-              bus.stop(input.id, 'Identische Antwort. Weitere Übergabe pausiert.', 'paused')
-              break
-            }
-            answers.add(normalized)
+            if (answers.has(same(answer)))
+              return pause('Identische Antwort. Weitere Übergabe pausiert.')
+            answers.add(same(answer))
             previous = { von: agent.name, text: answer.trim() }
           }
         } catch (e) {
           if (signal.aborted) break
-          if (e instanceof UsagePause) {
-            bus.stop(input.id, e.message, 'paused')
-            break
-          }
+          if (e instanceof UsagePause) return pause(e.message)
+          failed = true
           bus.fail(job, e instanceof Error ? e.message : 'Anbieterfehler')
         }
       }
-      if (expired) bus.stop(input.id, 'Zeitlimit erreicht.', 'paused')
-      else if (signal.reason === 'halt')
-        bus.stop(input.id, 'Durch Notstopp unterbrochen. Nicht automatisch fortgesetzt.', 'paused')
-      else if (signal.aborted) bus.stop(input.id)
+      if (signal.reason === 'zeit') return pause('Zeitlimit erreicht.')
+      if (signal.reason === 'halt')
+        return pause('Durch Notstopp unterbrochen. Nicht automatisch fortgesetzt.')
+      if (signal.reason === 'pause') return pause('Beim Beenden von NEXUS angehalten.')
+      if (signal.aborted) {
+        bus.stop(input.id)
+        return { state: 'abgebrochen', reason: 'Gestoppt.' }
+      }
+      return failed
+        ? { state: 'Fehler', reason: 'Nicht alle Empfänger haben geantwortet.' }
+        : { state: 'fertig' }
     } catch {
-      bus.stop(input.id, 'Zustellung unterbrochen.')
+      return pause('Zustellung unterbrochen.')
     } finally {
-      clearTimeout(timer)
-      this.active = null
-      this.controller = undefined
-      this.notify()
+      this.working.delete(input.id)
     }
   }
 }

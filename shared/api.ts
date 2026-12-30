@@ -248,6 +248,7 @@ export type Snapshot = import('./skills').Runtime & {
   runs: Run[]
   activeTask?: string
   emergency: import('./emergency').Emergency
+  queue: import('./queue').QueueView
   active: Provider | null
   preview: string
   providers: Record<Provider, Status>
@@ -273,6 +274,8 @@ export interface Bridge extends ProjectApi {
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
+  queueAction(action: import('./queue').QueueAction): Promise<void>
+  resumeJob(id: string): Promise<void>
   halt(): Promise<void>
   releaseHalt(): Promise<void>
   inspectProcesses(): Promise<void>

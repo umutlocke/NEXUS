@@ -6,8 +6,8 @@ chat: NEXUS 1
 kennungen: [N01, M03, M04, M05, M06, J07, OB01, OB02]
 status: laufend
 von: 2026-12-28
-bis: 2026-12-29
-aktualisiert: 2026-12-29
+bis: 2026-12-30
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-1]
 ---
 
@@ -71,3 +71,14 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | 22:39 | Pull Request 2 in `main`, Tag `basis-2026-12-29`, sechs Branches, vier Arbeitsordner | [1b2f06a](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f) · [[Git-Verlauf/1b2f06a08466]] |
 | 22:43 | Obsidian-Vault mit dem neuen Hauptstand ergänzt | |
 | 22:44 | Auftrag zu dieser Wissensdokumentation | |
+
+## 29. bis 30.12.2026 · M07
+
+| Datum | Ereignis | Commit |
+|---|---|---|
+| 29.12. | Auftrag zur zentralen Ressourcensteuerung, Stand und Schnittstellen geprüft | |
+| 29.12. | Warteschlange, gemeinsame Grenzen, Reservierung | [4124ecc](https://github.com/umutlocke/NEXUS/commit/4124ecccf79c4f109d5c1f93509d93a3fcc389e1) · [[Git-Verlauf/4124ecccf79c]] |
+| 30.12. | Chat, Board und Direktauftrag angebunden, Wiederaufnahme | [deea436](https://github.com/umutlocke/NEXUS/commit/deea436b5a4c1ef0e63cc8d2e49031ff5da177b6) · [[Git-Verlauf/deea436b5a4c]] |
+| 30.12. | Bedienfeld, Test mit beendetem Prozess und Notstopp | [60ed0b6](https://github.com/umutlocke/NEXUS/commit/60ed0b66f959acb21efdf7cd1bbcdfbe11756b91) · [[Git-Verlauf/60ed0b66f959]] |
+| 30.12. | Vergleich mit dem Ausgangsstand: Zeitlimits der Git-Tests treten auch ohne M07 auf | [1b2f06a](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f) · [[Git-Verlauf/1b2f06a08466]] |
+| 30.12. | Probeweise Zusammenführung mit K03, L01, M08, J07 und J08, nichts davon übernommen | |

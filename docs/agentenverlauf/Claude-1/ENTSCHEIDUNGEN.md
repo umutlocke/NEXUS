@@ -6,8 +6,8 @@ chat: NEXUS 1
 kennungen: [N01, M03, M04, M05, M06, J07, OB01]
 status: laufend
 von: 2026-12-28
-bis: 2026-12-29
-aktualisiert: 2026-12-29
+bis: 2026-12-30
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-1]
 ---
 
@@ -65,3 +65,16 @@ Zurück zum [Index](INDEX.md). „Benutzer“ heißt: ausdrücklich so entschied
 | Vault innerhalb eines Git-Ordners ablehnen | Private Notizen könnten in einen Commit gelangen | Nur in der Anleitung warnen |
 | Notizen mit versteckten Zeichen ablehnen | Gesendet wird nur, was sichtbar ist | Zeichen still entfernen |
 | Relative Links zwischen Dokumenten, Vault-Links nur für Commits | Funktioniert auf GitHub und in jedem exportierten Stand. Gleichnamige Dateien mehrerer Stände wären sonst mehrdeutig | Nur Vault-Links |
+
+## Warteschlange und Grenzen · 29. und 30.12.
+
+Alle Entscheidungen mit Anlass in der [Übergabedatei](../../uebergaben/M07.md#entscheidungen).
+
+| Entscheidung | Begründung | Verworfen |
+|---|---|---|
+| Nur Kennung und Zustand speichern ([M07](Aufgaben/M07.md)) | Nach einem Absturz startet nichts von selbst, Notizen bleiben ungespeichert | Vollständige Aufträge speichern |
+| Der laufende Auftrag reserviert den ganzen Rest eines Token- oder USD-Limits | Der Verbrauch ist erst danach bekannt | Schätzwerte reservieren |
+| Online-Aufrufe nie automatisch wiederholen | Der Ausgang kann unklar und das Kontingent verbraucht sein | Einheitliche Wiederholung für alle Anbieter |
+| Rechte direkt vor dem Start erneut prüfen | Sie können sich während des Wartens ändern | Freigabe bis zum Start gelten lassen |
+| Voreinstellung: ein Auftrag gleichzeitig | Entspricht dem bisherigen Verhalten | Parallelität sofort einschalten |
+| Testzeitlimit nicht erhöhen | Vorgabe des Benutzers. Diagnose nur über die Kommandozeile | Limit in den Tests anheben |

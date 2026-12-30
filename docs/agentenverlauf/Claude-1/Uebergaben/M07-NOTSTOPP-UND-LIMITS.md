@@ -4,10 +4,10 @@ typ: uebergabe
 agent: Claude-1
 chat: NEXUS 1
 kennungen: [M07, M05, K02]
-status: offen
+status: abgeschlossen
 von: 2026-12-29
-bis: 2026-12-29
-aktualisiert: 2026-12-29
+bis: 2026-12-30
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-1]
 ---
 
@@ -20,3 +20,5 @@ Zurück zum [Index](../INDEX.md). Für die Rolle Claude 1, siehe [Auftrag](../..
 - **Bekannte Lücke:** `track` in `core/usage.ts` kann Grenzen bei gleichzeitigen Starts überschreiten. Verbrauch vor dem Start reservieren.
 - Der Text einer Obsidian-Notiz wird bewusst nicht gespeichert, auch nicht in Warteschlange oder Speicherpunkten.
 - Neue Tabellen nur über `core/schema.ts`. Die endgültige Nummer vergibt der Integrationsverantwortliche.
+
+**Abgeschlossen am 30.12.2026.** Alle Punkte sind umgesetzt, siehe [M07](../Aufgaben/M07.md). Die Schemanummer vergibt weiterhin die Integration.
