@@ -250,10 +250,21 @@ await withApp(async ({ app, page, size, shot, title, button, tab, field, rows })
     }
     BrowserWindow.getAllWindows()[0].isFocused = () => !!global.front
   })
+  // The project window owns its keys, so an editor in it is never interrupted.
+  await page.keyboard.press('Control+Shift+P')
+  await page.locator('dialog.workspace[open]').waitFor()
+  await page.keyboard.press('Control+Shift+F')
+  await page.keyboard.press('Control+k')
+  await page.waitForTimeout(200)
+  assert.equal(await page.locator('dialog[open]').count(), 1)
+  await page.keyboard.press('Escape')
+  await page.locator('dialog.workspace').waitFor({ state: 'detached' })
   await page.keyboard.press('Control+,')
   await tab('Benachrichtigungen').click()
   await button('Testmeldung senden').click()
   await page.getByText('Testmeldung gesendet.').waitFor()
+  await button('Testmeldung senden').click()
+  await page.getByText('Gerade erst gemeldet.').waitFor()
   await page.getByRole('checkbox', { name: /Meldung des Betriebssystems/ }).check()
   await assert.rejects(page.evaluate(() => window.nexus.notify('Geheimer Titel')))
   const run = async () => {

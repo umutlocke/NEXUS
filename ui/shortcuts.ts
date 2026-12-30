@@ -57,6 +57,9 @@ export const reserved: Combo[] = [
   // Reload, developer tools, paste as text, redo, sign out and screenshots of macOS.
   ...['KeyR', 'KeyI', 'KeyV', 'KeyZ', 'KeyQ', 'Digit3', 'Digit4', 'Digit5'].map(both),
   { code: 'F11' },
+  // Save, find, replace and change of tab in the editor of the project window.
+  ...['KeyS', 'KeyF', 'Tab'].map(mod),
+  both('Tab'),
 ]
 export const signature = (c: Combo) => (c.mod ? 'M' : '') + (c.shift ? 'S' : '') + c.code
 /** Pairs that share a key. All scopes count, because the workspace also hears the global keys. */

@@ -8,7 +8,7 @@ import { readPlace, readPrefs, standard } from '../ui/prefs'
 import { plain } from '../ui/errors'
 import { limits, listFiles, pickFiles } from '../ui/file-index'
 import { clock, ended } from '../ui/activity'
-import { alertKind, alertTexts } from '../shared/alerts'
+import { alertKind, alertPause, alertTexts, limiter } from '../shared/alerts'
 import type { Job } from '../shared/queue'
 
 const store = (values: Record<string, string>) => ({ getItem: (k: string) => values[k] ?? null })
@@ -145,6 +145,15 @@ describe('activity', () => {
     expect(ended([job('3', 'läuft', 'Chat')], now([job('3', 'Fehler', 'Chat')]))).toMatchObject([
       { kind: 'failed' },
     ])
+  })
+  it('limits how often each occasion reaches the system', () => {
+    let time = 0
+    const allowed = limiter(() => time)
+    expect([allowed('done'), allowed('done'), allowed('failed')]).toEqual([true, false, true])
+    time = alertPause - 1
+    expect(allowed('done')).toBe(false)
+    time = alertPause
+    expect([allowed('done'), allowed('done')]).toEqual([true, false])
   })
   it('sends no content to the system', () => {
     expect(alertKind.safeParse('geheim').success).toBe(false)

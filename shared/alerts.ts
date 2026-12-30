@@ -8,3 +8,14 @@ export const alertTexts: Record<AlertKind, string> = {
   decision: 'Eine Aufgabe wartet auf deine Entscheidung.',
   test: 'Benachrichtigungen funktionieren.',
 }
+/** One alert per occasion within this time. Jobs that end together need only one. */
+export const alertPause = 5000
+export function limiter(now: () => number = Date.now) {
+  const last = new Map<AlertKind, number>()
+  return (kind: AlertKind) => {
+    const time = now()
+    if (time - (last.get(kind) ?? -Infinity) < alertPause) return false
+    last.set(kind, time)
+    return true
+  }
+}

@@ -72,3 +72,4 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - Der Nutzer beauftragt den Abschluss von L03 und danach L11 auf eigenem Branch.
 - [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)) enthält L11a bis L11e. Ausgangspunkt ist der fertige Stand von [L03](Aufgaben/L03.md).
 - Danach K04 aus `main` übernommen, ohne Konflikt. Die Prüfung fand einen Fehler im Zusammenspiel, siehe F12.
+- Hinweise von NEXUS 1 umgesetzt: Systemmeldungen sind in der Häufigkeit begrenzt, Tasten des künftigen Editors reserviert.

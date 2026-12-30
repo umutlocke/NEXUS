@@ -11,7 +11,7 @@ import {
   Notification,
   safeStorage,
 } from 'electron'
-import { alertKind, alertTexts } from '../shared/alerts'
+import { alertKind, alertTexts, limiter } from '../shared/alerts'
 import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -310,8 +310,10 @@ else
     handle('halt', z.undefined(), halt)
     // The page only names the occasion. The text is fixed and holds no content.
     const alerts = new Set<Notification>()
+    const allowed = limiter()
     handle('notify', alertKind, (kind) => {
       if (!Notification.isSupported() || (kind !== 'test' && win.isFocused())) return false
+      if (!allowed(kind)) throw Error('Gerade erst gemeldet. Bitte kurz warten.')
       const alert = new Notification({ title: 'NEXUS', body: alertTexts[kind] })
       // Without a reference the click would be lost.
       alerts.add(alert)
