@@ -790,6 +790,11 @@ else
       })
       return choice?.[0] ? projects.add(choice[0]) : projects.list()
     })
+    handle('forget-project', projectId, (id) => {
+      rights.forget(id)
+      worktrees.forget(id)
+      return projects.forget(id)
+    })
     handle('permit-project', projectId, (id) =>
       projects.permit(
         id,
