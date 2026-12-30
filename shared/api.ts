@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
-export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
+export const provider = z.enum(['codex', 'claude', 'ollama', 'studio', 'openai'])
 export type Provider = z.infer<typeof provider>
 const label = z
   .string()
@@ -98,7 +98,6 @@ export const unusedRights: readonly Right[] = [
   'git',
   'installation',
   'knowledge',
-  'paidModels',
 ]
 /** Abweichungen je Projekt gelten nur für Dateivorschläge. Chats und Aufgaben haben kein Projekt. */
 export const proposalRights: readonly Right[] = ['online', 'context', 'filesRead', 'filesEdit']
@@ -169,7 +168,7 @@ export type Agent = {
 }
 export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
-const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio'])
+const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio', 'openai'])
 export const contextLimit = 48000
 const selection = z.strictObject({
   source: z.uuid(),
@@ -180,35 +179,48 @@ const selection = z.strictObject({
     .refine((items) => new Set(items).size === items.length),
 })
 import { contextNotes } from './memory'
-export const request = z.strictObject({
-  prompt: z.string().trim().min(1).max(12000),
-  author: provider,
-  mode: z.enum(['direct', 'review']),
-  context: selection.optional(),
-  knowledge: contextNotes.optional(),
-  vault: z
-    .string()
-    .trim()
-    .min(1)
-    .max(24000)
-    // Only what the picker can show may be sent.
-    .refine(clearText)
-    .optional(),
-  agents: z
-    .strictObject({
-      codex: z.uuid().optional(),
-      claude: z.uuid().optional(),
-      ollama: z.uuid().optional(),
-      studio: z.uuid().optional(),
-    })
-    .optional(),
-})
+export const request = z
+  .strictObject({
+    prompt: z.string().trim().min(1).max(12000),
+    author: provider,
+    mode: z.enum(['direct', 'review']),
+    context: selection.optional(),
+    knowledge: contextNotes.optional(),
+    vault: z
+      .string()
+      .trim()
+      .min(1)
+      .max(24000)
+      // Only what the picker can show may be sent.
+      .refine(clearText)
+      .optional(),
+    agents: z
+      .strictObject({
+        codex: z.uuid().optional(),
+        claude: z.uuid().optional(),
+        ollama: z.uuid().optional(),
+        studio: z.uuid().optional(),
+        openai: z.uuid().optional(),
+      })
+      .optional(),
+  })
+  .refine((r) => r.author !== 'openai' || r.mode === 'direct', {
+    message: 'OpenAI API nur im Direktauftrag.',
+  })
 export type Request = z.infer<typeof request>
 /** The same right covers earlier messages and notes. The question names what is sent. */
 export const askText = (check: keyof Policy, vault?: string) =>
   check === 'context' && vault ? 'Obsidian-Notiz an lokales Modell übertragen' : rules[check]
 export const other = (p: Provider): Provider =>
-  (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
+  (
+    ({
+      codex: 'claude',
+      claude: 'codex',
+      ollama: 'studio',
+      studio: 'ollama',
+      openai: 'openai',
+    }) as const
+  )[p]
 export type Status = {
   effort?: boolean
   effortLevels?: Array<'low' | 'medium' | 'high'>
@@ -267,6 +279,7 @@ export interface Bridge extends ProjectApi {
   endLeftovers(): Promise<void>
   previewRemoval(days: import('./retention').Age): Promise<import('./retention').Removal>
   removeHistory(days: import('./retention').Age): Promise<import('./retention').Removal | null>
+  setOpenAI(enabled: boolean): Promise<void>
   secretStates(): Promise<import('./secrets').SecretState[]>
   saveSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>
   removeSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>

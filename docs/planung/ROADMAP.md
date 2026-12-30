@@ -6,7 +6,7 @@ Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind um
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Als Nächstes laufen K03, J09, J10, M07, M08 und L01 gleichzeitig auf getrennten Branches. Zuständigkeiten, Abhängigkeiten und die Reihenfolge der Integration stehen in der [Koordination](../ki-agenten/KOORDINATION.md). J08 bleibt offen und ist keinem Agenten zugewiesen.
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. K03 ist in `main`, K04 kann beginnen. Chatarchiv, M07, L01, J09, J08 und J10 folgen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
 ## K15a · Modellwechsel im bestehenden Profil
 

@@ -126,6 +126,16 @@ function cloneOf(base: string, remote: string, name: string) {
   git(base, 'clone', '-q', remote, folder)
   return folder
 }
+/** Reads a commit from the ref files, as every Git call starts a process. */
+function commitOf(repo: string, ref: string): string {
+  const dir = existsSync(join(repo, '.git')) ? join(repo, '.git') : repo
+  const file = join(dir, ref)
+  const text = existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
+  if (/^[0-9a-f]{40,64}$/.test(text)) return text
+  if (text.startsWith('ref: refs/heads/')) return commitOf(repo, text.slice(5))
+  // Packed refs or another storage format
+  return git(repo, 'rev-parse', '--verify', ref).trim()
+}
 /** Commit, branch, stash and changes in one call. */
 function state(repo: string) {
   const lines = git(repo, 'status', '--porcelain=v2', '--branch', '--show-stash').split('\n')
@@ -680,19 +690,18 @@ it('J06: verweigert Abrufen und Pull bei ungültigem oder fehlendem Remote', asy
 
 it('J07: zeigt Ziel, Branch und ausgehende Commits und pusht bis zur bestätigten Commit-ID', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { remote, first, second } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
-  const baseHead = git(remote, 'rev-parse', 'refs/heads/main').trim()
+  const baseHead = commitOf(remote, 'refs/heads/main')
   writeFileSync(join(first, 'eins.txt'), 'Eins\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Erster lokaler Commit')
-  const firstCommit = git(first, 'rev-parse', 'HEAD').trim()
+  const firstCommit = commitOf(first, 'HEAD')
   writeFileSync(join(first, 'zwei.txt'), 'Zwei\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Zweiter lokaler Commit')
-  const head = git(first, 'rev-parse', 'HEAD').trim()
+  const head = commitOf(first, 'HEAD')
   git(first, 'tag', 'lokal-tag')
   mkdirSync(join(first, '.git', 'hooks'), { recursive: true })
   writeFileSync(
@@ -714,7 +723,7 @@ it('J07: zeigt Ziel, Branch und ausgehende Commits und pusht bis zur bestätigte
     'Zweiter lokaler Commit',
     'Erster lokaler Commit',
   ])
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(baseHead)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
   const result = await module.push({ id, reference: preview.reference })
   expect(result.remote).toBe('origin')
   expect(result.branch).toBe('main')
@@ -728,36 +737,66 @@ it('J07: zeigt Ziel, Branch und ausgehende Commits und pusht bis zur bestätigte
   expect(result.info.hasUpstream).toBe(true)
   expect(result.info.ahead).toBe(0)
   expect(result.info.behind).toBe(0)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(head)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
-  expect(git(first, 'rev-parse', 'refs/remotes/origin/main').trim()).toBe(head)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(head)
+  expect(commitOf(first, 'HEAD')).toBe(head)
+  expect(commitOf(first, 'refs/remotes/origin/main')).toBe(head)
   expect(git(remote, 'tag').trim()).toBe('')
   expect(existsSync(join(first, 'push-hook.txt'))).toBe(false)
   git(second, 'pull', '-q', '--ff-only')
   expect(readFileSync(join(second, 'eins.txt'), 'utf8')).toBe('Eins\n')
   expect(readFileSync(join(second, 'zwei.txt'), 'utf8')).toBe('Zwei\n')
-  await expect(module.push({ id, reference: preview.reference })).rejects.toThrow(/Bestätigung/)
-  await expect(module.previewPush(id)).rejects.toThrow(/Keine ausgehenden Commits/)
+  await expect(module.push({ id, reference: preview.reference })).rejects.toThrow(
+    /Bestätigung fehlt/,
+  )
 })
 
-it('J07: weist Push bei neueren Remote-Commits ab und behält den lokalen Commit', async () => {
+it('J07: verweigert die Vorschau ohne ausgehende Commits', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { first } = remoteFixture()
   const id = projects.add(first)[0].id
-  const module = new Git(projects)
-  const baseHead = git(first, 'rev-parse', 'refs/remotes/origin/main').trim()
+  await expect(new Git(projects).previewPush(id)).rejects.toThrow(/Keine ausgehenden Commits/)
+})
+
+/** One local commit, a newer one in the remote that is not fetched yet, and an unsaved draft. */
+function outdated() {
+  const { remote, first, second } = remoteFixture()
+  const baseHead = commitOf(first, 'refs/remotes/origin/main')
   writeFileSync(join(first, 'lokal.txt'), 'lokal\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Lokal')
-  const localHead = git(first, 'rev-parse', 'HEAD').trim()
+  const localHead = commitOf(first, 'HEAD')
   writeFileSync(join(second, 'remote.txt'), 'Remote\n')
   git(second, 'add', '-A')
   git(second, 'commit', '-q', '-m', 'Remote')
   git(second, 'push', '-q', 'origin', 'main')
-  const remoteHead = git(remote, 'rev-parse', 'refs/heads/main').trim()
+  const remoteHead = commitOf(remote, 'refs/heads/main')
+  expect(remoteHead).not.toBe(baseHead)
   writeFileSync(join(first, 'entwurf.txt'), 'Entwurf\n')
   const files = worktreeHashes(first)
+  const unchanged = () => {
+    expect(commitOf(first, 'HEAD')).toBe(localHead)
+    expect(commitOf(remote, 'refs/heads/main')).toBe(remoteHead)
+    expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
+    expect(readFileSync(join(first, 'entwurf.txt'), 'utf8')).toBe('Entwurf\n')
+    expect(existsSync(join(first, 'remote.txt'))).toBe(false)
+    expect(worktreeHashes(first)).toEqual(files)
+    expect(state(first)).toEqual({
+      head: localHead,
+      branch: 'main',
+      stash: 0,
+      changes: ['? entwurf.txt'],
+    })
+    expect(existsSync(join(first, '.git', 'MERGE_HEAD'))).toBe(false)
+    expect(existsSync(join(first, '.git', 'rebase-merge'))).toBe(false)
+  }
+  return { first, baseHead, localHead, unchanged }
+}
+
+it('J07: weist Push bei neueren Remote-Commits ab und behält den lokalen Commit', async () => {
+  const projects = open()
+  const { first, baseHead, localHead, unchanged } = outdated()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
   const index = readFileSync(join(first, '.git', 'index'))
   const preview = await module.previewPush(id)
   expect(preview.ahead).toBe(1)
@@ -766,19 +805,16 @@ it('J07: weist Push bei neueren Remote-Commits ab und behält den lokalen Commit
   await expect(module.push({ id, reference: preview.reference })).rejects.toThrow(
     /abgewiesen: Remote hat neuere Commits/,
   )
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(localHead)
-  expect(git(first, 'branch', '--show-current').trim()).toBe('main')
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(remoteHead)
-  expect(git(first, 'rev-parse', 'refs/remotes/origin/main').trim()).toBe(baseHead)
-  expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
-  expect(readFileSync(join(first, 'entwurf.txt'), 'utf8')).toBe('Entwurf\n')
-  expect(existsSync(join(first, 'remote.txt'))).toBe(false)
-  expect(worktreeHashes(first)).toEqual(files)
+  expect(commitOf(first, 'refs/remotes/origin/main')).toBe(baseHead)
   expect(readFileSync(join(first, '.git', 'index')).equals(index)).toBe(true)
-  expect(git(first, 'status', '--porcelain')).toBe('?? entwurf.txt\n')
-  expect(git(first, 'stash', 'list').trim()).toBe('')
-  expect(existsSync(join(first, '.git', 'MERGE_HEAD'))).toBe(false)
-  expect(existsSync(join(first, '.git', 'rebase-merge'))).toBe(false)
+  unchanged()
+})
+
+it('J07: weist Push auch nach dem Abrufen neuerer Remote-Commits ab', async () => {
+  const projects = open()
+  const { first, localHead, unchanged } = outdated()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
   const fetched = await module.fetch(id)
   expect(fetched.status.ahead).toBe(1)
   expect(fetched.status.behind).toBe(1)
@@ -787,53 +823,77 @@ it('J07: weist Push bei neueren Remote-Commits ab und behält den lokalen Commit
   expect(diverged.behind).toBe(1)
   expect(diverged.commits.map((item) => item.commit)).toEqual([localHead])
   await expect(module.push({ id, reference: diverged.reference })).rejects.toThrow(/abgewiesen/)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(remoteHead)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(localHead)
-  expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
-  expect(readFileSync(join(first, 'entwurf.txt'), 'utf8')).toBe('Entwurf\n')
-  expect(worktreeHashes(first)).toEqual(files)
+  unchanged()
 })
 
-it('J07: bindet die Push-Bestätigung an Projekt, Branch und HEAD', async () => {
+// A rejected confirmation is discarded. Every reason therefore needs a new one.
+it('J07: bindet die Push-Bestätigung an das Projekt', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
+  const { remote, first, second } = remoteFixture()
   const id = projects.add(first)[0].id
-  const other = projects.add(cloneOf(base, remote, 'zweit'))[0].id
+  const other = projects.add(second)[0].id
   const module = new Git(projects)
+  const baseHead = commitOf(remote, 'refs/heads/main')
   writeFileSync(join(first, 'eins.txt'), 'Eins\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Eins')
-  const preview = await module.previewPush(id)
-  await expect(module.push({ id: other, reference: preview.reference })).rejects.toThrow(/Projekt/)
+  const { reference } = await module.previewPush(id)
+  await expect(module.push({ id: other, reference })).rejects.toThrow(/passt nicht zum Projekt/)
+  await expect(module.push({ id, reference })).rejects.toThrow(/Bestätigung fehlt/)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
+})
+
+it('J07: bindet die Push-Bestätigung an HEAD', async () => {
+  const projects = open()
+  const { remote, first } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
+  const baseHead = commitOf(remote, 'refs/heads/main')
+  writeFileSync(join(first, 'eins.txt'), 'Eins\n')
+  git(first, 'add', '-A')
+  git(first, 'commit', '-q', '-m', 'Eins')
+  const { reference } = await module.previewPush(id)
   writeFileSync(join(first, 'zwei.txt'), 'Zwei\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Zwei')
-  const head = git(first, 'rev-parse', 'HEAD').trim()
-  const baseHead = git(remote, 'rev-parse', 'refs/heads/main').trim()
-  await expect(module.push({ id, reference: preview.reference })).rejects.toThrow(/Bestätigung/)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(baseHead)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
+  const head = commitOf(first, 'HEAD')
+  await expect(module.push({ id, reference })).rejects.toThrow(/HEAD hat sich geändert/)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
+  expect(commitOf(first, 'HEAD')).toBe(head)
   const next = await module.previewPush(id)
   expect(next.ahead).toBe(2)
   expect(next.commits[0].subject).toBe('Zwei')
-  await expect(module.push({ id, reference: preview.reference })).rejects.toThrow(/Bestätigung/)
+  await expect(module.push({ id, reference })).rejects.toThrow(/Bestätigung fehlt/)
   const result = await module.push({ id, reference: next.reference })
   expect(result.commit).toBe(head)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(head)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(head)
+})
+
+it('J07: bindet die Push-Bestätigung an den Branch', async () => {
+  const projects = open()
+  const { remote, first } = remoteFixture()
+  const id = projects.add(first)[0].id
+  const module = new Git(projects)
+  const baseHead = commitOf(remote, 'refs/heads/main')
+  git(first, 'commit', '-q', '--allow-empty', '-m', 'Eins')
+  const { reference } = await module.previewPush(id)
+  git(first, 'switch', '-q', '-c', 'anderer')
+  await expect(module.push({ id, reference })).rejects.toThrow(/Branch oder HEAD hat sich geändert/)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
+  expect(existsSync(join(remote, 'refs', 'heads', 'anderer'))).toBe(false)
 })
 
 it('J07: pusht einen neuen Branch mit Upstream und verweigert Push ohne ausgehende Commits', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  const second = cloneOf(base, remote, 'zweit')
+  const { remote, first, second } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
-  const baseHead = git(remote, 'rev-parse', 'refs/heads/main').trim()
+  const baseHead = commitOf(remote, 'refs/heads/main')
   git(first, 'switch', '-q', '-c', 'thema')
   writeFileSync(join(first, 'thema.txt'), 'Thema\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Thema')
-  const head = git(first, 'rev-parse', 'HEAD').trim()
+  const head = commitOf(first, 'HEAD')
   const preview = await module.previewPush(id)
   expect(preview.branch).toBe('thema')
   expect(preview.remote).toBe('origin')
@@ -853,14 +913,14 @@ it('J07: pusht einen neuen Branch mit Upstream und verweigert Push ohne ausgehen
   expect(result.info.upstream).toBe('origin/thema')
   expect(result.info.upstreamBranch).toBe('thema')
   expect(result.info.hasUpstream).toBe(true)
-  expect(git(remote, 'rev-parse', 'refs/heads/thema').trim()).toBe(head)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(baseHead)
-  expect(git(first, 'rev-parse', 'refs/remotes/origin/thema').trim()).toBe(head)
+  expect(commitOf(remote, 'refs/heads/thema')).toBe(head)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
+  expect(commitOf(first, 'refs/remotes/origin/thema')).toBe(head)
   git(second, 'fetch', '-q', 'origin')
-  expect(git(second, 'rev-parse', 'refs/remotes/origin/thema').trim()).toBe(head)
+  expect(commitOf(second, 'refs/remotes/origin/thema')).toBe(head)
   await expect(module.previewPush(id)).rejects.toThrow(/Keine ausgehenden Commits/)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
-  expect(git(remote, 'rev-parse', 'refs/heads/thema').trim()).toBe(head)
+  expect(commitOf(first, 'HEAD')).toBe(head)
+  expect(commitOf(remote, 'refs/heads/thema')).toBe(head)
 })
 
 it('J07: verweigert Push im losgelösten Stand, ohne Remote und bei ungültiger Adresse', async () => {
