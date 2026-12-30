@@ -51,6 +51,7 @@ import {
   folder,
   pair,
   reason,
+  running,
   timeline,
   useSummary,
   type Goal,
@@ -497,6 +498,7 @@ export function Desk(props: DeskProps) {
             data={data}
             hidden={off}
             manage={manage}
+            compose={compose}
           />
         )
       case 'room':
@@ -625,6 +627,13 @@ export function Desk(props: DeskProps) {
   }
   const dockSize = Math.min(layout.dock.size, whole.h * 0.5)
   const providers = Object.values(data.providers)
+  const working = running(data)
+  const queued = data.queue.jobs.filter((j) => j.state === 'wartet').length
+  /** Stops only this job. stop() would end every job and hold the queue. */
+  const halt = () =>
+    working.length
+      ? window.nexus.queueAction({ type: 'cancel', id: working[0].id })
+      : window.nexus.stop()
   const full = { x: 0, y: 0, w: 1, h: 1 }
   return (
     <div ref={root} className={'desk' + (narrow ? ' narrow' : '')} hidden={hidden}>
@@ -1179,10 +1188,16 @@ export function Desk(props: DeskProps) {
         </label>
         <button onClick={() => showDock('processes')}>
           <i className={data.active ? 'live' : ''} />
-          {data.active ? labels[data.active] + ' arbeitet' : 'Leerlauf'}
+          {working.length > 1
+            ? working.length + ' Aufträge laufen'
+            : data.active
+              ? labels[data.active] + ' arbeitet'
+              : 'Leerlauf'}
+          {!!queued && ' · ' + queued + (queued === 1 ? ' wartet' : ' warten')}
+          {data.queue.held && !!queued && <span className="stopped">· angehalten</span>}
         </button>
-        {data.active && (
-          <button className="stop" onClick={() => void window.nexus.stop().catch(fail)}>
+        {data.active && working.length < 2 && (
+          <button className="stop" onClick={() => void halt().catch(fail)}>
             <Square /> Auftrag stoppen
           </button>
         )}

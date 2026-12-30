@@ -16,7 +16,18 @@ import { labels } from '../shared/models'
 import type { Entry as FileEntry, GitStatus, Project } from '../shared/project'
 import type { Decision, Task } from '../shared/tasks'
 import { Chats } from './chats'
-import { condition, direct, folder, reason, usable, type Entry, type Goal } from './desk-data'
+import { QueuePanel } from './queue'
+import {
+  chats,
+  condition,
+  direct,
+  folder,
+  reason,
+  running,
+  usable,
+  type Entry,
+  type Goal,
+} from './desk-data'
 
 const api = window.nexus
 const moment = (ms: number) =>
@@ -214,19 +225,21 @@ export function Processes({
 }) {
   const { active, activeTask, emergency } = data
   const task = cards.find((c) => c.id === activeTask)
-  const run = data.runs.find((r) => r.state === 'running')
+  // File proposals run beside the queue. Everything else is stopped one by one in its list.
+  const working = running(data)
   return (
     <div className="deskScroll">
+      <QueuePanel queue={data.queue} active={!!active} />
       <ul className="deskRows">
         <li>
           <b>{active ? labels[active] : 'Kein laufender Auftrag'}</b>
           <span>
             {task
               ? 'Aufgabe · ' + task.title + ' · ' + task.progress + ' %'
-              : run
-                ? 'Auftrag · ' + run.title
+              : working.length
+                ? working.map((j) => j.kind + (j.title ? ' · ' + j.title : '')).join(', ')
                 : active
-                  ? 'Chat oder Dateivorschlag'
+                  ? 'Dateivorschlag'
                   : 'NEXUS wartet auf den nächsten Auftrag.'}
           </span>
           {task && (
@@ -235,7 +248,7 @@ export function Processes({
               <button onClick={() => void api.pauseTask(task.id).catch(fail)}>Pausieren</button>
             </>
           )}
-          {active && (
+          {active && !working.length && (
             <button className="stop" onClick={() => void api.stop().catch(fail)}>
               <Square /> Auftrag stoppen
             </button>
@@ -270,11 +283,13 @@ export function AgentPane({
   data,
   hidden,
   manage,
+  compose,
 }: {
   agent?: Agent
   data: Snapshot
   hidden: boolean
   manage: () => void
+  compose: () => void
 }) {
   const [error, warn] = useState('')
   const [busy, lock] = useState(false)
@@ -306,7 +321,15 @@ export function AgentPane({
         <Chats key={room.id} initial={room.id} data={data} hidden={hidden} manage={manage} />
       ) : (
         <div className="deskEmpty">
-          {usable(agent) ? (
+          {!chats(agent) ? (
+            <>
+              <p>
+                {labels[agent.provider]} beantwortet nur Direktaufträge. Wähle {agent.name} dort als
+                Profil aus.
+              </p>
+              <button onClick={compose}>Neuer Auftrag</button>
+            </>
+          ) : usable(agent) ? (
             <>
               <p>Noch kein Gespräch mit {agent.name}.</p>
               <button className="primary" disabled={busy} onClick={() => void begin()}>

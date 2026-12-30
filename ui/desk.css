@@ -761,3 +761,8 @@ div.deskEmpty {
     animation: none;
   }
 }
+.deskDock .queuePanel {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}

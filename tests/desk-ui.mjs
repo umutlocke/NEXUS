@@ -1,31 +1,12 @@
 import { _electron } from 'playwright'
-import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
 
-// The page with the workspace is built beside the app, which stays unchanged.
-await rm('tmp', { recursive: true, force: true })
-await cp('dist/core', 'tmp/core', { recursive: true })
-await cp('dist/shared', 'tmp/shared', { recursive: true })
-await build({
-  base: './',
-  logLevel: 'error',
-  build: { outDir: 'tmp/ui' },
-  plugins: [
-    {
-      name: 'desk-page',
-      transformIndexHtml: {
-        order: 'pre',
-        handler: (html) => html.replace('/ui/app.tsx', '/tests/desk-app.tsx'),
-      },
-    },
-  ],
-})
 const shots = process.env.NEXUS_SHOTS
 const base = realpathSync.native(await mkdtemp(join(tmpdir(), 'nexus-desk-')))
 const root = join(base, 'Beispielprojekt')
@@ -81,7 +62,12 @@ async function withApp(action) {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('dialog', (d) => d.accept())
+    await page.locator('.composer textarea').waitFor()
+    await page.getByRole('button', { name: 'Arbeitsoberfläche', exact: true }).click()
     await page.locator('.desk').waitFor()
+    // One status bar, one emergency stop, no second sidebar.
+    assert.equal(await page.locator('footer:visible, aside:visible').count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Notstopp', exact: true }).count(), 1)
     const size = (w, h) =>
       app.evaluate(
         ({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(...s),
@@ -150,8 +136,50 @@ await withApp(async ({ app, page, size, shot, button, tab, areas, palette }) => 
   await status.getByRole('button', { name: 'Notstopp' }).waitFor()
   assert.ok(await page.getByRole('region', { name: 'Entscheidungen' }).isVisible())
   await shot('arbeitet')
-  await app.evaluate(() => global.answer())
+  // One order at a time is the default, so the second one waits in the queue.
+  const bruno = page.getByRole('tabpanel', { name: 'Bruno', exact: true })
+  await bruno.locator('.composer textarea').fill('Bitte ebenfalls prüfen')
+  await bruno.getByRole('button', { name: 'Senden', exact: true }).click()
+  await status.getByText('1 wartet').waitFor()
+  await ada.locator('.deskState').getByText('Arbeitet', { exact: true }).waitFor()
+  await bruno.locator('.deskState').getByText('Wartet', { exact: true }).waitFor()
+  await app.evaluate(() => global.answers.claude())
+  await status.getByText('Codex arbeitet').waitFor()
+  await app.evaluate(() => global.answers.codex())
   await status.getByText('Leerlauf').waitFor()
+  await bruno.getByText('Antwort von codex').waitFor()
+
+  // Two at once. Stopping one leaves the other one running and the queue open.
+  await page.evaluate(() =>
+    window.nexus.queueAction({
+      type: 'settings',
+      parallel: 2,
+      rounds: 20,
+      seconds: 3600,
+      retries: 1,
+    }),
+  )
+  for (const pane of [ada, bruno]) {
+    await pane.locator('.composer textarea').fill('Gleichzeitig')
+    await pane.getByRole('button', { name: 'Senden', exact: true }).click()
+  }
+  await status.getByRole('button', { name: '2 Aufträge laufen' }).click()
+  const list = page.getByRole('region', { name: 'Unterer Bereich' })
+  await list.locator('.queuePanel summary').click()
+  for (const pane of [ada, bruno])
+    await pane.locator('.deskState').getByText('Arbeitet', { exact: true }).waitFor()
+  await shot('zwei-auftraege')
+  await list
+    .getByRole('button', { name: /stoppen$/ })
+    .first()
+    .click()
+  await status.getByRole('button', { name: 'Auftrag stoppen' }).waitFor()
+  const queue = () => page.evaluate(() => window.nexus.snapshot().then((s) => s.queue))
+  assert.equal((await queue()).jobs.filter((j) => j.state === 'läuft').length, 1)
+  await status.getByRole('button', { name: 'Auftrag stoppen' }).click()
+  await status.getByText('Leerlauf').waitFor()
+  assert.equal((await queue()).held, false)
+  await page.keyboard.press('Control+j')
   await ada.getByText('Antwort von claude').waitFor()
 
   // Decide without leaving the workspace.
@@ -229,10 +257,15 @@ await withApp(async ({ app, page, size, shot, button, tab, areas, palette }) => 
     .evaluateAll((all) => all.map((e) => e.clientHeight)))
     assert.ok(height >= 70, 'Nur ' + height + ' px für Nachrichten')
   await shot('terminal')
-  await button('Seite wechseln').click()
+  await page.getByTitle('Seitenleiste').click()
+  await page.locator('aside').getByRole('button', { name: 'Aufgaben', exact: true }).click()
   await page.locator('.desk').waitFor({ state: 'hidden' })
-  assert.equal(await page.locator('.xterm:visible').count(), 1)
-  await button('Seite wechseln').click()
+  assert.equal(await page.locator('.xterm:visible').count(), 0)
+  await page.locator('footer').getByRole('button', { name: 'Terminal' }).click()
+  await page.locator('.xterm').waitFor()
+  assert.equal(await page.locator('.sessions > div').count(), 1)
+  await button('Arbeitsoberfläche').click()
+  await page.getByTitle('Seitenleiste').click()
   await dock.locator('.xterm').waitFor()
   assert.equal(await dock.locator('.sessions > div').count(), 1)
   assert.equal(await team.locator('.composer textarea').inputValue(), 'Entwurf im Team')
@@ -308,7 +341,7 @@ await withApp(async ({ page, size, shot, button, tab, areas, palette }) => {
   await size(1366, 768)
   await shot('laptop')
   await page.reload()
-  await page.locator('.desk').waitFor()
+  await button('Arbeitsoberfläche').click()
   await size(1440, 900)
   await tab('Wissen').waitFor()
   await shot('hell')
@@ -318,8 +351,11 @@ await withApp(async ({ page, size, shot, button, tab, areas, palette }) => {
     window.addEventListener('beforeunload', () => localStorage.setItem('desk-layout', '{"root":1}'))
   })
   await page.reload()
+  await button('Arbeitsoberfläche').click()
   await page.getByText('Was möchtest du öffnen?').waitFor()
-  assert.equal(await button('Neuer Auftrag').count(), 1)
+  // Orders keep their own page.
+  await page.locator('.deskNav').getByRole('button', { name: 'Neuer Auftrag' }).click()
+  await page.locator('.bench .composer textarea').waitFor()
+  assert.equal(await page.locator('.desk:visible').count(), 0)
 })
-await rm('tmp', { recursive: true, force: true })
 console.log('Arbeitsoberfläche OK')

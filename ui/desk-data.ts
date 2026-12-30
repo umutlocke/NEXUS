@@ -114,18 +114,27 @@ export const direct = (rooms: Room[], a: Agent) =>
       r.members[0].position === a.position &&
       r.members[0].provider === a.provider,
   )
+/** Profiles of the billed API only answer orders. Chats refuse them. */
+export const chats = (a: Agent) => a.provider !== 'openai'
 export const usable = (a: Agent) => a.state === 'active' && !!a.position
 export function condition(data: Snapshot, a: Agent): { text: string; tone: string } {
   if (a.state !== 'active') return { text: 'Inaktiv', tone: '' }
   if (!a.position) return { text: 'Ohne Position', tone: 'stopped' }
-  // NEXUS reports the working provider, not the working profile.
+  // Jobs name their chat, not the profile. A unique title of the direct chat tells them apart.
+  const title = direct(data.rooms, a)?.title
+  if (title && data.rooms.filter((r) => r.title === title).length === 1) {
+    const own = data.queue.jobs.filter((j) => j.kind === 'Chat' && j.title === title)
+    if (own.some((j) => j.state === 'läuft')) return { text: 'Arbeitet', tone: 'live' }
+    if (own.some((j) => j.state === 'wartet')) return { text: 'Wartet', tone: 'stopped' }
+  }
+  // Otherwise only the provider is known.
   if (data.active === a.provider) return { text: labels[a.provider] + ' arbeitet', tone: 'live' }
   const status = data.providers[a.provider]
   return status.ready ? { text: 'Bereit', tone: 'ok' } : { text: status.label, tone: 'stopped' }
 }
 /** Two profiles to show side by side, from different providers if possible. */
 export function pair(agents: Agent[]): Agent[] {
-  const ready = agents.filter(usable)
+  const ready = agents.filter((a) => usable(a) && chats(a))
   const rank: Provider[] = ['claude', 'codex']
   const first = ready.find((a) => a.provider === rank[0]) ?? ready[0]
   if (!first) return []
@@ -136,3 +145,5 @@ export function pair(agents: Agent[]): Agent[] {
   return second ? [first, second] : [first]
 }
 export const folder = (root: string) => root.split(/[\\/]/).filter(Boolean).at(-1) ?? root
+
+export const running = (data: Snapshot) => data.queue.jobs.filter((j) => j.state === 'läuft')

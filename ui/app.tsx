@@ -4,6 +4,7 @@ import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
 import { VaultPicker } from './vault'
 import { Collab } from './collab'
+import { Desk, Slot } from './desk'
 import { Results } from './results'
 import { Setup, SetupBanner } from './onboarding'
 import type { Onboarding } from '../shared/onboarding'
@@ -11,6 +12,7 @@ import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
 import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
   Blocks,
@@ -29,6 +31,7 @@ import {
   ChevronRight,
   Terminal,
   Kanban,
+  LayoutPanelLeft,
   BookOpen,
   Network,
   Asterisk,
@@ -186,10 +189,15 @@ function App() {
   const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
-    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'setup'
+    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'setup' | 'desk'
   >('home')
   const [direct, goTo] = useState('')
   const [setup, setSetup] = useState<Onboarding>()
+  // Stays once opened, so its drafts and tabs survive other pages.
+  const [deskOpen, openDesk] = useState(false)
+  const [deskSidebar, toggleDesk] = useState(false)
+  const [deskTerminal, showTerminal] = useState(false)
+  const [consoleHost] = useState(() => document.createElement('div'))
   function visit(next: typeof page, target = '') {
     setDock(null)
     goTo(target)
@@ -199,7 +207,8 @@ function App() {
     chats = page === 'chats',
     board = page === 'board',
     library = page === 'library',
-    dash = page === 'dash'
+    dash = page === 'dash',
+    desk = page === 'desk'
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
@@ -511,7 +520,7 @@ function App() {
           }}
         />
       )}
-      {sidebar && (
+      {(desk ? deskSidebar : sidebar) && (
         <aside>
           <div className="brand">
             <svg width="26" height="25" viewBox="0 0 25 24" fill="currentColor" aria-hidden="true">
@@ -521,6 +530,15 @@ function App() {
             NEXUS
           </div>
           <div className="domain">Ausführen</div>
+          <button
+            className={desk ? 'selected' : ''}
+            onClick={() => {
+              openDesk(true)
+              visit('desk')
+            }}
+          >
+            <LayoutPanelLeft /> Arbeitsoberfläche
+          </button>
           <button className={dash ? 'selected' : ''} onClick={() => visit('dash')}>
             <LayoutDashboard /> Leitstand
           </button>
@@ -592,36 +610,41 @@ function App() {
       )}
       <main>
         <header>
-          <button title="Seitenleiste" onClick={() => toggle(!sidebar)}>
+          <button
+            title="Seitenleiste"
+            onClick={() => (desk ? toggleDesk(!deskSidebar) : toggle(!sidebar))}
+          >
             <PanelLeft />
           </button>
           <span className="workspaceName">{setup?.workspace || 'Arbeitsbereich'}</span>{' '}
           <ChevronRight />
           <b>
-            {page === 'results'
-              ? 'Ergebnisse'
-              : dash
-                ? 'Leitstand'
-                : library
-                  ? 'Wissen'
-                  : graph
-                    ? 'Graph'
-                    : board
-                      ? 'Aufgaben'
-                      : chats
-                        ? 'Nachrichten'
-                        : page === 'setup'
-                          ? 'Einrichtung'
-                          : run
-                            ? 'Auftrag'
-                            : 'Neuer Auftrag'}
+            {desk
+              ? 'Arbeitsoberfläche'
+              : page === 'results'
+                ? 'Ergebnisse'
+                : dash
+                  ? 'Leitstand'
+                  : library
+                    ? 'Wissen'
+                    : graph
+                      ? 'Graph'
+                      : board
+                        ? 'Aufgaben'
+                        : chats
+                          ? 'Nachrichten'
+                          : page === 'setup'
+                            ? 'Einrichtung'
+                            : run
+                              ? 'Auftrag'
+                              : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
             <RefreshCw className={checking ? 'spin' : ''} />
             Verbindungen prüfen
           </button>
-          <HaltButton fail={fail} />
+          {!desk && <HaltButton fail={fail} />}
           <button
             title="Darstellung wechseln"
             onClick={() => {
@@ -633,6 +656,23 @@ function App() {
           </button>
         </header>
         <EmergencyBar state={data.emergency} />
+        {deskOpen && (
+          <Desk
+            data={data}
+            hidden={!desk}
+            terminal={consoleHost}
+            showTerminal={(visible) => {
+              if (visible) loadTerminal(true)
+              showTerminal(visible)
+            }}
+            editing={workspace}
+            openRun={open}
+            compose={() => open('')}
+            manage={() => manage(true)}
+            projects={() => setWorkspace(true)}
+            share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
+          />
+        )}
         {page === 'results' && (
           <Results
             share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
@@ -1018,12 +1058,15 @@ function App() {
             ))}
           </div>
         )}
-        {loaded && (
-          <Suspense fallback={<p>Terminal wird geladen …</p>}>
-            <ConsolePanel visible={terminal} />
-          </Suspense>
-        )}
-        <footer>
+        {terminal && <Slot node={consoleHost} />}
+        {loaded &&
+          createPortal(
+            <Suspense fallback={<p>Terminal wird geladen …</p>}>
+              <ConsolePanel visible={terminal || deskTerminal} />
+            </Suspense>,
+            consoleHost,
+          )}
+        <footer hidden={desk}>
           <button
             aria-pressed={terminal}
             onClick={() => {
