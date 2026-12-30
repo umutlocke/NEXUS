@@ -14,11 +14,30 @@ tags:
 
 # J10 · Sicherung auf freebuff/j10-projektmanifest
 
-Der Branch `freebuff/j10-projektmanifest` geht von `main` = `1b2f06a08466865d04d24885e10e315c9e15215f` aus. Ein direkter `git push` war in der Freebuff-Cloud ohne Zugangsdaten nicht möglich; der vollständige Baum überschreitet die Nutzlastgrenze der GitHub-Integration. Deshalb liegen die Quelldateien und Dokumente als zwei geteilte, komprimierte Patchbeilagen auf dem Branch. Die lokale Arbeitskopie enthält die Commits:
+Der Branch `freebuff/j10-projektmanifest` geht von `main` = `1b2f06a08466865d04d24885e10e315c9e15215f` aus. Ein direkter `git push` war in der Freebuff-Cloud ohne Zugangsdaten nicht möglich. Am 29.12.2026 wurden die Quelldateien und Dokumente deshalb als zwei geteilte, komprimierte Patchbeilagen gesichert; am 30.12.2026 wurden alle 11 Quelldateien zusätzlich einzeln als reguläre Dateien auf dem Branch angelegt (siehe unten). Die lokale Arbeitskopie enthält die Commits:
 
 - `b48648745adb285f770d5f2db86e841b376f99dc` · J10: Projektmanifest mit stabiler Kennung, Export und Import (Baum `6586e1fafabc289a37177a46fc819acb94c64179`)
 - `ec64d8856cff522da6ea6b3786bb7d2695033920` · Freebuff-2: J10-Übergabe und Agentenverlauf ergänzen (Zwischenstand)
 - `eada749b4d46d395861a8bc1c63abc58008ecfa3` · Freebuff-2: J10-Sicherungsweg und Patchbeilage dokumentieren (HEAD; Baum `7ce7b83d068ad6462e6a7c3553c2c74006ca7824`)
+
+## Aktueller GitHub-Stand (30.12.2026)
+
+Alle 11 Quelldateien liegen jetzt zusätzlich als reguläre Dateien auf `freebuff/j10-projektmanifest`:
+
+- Commit `25ee865a2e44a2c7d1bc46a25f97a2138371dbca` (Parent `15f96e7b23f76efbd72f124bb8626d7816fbc336`), Tree `2cf2f2fc0d93e9b466d2c223b41327ba444ad321`.
+- `core/main.ts` `6a515172c7bf3c950a2b9ed3ea3473834508aba6`
+- `core/manifest.ts` `7722b4f76edacaa9003094eed0e03844fbecbaf0`
+- `core/preload.ts` `0f6650f45705a91557e0ce953153167e59c8c5e9`
+- `core/projects.ts` `85a12050e1c0b736a297f0ccf466c8f4bad99abe`
+- `core/schema.ts` `ab9037caaf8cc257e3c9bdd6a5c63e72507b98ed`
+- `shared/api.ts` `bed9fcb7c0cafedc81bc9509183b6b45c294c5fe`
+- `shared/manifest.ts` `c36baedee639d0c0773198e03cfe174fda136413`
+- `tests/manifest-ui.mjs` `9726b26fdd2cb39b0127bf928bb82d605e1963c2`
+- `tests/manifest.test.ts` `a0bdf3f16136c515f8a88aeb72158d93ddbb257d`
+- `ui/manifest.tsx` `7fffb831def65cb5b6235fa79b567a2e79e8c883`
+- `ui/workspace.tsx` `440597a49e9aa5f02a75b8aff9226e82321d1631`
+
+Die Patchbeilagen und die folgenden Wiederherstellungsschritte bleiben als geprüfte Sicherung erhalten; sie stellen weiterhin den vollständigen lokalen Baum `7ce7b83d068ad6462e6a7c3553c2c74006ca7824` her.
 
 ## Dateien auf dem Branch
 
