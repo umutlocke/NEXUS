@@ -37,6 +37,11 @@ Eigene Datei, weil die übrigen Dateien dieses Ordners bis zur Integration nur a
 - Managementbericht ergänzt. Er vergleicht mit dem Stand des letzten Berichts von einem früheren Tag.
 - Während der Arbeit kam `freebuff/j11-wissen-skills` auf GitHub hinzu. Der nächste Lauf ordnete Branch, Agent und Abhängigkeit ohne Eingriff ein.
 - Beim Prüfen fiel auf, dass eine schon vorhandene fremde Datei nicht in den Prüfhinweisen stand. Behoben und mit Test gesichert.
-- Offen: Die eingerichtete Aufgabe auf dem Rechner nutzt noch die alten Skripte. Das ändert nur der Projektinhaber oder jemand mit seiner Freigabe.
 - `main` rückte auf 005cf40 vor und wurde übernommen. Der Bericht zeigte danach zwei offene Integrationsbranches. Das Werkzeug wählte still den neueren, jetzt meldet es den Fall.
 - Kurz danach kamen M07 und L01 mit 6a5b953 in `main` an. Ebenfalls übernommen, 477 von 477 Tests bestanden. Damit kann M08e beginnen.
+
+## 30.12.2026 · Einrichtung im Vault
+
+- Der Projektinhaber hat die Einrichtung freigegeben. Vier Skripte ersetzt, die alten Fassungen gesichert.
+- Vor der Einrichtung war der letzte Abgleich am Abruf oder einer Git-Prüfung gescheitert. Die Ursache ist unbekannt, eine Wiederholung gelang.
+- Der erste Lauf der Aufgabe war erfolgreich: 109 Notizen, 4.044 Links, keiner ohne Ziel.
