@@ -8,6 +8,18 @@ GitHub-Status.md verlinkt die Branches, Projektindex.md sammelt die Stände. Das
 
 Letztes Prüfergebnis unter `%LOCALAPPDATA%\NEXUS-VaultSync\cache.git\status.txt`. Bei lokal geändertem GitHub-Status.md eigene Fassung umbenennen und erneut starten. Quellcode wird aus einer festen lokalen Kopie ausgeführt. Aktualisierte Skripte nach Prüfung manuell in den Installationsordner kopieren.
 
+## Privates Chatarchiv in Obsidian
+
+Das Archiv läuft nur auf dem eigenen Rechner und ist freiwillig. Nach dem Vault-Abgleich einmal `./install-chat-archive.ps1` ausführen. Die Windows-Aufgabe NEXUS-Obsidian-Chats läuft danach bei der Anmeldung und alle 15 Minuten. In der Aufgabenplanung lässt sie sich deaktivieren.
+
+- **Codex:** Sitzungen, deren Titel mit NEXUS beginnt.
+- **Claude Code:** Sitzungen im NEXUS-Ordner oder mit entsprechendem Titel.
+- **Freebuff:** Text- oder Markdown-Exporte als `NEXUS-1.md` oder `NEXUS-2.txt` in `Dokumente/NEXUS Freebuff Import` ablegen.
+
+Im Vault `NEXUS-Chats/Index` öffnen. Links entstehen aus Aufgabenkennungen und Commit-IDs und belegen nur eine Erwähnung. Das Ergebnis des letzten Laufs steht in `%LOCALAPPDATA%\NEXUS-VaultSync\chat-status.txt`. Eigene Ergänzungen in `Eigene Notizen` ablegen, denn eine geänderte Archivdatei wird nicht mehr aktualisiert.
+
+Die installierte Kopie aktualisiert sich nicht selbst. Nach einem Update `chat-archive.mjs` von Hand in den Ordner `%LOCALAPPDATA%\NEXUS-VaultSync` kopieren. Zum Entfernen die Aufgabe löschen und danach Archiv, Importordner und `chat-state.json` einzeln prüfen.
+
 ## Obsidian · Lokale Projektnotizen
 
 Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Ohne den automatischen Abgleich jeden Stand von Hand ergänzen, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.
@@ -51,6 +63,15 @@ Bestehende Aufgaben behalten die Profil-ID. Bei abweichendem Anbieter oder Model
 ## Modellbewertung
 
 Öffne **Leitstand → Verbrauch & Grenzen → Letzte Aufrufe**. Unter „Bewerten“ kannst du Testausgang, Korrekturbedarf und Urteil unabhängig erfassen. „Offen“ entfernt die jeweilige Bewertung. Die jüngsten 50 Versuche des Filters sind sichtbar. **Modellbewertung** fasst alle passenden Versuche zusammen. Kennungen sind angeforderte Modelle oder Aliase. Die Auswertung ermittelt keine Rangfolge und verändert die automatische Auswahl nicht.
+
+## Warteschlange
+
+Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Du kannst weiterarbeiten und Neues absenden, während ein Auftrag läuft. Unter **Leitstand → Warteschlange** siehst du laufende, wartende und unterbrochene Aufträge mit Grund.
+
+- **Anhalten und fortsetzen:** Angehalten startet kein wartender Auftrag, der laufende arbeitet weiter.
+- **Einstellungen:** 1 bis 4 gleichzeitige Aufträge, 1 bis 20 Modellaufrufe ohne neue Eingabe, Zeitlimit von 60 bis 3.600 Sekunden, 0 bis 3 Wiederholungen für lokale Modelle. Direktaufträge laufen untereinander immer nacheinander.
+- **Nach Absturz, Neustart oder Notstopp** startet nichts von selbst. Setze jeden Auftrag einzeln fort. Gespeicherte Antworten werden nicht noch einmal angefragt.
+- **Online-Aufrufe** wiederholt NEXUS nie automatisch, weil sie bereits Kontingent verbraucht haben können.
 
 ## Verbrauch und Grenzen
 
@@ -209,6 +230,12 @@ Weitere Informationen stehen im [Zielbild](docs/planung/PROJECT_SPEC.md), in der
 Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Bei einer frischen Kopie von GitHub zuerst die folgenden Installationsschritte ausführen. Die App benötigt zur Laufzeit kein GitHub-Konto.
 
 Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlauf enthält nur abgeschlossene Nachrichten. Mit **Auftrag stoppen** kannst du den laufenden KI-Auftrag abbrechen. Eigene Terminal-Tabs laufen dabei weiter.
+
+## Einrichtung mit Assistent
+
+Bei leerem Profil bietet NEXUS die Einrichtung auf der Startseite an, sonst über **Einrichtung** in der Seitenleiste. Acht Schritte führen durch Vorlage, Organisation, Projektordner, Anbieter, Mitarbeiter und Rechte. Jeder Schritt lässt sich überspringen und später fortsetzen. Erst die Bestätigung der Zusammenfassung legt etwas an, vorhandene Einträge bleiben unverändert.
+
+Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die OpenAI API gehört nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
 
 ## Den ersten Agenten einrichten
 

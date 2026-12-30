@@ -195,6 +195,48 @@ export class MessageBus {
       return id
     })
   }
+  /** Rebuilds an interrupted order. Answered recipients are not asked again. */
+  reopen(task: string) {
+    const root = this.db
+      .prepare(
+        `SELECT l.room,l.body,l.reply,l.priority,p.plan FROM letters l
+         LEFT JOIN chat_plans p ON p.task=l.id WHERE l.id=? AND l.kind='message'`,
+      )
+      .get(task)
+    if (!root) throw Error('Nachricht nicht gefunden.')
+    const receipts = this.db
+      .prepare(
+        'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.task=? ORDER BY d.rowid',
+      )
+      .all(task) as unknown as Receipt[]
+    const plan = root.plan ? JSON.parse(String(root.plan)) : undefined
+    const input = chatInput.parse({
+      id: task,
+      room: root.room,
+      body: root.body,
+      priority: root.priority,
+      reply: root.reply ?? undefined,
+      targets: plan?.targets ?? receipts.map((r) => r.target),
+      chain: plan && { maxCalls: plan.maxCalls, seconds: plan.seconds },
+    })
+    const answers = this.db
+      .prepare('SELECT name,body FROM letters WHERE task=? AND id<>? ORDER BY rowid')
+      .all(task, task) as Pick<Letter, 'name' | 'body'>[]
+    return {
+      input,
+      done: receipts.filter((r) => r.state === 'done').map((r) => r.target),
+      open: receipts.filter((r) => r.state !== 'done').length,
+      answers,
+    }
+  }
+  requeue(task: string) {
+    this.db
+      .prepare(
+        `UPDATE deliveries SET state='queued',error='' WHERE state IN ('paused','failed','stopped')
+         AND message IN (SELECT id FROM letters WHERE task=?)`,
+      )
+      .run(task)
+  }
   fail(job: Receipt, error: string) {
     this.db
       .prepare(

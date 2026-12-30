@@ -68,18 +68,25 @@ export function removeHistory(db: DatabaseSync, days: Age, now = Date.now()): Re
       'DELETE FROM review_starts WHERE run IN $ids',
       'DELETE FROM run_notes WHERE run IN $ids',
       'DELETE FROM run_agents WHERE run IN $ids',
+      "DELETE FROM jobs WHERE kind='Auftrag' AND item IN $ids",
       'DELETE FROM messages WHERE run_id IN $ids',
       'DELETE FROM runs WHERE id IN $ids',
     )
     drop(
       found.rooms,
       ...links('Chat', letters),
+      `DELETE FROM jobs WHERE kind='Chat' AND item IN ${letters}`,
       `DELETE FROM chat_plans WHERE task IN ${letters}`,
       `DELETE FROM deliveries WHERE message IN ${letters}`,
       'DELETE FROM letters WHERE room IN $ids',
       'DELETE FROM rooms WHERE id IN $ids',
     )
-    drop(found.tasks, ...links('Aufgabe', '$ids'), 'DELETE FROM tasks WHERE id IN $ids')
+    drop(
+      found.tasks,
+      ...links('Aufgabe', '$ids'),
+      "DELETE FROM jobs WHERE kind='Aufgabe' AND item IN $ids",
+      'DELETE FROM tasks WHERE id IN $ids',
+    )
     db.exec('COMMIT')
   } catch (error) {
     db.exec('ROLLBACK')

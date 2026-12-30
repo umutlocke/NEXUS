@@ -131,11 +131,22 @@ try {
   await page.reload()
   await click('Aufgaben')
   await trial.click()
+  // The interrupted online call may have used quota. Continuing asks first.
+  await app.evaluate(({ dialog }) => {
+    globalThis.asked = []
+    dialog.showMessageBoxSync = (_win, options) => {
+      globalThis.asked.push(options.detail)
+      return 1
+    }
+  })
   await click('Fortsetzen')
   await page
     .locator('.execution > p')
     .filter({ hasText: 'Review über 2 Beiträge nach 4 Aufrufen' })
     .waitFor()
+  const asked = await app.evaluate(() => globalThis.asked)
+  assert.equal(asked.length, 1)
+  assert.match(asked[0], /kann bereits Kontingent verbraucht haben/)
   await page.getByLabel('Entscheidungsgrund').fill('Ergänzen')
   await click('Überarbeiten')
   await trial.filter({ hasText: 'Geplant' }).waitFor()

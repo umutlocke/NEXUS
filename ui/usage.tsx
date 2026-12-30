@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Ratings, Rate } from './ratings'
+import { QueuePanel } from './queue'
 import { labels } from '../shared/models'
 import type { Overview, Rule, UsageQuery } from '../shared/usage'
 import type { Project } from '../shared/project'
@@ -101,8 +102,9 @@ function Limits({ rule, active, saved }: { rule: Rule; active: boolean; saved: (
       </fieldset>
       <p>
         0 deaktiviert die jeweilige Grenze. Alle Bereiche gelten gleichzeitig. Fehlende Messwerte
-        sperren bei aktivem Limit den nächsten Start. Ein USD-Limit lässt nur Claude Code zu.
-        Laufende Aufrufe können die Grenze überschreiten.
+        sperren bei aktivem Limit den nächsten Start. Ein USD-Limit lässt nur Claude Code zu. Bei
+        einem Token- oder USD-Limit läuft je Bereich nur ein Auftrag. Ein einzelner Aufruf kann die
+        Grenze überschreiten.
       </p>
       {active && <p>Änderungen sind nach dem laufenden Auftrag möglich.</p>}
       {error && <p role="alert">Speichern fehlgeschlagen. Eingaben und Projekt prüfen.</p>}
@@ -110,7 +112,16 @@ function Limits({ rule, active, saved }: { rule: Rule; active: boolean; saved: (
   )
 }
 
-export function UsagePanel({ data, tick }: { data: Snapshot; tick: number }) {
+export function UsagePanel(props: { data: Snapshot; tick: number }) {
+  const { queue, active } = props.data
+  return (
+    <>
+      <QueuePanel queue={queue} active={!!active} />
+      <Consumption {...props} />
+    </>
+  )
+}
+function Consumption({ data, tick }: { data: Snapshot; tick: number }) {
   const [query, select] = useState<UsageQuery>({ scope: 'all', hours: 0 })
   const [view, setView] = useState<Overview>()
   const [projects, setProjects] = useState<Project[]>([])

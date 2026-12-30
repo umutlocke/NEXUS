@@ -1,5 +1,15 @@
 # Architekturentscheidungen
 
+## M07 und L01 · Warteschlange und Einrichtung
+
+`core/queue.ts` verwaltet Reihenfolge, Zeitlimit und Zustand aller Aufträge. `core/usage.ts` prüft Grenzen und Wiederholungen vor jedem Aufruf. Direktauftrag, Chat und Board reichen ihre Arbeit nur noch ein. Direkt vor dem Start prüft jeder Auftrag Rechte, Profile und Verbindung erneut. Die Tabelle `jobs` enthält weder Anfragen noch Antworten.
+
+Neue Modellaufrufe gehören in einen Eintrag der Warteschlange und laufen über `usage.track`. Automatisch ausgelöste Aufträge brauchen `parent`, sonst greifen Schleifenerkennung und Rundenlimit nicht. Aufträge mit nicht gespeichertem Inhalt brauchen `secret: true`.
+
+`core/onboarding.ts` hält den Entwurf der Einrichtung in der Datenbank und übernimmt ihn in einer Transaktion. Ordnerpfade kommen nur aus dem nativen Auswahldialog. Vorlagen kennen weder Rechte noch Anbieter noch Modelle.
+
+**Schema 6** fasst beide Erweiterungen zusammen. Auf den Branches hatten M07 und L01 jeweils die Nummer 5 mit unterschiedlichen Tabellen. Die 5 wird deshalb nicht verwendet, damit auch Testprofile dieser Branches vor der Aktualisierung gesichert werden.
+
 ## K03 · API neben CLI-Anbietern
 
 `openai` ist ein eigener Anbieter hinter `Providers.invoke`. `core/openai.ts` enthält Anfrage und Streaming, `core/main.ts` die Freigabe je Sitzung. Verbrauch und Grenzen laufen wie bei allen Anbietern über `usage.track`. Die API ersetzt keine CLI-Anmeldung, und NEXUS wechselt nie von selbst zwischen Abo und API.
