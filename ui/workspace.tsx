@@ -22,6 +22,7 @@ import {
 import { labels, local } from '../shared/models'
 import type { Project, Entry, Source, ProjectRight } from '../shared/project'
 import { GitTab, changeTitle, lineClass, sideName, type GitDiffView } from './git-tab'
+import { CodeEditor } from './code-editor'
 import './workspace.css'
 const api = window.nexus
 const levels: Record<Permission, string> = {
@@ -70,6 +71,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
+  const [editorDirty, editorDirtySet] = useState(false)
+  const [requestToken, requestEditor] = useState(0)
+  const [resetToken, resetEditor] = useState(0)
   const [tab, setTab] = useState<'files' | 'git' | 'rights'>('files')
   const [overrides, setOverrides] = useState<ProjectRight[]>([])
   const [cloneOpen, setCloneOpen] = useState(false)
@@ -79,7 +83,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [diff, setDiff] = useState<GitDiffView>()
   const profiles = data.team.agents.filter((a) => a.state === 'active' && a.position)
   const selected = profiles.find((a) => a.id === agent)
-  const dirty = !!source && source.text !== draft
+  const dirty = editorDirty
   useEffect(() => {
     if (!dirty) return
     const prevent = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -112,6 +116,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     edit(s?.text ?? '')
     compare(false)
     setDiff(undefined)
+    if (file) requestEditor((n) => n + 1)
   }
   async function browse(where: string, key = id) {
     const files = key ? await api.entries({ id: key, path: where }) : []
@@ -431,6 +436,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   onDiff={setDiff}
                   onReset={async () => {
                     open('')
+                    resetEditor((n) => n + 1)
                     await browse('', id)
                   }}
                 />
@@ -488,7 +494,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
               )}
             </div>
             <div className="editor">
-              {diff ? (
+              {diff && (
                 <>
                   <div className="bar">
                     <b title={changeTitle(diff.change)}>{changeTitle(diff.change)}</b>
@@ -528,164 +534,19 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                         : 'vollständig'}
                   </small>
                 </>
-              ) : !source ? (
-                <div className="blank">
-                  <FileCode2 size={40} />
-                  <h2>Datei auswählen</h2>
-                  <p>UTF-8 · bis 256 KiB · versteckte Dateien ausgeblendet</p>
-                </div>
-              ) : (
-                <>
-                  <div className="bar">
-                    <b title={path}>
-                      {dirty ? '● ' : ''}
-                      {path}
-                    </b>
-                    <button
-                      title="Datei neu laden"
-                      disabled={busy}
-                      onClick={() =>
-                        discard() &&
-                        void run(async () => open(path, await api.source({ id, path })))
-                      }
-                    >
-                      <RefreshCw />
-                    </button>
-                    {source.undo && (
-                      <button
-                        disabled={busy || dirty || !project.writable}
-                        onClick={() => void run(() => save(true))}
-                      >
-                        <Undo2 />
-                        Rückgängig
-                      </button>
-                    )}
-                    {dirty && (
-                      <button disabled={busy} onClick={() => open(path, source)}>
-                        Verwerfen
-                      </button>
-                    )}
-                    {dirty && (
-                      <button disabled={busy} onClick={() => compare(!preview)}>
-                        {preview ? 'Weiter bearbeiten' : 'Vergleichen'}
-                      </button>
-                    )}
-                    {preview && (
-                      <button
-                        className="primary"
-                        disabled={busy || !project.writable}
-                        onClick={() => void run(() => save())}
-                      >
-                        Änderungen speichern
-                      </button>
-                    )}
-                  </div>
-                  {project.writable && !dirty && (
-                    <details className="suggestion" open={proposing || undefined}>
-                      <summary>Agentenvorschlag</summary>
-                      <small>
-                        Der gesamte gespeicherte Text (max. 24.000 Zeichen), Dateiname und Auftrag
-                        gehen einmal an das Profil. Vorher sensible Inhalte entfernen.{' '}
-                        {selected &&
-                          !local(selected.provider) &&
-                          'Online · kann Kontingent verbrauchen.'}
-                      </small>
-                      <div className="bar">
-                        <select
-                          disabled={busy}
-                          aria-label="Dateiprofil"
-                          value={agent}
-                          onChange={(e) => pick(e.target.value)}
-                        >
-                          <option value="">Profil wählen</option>
-                          {profiles.map((a) => (
-                            <option
-                              key={a.id}
-                              value={a.id}
-                              disabled={
-                                !capabilities(a.provider, data.providers[a.provider], a.model)
-                                  .available
-                              }
-                            >
-                              {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
-                              {data.providers[a.provider].label}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          aria-label="Änderungsauftrag"
-                          disabled={busy}
-                          value={instruction}
-                          placeholder="Was soll sich ändern?"
-                          maxLength={2000}
-                          onChange={(e) => instruct(e.target.value)}
-                        />
-                        {proposing ? (
-                          <button onClick={() => void api.stop()}>Vorschlag stoppen</button>
-                        ) : (
-                          <button
-                            disabled={
-                              busy ||
-                              !selected ||
-                              !capabilities(
-                                selected.provider,
-                                data.providers[selected.provider],
-                                selected.model,
-                              ).available ||
-                              !instruction.trim() ||
-                              !!data.active ||
-                              source.text.length > 24000
-                            }
-                            onClick={() =>
-                              void run(async () => {
-                                send(true)
-                                try {
-                                  const result = await api.proposeFile({
-                                    id,
-                                    path,
-                                    agent,
-                                    instruction,
-                                    version: source.version,
-                                  })
-                                  edit(result)
-                                  compare(true)
-                                } finally {
-                                  send(false)
-                                }
-                              })
-                            }
-                          >
-                            Vorschlag anfordern
-                          </button>
-                        )}
-                      </div>
-                    </details>
-                  )}
-                  {preview ? (
-                    <Compare before={source.text} after={draft} />
-                  ) : (
-                    <textarea
-                      aria-label="Dateiinhalt"
-                      wrap="off"
-                      spellCheck={false}
-                      readOnly={!project.writable || busy}
-                      value={draft}
-                      onChange={(e) =>
-                        edit(
-                          source.text.includes('\r\n')
-                            ? e.target.value.replace(/\n/g, '\r\n')
-                            : e.target.value,
-                        )
-                      }
-                    />
-                  )}
-                  <small>
-                    {project.writable ? 'Bearbeitbar' : 'Schreibgeschützt'} ·{' '}
-                    {draft.split('\n').length} Zeilen · UTF-8 ·{' '}
-                    {source.text.includes('\r\n') ? 'CRLF' : 'LF'} {dirty ? '· Ungespeichert' : ''}
-                  </small>
-                </>
               )}
+              <CodeEditor
+                key={id}
+                project={id}
+                writable={project.writable}
+                requestedPath={path}
+                requestToken={requestToken}
+                resetToken={resetToken}
+                data={data}
+                onDirty={editorDirtySet}
+                onActivePath={choose}
+                onError={(e) => warn(e instanceof Error ? e.message : String(e))}
+              />
             </div>
           </div>
         </>
