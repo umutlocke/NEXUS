@@ -257,7 +257,8 @@ import type { Task, Save } from './tasks'
 import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 import type { ProjectApi } from './project'
-export interface Bridge extends ProjectApi {
+import type { ProjectScopeApi } from './project-scope'
+export interface Bridge extends ProjectApi, ProjectScopeApi {
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
