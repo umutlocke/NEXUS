@@ -29,6 +29,8 @@ F8 · `letters-ui` meldet zeitweise einen Sprung der Leseposition um rund 148 Pi
 
 F9 · In geteilten Bereichen blieb für Chatnachrichten kaum Höhe, und „daneben öffnen“ ließ die Ansicht auf einen Bereich zurückfallen. Beides fiel im ersten Oberflächentest und auf Bildschirmfotos auf und ist in [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) behoben, siehe [L03](Aufgaben/L03.md).
 
+F10 · Bei zwei gleichzeitigen Aufträgen stand ein arbeitender Mitarbeiter auf „Bereit“. Aufgefallen auf einem Bildschirmfoto, behoben in [[Git-Verlauf/050ab041c39b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/050ab041c39b23a39c8bdda140cfc99f89b6fff8)). Außerdem endete der Rundgang von `hostile-ui` zu früh, weil die Seitenleiste eingeklappt war. Er wurde erweitert, nicht gelockert.
+
 ## Fehlgeschlagene Wege
 
 - **Testfenster beschleunigen (F7).** Vier Startoptionen gegen die Drosselung, `setBackgroundThrottling` und eine simulierte Aktivierung änderten nichts. Der Test läuft ungekürzt und dauert knapp drei Minuten.

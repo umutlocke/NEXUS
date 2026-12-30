@@ -200,7 +200,8 @@ try {
       await clean(name)
       if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape')
       // The workspace folds the sidebar. The tour needs it to go on.
-      if (!(await page.locator('aside').count())) await page.getByTitle('Seitenleiste').click()
+      if (scope.startsWith('aside') && !(await page.locator('aside').count()))
+        await page.getByTitle('Seitenleiste').click()
     }
   }
   for (const name of ['Chats', 'Aufgaben', 'Wissen', 'Organisation', 'Ergebnisse', 'Dashboard'])
@@ -216,6 +217,8 @@ try {
   await visit('footer button')
   // The same names and texts again as tabs, lists and decisions of the workspace.
   await page.getByRole('button', { name: 'Arbeitsoberfläche', exact: true }).click()
+  if (await page.locator('aside').count()) await page.getByTitle('Seitenleiste').click()
+  await page.locator('.deskNav').waitFor()
   const before = seen.size
   await visit('.deskNav li button')
   await visit('.deskSide button')
@@ -223,10 +226,14 @@ try {
   await visit('.deskDock .deskBar [role=tab]')
   assert.ok(seen.size > before + 3, 'Arbeitsoberfläche nicht besucht')
   assert.ok((await page.locator('.deskCenter [role=tab]').count()) > 1)
+  await page.getByTitle('Seitenleiste').click()
   // Open the manipulated entries themselves.
   for (const name of ['Chats', 'Aufgaben', 'Wissen']) {
     await page.getByRole('button', { name, exact: true }).first().click()
-    const entry = page.locator('main button, main [role=button]').filter({ hasText: short }).first()
+    const entry = page
+      .locator('main button, main [role=button]')
+      .filter({ hasText: short, visible: true })
+      .first()
     await entry.click()
     await page.waitForTimeout(400)
     const text = await page.evaluate(

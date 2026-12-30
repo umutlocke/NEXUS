@@ -28,7 +28,6 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Schemanummer 5** ist auf `claude/m07-ressourcen` ebenfalls vergeben | Integration vergibt die endgültige Nummer |
 | **macOS und Actions** nicht geprüft | Pull Request öffnen, er startet Actions |
 | **Vorleseprogramm** nicht ausprobiert, nur Beschriftungen, Fokus und Tastatur | Von Hand mit Windows-Sprachausgabe oder VoiceOver prüfen |
 | **Leseposition in Chats** springt im Test `letters-ui` zeitweise, auch ohne L01 | Dem Zuständigen für Chats melden |
@@ -39,13 +38,13 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Anbindung in `ui/app.tsx`** fehlt, die Oberfläche ist in der App noch nicht erreichbar | Nach der Integration von L01 und M07 `main` übernehmen und anbinden, mit NEXUS 1 abgestimmt |
-| **Warteschlange aus M07** wird noch nicht angezeigt. „Auftrag stoppen“ würde damit alle Aufträge beenden | Zusammen mit der Anbindung umstellen |
-| **macOS, Actions, Vorleseprogramm** nicht geprüft | Nach der Anbindung prüfen |
+| **Zustand je Mitarbeiter** ist nur für Direktchats genau | Warteschlange müsste die Profile nennen, Vorschlag an M07 |
+| **`emergency-ui`** hing einmal in fünf Läufen, Ursache nicht belegt | Beobachten, bei Wiederholung untersuchen |
+| **macOS, Actions, Vorleseprogramm** nicht geprüft | Mit dem Pull Request und von Hand prüfen |
 
 ## Nächste Aufgabe
 
-L03d, die Anbindung. L11 folgt laut Nutzer in einem eigenen Branch und ist nicht begonnen.
+L03 wartet auf die Integration. L11 folgt laut Nutzer in einem eigenen Branch und ist nicht begonnen.
 
 ## Erledigt seit dem letzten Bericht
 
