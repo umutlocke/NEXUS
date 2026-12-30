@@ -76,3 +76,15 @@ Das Schema der Vorlagen kennt keine Felder für Rechte, Anbieter und Modelle. Da
 [L01](Aufgaben/L01.md) · [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a))
 
 Eine eigene Datei hätte die Schemanummer nicht berührt, wäre aber in Profilsicherungen verloren gegangen. Die Übernahme läuft mit in derselben Transaktion.
+
+## E12 · Arbeitsoberfläche isoliert entwickeln
+
+[L03](Aufgaben/L03.md) · [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5))
+
+Die Oberfläche liegt vollständig in neuen Dateien. Der Test baut sie in eine eigene Seite, `ui/app.tsx` bleibt unverändert. So stört L03 die laufende Integration nicht.
+
+## E13 · Inhalte beim Verschieben nicht neu erzeugen
+
+[L03](Aufgaben/L03.md) · [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5))
+
+Bereiche liegen flach nebeneinander statt verschachtelt. Entwürfe und Terminalsitzungen überstehen dadurch Teilen, Verschieben und Ansichtswechsel.

@@ -1,0 +1,768 @@
+.desk {
+  --deskBar: 34px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.shell .desk button {
+  padding: 5px 9px;
+  font-size: 12px;
+  gap: 6px;
+}
+.desk button svg,
+.desk summary svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.desk :is(ul, dl) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.desk h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Tools and status */
+.deskTools,
+.deskStatus {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--side);
+  white-space: nowrap;
+}
+.deskTools {
+  height: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.deskStatus {
+  height: 34px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.deskStatus label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.deskStatus svg {
+  width: 14px;
+  height: 14px;
+}
+.deskStatus select {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  max-width: 170px;
+  font-size: 12px;
+}
+.deskStatus i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.deskStatus i.live {
+  background: var(--green);
+}
+.shell .deskSearch {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+.desk kbd {
+  font: 11px var(--mono);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.deskNotice {
+  color: var(--warn);
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deskCount {
+  background: var(--warn);
+  color: var(--bg);
+  border-radius: 9px;
+  padding: 0 6px;
+  font-weight: 650;
+}
+.deskMenu {
+  position: relative;
+}
+.deskMenu summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.deskMenu summary:hover {
+  background: var(--line);
+}
+.desk :is(summary, [role='separator'], pre):focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+.deskMenu > div {
+  position: absolute;
+  z-index: 12;
+  top: 100%;
+  left: 0;
+  display: grid;
+  min-width: 210px;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px #0005;
+}
+.desk .deskMenu > div button {
+  justify-content: start;
+  padding: 8px;
+}
+.deskMenu hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Navigation, middle and decisions */
+.deskMain {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.deskNav,
+.deskSide {
+  flex: none;
+  overflow: auto;
+  background: var(--side);
+  padding: 10px 8px;
+}
+.deskNav h3 {
+  margin: 14px 8px 5px;
+}
+.deskNav h3:first-child {
+  margin-top: 2px;
+}
+.desk .deskNav button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 7px 8px;
+}
+.deskNav > button {
+  color: var(--muted);
+}
+.deskNav button span {
+  flex: 1;
+  min-width: 40px;
+}
+.deskNav button :is(span, small),
+.deskTab span:not(.deskCount) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deskNav small {
+  color: var(--muted);
+}
+.deskState.ok {
+  color: var(--green);
+}
+.deskState.live {
+  color: var(--steel);
+}
+.deskState.stopped {
+  color: var(--warn);
+}
+.deskSide {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.deskSide > h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.deskMiddle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.deskCenter {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.narrow :is(.deskNav, .deskSide) {
+  position: absolute;
+  z-index: 11;
+  inset-block: 0;
+  max-width: 85%;
+  box-shadow: 0 0 30px #0007;
+}
+.narrow .deskSide {
+  right: 0;
+}
+.deskShade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #0006;
+}
+
+/* Areas and tabs */
+.deskBar {
+  height: var(--deskBar);
+  display: flex;
+  align-items: center;
+  background: var(--side);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.deskCenter > .deskBar {
+  position: absolute;
+}
+.deskBar.front {
+  box-shadow: inset 0 2px var(--steel);
+}
+.deskBar [role='tablist'] {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.deskBar > button {
+  flex: none;
+}
+.deskTab {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 200px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+}
+.shell .desk .deskTab,
+.shell .desk .deskTab button {
+  border-radius: 0;
+  height: 100%;
+}
+.desk .deskTab button:first-child {
+  min-width: 0;
+  padding-right: 4px;
+}
+.desk .deskTab button:last-child {
+  padding-inline: 5px;
+}
+.deskTab.on {
+  background: var(--bg);
+  color: var(--ink);
+}
+.deskPane {
+  position: absolute;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.deskPane:is(.agent, .room, .chats, .project) {
+  container: pane / size;
+  overflow: hidden;
+}
+.deskGrip {
+  flex: none;
+  z-index: 5;
+  background: var(--line);
+  touch-action: none;
+}
+.deskGrip:is(:hover, :focus-visible, :active) {
+  background: var(--steel);
+}
+.deskGrip.upright {
+  width: 5px;
+  cursor: col-resize;
+}
+.deskGrip.level {
+  height: 5px;
+  cursor: row-resize;
+}
+.deskCenter > .deskGrip {
+  position: absolute;
+}
+.deskCenter > .upright {
+  margin-left: -3px;
+}
+.deskCenter > .level {
+  margin-top: -3px;
+}
+.deskDrop {
+  position: absolute;
+  z-index: 8;
+  display: grid;
+  grid-template: 2fr 1fr / 2fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.deskDrop div {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--steel);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.deskDrop .column {
+  grid-column: 1 / 3;
+}
+.deskStart {
+  inset-block: var(--deskBar) 0;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  padding: 24px;
+}
+.deskStart h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.deskStart dl div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.deskStart dt {
+  font-family: var(--mono);
+  text-align: right;
+}
+.deskStart dd {
+  margin: 0;
+}
+.deskStart .deskButtons {
+  justify-content: center;
+}
+.deskButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk .deskButtons button {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+}
+
+/* A chat tab belongs to one room, so its room list would only take space. */
+.deskPane:is(.agent, .room) .chats {
+  grid-template-columns: minmax(0, 1fr);
+}
+.deskPane:is(.agent, .room) .rooms {
+  display: none;
+}
+.deskPane:is(.agent, .room) .conversation {
+  padding: 8px 14px;
+}
+.deskPane:is(.agent, .room) .roomTitle {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  padding-bottom: 7px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+/* The tab already shows the name. A single person needs no mention. */
+.deskPane:is(.agent, .room) .roomTitle h3,
+.deskPane.agent .roomTitle .mentions:nth-of-type(2) {
+  display: none;
+}
+.deskPane:is(.agent, .room) .roomTitle > * {
+  flex: none;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+.deskPane:is(.agent, .room) .manualLaunch {
+  order: 1;
+  margin-left: auto;
+}
+.deskPane:is(.agent, .room) .composer {
+  flex: none;
+  padding: 8px 10px;
+}
+.deskPane:is(.agent, .room) .composer textarea {
+  height: 44px;
+  min-height: 34px;
+}
+.deskPane:is(.agent, .room) .notice {
+  flex: none;
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* In a low area the messages come first. */
+@container pane (max-height: 300px) {
+  .deskPane:is(.agent, .room) .roomTitle > :is(.mentions, .manualLaunch) {
+    display: none;
+  }
+  .deskPane:is(.agent, .room) .roomTitle {
+    padding: 0;
+  }
+  .deskPane:is(.agent, .room) .conversation {
+    padding-block: 2px 4px;
+  }
+  .deskPane:is(.agent, .room) .composer {
+    padding-block: 4px;
+  }
+  .deskPane:is(.agent, .room) .composer textarea {
+    height: 34px;
+  }
+  .deskPerson {
+    padding-block: 3px;
+  }
+}
+@container pane (max-width: 620px) {
+  .conversation {
+    padding: 8px 12px;
+  }
+  .deskPane.chats .chats {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .deskPane.chats .rooms {
+    max-height: 130px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Contents */
+.deskScroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.deskEmpty,
+.deskNote {
+  padding: 16px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.deskNote {
+  font-size: 12px;
+}
+div.deskEmpty {
+  margin: auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.deskDecision {
+  border-bottom: 1px solid var(--line);
+}
+.desk .deskDecision > button {
+  width: 100%;
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  text-align: left;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.deskChoice {
+  display: grid;
+  gap: 10px;
+  padding: 2px 14px 14px;
+  justify-items: start;
+}
+.deskChoice label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-size: 12px;
+}
+.deskChoice .deskCheck {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.deskChoice input:not([type='checkbox']) {
+  width: 100%;
+  padding: 7px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.deskChoice small,
+.deskDecision small:last-child {
+  color: var(--muted);
+}
+.deskText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  max-height: 220px;
+  overflow: auto;
+  width: 100%;
+}
+.deskEntries li > * {
+  display: grid;
+  grid-template-columns: 92px 76px minmax(90px, 1fr) minmax(90px, 2fr);
+  gap: 10px;
+  width: 100%;
+  align-items: baseline;
+  text-align: left;
+  padding: 6px 14px;
+  font-size: 12px;
+  border-left: 3px solid transparent;
+}
+.shell .desk .deskEntries li > * {
+  border-radius: 0;
+}
+.deskEntries .fresh {
+  border-left-color: var(--danger);
+}
+.deskEntries :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.deskEntries :is(time, small) {
+  color: var(--muted);
+}
+.deskRows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.deskRows span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.deskDock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+}
+.deskDockBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.deskDockBody.terminal {
+  overflow: hidden;
+}
+.deskDockBody :is(.dockInfo, .providerInfo) {
+  width: 100%;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border-top: 0;
+}
+.deskSlot,
+.deskSlot > div {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.deskDock .console .tools {
+  padding: 5px 12px;
+}
+.deskDock .shellNote {
+  padding: 4px 12px;
+}
+.deskAgent,
+.deskProject {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.deskPerson {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.deskPerson b {
+  color: var(--ink);
+}
+.deskPerson span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.deskPerson :is(.deskState, button:last-child) {
+  margin-left: auto;
+}
+.deskPerson svg {
+  width: 13px;
+  height: 13px;
+}
+.deskProjectBody {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
+}
+.deskFiles {
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  padding: 6px;
+}
+.desk .deskFiles > button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.deskPath {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px;
+  color: var(--muted);
+}
+.deskSource {
+  margin: 0;
+  padding: 10px 14px;
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.deskProjectBody .deskScroll > p {
+  padding: 10px 14px 4px;
+}
+.deskBranch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deskBranch svg {
+  width: 15px;
+}
+@container pane (max-width: 480px) {
+  .deskProjectBody {
+    grid-template: 40% minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .deskFiles {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.deskPalette {
+  width: min(620px, 92vw);
+  margin-top: 12vh;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.deskPalette::backdrop {
+  background: #0007;
+}
+.deskPalette input {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.deskPalette [role='listbox'] {
+  max-height: 46vh;
+  overflow: auto;
+  margin: 8px 0;
+}
+.deskPalette [role='option'] {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.deskPalette [role='option'] span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deskPalette small {
+  flex: none;
+  color: var(--muted);
+}
+.deskPalette [aria-selected='true'] {
+  background: var(--wash);
+  box-shadow: inset 2px 0 var(--steel);
+}
+@media (max-width: 1150px) {
+  .deskSearch kbd,
+  .deskStatus > small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk * {
+    transition: none;
+    animation: none;
+  }
+}
+.deskDock .queuePanel {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
