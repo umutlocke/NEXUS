@@ -15,10 +15,15 @@ import {
   windowSide,
 } from '../shared/chat'
 import type { Agent } from '../shared/api'
+import type { Scope } from '../shared/project-scope'
+import type { ProjectScope } from './project-scope'
 
 // One main process owns the queue. A claim never spans the provider call.
 export class MessageBus {
-  constructor(private db: DatabaseSync) {
+  constructor(
+    private db: DatabaseSync,
+    private scope?: ProjectScope,
+  ) {
     db.exec(`
    CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT NOT NULL,members TEXT NOT NULL,created INTEGER NOT NULL);
    CREATE TABLE IF NOT EXISTS letters(
@@ -48,8 +53,17 @@ export class MessageBus {
       throw error
     }
   }
-  create(title: string, agents: Member[]) {
+  private owned(room: string, project?: Scope) {
+    if (project === undefined || !this.scope) return
+    const owner = this.scope.projectOf('Chat', room)
+    if (project === null ? owner !== null : owner !== project) throw Error('Chat nicht gefunden.')
+  }
+  projectOf(room: string): string | null {
+    return this.scope?.projectOf('Chat', room) ?? null
+  }
+  create(title: string, agents: Member[], project?: Scope) {
     const input = roomInput.parse({ title, members: agents.map((a) => a.id) })
+    if (typeof project === 'string' && this.scope) this.scope.requireProject(project)
     const id = randomUUID()
     const snapshots = agents.map(({ id, name, position, provider }) => ({
       id,
@@ -60,19 +74,24 @@ export class MessageBus {
     this.db
       .prepare('INSERT INTO rooms VALUES(?,?,?,?)')
       .run(id, input.title, JSON.stringify(snapshots), Date.now())
+    if (typeof project === 'string' && this.scope) this.scope.assign('Chat', id, project)
     return id
   }
-  rooms(): Room[] {
+  rooms(project?: Scope): Room[] {
+    const filter = this.scope
+      ? this.scope.match('Chat', 'rooms.id', project)
+      : { sql: '1=1', args: [] }
     return this.db
       .prepare(
-        'SELECT rooms.*, (SELECT id FROM letters WHERE room=rooms.id ORDER BY rowid DESC LIMIT 1) latest FROM rooms ORDER BY rooms.rowid DESC',
+        `SELECT rooms.*, (SELECT id FROM letters WHERE room=rooms.id ORDER BY rowid DESC LIMIT 1) latest FROM rooms WHERE ${filter.sql} ORDER BY rooms.rowid DESC`,
       )
-      .all()
+      .all(...filter.args)
       .map((row) => ({ ...row, members: JSON.parse(String(row.members)) })) as Room[]
   }
-  room(id: string) {
+  room(id: string, project?: Scope) {
     const room = this.db.prepare('SELECT * FROM rooms WHERE id=?').get(id)
     if (!room) throw Error('Chat nicht gefunden.')
+    this.owned(id, project)
     return { ...room, members: JSON.parse(String(room.members)) } as Room
   }
   quote(room: string, id: string) {
@@ -80,11 +99,15 @@ export class MessageBus {
       .prepare('SELECT sender,name,body FROM letters WHERE room=? AND id=?')
       .get(room, id) as Pick<Letter, 'sender' | 'name' | 'body'> | undefined
   }
-  has(id: string) {
-    return !!this.db.prepare('SELECT 1 FROM letters WHERE id=?').get(id)
+  has(id: string, project?: Scope) {
+    const row = this.db.prepare('SELECT room FROM letters WHERE id=?').get(id)
+    if (!row) return false
+    this.owned(String(row.room), project)
+    return true
   }
-  private insert(input: Post, task: string, agent?: Agent) {
-    const room = this.room(input.room)
+  private insert(input: Post, task: string, agent?: Agent, project?: Scope) {
+    const room = this.room(input.room, project)
+    const roomProject = this.scope?.projectOf('Chat', input.room) ?? null
     const member = (id: string) => room.members.some((m) => m.id === id)
     if (agent && !member(agent.id)) throw Error('Ungültiger Absender.')
     if (input.targets.some((id) => !member(id))) throw Error('Empfänger gehört nicht zum Chat.')
@@ -95,8 +118,8 @@ export class MessageBus {
       throw Error('Bezug gehört nicht zum Chat.')
     this.db
       .prepare(
-        `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
+        `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task,project)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
       .run(
         input.id,
@@ -110,14 +133,16 @@ export class MessageBus {
         input.priority,
         input.reply ?? null,
         task,
+        roomProject ?? 'local',
       )
     const add = this.db.prepare('INSERT INTO deliveries(message,target) VALUES(?,?)')
     for (const id of input.targets) add.run(input.id, id)
   }
-  manual(data: unknown) {
+  manual(data: unknown, project?: Scope) {
     const input = manualInput.parse(data)
     return this.atomic(() => {
-      this.room(input.room)
+      this.room(input.room, project)
+      const roomProject = this.scope?.projectOf('Chat', input.room) ?? null
       const id = randomUUID()
       const reply = input.type === 'response' ? input.request : null
       if (
@@ -132,8 +157,8 @@ export class MessageBus {
         throw Error('Kein offener Freebuff-Auftrag in diesem Chat.')
       this.db
         .prepare(
-          `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task)
-        VALUES(?,?,'user',?,?,?,?,'','normal',?,?)`,
+          `INSERT INTO letters(id,room,sender,name,body,created,kind,model,priority,reply,task,project)
+        VALUES(?,?,'user',?,?,?,?,'','normal',?,?,?)`,
         )
         .run(
           id,
@@ -144,15 +169,21 @@ export class MessageBus {
           reply ? 'external' : 'manual',
           reply,
           reply ?? id,
+          roomProject ?? 'local',
         )
       return id
     })
   }
-  post(data: Post) {
+  post(data: Post, project?: Scope) {
     const input = chatInput.parse(data)
     return this.atomic(() => {
-      if (this.has(input.id)) return false
-      this.insert(input.chain ? { ...input, targets: input.targets.slice(0, 1) } : input, input.id)
+      if (this.has(input.id, project)) return false
+      this.insert(
+        input.chain ? { ...input, targets: input.targets.slice(0, 1) } : input,
+        input.id,
+        undefined,
+        project,
+      )
       if (input.chain)
         this.db
           .prepare('INSERT INTO chat_plans VALUES(?,?)')
@@ -218,7 +249,8 @@ export class MessageBus {
     }
     return groups
   }
-  read(room: string): Letter[] {
+  read(room: string, project?: Scope): Letter[] {
+    this.owned(room, project)
     const groups = this.group(
       this.db
         .prepare(
@@ -239,7 +271,8 @@ export class MessageBus {
     })) as Letter[]
   }
   /** Reads a bounded part of a room or thread. The cost does not depend on the room's length. */
-  window({ room, thread, anchor }: RoomWindow): RoomPage {
+  window({ room, thread, anchor }: RoomWindow, project?: Scope): RoomPage {
+    this.owned(room, project)
     const root = thread && this.root(room, thread)
     const scope = root
       ? `l.id IN (WITH RECURSIVE t(id) AS (SELECT :scope UNION ALL
