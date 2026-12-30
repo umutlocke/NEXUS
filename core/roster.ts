@@ -196,7 +196,7 @@ export class Roster {
     if (input.context) {
       if (input.agents) throw Error('Profilwechsel in einer Folgefrage ist ausgeschlossen.')
       const row = this.db
-        .prepare('SELECT profiles FROM run_agents WHERE run=?',)
+        .prepare('SELECT profiles FROM run_agents WHERE run=?')
         .get(input.context.source)
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
