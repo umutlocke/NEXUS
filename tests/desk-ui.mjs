@@ -62,8 +62,9 @@ async function withApp(action) {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('dialog', (d) => d.accept())
-    await page.locator('.composer textarea').waitFor()
-    await page.getByRole('button', { name: 'Arbeitsoberfläche', exact: true }).click()
+    await page.locator('header').waitFor()
+    // Works from every restored view, also with a folded sidebar.
+    await page.keyboard.press('Control+Shift+D')
     await page.locator('.desk').waitFor()
     // One status bar, one emergency stop, no second sidebar.
     assert.equal(await page.locator('footer:visible, aside:visible').count(), 0)
@@ -341,7 +342,7 @@ await withApp(async ({ page, size, shot, button, tab, areas, palette }) => {
   await size(1366, 768)
   await shot('laptop')
   await page.reload()
-  await button('Arbeitsoberfläche').click()
+  await page.locator('.desk').waitFor()
   await size(1440, 900)
   await tab('Wissen').waitFor()
   await shot('hell')
@@ -351,7 +352,7 @@ await withApp(async ({ page, size, shot, button, tab, areas, palette }) => {
     window.addEventListener('beforeunload', () => localStorage.setItem('desk-layout', '{"root":1}'))
   })
   await page.reload()
-  await button('Arbeitsoberfläche').click()
+  await page.locator('.desk').waitFor()
   await page.getByText('Was möchtest du öffnen?').waitFor()
   // Orders keep their own page.
   await page.locator('.deskNav').getByRole('button', { name: 'Neuer Auftrag' }).click()

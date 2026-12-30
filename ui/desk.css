@@ -703,52 +703,6 @@ div.deskEmpty {
   }
 }
 
-.deskPalette {
-  width: min(620px, 92vw);
-  margin-top: 12vh;
-  padding: 10px;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-}
-.deskPalette::backdrop {
-  background: #0007;
-}
-.deskPalette input {
-  width: 100%;
-  padding: 10px;
-  font: inherit;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line);
-}
-.deskPalette [role='listbox'] {
-  max-height: 46vh;
-  overflow: auto;
-  margin: 8px 0;
-}
-.deskPalette [role='option'] {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.deskPalette [role='option'] span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.deskPalette small {
-  flex: none;
-  color: var(--muted);
-}
-.deskPalette [aria-selected='true'] {
-  background: var(--wash);
-  box-shadow: inset 2px 0 var(--steel);
-}
 @media (max-width: 1150px) {
   .deskSearch kbd,
   .deskStatus > small {

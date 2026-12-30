@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { labels } from '../shared/models'
+import { labels, paidApi } from '../shared/models'
 import type { Agent, Provider, Snapshot } from '../shared/api'
 import { group, type Card, type Dashboard } from '../shared/dashboard'
 import type { Room } from '../shared/chat'
+import type { Hit } from '../shared/results'
 import type { Tab } from './desk-layout'
 
-export const reason = (e: unknown) => String(e).split('Error: ').pop() || 'Unbekannter Fehler'
+export { plain as reason } from './errors'
 /** What a click on an entry opens. A run lives on the order page outside the tabs. */
 export type Goal = { tab: Tab; item?: string } | { run: string }
+export const goalOf = (hit: Hit): Goal =>
+  hit.kind === 'Auftrag'
+    ? { run: hit.id }
+    : hit.kind === 'Chat'
+      ? { tab: `room:${hit.room}`, item: hit.id }
+      : { tab: hit.kind === 'Aufgabe' ? 'board' : 'library', item: hit.id }
 export type Entry = {
   key: string
   time: number
@@ -114,8 +121,8 @@ export const direct = (rooms: Room[], a: Agent) =>
       r.members[0].position === a.position &&
       r.members[0].provider === a.provider,
   )
-/** Profiles of the billed API only answer orders. Chats refuse them. */
-export const chats = (a: Agent) => a.provider !== 'openai'
+/** Profiles of a billed API only answer orders. Chats refuse them. */
+export const chats = (a: Agent) => !paidApi(a.provider)
 export const usable = (a: Agent) => a.state === 'active' && !!a.position
 export function condition(data: Snapshot, a: Agent): { text: string; tone: string } {
   if (a.state !== 'active') return { text: 'Inaktiv', tone: '' }

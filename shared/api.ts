@@ -295,6 +295,10 @@ export interface Bridge extends ProjectApi, ManifestApi {
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
   queueAction(action: import('./queue').QueueAction): Promise<void>
+  /** False if nothing was shown, because the window is in front or the system has no alerts. */
+  notify(kind: import('./alerts').AlertKind): Promise<boolean>
+  /** Zoom of the whole window. Without a value it only reads. */
+  scale(factor?: number): number
   resumeJob(id: string): Promise<void>
   halt(): Promise<void>
   releaseHalt(): Promise<void>

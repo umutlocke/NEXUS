@@ -5,7 +5,16 @@ import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
 import { VaultPicker } from './vault'
 import { Collab } from './collab'
-import { Desk, Slot } from './desk'
+import { Desk, Slot, type DeskProps } from './desk'
+import { goalOf } from './desk-data'
+import { Elapsed, useAlerts } from './activity'
+import { plain } from './errors'
+import { Finder, subjects, type Choice } from './finder'
+import { Help } from './help'
+import { readPlace, savePrefs, useLight, usePrefs } from './prefs'
+import { Settings, settingChoices, type Category } from './settings'
+import { match, show, type ShortcutId } from './shortcuts'
+import type { Project } from '../shared/project'
 import { Results } from './results'
 import { Setup, SetupBanner } from './onboarding'
 import type { Onboarding } from '../shared/onboarding'
@@ -33,6 +42,9 @@ import {
   Terminal,
   Kanban,
   LayoutPanelLeft,
+  CircleHelp,
+  Settings2,
+  Search,
   BookOpen,
   Network,
   Asterisk,
@@ -64,6 +76,7 @@ import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
 import { Beta } from './beta'
 import './workbench.css'
+import './comfort.css'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
 
@@ -162,21 +175,50 @@ const Runs = memo(function Runs({
     </>
   )
 })
+const pages = [
+  'home',
+  'dash',
+  'chats',
+  'board',
+  'graph',
+  'library',
+  'results',
+  'setup',
+  'desk',
+  'settings',
+] as const
+type Page = (typeof pages)[number]
+const pageNames: Partial<Record<string, string>> = {
+  desk: 'Arbeitsoberfläche',
+  dash: 'Leitstand',
+  board: 'Aufgaben',
+  chats: 'Chats',
+  results: 'Ergebnisse',
+  library: 'Wissen',
+}
 function App() {
+  const settings = usePrefs()
+  const light = useLight()
+  // Read once. The setup and unknown pages are not restored.
+  const [place] = useState(() =>
+    readPlace(
+      settings.resume ? localStorage : { getItem: () => null },
+      pages.filter((p) => p !== 'setup'),
+    ),
+  )
   const [preview, stream] = useState('')
   const [data, setData] = useState<Snapshot>()
-  const [id, select] = useState('')
+  const [id, select] = useState(place.run)
   const [messages, setMessages] = useState<Message[]>([])
   const [author, setAuthor] = useState<Provider>('codex')
   const [mode, setMode] = useState<Request['mode']>('review')
-  const [prompt, edit] = useState('')
+  const [prompt, edit] = useState(place.prompt)
   const [following, setFollowing] = useState(false)
   const [question, setQuestion] = useState('')
   const [chosen, setChosen] = useState<Message['sender'][]>([])
   const [error, warn] = useState('')
   const [busy, setBusy] = useState(false)
-  const [light, theme] = useState(localStorage.theme === 'light')
-  const [sidebar, toggle] = useState(true)
+  const [sidebar, toggle] = useState(place.sidebar)
   const [managing, manage] = useState(false)
   const [blueprint, prepare] = useState<{ name: string; instructions: string }>()
   const [workspace, setWorkspace] = useState(false)
@@ -190,13 +232,16 @@ function App() {
   const [split, setSplit] = useState(false)
   const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
-  const [page, navigate] = useState<
-    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'setup' | 'desk'
-  >('home')
+  const [page, navigate] = useState<Page>(place.page as Page)
+  const [category, categorize] = useState<Category>('general')
+  const [finding, find] = useState(false)
+  const [helping, help] = useState(false)
+  const [projects, list] = useState<Project[]>([])
+  const [wish, want] = useState<DeskProps['wish']>()
   const [direct, goTo] = useState('')
   const [setup, setSetup] = useState<Onboarding>()
   // Stays once opened, so its drafts and tabs survive other pages.
-  const [deskOpen, openDesk] = useState(false)
+  const [deskOpen, openDesk] = useState(place.page === 'desk')
   const [deskSidebar, toggleDesk] = useState(false)
   const [deskTerminal, showTerminal] = useState(false)
   const [consoleHost] = useState(() => document.createElement('div'))
@@ -214,7 +259,7 @@ function App() {
   const [loaded, loadTerminal] = useState(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
-  const fail = (e: unknown) => warn(String(e))
+  const fail = (e: unknown) => warn(plain(e))
   useEffect(() => {
     let seq = 0,
       packets = 0
@@ -255,9 +300,39 @@ function App() {
   useEffect(() => {
     api.onboarding({ type: 'read' }).then(setSetup, fail)
   }, [])
+  useAlerts(data)
+  useEffect(() => {
+    if (!settings.resume) return
+    const run = data && !data.runs.some((r) => r.id === id) ? '' : id
+    localStorage.setItem('place', JSON.stringify({ page, run, sidebar, prompt }))
+  }, [settings.resume, page, id, sidebar, prompt, !data])
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--text', String(settings.text / 100))
+    root.dataset.motion = settings.motion
+  }, [settings.text, settings.motion])
+  const press = useRef<(id: ShortcutId) => void>(() => {})
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest?.('.pty') || document.querySelector('dialog[open]'))
+        return
+      const hit = match(e, 'all')
+      if (!hit) return
+      e.preventDefault()
+      press.current(hit)
+    }
+    window.addEventListener('keydown', listen, true)
+    return () => window.removeEventListener('keydown', listen, true)
+  }, [])
   const openRun = useRef<(id: string) => void>(null!)
   openRun.current = open
-  if (!data) return <main>{error || 'NEXUS wird geladen …'}</main>
+  if (!data)
+    return (
+      <main className="shell loading">
+        <p role={error ? 'alert' : 'status'}>{error || 'NEXUS wird geladen …'}</p>
+        {error && <button onClick={() => location.reload()}>Erneut versuchen</button>}
+      </main>
+    )
   const { providers, active, runs } = data
   const run = runs.find((r) => r.id === id)
   // Other jobs may run at the same time. Only this one may show its progress here.
@@ -477,6 +552,85 @@ function App() {
       </article>
     )
   }
+  /** Orders have their own page. Everything else opens as a tab of the workspace. */
+  function hand(goal: NonNullable<DeskProps['wish']>['goal'], beside = false) {
+    if ('run' in goal) return open(goal.run)
+    openDesk(true)
+    want({ goal, beside })
+    visit('desk')
+  }
+  const toDesk = () => {
+    openDesk(true)
+    visit('desk')
+  }
+  const configure = (c: Category) => {
+    categorize(c)
+    visit('settings')
+  }
+  const act = (id: ShortcutId, run: () => void, hint = 'Ansicht', words = ''): Choice => ({
+    key: 'go:' + id,
+    label: { new: 'Neuer Auftrag', projects: 'Projekte verwalten' }[id as string] ?? pageNames[id]!,
+    hint: hint + ' · ' + show(id),
+    words,
+    run,
+  })
+  const actions: Choice[] = [
+    act('new', () => open(''), 'Aktion', 'auftrag starten fragen'),
+    ...(desk
+      ? []
+      : [
+          act('desk', toDesk),
+          act('dash', () => visit('dash')),
+          act('board', () => visit('board')),
+          act('chats', () => visit('chats')),
+          act('results', () => visit('results')),
+          act('library', () => visit('library')),
+          { key: 'graph', label: 'Graph', hint: 'Ansicht', run: () => visit('graph') },
+        ]),
+    { key: 'team', label: 'Agenten verwalten', hint: 'Fenster', run: () => manage(true) },
+    act('projects', () => setWorkspace(true), 'Fenster', 'ordner git dateien'),
+    { key: 'skills', label: 'Skills', hint: 'Fenster', run: () => openSkills(true) },
+    { key: 'space', label: 'Teambereich', hint: 'Fenster', run: () => share(null) },
+    ...(setup
+      ? [{ key: 'setup', label: 'Einrichtung', hint: 'Ansicht', run: () => visit('setup') }]
+      : []),
+    {
+      key: 'light',
+      label: light ? 'Dunkle Darstellung' : 'Helle Darstellung',
+      hint: 'Aktion',
+      run: () => savePrefs({ theme: light ? 'dark' : 'light' }),
+    },
+    ...(checking || active
+      ? []
+      : [
+          {
+            key: 'check',
+            label: 'Verbindungen prüfen',
+            hint: 'Aktion',
+            run: () => void api.refresh().catch(fail),
+          },
+        ]),
+    { key: 'help', label: 'Hilfe zu dieser Ansicht', hint: show('help'), run: () => help(true) },
+    { key: 'beta', label: 'Beta-Test', hint: 'Fenster', run: () => showBeta(true) },
+    ...settingChoices(configure),
+  ]
+  press.current = (id) => {
+    // The workspace has its own search, navigation and lower area.
+    if (desk && ['find', 'nav', 'dock'].includes(id)) return
+    if (id === 'find') {
+      void api.projects().then(list, fail)
+      find(true)
+    } else if (id === 'help') help(true)
+    else if (id === 'new') open('')
+    else if (id === 'projects') setWorkspace(true)
+    else if (id === 'nav') toggle(!sidebar)
+    else if (id === 'dock') {
+      loadTerminal(true)
+      setDock(terminal ? null : 'terminal')
+    } else if (id === 'desk') toDesk()
+    else if (id === 'settings') visit('settings')
+    else visit(id as Page)
+  }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
       {workspace && <Workspace data={data} close={() => setWorkspace(false)} />}
@@ -507,6 +661,23 @@ function App() {
                 }
               : undefined
           }
+        />
+      )}
+      {helping && <Help page={page} close={() => help(false)} />}
+      {finding && (
+        <Finder
+          choices={[...subjects(data, projects), ...actions]}
+          projects={projects}
+          close={() => find(false)}
+          jump={(hit) => {
+            find(false)
+            hand(goalOf(hit))
+          }}
+          pick={(c, beside) => {
+            find(false)
+            if (c.tab) hand({ tab: c.tab, item: c.item }, beside)
+            else c.run?.()
+          }}
         />
       )}
       {beta && <Beta build={data.build} close={() => showBeta(false)} />}
@@ -586,6 +757,13 @@ function App() {
           >
             <Compass /> Einrichtung
           </button>
+          <button
+            className={page === 'settings' ? 'selected' : ''}
+            title={'Einstellungen · ' + show('settings')}
+            onClick={() => visit('settings')}
+          >
+            <Settings2 /> Einstellungen
+          </button>
           <h4>
             <History />
             Verlauf <span>{runs.length}</span>
@@ -622,36 +800,50 @@ function App() {
           <b>
             {desk
               ? 'Arbeitsoberfläche'
-              : page === 'results'
-                ? 'Ergebnisse'
-                : dash
-                  ? 'Leitstand'
-                  : library
-                    ? 'Wissen'
-                    : graph
-                      ? 'Graph'
-                      : board
-                        ? 'Aufgaben'
-                        : chats
-                          ? 'Nachrichten'
-                          : page === 'setup'
-                            ? 'Einrichtung'
-                            : run
-                              ? 'Auftrag'
-                              : 'Neuer Auftrag'}
+              : page === 'settings'
+                ? 'Einstellungen'
+                : page === 'results'
+                  ? 'Ergebnisse'
+                  : dash
+                    ? 'Leitstand'
+                    : library
+                      ? 'Wissen'
+                      : graph
+                        ? 'Graph'
+                        : board
+                          ? 'Aufgaben'
+                          : chats
+                            ? 'Nachrichten'
+                            : page === 'setup'
+                              ? 'Einrichtung'
+                              : run
+                                ? 'Auftrag'
+                                : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
-          <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
+          <button
+            title="Verbindungen prüfen"
+            disabled={checking || !!active}
+            onClick={() => api.refresh().catch(fail)}
+          >
             <RefreshCw className={checking ? 'spin' : ''} />
-            Verbindungen prüfen
+            <span className="wide">Verbindungen prüfen</span>
           </button>
+          {!desk && (
+            <button
+              title={'Suchen und öffnen · ' + show('find')}
+              onClick={() => press.current('find')}
+            >
+              <Search />
+            </button>
+          )}
           {!desk && <HaltButton fail={fail} />}
+          <button title={'Hilfe zu dieser Ansicht · ' + show('help')} onClick={() => help(true)}>
+            <CircleHelp />
+          </button>
           <button
             title="Darstellung wechseln"
-            onClick={() => {
-              localStorage.theme = light ? 'dark' : 'light'
-              theme(!light)
-            }}
+            onClick={() => savePrefs({ theme: light ? 'dark' : 'light' })}
           >
             {light ? <Moon /> : <Sun />}
           </button>
@@ -672,6 +864,30 @@ function App() {
             manage={() => manage(true)}
             projects={() => setWorkspace(true)}
             share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
+            actions={actions}
+            wish={wish}
+          />
+        )}
+        {page === 'settings' && (
+          <Settings
+            at={category}
+            open={categorize}
+            data={data}
+            workspace={setup?.workspace ?? ''}
+            editing={workspace}
+            checking={checking}
+            refresh={() => void api.refresh().catch(fail)}
+            fail={fail}
+            go={{
+              manage: () => manage(true),
+              skills: () => openSkills(true),
+              projects: () => setWorkspace(true),
+              setup: setup && (() => visit('setup')),
+              library: () => visit('library'),
+              compose: () => open(''),
+              beta: () => showBeta(true),
+              team: () => share(null),
+            }}
           />
         )}
         {page === 'results' && (
@@ -1036,6 +1252,9 @@ function App() {
                     <p role="status" className={reason ? 'hint' : 'ok'}>
                       {reason || 'Start möglich'}
                     </p>
+                    {unavailable && !checking && (
+                      <button onClick={() => configure('models')}>Verbindungen einrichten</button>
+                    )}
                     <button className="primary" disabled={!enabled} onClick={submit}>
                       {following ? 'Folgefrage senden' : review ? 'Review starten' : 'Senden'}
                       <ArrowUp />
@@ -1100,6 +1319,7 @@ function App() {
           </button>
           <i className={active ? 'live' : ''} />
           {active ? names[active] + ' aktiv' : 'Leerlauf'}
+          <Elapsed jobs={data.queue.jobs} />
           <div className="spacer" />
           {active && (
             <button className="stop" onClick={() => api.stop().catch(fail)}>
