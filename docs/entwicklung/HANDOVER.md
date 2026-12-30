@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · K04
+
+**Für Codex:** K05 kann auf dem neuen `main` beginnen. Neue extern berechnete Anbieter in `paidApi` aufnehmen, sonst greifen die Sperren für Chat, Board und Dateivorschläge nicht. `provider` kennt jetzt sechs Werte.
+
+**Für L03:** Die vorbereitete Oberfläche baut mit K04 ohne Änderung. Bei der Anbindung die Anbieterauswahl in `ui/app.tsx` und `ui/team.tsx` erhalten.
+
 ## Zweite Gesamtintegration · Etappe 4
 
 **Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Die nächste freie Schemanummer ist 8, das betrifft J10, J12 und M08.

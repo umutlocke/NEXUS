@@ -1,3 +1,4 @@
+import { anthropicModels } from '../shared/anthropic'
 import { useState } from 'react'
 import { Keys } from './keys'
 import type { Provider, Snapshot } from '../shared/api'
@@ -19,7 +20,7 @@ export function Connections({
 }) {
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
-  const enabled = providers.openai.ready
+  const enabled = providers.openai.ready || providers.anthropic.ready
   const [version, setVersion] = useState<string>()
   return (
     <section className="dockInfo providerInfo" aria-label="Anbieterfähigkeiten">
@@ -55,7 +56,9 @@ export function Connections({
                     {c.tokens && 'Token'}
                     {c.usd && ' und USD'} nach Rückmeldung
                   </small>
-                  {p === 'openai' ? (
+                  {p === 'anthropic' ? (
+                    <small>{anthropicModels.join(', ')} · nur Direktaufträge</small>
+                  ) : p === 'openai' ? (
                     <small>
                       {apiModels.join(', ')} · Denkstufen {apiLevels.join(', ')} · nur
                       Direktaufträge
@@ -88,30 +91,34 @@ export function Connections({
         )
       })}
       <Keys active={active} />
-      <div className="providerNote">
-        <strong>OpenAI API · separate Abrechnung</strong>
-        <small>
-          Freigabe gilt bis zum Beenden von NEXUS oder bis zum Schlüsselwechsel. Keine automatische
-          Nutzung des ChatGPT-Abos.
-        </small>
-        <button
-          disabled={busy || active}
-          onClick={async () => {
-            setBusy(true)
-            setProblem('')
-            try {
-              await window.nexus.setOpenAI(!enabled)
-            } catch (e) {
-              setProblem(String(e).split('Error: ').pop() || 'Freigabe fehlgeschlagen')
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          {enabled ? 'OpenAI API deaktivieren' : 'OpenAI API aktivieren'}
-        </button>
-        {problem && <small role="alert">{problem}</small>}
-      </div>
+      {(['openai', 'anthropic'] as const).map((name) => (
+        <div className="providerNote" key={name}>
+          <strong>{labels[name]} · separate Abrechnung</strong>
+          <small>
+            Freigabe für diese Sitzung bis zum Schlüsselwechsel oder Notstopp. Kein automatischer
+            Wechsel vom Abo.
+          </small>
+          <button
+            disabled={busy || active || providers[name].label.startsWith('Wird')}
+            onClick={async () => {
+              setBusy(true)
+              setProblem('')
+              try {
+                await (name === 'openai' ? window.nexus.setOpenAI : window.nexus.setAnthropic)(
+                  !providers[name].ready,
+                )
+              } catch (e) {
+                setProblem(String(e).split('Error: ').pop() || 'Freigabe fehlgeschlagen')
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {labels[name] + (providers[name].ready ? ' deaktivieren' : ' aktivieren')}
+          </button>
+        </div>
+      ))}
+      {problem && <small role="alert">{problem}</small>}
       <div className="providerNote">
         <button
           disabled={version === '…'}
@@ -134,7 +141,7 @@ export function Connections({
       <small className="providerNote">
         Fortsetzung mit ausgewähltem Kontext · Keine dauerhafte Anbietersitzung ·{' '}
         {enabled
-          ? 'OpenAI API für diese Sitzung aktiv'
+          ? 'API-Freigabe für diese Sitzung aktiv'
           : connections.api.name + ' derzeit deaktiviert'}
       </small>
     </section>

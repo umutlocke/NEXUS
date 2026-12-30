@@ -8,6 +8,7 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 |---|---|---|---|
 | J07, Push-Tests | `claude/j07-testlaufzeit` 12d6bb7 | Nur Tests, strengere Prüfung als vorher | 1 |
 | K03, OpenAI-API | `codex/k03-api` 64348e2 | Bereit für Direktaufträge | 1 |
+| K04, Anthropic-API | `codex/k04-anthropic` 9d7f4e4 | Übernommen, nachträglich beauftragt | K04 |
 | Chatarchiv | `codex/obsidian-chats` 6d0fdfb | Übernommen mit zusätzlicher Sperre | 2 |
 | Agentenverläufe | `claude/nexus-1-verlauf`, `claude/m07-ressourcen`, `claude/l01-oberflaeche`, `freebuff/agentenverlauf` | Geprüft, keine privaten Daten gefunden. Claude 3 kommt mit L01, Freebuff 2 mit J08 und J10, Claude 2 mit M08 | 2 bis 4 |
 | M07, Warteschlange | `claude/m07-ressourcen` 66fd74a | Übernommen, Oberfläche angepasst | 3 |
@@ -62,7 +63,7 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 
 **Geänderter Test:** M07 fragt vor dem Fortsetzen nach, wenn ein abgebrochener Online-Aufruf bereits Kontingent verbraucht haben kann. `board-ui` beantwortete diese Rückfrage nicht und blieb hängen. Der Test prüft jetzt den Warntext und bestätigt ihn.
 
-**Tests unter Windows:** Build, 462 Tests in 54 Dateien, 24 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein früherer Lauf neben Lasttests anderer Agenten meldete drei Zeitüberschreitungen in Git-Tests. Das Limit blieb unverändert. Nicht gestartet: `codex-store-ui` und `beta-upgrade` (brauchen ein gebautes Programm) sowie `continue` (echtes Kontingent).
+**Tests unter Windows:** Build, 462 Tests in 54 Dateien, 23 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein früherer Lauf neben Lasttests anderer Agenten meldete drei Zeitüberschreitungen in Git-Tests. Das Limit blieb unverändert. Nicht gestartet: `codex-store-ui` und `beta-upgrade` (brauchen ein gebautes Programm) sowie `continue` (echtes Kontingent).
 
 **Übernahme der Etappen 2 und 3:** Seit dem 30.12.2026 in `main` mit [Pull Request 4](https://github.com/umutlocke/NEXUS/pull/4), Commit 6a5b953, ebenfalls nach Freigabe durch einen Entwickler ohne Ergebnisse von GitHub. Für macOS steht der Nachweis aus.
 
@@ -76,4 +77,21 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 
 **Tests:** Angepasst sind das Überschreiben der versteckten Datei `.git` unter Windows und die feste Schemanummer. Ein langer Test ist auf drei verteilt.
 
-**Tests unter Windows:** Build, 476 Tests, 25 Oberflächentests mit `worktrees-ui` und `project-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein erster voller Lauf meldete drei Zeitüberschreitungen in Git-Tests, die Wiederholung keine. Diese Tests liegen unter Last nah am Limit von fünf Sekunden.
+**Tests unter Windows:** Build, 476 Tests, 24 Oberflächentests mit `worktrees-ui` und `project-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein erster voller Lauf meldete drei Zeitüberschreitungen in Git-Tests, die Wiederholung keine. Diese Tests liegen unter Last nah am Limit von fünf Sekunden.
+
+## K04 · Anthropic-API
+
+**Konflikt:** Nur die Liste gesperrter Kanäle in `core/main.ts`.
+
+**Geprüft an K04:**
+
+- **M07:** Wartende Aufträge starten nicht mehr, wenn Kostenrecht oder Freigabe entzogen wurden. Der vorhandene Test läuft jetzt für beide Anbieter. Der Notstopp setzt beide Freigaben zurück.
+- **Kosten:** Ein USD-Limit sperrt vor dem Versand, weil die Schnittstelle keine Kosten meldet.
+- **Verbrauch:** Eingabe, Cache und der letzte gemeldete Ausgabewert werden summiert. Ohne Abschluss bleibt der Verbrauch unbekannt.
+- **L03:** Die Dateien von `claude/l03-arbeitsoberflaeche` (2a6c73c) übersetzen ohne Fehler zusammen mit K04. Übernommen sind sie nicht.
+
+**Grenze:** Keine echten Aufrufe. Neuere Claude-Modelle senden Denkblöcke, die der Adapter noch ablehnt.
+
+**Tests unter Windows:** Build, 492 Tests in zwei Läufen ohne Zeitüberschreitung, 25 Oberflächentests mit `anthropic-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Übernahme:** Ein Entwickler gab K04 am 30.12.2026 ohne Ergebnisse von GitHub frei. Für macOS steht der Nachweis aus.

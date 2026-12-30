@@ -41,6 +41,7 @@ it('limits vault text to approved local direct calls without persisting the sour
       { author: 'codex' },
       { author: 'claude' },
       { author: 'openai' },
+      { author: 'anthropic' },
       { mode: 'review' },
       { vault: 'a'.repeat(24001) },
       { vault: 'ghp_' + 'a'.repeat(32) },
@@ -71,7 +72,7 @@ it('limits vault text to approved local direct calls without persisting the sour
     expect(stored).not.toContain('Private Notiz')
     // The answer may repeat the note, so a follow-up must stay with the local model.
     const context = { source: key, senders: ['ollama'] }
-    for (const author of ['codex', 'claude', 'openai'])
+    for (const author of ['codex', 'claude', 'openai', 'anthropic'])
       expect(() =>
         h.start({ author, mode: 'direct', prompt: 'Weiter', context }, () => true),
       ).toThrow('nicht wechseln')
