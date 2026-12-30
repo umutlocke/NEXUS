@@ -5,7 +5,7 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [M04b, M05, J06]
-aktualisiert: 2026-12-30
+aktualisiert: 2026-12-31
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
@@ -30,8 +30,9 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
 | [J07](Aufgaben/J07.md) | Push-Tests beschleunigen | Auf eigenem Branch, bereit zur Integration |
 | [L01](Aufgaben/L01.md) | Erststart und Vorlagen | In `main` |
-| [L03](Aufgaben/L03.md) | Arbeitsoberfläche | Umgesetzt und eingebunden auf eigenem Branch, nicht in `main` |
-| [L11](Aufgaben/L11.md) | Bedienkomfort | Umgesetzt auf eigenem Branch, wartet auf L03 |
+| [L03](Aufgaben/L03.md) | Arbeitsoberfläche | In `main` |
+| [L11](Aufgaben/L11.md) | Bedienkomfort | In `main` |
+| Ohne Kennung · [Marke](Aufgaben/MARKE.md) | Namensfindung und Markenentwicklung | Entwurf auf `claude/markenstrategie`, Entscheidung offen |
 
 M04b, M05, J06 und J07 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 

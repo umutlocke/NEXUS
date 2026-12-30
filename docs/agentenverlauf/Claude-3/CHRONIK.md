@@ -73,3 +73,8 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)) enthält L11a bis L11e. Ausgangspunkt ist der fertige Stand von [L03](Aufgaben/L03.md).
 - Danach K04 aus `main` übernommen, ohne Konflikt. Die Prüfung fand einen Fehler im Zusammenspiel, siehe F12.
 - Hinweise von NEXUS 1 umgesetzt: Systemmeldungen sind in der Häufigkeit begrenzt, Tasten des künftigen Editors reserviert.
+
+## 30. und 31.12.2026 · [Markenentwicklung](Aufgaben/MARKE.md)
+
+- Der Nutzer beauftragt die Namensfindung auf `claude/markenstrategie`. [[Git-Verlauf/0e6dd98fdb99]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/0e6dd98fdb99478db0bc4694b74a4f82beadb1c5)) enthält Analyse, 30 Namen und Top 5.
+- Der Nutzer wählt Quorfold, Tessivara und Koorvio für die nächste Phase. [[Git-Verlauf/9332da2b2a6f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9332da2b2a6f6d550546e71a42f48328977a2715)) enthält sechs visuelle Richtungen. Registerprüfung und Hörtest folgen im nächsten Commit.

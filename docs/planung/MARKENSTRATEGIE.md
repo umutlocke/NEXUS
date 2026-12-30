@@ -4,6 +4,8 @@ Stand 30.12.2026 · Vorschlag zur gemeinsamen Entscheidung · Branch `claude/mar
 
 Nichts wurde umbenannt, registriert oder angemeldet. Quellcode und Logos sind unverändert.
 
+**Stand 31.12.2026:** In der engeren Auswahl sind Quorfold, Tessivara und Koorvio. Registerprüfung, visuelle Richtungen und Empfehlung stehen in der [Markenentwicklung](MARKENENTWICKLUNG.md), der [Hörtest](MARKEN-HOERTEST.md) ist vorbereitet. Dieses Dokument zeigt den Stand der ersten Phase.
+
 ## Ergebnis
 
 - **NEXUS ist als Produktname voraussichtlich schwer schützbar.** Im selben Markt gibt es mehrere KI-Plattformen mit diesem Namen, dazu eingetragene Softwaremarken von Sonatype.
