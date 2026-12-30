@@ -1,12 +1,20 @@
 import { z } from 'zod'
 import { permission, right, type Permission, type Right } from './api'
+import type { EditorEncoding, EditorEol } from './editor'
 export const id = z.uuid()
 export const path = z.string().max(2048)
 export const file = z.strictObject({ id, path })
 export type Ref = z.infer<typeof file>
 export type Project = { id: string; root: string; writable: boolean }
 export type Entry = { name: string; folder: boolean }
-export type Source = { text: string; version: string; undo: boolean }
+export type Source = {
+  text: string
+  version: string
+  undo: boolean
+  encoding: EditorEncoding
+  bom: boolean
+  eol: EditorEol
+}
 export const changeFile = file.extend({
   version: z.string().regex(/^[0-9a-f]{64}$/),
   text: z.string().max(262144).optional(),

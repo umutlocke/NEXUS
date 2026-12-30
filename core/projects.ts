@@ -22,6 +22,7 @@ import {
   type Source,
   type Change,
 } from '../shared/project'
+import { decodeSourceBytes, encodeSourceBytes, sourceLimit } from '../shared/editor-encoding'
 
 const limit = 256 * 1024
 const valid = (part: string) =>
@@ -117,16 +118,8 @@ export class Projects {
     else if (confirm(this.resolve({ id, path: '' }))) this.grants.add(id)
     return this.list()
   }
-  requireWrite(id: string) {
-    this.root(id)
-    if (!this.grants.has(id))
-      throw Error('Projekt ist schreibgeschützt. Editor und Git-Schreiben zuerst freischalten.')
-  }
-  private check(id: string) {
-    this.requireWrite(id)
-  }
   create(ref: Ref) {
-    this.check(ref.id)
+    this.requireWrite(ref.id)
     if (!ref.path.split('/').every(valid)) throw Error('Pfad nicht zugelassen.')
     const parts = ref.path.split('/')
     const name = parts.pop()!
@@ -135,19 +128,16 @@ export class Projects {
     return this.source(ref)
   }
   write(change: Change) {
-    this.check(change.id)
+    this.requireWrite(change.id)
     const original = this.source(change)
     if (original.version !== change.version)
       throw Error('Datei extern geändert. Entwurf sichern und Datei neu laden.')
     const target = this.resolve(change)
     const text = change.text ?? (original.undo ? this.previous?.text : undefined)
-    if (
-      text === undefined ||
-      text.includes('\0') ||
-      Buffer.byteLength(text) > limit ||
-      Buffer.from(text).toString() !== text
-    )
+    if (text === undefined || text.includes('\0'))
       throw Error('Kein gültiger Text oder kein vorheriger Stand.')
+    const encoded = encodeSourceBytes(text, original.encoding, original.bom)
+    if (encoded.length > sourceLimit) throw Error('Kein gültiger Text oder kein vorheriger Stand.')
     if (text === original.text) return original
     const stat = lstatSync(target)
     if (stat.mode & 0o7000) throw Error('Datei hat besondere Rechte und bleibt gesperrt.')
@@ -157,7 +147,7 @@ export class Projects {
     const fd = openSync(tmp, 'wx', 0o600)
     try {
       try {
-        writeFileSync(fd, text)
+        writeFileSync(fd, encoded)
       } finally {
         closeSync(fd)
       }
@@ -176,7 +166,7 @@ export class Projects {
         ? undefined
         : {
             key: target,
-            version: createHash('sha256').update(text).digest('hex'),
+            version: createHash('sha256').update(encoded).digest('hex'),
             text: original.text,
           }
     return this.source(change)
@@ -202,11 +192,10 @@ export class Projects {
         fstatSync(fd).size !== data.length
       )
         throw Error('Datei erneut öffnen.')
-      if (data.includes(0)) throw Error('Keine Textdatei.')
-      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+      const decoded = decodeSourceBytes(data)
       const version = createHash('sha256').update(data).digest('hex')
       return {
-        text,
+        ...decoded,
         version,
         undo: this.previous?.key === target && this.previous.version === version,
       }
