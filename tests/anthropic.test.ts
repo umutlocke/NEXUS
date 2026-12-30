@@ -129,3 +129,86 @@ it('verwirft einen Streamfehler ohne interne Details', async () => {
   await expect(call()).rejects.toThrow('Verbindung')
   expect(requests).toBe(1)
 })
+
+import { Providers } from '../core/providers'
+import { capabilities } from '../shared/capabilities'
+it('trennt Freigaben und prüft das Modell vor dem Versand', async () => {
+  const host = new Providers('.')
+  host.api = p.api
+  const call = () =>
+    host.invoke('anthropic', 'Test', new AbortController().signal, vi.fn(), 'invalid')
+  await expect(call()).rejects.toThrow('deaktiviert')
+  host.api = undefined
+  host.anthropic = p.api
+  expect((await host.probe('openai')).ready).toBe(false)
+  expect(
+    capabilities('anthropic', await host.probe('anthropic'), 'claude-sonnet-4-6'),
+  ).toMatchObject({ available: true, access: 'api', usd: false })
+  await expect(call()).rejects.toThrow('Modell')
+  expect(requests).toBe(0)
+})
+import { History } from '../core/history'
+import { request } from '../shared/api'
+it('prüft bezahlte Modelle separat vor der Übertragung', () => {
+  const db = new History(':memory:')
+  try {
+    const input = { mode: 'direct', prompt: 'Test', author: 'anthropic' } as const
+    expect(request.safeParse({ ...input, mode: 'review' }).success).toBe(false)
+    expect(() => db.beginWithContext(input, () => true)).toThrow('Profil')
+    for (const paidModels of ['deny', 'ask', 'allow'] as const) {
+      const position = db.team.save({
+        type: 'position',
+        name: 'Position ' + paidModels,
+        unit: null,
+        policy: { online: 'allow', review: 'allow', context: 'allow', paidModels },
+      })
+      const id = db.team.save({
+        type: 'agent',
+        name: 'Profil ' + paidModels,
+        position,
+        instructions: '',
+        model: 'claude-sonnet-4-6',
+        provider: 'anthropic',
+      })
+      const run = () => db.beginWithContext({ ...input, agents: { anthropic: id } }, () => false)
+      if (paidModels === 'allow') expect(run().cast.anthropic?.model).toBe('claude-sonnet-4-6')
+      else expect(run).toThrow(paidModels === 'deny' ? 'verbietet' : 'nicht freigegeben')
+    }
+  } finally {
+    db.close()
+  }
+})
+import { Harness } from '../core/harness'
+it('führt einen freigegebenen Direktauftrag über K02 aus und sperrt bei USD-Limit', async () => {
+  const db = new History(':memory:')
+  try {
+    const position = db.team.save({
+      type: 'position',
+      name: 'Test',
+      unit: null,
+      policy: { online: 'allow', review: 'allow', context: 'allow', paidModels: 'allow' },
+    })
+    const id = db.team.save({
+      type: 'agent',
+      name: 'API',
+      position,
+      instructions: '',
+      model: 'claude-sonnet-4-6',
+      provider: 'anthropic',
+    })
+    const host = new Providers('.')
+    host.anthropic = p.api
+    const h = new Harness(db, host.invoke.bind(host), () => {})
+    const input = { mode: 'direct', prompt: 'Test', author: 'anthropic', agents: { anthropic: id } }
+    h.start(input, () => true)
+    await vi.waitFor(() => expect(h.active).toBeNull())
+    expect(db.runs()[0].state).toBe('done')
+    expect(db.usage.totals()).toMatchObject({ calls: 1, tokens: 17, missingUsd: 1 })
+    db.usage.save({ scope: 'all', calls: 0, tokens: 0, hours: 0, usd: 1 })
+    h.start(input, () => true)
+    await vi.waitFor(() => expect(h.active).toBeNull())
+    expect(requests).toBe(1)
+  } finally {
+    db.close()
+  }
+})
