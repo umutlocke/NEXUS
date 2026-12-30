@@ -1,4 +1,5 @@
 import { UsagePause } from './usage'
+import type { Scope } from '../shared/project-scope'
 import { reportsUsd } from '../shared/capabilities'
 import { calculation, decision, proposal } from '../shared/router'
 import { local } from '../shared/models'
@@ -30,14 +31,23 @@ export class TaskRunner {
   stop() {
     this.controller?.abort()
   }
-  async start(action: Action) {
+  async start(action: Action, project?: Scope) {
     if (this.active) throw Error('Auftrag läuft.')
-    const task = this.db.tasks.get(action.id)
+    if (typeof project === 'string') this.db.scope.requireProject(project)
+    const task = this.db.tasks.get(action.id, project)
     if (task.version !== action.version || ['Abgeschlossen', 'Abgebrochen'].includes(task.state))
       throw Error('Karte erneut öffnen oder neu planen.')
     if (!task.criteria.trim()) throw Error('Vor dem Start Akzeptanzkriterien festlegen.')
-    this.db.tasks.check(task)
-    const steps = plan(task, this.db.team.list(), this.ready, this.runtime)
+    this.db.tasks.check(task, true, project)
+    const team = this.db.team.list()
+    let scopedTeam = team
+    if (typeof project === 'string') {
+      const allowed = new Set(this.db.scope.members(project).map((m) => m.agent))
+      for (const id of [task.owner, task.reviewer])
+        if (id && !allowed.has(id)) throw Error('Profil ist diesem Projekt nicht zugeordnet.')
+      scopedTeam = { ...team, agents: team.agents.filter((a) => allowed.has(a.id)) }
+    }
+    const steps = plan(task, scopedTeam, this.ready, this.runtime)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
     const answer = calculation(task, this.runtime)
     if (answer !== undefined) {
@@ -86,7 +96,7 @@ export class TaskRunner {
     const delegates = new Set(steps.filter((s) => s.alternative).map((s) => s.agent.id))
     for (const { agent, role } of participants) {
       const requireRight = (key: keyof Policy) => {
-        const value = this.db.rights.level(role, null, key)
+        const value = this.db.rights.level(role, typeof project === 'string' ? project : null, key)
         if (value === 'deny') throw Error(agent.name + ' · gesperrt · ' + rules[key])
         if (value === 'ask') questions.add(agent.name + ' · ' + rules[key])
       }
@@ -103,7 +113,7 @@ export class TaskRunner {
     this.controller = new AbortController()
     this.active = steps[0].agent.provider
     try {
-      await this.execute(task, steps, this.controller.signal, resume)
+      await this.execute(task, steps, this.controller.signal, resume, project)
     } finally {
       this.controller = undefined
       this.active = null
@@ -111,8 +121,14 @@ export class TaskRunner {
       this.notify()
     }
   }
-  private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
-    const project = this.db.usage.project('Aufgabe', task.id)
+  private async execute(
+    task: Task,
+    steps: Steps,
+    signal: AbortSignal,
+    resume: boolean,
+    scope?: Scope,
+  ) {
+    const project = typeof scope === 'string' ? scope : this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
