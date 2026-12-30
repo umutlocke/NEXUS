@@ -193,6 +193,61 @@
   border-radius: 6px;
   white-space: pre;
 }
+.workspace .conflictView {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.workspace .conflictSides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.workspace .conflictSides section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.workspace .conflictSides pre {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre;
+  font-size: 12px;
+}
+.workspace .conflictSides small {
+  overflow-wrap: anywhere;
+}
+.workspace .conflictResolve {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.workspace .conflictResolve textarea {
+  min-height: 100px;
+  width: 100%;
+  resize: vertical;
+  font-family: monospace;
+}
+.workspace .conflictResolve .confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.workspace .conflictResolve .patch {
+  flex: none;
+  max-height: 160px;
+  overflow: auto;
+}
 .workspace .patch .add {
   background: #32c68c26;
 }
@@ -257,6 +312,20 @@
 }
 .workspace .git .sync .stageBar button {
   padding: 5px 8px;
+}
+.workspace .git .sync .confirm {
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
+}
+.workspace .git .sync .confirm ul {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 12px;
+}
+.workspace .git .sync .confirm code {
+  color: var(--accent);
 }
 .workspace .git .branchList {
   display: flex;

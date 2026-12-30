@@ -151,6 +151,16 @@ try {
         switch: await call(() => window.nexus.gitSwitchBranch({ id, name: 'main' })),
         fetch: await call(() => window.nexus.gitFetch(id)),
         pull: await call(() => window.nexus.gitPull(id)),
+        push: await call(() =>
+          window.nexus.gitPush({ id, reference: '00000000-0000-4000-8000-000000000000' }),
+        ),
+        resolve: await call(() =>
+          window.nexus.gitResolve({
+            id,
+            path: 'plan.txt',
+            reference: '00000000-0000-4000-8000-000000000000',
+          }),
+        ),
       }
     },
     { id: lockedId },
@@ -329,16 +339,58 @@ try {
   assert.equal(git('status', '--porcelain').trim(), '')
   await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
   assert.ok(await pullButton.isDisabled())
+  const pushButton = syncPane.getByRole('button', { name: 'Push prüfen', exact: true })
+  const pushConfirm = syncPane.getByRole('group', { name: 'Push bestätigen' })
+  await writeFile(join(root, 'push.txt'), 'per Push\n')
+  git('add', 'push.txt')
+  git('commit', '-q', '-m', 'Push-Inhalt')
+  const pushedHead = git('rev-parse', 'HEAD').trim()
+  await refreshGit()
+  await syncPane.getByText('Abweichung: ↑1 ↓0 · lokal voraus', { exact: true }).waitFor()
+  await pushButton.click()
+  await pushConfirm.getByText(/Ziel: origin · .*remote\.git$/).waitFor()
+  await pushConfirm
+    .getByText('Branch: main → origin/main · Upstream eingerichtet', { exact: true })
+    .waitFor()
+  await pushConfirm.getByText('Ausgehende Commits: 1', { exact: true }).waitFor()
+  await pushConfirm.locator('li').filter({ hasText: 'Push-Inhalt' }).waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), remoteHead)
+  await pushConfirm.getByRole('button', { name: 'Push ausführen', exact: true }).click()
+  await syncPane.getByText(/Push ausgeführt: main → origin\/main · [0-9a-f]{7}/).waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), pushedHead)
+  assert.equal(git('rev-parse', 'HEAD').trim(), pushedHead)
+  await syncPane.getByText('Abweichung: ↑0 ↓0 · auf dem neuesten Stand', { exact: true }).waitFor()
+  assert.ok(await pushButton.isEnabled())
   await writeFile(join(root, 'lokal.txt'), 'lokal\n')
   git('add', 'lokal.txt')
   git('commit', '-q', '-m', 'Lokal')
   const localHead = git('rev-parse', 'HEAD').trim()
+  runGit(second, 'pull', '-q', '--ff-only')
   await writeFile(join(second, 'remote2.txt'), 'Remote 2\n')
   runGit(second, 'add', '-A')
   runGit(second, 'commit', '-q', '-m', 'Remote 2')
   runGit(second, 'push', '-q', 'origin', 'main')
+  const remote2Head = runGit(second, 'rev-parse', 'HEAD').trim()
   await refreshGit()
   await syncPane.getByText('Abweichung: ↑1 ↓0 · lokal voraus', { exact: true }).waitFor()
+  await pushButton.click()
+  await pushConfirm
+    .getByText('Branch: main → origin/main · Upstream eingerichtet', { exact: true })
+    .waitFor()
+  await pushConfirm.locator('li').filter({ hasText: 'Lokal' }).waitFor()
+  await pushConfirm.getByRole('button', { name: 'Push ausführen', exact: true }).click()
+  await page
+    .getByRole('alert')
+    .getByText(
+      /Push abgewiesen: Remote hat neuere Commits\. Zuerst abrufen\. Der lokale Commit bleibt erhalten\./,
+    )
+    .waitFor()
+  assert.equal(runGit(remote, 'rev-parse', 'refs/heads/main').trim(), remote2Head)
+  assert.equal(git('rev-parse', 'HEAD').trim(), localHead)
+  assert.equal(await readFile(join(root, 'lokal.txt'), 'utf8'), 'lokal\n')
+  assert.equal(existsSync(join(root, 'remote2.txt')), false)
+  assert.equal(git('status', '--porcelain').trim(), '')
+  assert.equal(git('stash', 'list').trim(), '')
   await fetchButton.click()
   await syncPane
     .getByText('Abweichung: ↑1 ↓1 · divergiert – keine automatische Zusammenführung', {
@@ -369,6 +421,106 @@ try {
   assert.equal(existsSync(join(root, 'remote2.txt')), false)
   assert.equal(git('status', '--porcelain').trim(), '')
   assert.equal(git('stash', 'list').trim(), '')
+  git('switch', '-q', '-c', 'konflikt')
+  await writeFile(join(root, 'streit.txt'), 'Basis\n')
+  await writeFile(join(root, 'entfernt.txt'), 'Basis\n')
+  await writeFile(join(root, 'bild.bin'), Buffer.from([0, 1, 2]))
+  git('add', '-A')
+  git('commit', '-q', '-m', 'Konfliktbasis')
+  git('switch', '-q', '-c', 'fremd')
+  await writeFile(join(root, 'streit.txt'), 'Fremd\n')
+  await rm(join(root, 'entfernt.txt'))
+  await writeFile(join(root, 'bild.bin'), Buffer.from([0, 9, 2]))
+  git('add', '-A')
+  git('commit', '-q', '-m', 'Fremd')
+  git('switch', '-q', 'konflikt')
+  await writeFile(join(root, 'streit.txt'), 'Lokal\n')
+  await writeFile(join(root, 'entfernt.txt'), 'Lokal geändert\n')
+  await writeFile(join(root, 'bild.bin'), Buffer.from([0, 7, 2]))
+  git('add', '-A')
+  git('commit', '-q', '-m', 'Lokal')
+  let merged = true
+  try {
+    git('merge', 'fremd')
+  } catch {
+    merged = false
+  }
+  assert.equal(merged, false)
+  await refreshGit()
+  await gitRow('Konflikte: streit.txt').waitFor()
+  await gitRow('Konflikte: entfernt.txt').waitFor()
+  await gitRow('Konflikte: bild.bin').waitFor()
+  const conflictPane = page.locator('.workspace .editor .conflictView')
+  const conflictSides = conflictPane.locator('.conflictSides')
+  const resolveConfirm = conflictPane.getByRole('group', { name: 'Auflösung bestätigen' })
+  await gitRow('Konflikte: streit.txt').click()
+  await conflictPane.getByText('Konflikt UU', { exact: true }).waitFor()
+  assert.equal(
+    (await conflictSides.locator('section[aria-label="Basis"] pre').textContent()).trim(),
+    'Basis',
+  )
+  assert.equal(
+    (await conflictSides.locator('section[aria-label="Lokal"] pre').textContent()).trim(),
+    'Lokal',
+  )
+  assert.equal(
+    (await conflictSides.locator('section[aria-label="Fremd"] pre').textContent()).trim(),
+    'Fremd',
+  )
+  const resolutionText = page.getByLabel('Aufgelöster Dateiinhalt')
+  assert.match(await resolutionText.inputValue(), /<<<<<<</)
+  await resolutionText.fill('Gemeinsam gelöst\n')
+  await conflictPane.getByRole('button', { name: 'Auflösung prüfen', exact: true }).click()
+  await resolveConfirm.getByText(/manueller Text · wird vorgemerkt/).waitFor()
+  assert.equal(
+    (await resolveConfirm.getByLabel('Auflösung Vorschau').textContent()).trim(),
+    'Gemeinsam gelöst',
+  )
+  assert.match(await readFile(join(root, 'streit.txt'), 'utf8'), /<<<<<<</)
+  await resolveConfirm.getByRole('button', { name: 'Auflösung vormerken', exact: true }).click()
+  await gitPane.getByText(/Konflikt aufgelöst und vorgemerkt: streit\.txt/).waitFor()
+  await gitRow('Index: streit.txt').waitFor()
+  assert.equal(await readFile(join(root, 'streit.txt'), 'utf8'), 'Gemeinsam gelöst\n')
+  assert.equal(git('ls-files', '-u', 'streit.txt').trim(), '')
+  await gitRow('Konflikte: entfernt.txt').click()
+  await conflictPane.getByText('Konflikt UD', { exact: true }).waitFor()
+  await conflictSides
+    .locator('section[aria-label="Fremd"]')
+    .getByText('gelöscht', { exact: true })
+    .waitFor()
+  await conflictPane.getByRole('button', { name: 'Datei löschen', exact: true }).click()
+  await resolveConfirm.getByText(/Datei wird gelöscht/).waitFor()
+  assert.equal(existsSync(join(root, 'entfernt.txt')), true)
+  await resolveConfirm.getByRole('button', { name: 'Auflösung vormerken', exact: true }).click()
+  await gitPane.getByText(/als gelöscht vorgemerkt: entfernt\.txt/).waitFor()
+  await gitRow('Index: entfernt.txt').waitFor()
+  assert.equal(existsSync(join(root, 'entfernt.txt')), false)
+  assert.equal(git('ls-files', 'entfernt.txt').trim(), '')
+  await gitRow('Konflikte: bild.bin').click()
+  await conflictPane.getByText('Konflikt UU', { exact: true }).waitFor()
+  await conflictSides
+    .locator('section[aria-label="Basis"]')
+    .getByText(/Binärdatei · 3 Bytes/)
+    .waitFor()
+  const localBinary = await readFile(join(root, 'bild.bin'))
+  await conflictPane
+    .getByRole('button', { name: 'Fremde Fassung übernehmen', exact: true })
+    .click()
+  await resolveConfirm.getByText(/fremde Fassung · wird vorgemerkt · 3 Bytes/).waitFor()
+  await resolveConfirm.getByText('Binärdatei · keine Textvorschau', { exact: true }).waitFor()
+  assert.equal(Buffer.compare(await readFile(join(root, 'bild.bin')), localBinary), 0)
+  await resolveConfirm.getByRole('button', { name: 'Auflösung vormerken', exact: true }).click()
+  await gitPane.getByText(/Konflikt aufgelöst und vorgemerkt: bild\.bin/).waitFor()
+  await gitRow('Index: bild.bin').waitFor()
+  assert.equal(
+    Buffer.compare(await readFile(join(root, 'bild.bin')), Buffer.from([0, 9, 2])),
+    0,
+  )
+  assert.equal(git('ls-files', '-u').trim(), '')
+  git('merge', '--abort')
+  git('switch', '-q', 'main')
+  await refreshGit()
+  await gitPane.getByText('Keine Änderungen').waitFor()
   await click('Rechte')
   const rightSelect = page.getByLabel('Test: Dateien löschen')
   await rightSelect.waitFor()
@@ -534,7 +686,7 @@ try {
   await click('Zurück')
   await page.getByRole('button', { name: 'quelle.txt', exact: true }).waitFor()
   console.log(
-    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikt, Anlage, Vormerken, Commit, Branches, Abrufen, Fast-forward und Klonen OK',
+    'Explorer, Rechte, CRLF, Vorschau, Speichern, Rücknahme, Konflikte mit Auflösung, Anlage, Vormerken, Commit, Branches, Abrufen, Fast-forward, Push und Klonen OK',
   )
 } finally {
   await app.close()

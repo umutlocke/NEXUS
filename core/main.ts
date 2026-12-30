@@ -1,7 +1,7 @@
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
-import { app, BrowserWindow, ipcMain, session, dialog, clipboard } from 'electron'
-import { mkdirSync, realpathSync } from 'node:fs'
+import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
+import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
@@ -19,22 +19,32 @@ import {
   gitDiffRequest,
   gitStageRequest,
   gitCommitRequest,
+  gitPushRequest,
   gitBranchRequest,
+  gitConflictRequest,
+  gitResolvePreviewRequest,
+  gitResolveRequest,
   projectRight,
   id as projectId,
 } from '../shared/project'
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
-import { backupBeforeUpgrade, database } from './backup'
+import { plain } from '../shared/text'
+import { redact, safeExport, slot, slots } from '../shared/secrets'
+import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { age, describeRemoval, type Removal } from '../shared/retention'
+import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
 import { Providers } from './providers'
+import { processes } from './processes'
+import type { Interrupted } from '../shared/emergency'
 import type { Snapshot } from '../shared/api'
 import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
-import { chatInput, roomInput, manualInput } from '../shared/chat'
+import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
@@ -53,6 +63,7 @@ else
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
       await backupBeforeUpgrade(base, app.getVersion())
       history = new History(join(base, database))
+      history.watch(processes)
     } catch (error) {
       dialog.showErrorBox(
         'NEXUS · Speicher nicht verfügbar',
@@ -71,6 +82,7 @@ else
       ollama: pending,
       studio: pending,
     }
+    const blocked = { version: '', ready: false, label: 'Notstopp' }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
     const win = new BrowserWindow({
       width: 1280,
@@ -109,17 +121,18 @@ else
       else quitting = false
     })
     let quitting = false
+    let copying = false
     function notify() {
       if (!win.isDestroyed()) win.webContents.send('changed')
-      if (quitting && !harness.active && !chat.active && !runner.active && !proposals.active)
-        win.close()
+      if (quitting && !copying && !active()) win.close()
     }
     const approve = (details: string[]) =>
       dialog.showMessageBoxSync(win, {
         type: 'question',
         title: 'NEXUS · Freigabe',
         message: 'Diese Aktionen für einen Auftrag erlauben?',
-        detail: details.join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
+        detail:
+          details.map(plain).join('\n') + '\n\nDie Anfragen verbrauchen möglicherweise Kontingent.',
         buttons: ['Abbrechen', 'Einmal erlauben'],
         defaultId: 0,
         cancelId: 0,
@@ -168,9 +181,117 @@ else
       chat.stop()
       runner.stop()
     }
+    // These channels start a program, a model call or a change to a repository.
+    const starting = new Set([
+      'propose-file',
+      'clone-repo',
+      'git-stage',
+      'git-commit-preview',
+      'git-commit',
+      'git-create-branch',
+      'git-switch-branch',
+      'git-fetch',
+      'git-pull',
+      'git-push',
+      'run-task',
+      'post',
+      'start',
+      'refresh',
+    ])
+    const lock = () => {
+      providers = { codex: blocked, claude: blocked, ollama: blocked, studio: blocked }
+    }
+    processes.changed = notify
+    function halt() {
+      const items: Interrupted[] = []
+      if (processes.since === null)
+        try {
+          const run = harness.active && history.runs().find((r) => r.state === 'running')
+          if (run) items.push({ kind: 'Auftrag', title: run.title })
+          if (chat.active) items.push({ kind: 'Chat', title: history.bus.room(chat.room).title })
+          if (runner.active)
+            items.push({ kind: 'Aufgabe', title: history.tasks.get(runner.id).title })
+          if (proposals.active) items.push({ kind: 'Dateivorschlag', title: '' })
+          if (clones.active) items.push({ kind: 'Klon', title: '' })
+        } catch {
+          // Stopping comes first, even if a title cannot be read.
+        }
+      harness.stop('halt')
+      chat.stop('halt')
+      runner.pause('halt')
+      proposals.stop()
+      lock()
+      processes.halt(items)
+      if (processes.left.length) void processes.endLeft().catch(notify)
+    }
+    handle('halt', z.undefined(), halt)
+    // Works in every view and dialog of the window.
+    win.webContents.on('before-input-event', (event, input) => {
+      if (
+        input.type === 'keyDown' &&
+        !input.isAutoRepeat &&
+        input.shift &&
+        (input.control || input.meta) &&
+        input.code === 'KeyX'
+      ) {
+        event.preventDefault()
+        halt()
+      }
+    })
+    handle('halt-release', z.undefined(), async () => {
+      if (processes.since === null) return
+      if (active() || processes.running)
+        throw Error('Es werden noch Prozesse beendet. Kurz warten.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · Notstopp',
+        message: 'Notstopp aufheben?',
+        detail:
+          'Neue Aufträge sind danach wieder möglich. Unterbrochene Arbeit startet nicht von selbst.' +
+          (processes.left.length
+            ? '\n\nAus einer früheren Sitzung laufen noch Prozesse: ' + processes.left.length + '.'
+            : ''),
+        buttons: ['Abbrechen', 'Aufheben'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice !== 1) return
+      processes.release()
+      await probing
+      void refresh()
+    })
+    handle('processes-inspect', z.undefined(), () => processes.inspect())
+    handle('processes-end', z.undefined(), async () => {
+      const { left } = processes
+      if (!left.length) return
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'warning',
+        title: 'NEXUS · Frühere Prozesse',
+        message: 'Diese Prozesse aus einer früheren Sitzung beenden?',
+        detail: left
+          .map(
+            (p) =>
+              plain(p.name) + ' · PID ' + p.pid + ' · ' + new Date(p.began).toLocaleString('de-DE'),
+          )
+          .join('\n'),
+        buttons: ['Abbrechen', 'Beenden'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) await processes.endLeft()
+    })
     let checking = false
-    async function refresh() {
-      if (checking || active()) return
+    let probing: Promise<void> | undefined
+    function refresh() {
+      if (processes.since !== null) {
+        lock()
+        notify()
+      } else if (!checking && !active()) probing = probe()
+      return probing
+    }
+    async function probe() {
       checking = true
       providers = { codex: pending, claude: pending, ollama: pending, studio: pending }
       notify()
@@ -178,11 +299,12 @@ else
         providers = await probeAll((p, s) => provider.probe(p, s))
       } finally {
         checking = false
+        if (processes.since !== null) lock()
         notify()
       }
     }
     function handle<T>(channel: string, shape: z.ZodType<T>, fn: (arg: T) => unknown) {
-      ipcMain.handle(channel, (e, ...args) => {
+      ipcMain.handle(channel, async (e, ...args) => {
         if (
           e.sender !== win.webContents ||
           e.senderFrame !== win.webContents.mainFrame ||
@@ -193,7 +315,13 @@ else
         const parsed = shape.safeParse(args[0])
         if (!parsed.success)
           throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
-        return fn(parsed.data)
+        try {
+          if (starting.has(channel)) processes.guard()
+          return await fn(parsed.data)
+        } catch (error) {
+          // Electron logs handler errors and passes the text to the renderer.
+          throw Error(redact(error instanceof Error ? error.message : 'Unbekannter Fehler.'))
+        }
       })
     }
     let login: Login | undefined
@@ -228,6 +356,7 @@ else
     handle('team-exchange', command, async (command) => {
       const current = login
       if (!current) return null
+      safeExport(JSON.stringify(command))
       const state = await exchange({ ...current, command })
       return login === current ? state : null
     })
@@ -257,6 +386,130 @@ else
       const result = history.memory.edit(input)
       notify()
       return result
+    })
+    const pickFolder = (title: string) =>
+      dialog.showOpenDialogSync(win, {
+        title,
+        properties: ['openDirectory', 'createDirectory'],
+      })?.[0]
+    handle('profile-backup', profileAction, async (action): Promise<ProfileResult | null> => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      if (copying) throw Error('Eine Sicherung läuft bereits.')
+      // Copy and check run to the end before the window may close.
+      copying = true
+      try {
+        const stamp = new Date().toLocaleString('sv-SE').replace(/\D/g, '-')
+        const source =
+          action === 'save' ? join(base, database) : pickFolder('Ordner der Sicherung wählen')
+        if (!source) return null
+        if (action === 'verify') {
+          const { date, app } = await verifyProfile(source)
+          return { action, path: source, date, app }
+        }
+        const parent = pickFolder(
+          action === 'save'
+            ? 'Speicherort für die unverschlüsselte Sicherung wählen'
+            : 'Speicherort für den neuen Profilordner wählen',
+        )
+        if (!parent) return null
+        const path = join(
+          parent,
+          (action === 'save' ? 'NEXUS-Sicherung-' : 'NEXUS-Profil-') + stamp,
+        )
+        const { date, app: version } =
+          action === 'save'
+            ? await saveProfile(source, path, app.getVersion())
+            : await restoreProfile(source, path)
+        return { action, path, date, app: version }
+      } finally {
+        copying = false
+        if (quitting) notify()
+      }
+    })
+    handle('history-preview', age, (days) => history.previewRemoval(days))
+    handle('history-remove', age, async (days): Promise<Removal | null> => {
+      const free = () => {
+        if (active()) throw Error('Auftrag zuerst beenden.')
+        if (copying) throw Error('Eine Sicherung läuft bereits.')
+      }
+      free()
+      const found = history.previewRemoval(days)
+      if (!found.runs && !found.rooms && !found.tasks) return found
+      const backups = join(base, 'backups')
+      const { response, checkboxChecked } = await dialog.showMessageBox(win, {
+        type: 'warning',
+        title: 'NEXUS · Verläufe löschen',
+        message: describeRemoval(found) + ' endgültig löschen?',
+        detail:
+          'Das lässt sich nur mit einer vorhandenen Profilsicherung rückgängig machen. Selbst angelegte Sicherungen und Exporte bleiben bestehen und enthalten die Daten weiterhin.',
+        ...(existsSync(backups)
+          ? { checkboxLabel: 'Auch automatische Sicherungen in diesem Profil löschen' }
+          : {}),
+        buttons: ['Abbrechen', 'Endgültig löschen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (response !== 1) return null
+      free()
+      const current = history.previewRemoval(days)
+      if (JSON.stringify(current) !== JSON.stringify(found))
+        throw Error('Der Bestand hat sich geändert. Bitte erneut prüfen.')
+      const removed = history.removeHistory(days)
+      if (checkboxChecked) rmSync(backups, { recursive: true, force: true, maxRetries: 5 })
+      notify()
+      return removed
+    })
+    const secrets = history.secrets(join(base, 'secrets'), {
+      // Without a real key store, Linux would only obfuscate the text.
+      available: async () =>
+        (process.platform !== 'linux' ||
+          safeStorage.getSelectedStorageBackend() !== 'basic_text') &&
+        (await safeStorage.isAsyncEncryptionAvailable()),
+      encrypt: (text) => safeStorage.encryptStringAsync(text),
+      decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
+    })
+    handle('secret-states', z.undefined(), () => secrets.list())
+    // The renderer names the provider only. The key goes from the clipboard to the main process.
+    handle('secret-save', slot, async (name) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const copied = await clipboard.readText()
+      const key = copied.trim()
+      await secrets.check(name, key)
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · API-Schlüssel',
+        message: 'Schlüssel für ' + slots[name] + ' aus der Zwischenablage übernehmen?',
+        detail:
+          'Er endet auf ' +
+          key.slice(-4) +
+          '. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems, ersetzt einen vorhandenen Schlüssel und leert danach die Zwischenablage. API-Aufträge rechnet der Anbieter getrennt vom Abo ab.',
+        buttons: ['Abbrechen', 'Übernehmen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) {
+        await secrets.save(name, key)
+        if ((await clipboard.readText()) === copied) clipboard.clear()
+      }
+      return secrets.list()
+    })
+    handle('secret-remove', slot, (name) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      const choice = dialog.showMessageBoxSync(win, {
+        type: 'question',
+        title: 'NEXUS · API-Schlüssel',
+        message: 'Schlüssel für ' + slots[name] + ' aus NEXUS entfernen?',
+        detail: 'Beim Anbieter bleibt er gültig, bis du ihn dort widerrufst.',
+        buttons: ['Abbrechen', 'Entfernen'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      })
+      if (choice === 1) secrets.remove(name)
+      return secrets.list()
     })
     const projects = history.projects
     const git = new Git(projects)
@@ -344,6 +597,29 @@ else
       projects.requireWrite(id)
       return git.pull(id)
     })
+    handle('git-conflict', gitConflictRequest, (input) => git.conflict(input))
+    handle('git-resolve-preview', gitResolvePreviewRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.previewResolve(input)
+    })
+    handle('git-resolve', gitResolveRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
+      return git.resolve(input)
+    })
+    handle('git-push-preview', projectId, async (id) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return git.previewPush(id)
+    })
+    handle('git-push', gitPushRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
+      if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
+      return git.push(input)
+    })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -369,8 +645,8 @@ else
             type: 'question',
             message: 'Editor und Git-Schreiben für dieses Projekt freischalten?',
             detail:
-              root +
-              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt sowie Änderungen vorgemerkt, committet, Branches angelegt oder gewechselt und der Remote-Stand abgerufen und per Fast-forward übernommen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
+              plain(root) +
+              '\nFür diese Sitzung dürfen Textdateien erstellt und ersetzt, Änderungen vorgemerkt und committet, Branches angelegt oder gewechselt, der Remote-Stand abgerufen und per Fast-forward übernommen sowie bestätigte Commits per Push hochgeladen werden. Agenten liefern nur Vorschläge; Rechte je Rolle bleiben getrennt.',
             buttons: ['Abbrechen', 'Bearbeiten erlauben'],
             defaultId: 0,
             cancelId: 0,
@@ -450,6 +726,15 @@ else
       runs: history.runs(),
       active: active(),
       activeTask: runner.id,
+      emergency: {
+        since: processes.since,
+        stored: processes.stored,
+        items: processes.items,
+        running: processes.running,
+        terminals: terminals.open,
+        left: processes.left,
+        checked: processes.checked,
+      },
       preview: harness.preview,
       providers,
     }))
@@ -460,12 +745,13 @@ else
       return id
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
-    handle('manual-chat', manualInput, (input) => {
+    handle('read-window', roomWindow, (input) => history.bus.window(input))
+    handle('manual-chat', manualInput, async (input) => {
       const id = history.bus.manual(input)
       notify()
       if (input.type === 'request') {
         try {
-          clipboard.writeText(input.body)
+          await clipboard.writeText(input.body)
           return { id, copied: true }
         } catch {
           return { id, copied: false }
@@ -483,6 +769,7 @@ else
     })
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
+    let forced = false
     win.on('close', (e) => {
       if (clones.active) clones.cancel()
       if (active()) {
@@ -490,14 +777,29 @@ else
         quitting = true
         if (runner.active) runner.pause()
         else stop()
+      } else if (copying) {
+        e.preventDefault()
+        quitting = true
+      } else if (processes.running && !forced) {
+        // Ending them needs NEXUS for a moment. Do not wait forever for a stuck one.
+        e.preventDefault()
+        if (!quitting)
+          setTimeout(() => {
+            forced = true
+            if (!win.isDestroyed()) win.close()
+          }, 5000)
+        quitting = true
+        processes.end()
       }
     })
     win.on('closed', () => {
       clones.cancel()
       terminals.dispose()
+      processes.detach()
       history.close()
       app.quit()
     })
     await win.loadURL(page)
     void refresh()
+    void processes.inspect()
   })

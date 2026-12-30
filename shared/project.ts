@@ -101,6 +101,92 @@ export type GitPullResult = {
   previous: string
   commit: string
 }
+export type GitConflictVersion = {
+  present: boolean
+  oid: string | null
+  size: number
+  binary: boolean
+  text: string
+  truncated: boolean
+}
+export type GitConflictWorktree = {
+  present: boolean
+  special: boolean
+  size: number
+  binary: boolean
+  text: string
+  truncated: boolean
+  version: string | null
+}
+export type GitConflict = {
+  path: string
+  code: string
+  base: GitConflictVersion
+  local: GitConflictVersion
+  remote: GitConflictVersion
+  worktree: GitConflictWorktree
+}
+export const gitConflictRequest = z.strictObject({
+  id,
+  path: z.string().min(1).max(4096),
+})
+export type GitConflictRequest = z.infer<typeof gitConflictRequest>
+export const conflictResolution = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('text'), text: z.string().max(262144) }),
+  z.strictObject({ type: z.literal('side'), side: z.enum(['local', 'remote']) }),
+  z.strictObject({ type: z.literal('delete') }),
+])
+export type ConflictResolution = z.infer<typeof conflictResolution>
+export type ConflictResolutionSource = 'text' | 'local' | 'remote' | 'delete'
+export type ConflictAction = 'write' | 'delete'
+export const gitResolvePreviewRequest = z.strictObject({
+  id,
+  path: z.string().min(1).max(4096),
+  resolution: conflictResolution,
+})
+export type GitResolvePreviewRequest = z.infer<typeof gitResolvePreviewRequest>
+export type GitResolvePreview = {
+  reference: string
+  path: string
+  action: ConflictAction
+  source: ConflictResolutionSource
+  size: number
+  binary: boolean
+  text: string
+  truncated: boolean
+  version: string | null
+}
+export const gitResolveRequest = z.strictObject({
+  id,
+  path: z.string().min(1).max(4096),
+  reference: z.uuid(),
+})
+export type GitResolveRequest = z.infer<typeof gitResolveRequest>
+export type GitResolveResult = { status: GitStatus; path: string; action: ConflictAction }
+export type GitPushCommit = { commit: string; subject: string }
+export type GitPushPreview = {
+  reference: string
+  remote: string
+  url: string
+  branch: string
+  remoteBranch: string
+  upstream: string | null
+  setUpstream: boolean
+  ahead: number
+  behind: number
+  commits: GitPushCommit[]
+}
+export const gitPushRequest = z.strictObject({ id, reference: z.uuid() })
+export type GitPushRequest = z.infer<typeof gitPushRequest>
+export type GitPushResult = {
+  status: GitStatus
+  info: GitSyncInfo
+  remote: string
+  branch: string
+  remoteBranch: string
+  previous: string | null
+  commit: string
+}
 export function validBranchName(name: string) {
   if (name.length < 1 || name.length > 200) return false
   if (name === '@' || name === 'HEAD') return false
@@ -169,6 +255,11 @@ export interface ProjectApi {
   gitSync(id: string): Promise<GitSyncInfo>
   gitFetch(id: string): Promise<GitFetchResult>
   gitPull(id: string): Promise<GitPullResult>
+  gitConflict(input: GitConflictRequest): Promise<GitConflict>
+  gitResolvePreview(input: GitResolvePreviewRequest): Promise<GitResolvePreview>
+  gitResolve(input: GitResolveRequest): Promise<GitResolveResult>
+  gitPushPreview(id: string): Promise<GitPushPreview>
+  gitPush(input: GitPushRequest): Promise<GitPushResult>
   cloneRepo(input: CloneRequest): Promise<Project[]>
   cancelClone(): Promise<void>
   pickCloneTarget(): Promise<string | null>
