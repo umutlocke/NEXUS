@@ -23,6 +23,7 @@ import { labels, local } from '../shared/models'
 import type { Project, Entry, Source, ProjectRight } from '../shared/project'
 import { GitTab, changeTitle, lineClass, sideName, type GitDiffView } from './git-tab'
 import { WorktreesTab } from './worktrees'
+import { FileManager } from './file-manager'
 import './workspace.css'
 const api = window.nexus
 const levels: Record<Permission, string> = {
@@ -71,7 +72,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
-  const [tab, setTab] = useState<'files' | 'git' | 'worktrees' | 'rights'>('files')
+  const [tab, setTab] = useState<'files' | 'manage' | 'git' | 'worktrees' | 'rights'>('files')
   const [overrides, setOverrides] = useState<ProjectRight[]>([])
   const [cloneOpen, setCloneOpen] = useState(false)
   const [cloneSource, setCloneSource] = useState('')
@@ -120,7 +121,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     locate(where)
     rename('')
   }
-  function switchTab(next: 'files' | 'git' | 'worktrees' | 'rights') {
+  function switchTab(next: 'files' | 'manage' | 'git' | 'worktrees' | 'rights') {
     if (next === tab) return
     setTab(next)
     if (next === 'rights' && id) void run(async () => setOverrides(await api.projectRights()))
@@ -334,7 +335,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
               Vergessen
             </button>
           </div>
-          <div className="workGrid">
+          <div className={tab === 'manage' ? 'workGrid manage' : 'workGrid'}>
             <div className="tree">
               <div className="tabs">
                 <button
@@ -342,6 +343,12 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   onClick={() => switchTab('files')}
                 >
                   Dateien
+                </button>
+                <button
+                  className={tab === 'manage' ? 'selected' : ''}
+                  onClick={() => switchTab('manage')}
+                >
+                  Verwalten
                 </button>
                 <button
                   className={tab === 'git' ? 'selected' : ''}
@@ -428,6 +435,26 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     {!rows.length && <small>Keine sichtbaren Einträge</small>}
                   </div>
                 </>
+              ) : tab === 'manage' ? (
+                <FileManager
+                  key={id}
+                  id={id}
+                  writable={project.writable}
+                  onOpenFile={(file) => {
+                    if (!discard()) return
+                    void run(async () => {
+                      open(file, await api.source({ id, path: file }))
+                      setTab('files')
+                    })
+                  }}
+                  onChanged={() => {
+                    open('')
+                    void api
+                      .entries({ id, path: '' })
+                      .then(show)
+                      .catch(() => {})
+                  }}
+                />
               ) : tab === 'git' ? (
                 <GitTab
                   key={id}
