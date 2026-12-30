@@ -199,9 +199,14 @@ it('führt einen freigegebenen Direktauftrag über K02 aus und sperrt bei USD-Li
     db.close()
   }
 })
-it.each(['Recht entzogen', 'Zugang deaktiviert'])(
-  'startet einen wartenden API-Auftrag nicht mehr · %s',
-  async (change) => {
+it.each([
+  ['openai', 'gpt-5.4-mini:low', 'Recht entzogen'],
+  ['openai', 'gpt-5.4-mini:low', 'Zugang deaktiviert'],
+  ['anthropic', 'claude-sonnet-4-6', 'Recht entzogen'],
+  ['anthropic', 'claude-sonnet-4-6', 'Zugang deaktiviert'],
+] as const)(
+  'startet einen wartenden API-Auftrag nicht mehr · %s · %s · %s',
+  async (author, model, change) => {
     const db = new History(':memory:')
     try {
       const role = {
@@ -216,8 +221,8 @@ it.each(['Recht entzogen', 'Zugang deaktiviert'])(
         name: 'API',
         position,
         instructions: '',
-        model: 'gpt-5.4-mini:low',
-        provider: 'openai',
+        model,
+        provider: author,
       })
       let ready = true
       let finish = (_text: string) => {}
@@ -231,7 +236,7 @@ it.each(['Recht entzogen', 'Zugang deaktiviert'])(
         () => {},
       )
       const start = (prompt: string) =>
-        h.start({ mode: 'direct', prompt, author: 'openai', agents: { openai: id } }, () => ready)
+        h.start({ mode: 'direct', prompt, author, agents: { [author]: id } }, () => ready)
       start('Erster')
       const waiting = start('Zweiter')
       await vi.waitFor(() => expect(calls).toHaveLength(1))

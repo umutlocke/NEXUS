@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · K04
+
+Stand vom 30.12.2026. Übernommen ist `codex/k04-anthropic` (9d7f4e4). Warteschlange, Notstopp und Kostenrecht aus M07 gelten auch für die Anthropic API, `openai` prüft wartende Aufträge für beide Anbieter. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K04.md).
+
 ## Zweite Gesamtintegration · Etappe 4 · J09
 
 Stand vom 30.12.2026. Übernommen ist `freebuff/j09-worktrees` (f0252af). Bei der Integration kamen die gemeinsame Sperre, der Hinweis auf ignorierte Dateien und die Tabelle in der abgesicherten Schemaaktualisierung hinzu. `worktrees` und `worktrees-ui` prüfen den Ablauf jetzt auch unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J09.md).

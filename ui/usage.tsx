@@ -233,8 +233,8 @@ function Consumption({ data, tick }: { data: Snapshot; tick: number }) {
               <p>
                 Seit K02 erfasste Versuche inklusive Abbrüchen. Projektzuordnung beim Start über
                 Datei, Aufgabenkarte, fortgesetzten Auftrag oder beantwortete Nachricht. USD sind
-                Anbieterangaben. OpenAI API wird separat vom Codex-Abo abgerechnet. Fehlende
-                USD-Werte bedeuten unbekannte Kosten.
+                Anbieterangaben. OpenAI und Anthropic rechnen API-Aufträge separat vom jeweiligen
+                Abo ab. Fehlende USD-Werte bedeuten unbekannte Kosten.
               </p>
             </>
           )}

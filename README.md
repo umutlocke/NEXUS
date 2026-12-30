@@ -32,13 +32,13 @@ In einem neuen Direktauftrag mit Ollama oder LM Studio ein lokales Profil wähle
 
 ## API-Schlüssel und Verläufe
 
-Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. Der OpenAI-Schlüssel wird für die OpenAI API verwendet, der Anthropic-Schlüssel noch nicht.
+Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. Jeder Schlüssel gilt nur für die API seines Anbieters.
 
-**OpenAI API einrichten.** Sie wird getrennt vom ChatGPT-Abo berechnet und gilt nur für Direktaufträge.
+**OpenAI API oder Anthropic API einrichten.** Beide werden getrennt vom ChatGPT- oder Claude-Abo berechnet und gelten nur für Direktaufträge. Jede API hat ihre eigene Freigabe.
 
-1. Unter **Verbindungen** den Schlüssel übernehmen und **OpenAI API aktivieren**. Die Freigabe gilt bis zum Beenden von NEXUS.
+1. Unter **Verbindungen** den Schlüssel übernehmen und die API aktivieren. Die Freigabe gilt bis zum Beenden von NEXUS.
 2. Unter **Agenten verwalten → Positionen & Rechte** Internetzugriff und kostenpflichtige Modelle erlauben oder auf „Vorher fragen“ stellen.
-3. Ein Profil mit **OpenAI API**, Modell und Denkstufe anlegen und im Direktauftrag auswählen.
+3. Ein Profil mit der API und einem Modell anlegen, bei OpenAI auch mit Denkstufe, und im Direktauftrag auswählen.
 
 NEXUS zeigt gemeldete Token, aber keine Kosten. Ein gesetztes USD-Limit sperrt die API deshalb.
 
@@ -235,7 +235,7 @@ Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlau
 
 Bei leerem Profil bietet NEXUS die Einrichtung auf der Startseite an, sonst über **Einrichtung** in der Seitenleiste. Acht Schritte führen durch Vorlage, Organisation, Projektordner, Anbieter, Mitarbeiter und Rechte. Jeder Schritt lässt sich überspringen und später fortsetzen. Erst die Bestätigung der Zusammenfassung legt etwas an, vorhandene Einträge bleiben unverändert.
 
-Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die OpenAI API gehört nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
+Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die OpenAI API und die Anthropic API gehören nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
 
 ## Den ersten Agenten einrichten
 

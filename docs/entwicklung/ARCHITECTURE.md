@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## K04 · Anthropic API
+
+`core/anthropic.ts` ist ein eigener Adapter neben der Claude-Code-CLI, `Providers.invoke` wählt ihn aus. `paidApi` in `shared/models.ts` fasst alle getrennt berechneten Anbieter zusammen und ist die einzige Stelle, die K05 für die Sperren erweitern muss.
+
+Der Adapter nimmt nur Textblöcke an. Neuere Claude-Modelle senden zusätzlich Denkblöcke. Vor ihrer Aufnahme in `shared/anthropic.ts` muss er diese überspringen.
+
 ## J09 · Worktrees
 
 `core/worktrees.ts` verwaltet Besitz, Aufgabe, Branch, Pfad und Zustand in der Tabelle `worktrees` (Schema 7). `core/worktree-git.ts` führt die zugehörigen Git-Befehle aus. Beide teilen sich die Sperre je Projekt mit `core/git.ts`, damit Commit, Branchwechsel und Übernahme nicht gleichzeitig laufen.
