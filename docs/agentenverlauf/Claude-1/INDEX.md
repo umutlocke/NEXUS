@@ -36,6 +36,7 @@ Projektwissen aus dem Hauptchat NEXUS 1 auf der Plattform Claude Code. Bereinigt
 | [M06](Aufgaben/M06.md) | Schutz vor manipulierten Inhalten |
 | [M07](Aufgaben/M07.md) | Warteschlange, Wiederaufnahme und Limits |
 | [Integration](Aufgaben/INTEGRATION.md) | J07 und M06 vereint, parallele Entwicklung eingerichtet |
+| [Zweite Integration](Aufgaben/INTEGRATION-2.md) | K03, M07, L01, J09 und Chatarchiv in Etappen vereint |
 | [Obsidian](Aufgaben/OBSIDIAN.md) | Export, Notizauswahl und Abgleich integriert |
 
 ## Übergaben
@@ -50,7 +51,7 @@ Projektwissen aus dem Hauptchat NEXUS 1 auf der Plattform Claude Code. Bereinigt
 
 ## Quellen und Lücken
 
-**Erfasster Zeitraum:** 28.12.2026, 12:53 Uhr bis 29.12.2026, 22:44 Uhr (MEZ), dazu diese Dokumentation und [M07](Aufgaben/M07.md) bis 30.12.2026.
+**Erfasster Zeitraum:** 28.12.2026, 12:53 Uhr bis 29.12.2026, 22:44 Uhr (MEZ), dazu diese Dokumentation, [M07](Aufgaben/M07.md) und die [zweite Integration](Aufgaben/INTEGRATION-2.md) bis 30.12.2026.
 
 | Quelle | Verwendung |
 |---|---|

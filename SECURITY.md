@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## J09 · Worktrees
+
+NEXUS legt Worktrees nur im Nachbarordner `<Projektordner>-nexus-worktrees` an. `core/git.ts` öffnet weiterhin keine fremden Worktrees. Eigene laufen über `core/worktree-git.ts`, und nur mit einer gespeicherten Verknüpfung, die vor jeder Aktion in beide Richtungen geprüft wird. Bei jeder Abweichung sperrt NEXUS den Worktree und löscht nichts.
+
+Hooks, Filterprogramme und Netzwerkprotokolle sind bei diesen Aufrufen abgeschaltet. Anlegen, Übernehmen und Entfernen brauchen Schreibfreigabe für das Projekt, sind während des Notstopps gesperrt und warten auf andere Git-Aktionen desselben Projekts. Übernahme und Entfernen sind an die gezeigte Vorschau gebunden und verfallen bei jeder Änderung.
+
+Git betrachtet einen Ordner mit ignorierten Dateien als sauber und löscht sie beim Entfernen mit. Die Vorschau nennt sie deshalb. Branches bleiben erhalten. Fremde Worktrees werden weder angezeigt noch gelöscht.
+
 ## L01 · Einrichtung
 
 Der Kanal `onboarding` speichert den Entwurf der Einrichtung und legt nach Bestätigung Abteilungen, Positionen, Profile und Projekte an. Projektpfade stammen ausschließlich aus dem nativen Auswahldialog und durchlaufen dieselbe Prüfung wie unter „Projekte“. Ordner werden nur zum Lesen geöffnet. Neue Positionen beginnen mit den vorsichtigen Standardrechten. Kostenpflichtige Modelle lassen sich über diesen Kanal nicht erlauben.

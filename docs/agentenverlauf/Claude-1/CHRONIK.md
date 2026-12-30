@@ -82,3 +82,15 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | 30.12. | Bedienfeld, Test mit beendetem Prozess und Notstopp | [60ed0b6](https://github.com/umutlocke/NEXUS/commit/60ed0b66f959acb21efdf7cd1bbcdfbe11756b91) · [[Git-Verlauf/60ed0b66f959]] |
 | 30.12. | Vergleich mit dem Ausgangsstand: Zeitlimits der Git-Tests treten auch ohne M07 auf | [1b2f06a](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f) · [[Git-Verlauf/1b2f06a08466]] |
 | 30.12. | Probeweise Zusammenführung mit K03, L01, M08, J07 und J08, nichts davon übernommen | |
+
+## 30.12.2026 · Zweite Gesamtintegration
+
+| Ereignis | Commit |
+|---|---|
+| Auftrag zur zweiten Integration, Bestand aller Branches und Übergaben | |
+| J07-Tests und K03 zusammengeführt | [45d6718](https://github.com/umutlocke/NEXUS/commit/45d6718d78355ccc99183e356300c1048572dc6c) · [[Git-Verlauf/45d6718d7835]] |
+| Etappe 1 dokumentiert, Pull Request 3 geöffnet | [e825c09](https://github.com/umutlocke/NEXUS/commit/e825c095f68e21d3f52b8d47785750f1d669d703) · [[Git-Verlauf/e825c095f68e]] |
+| Chatarchiv und Agentenverläufe | [66d3404](https://github.com/umutlocke/NEXUS/commit/66d3404e551d51f045016f948e4ec2331c88dccc) · [[Git-Verlauf/66d3404e551d]] |
+| M07 und L01 vereint, Sperren in der Oberfläche entfernt | [d1b39cf](https://github.com/umutlocke/NEXUS/commit/d1b39cf59ea0324afb06e7279322d8ec1c3c9573) · [[Git-Verlauf/d1b39cf59ea0]] |
+| Test für die Rückfrage vor dem Fortsetzen ergänzt | [4c41117](https://github.com/umutlocke/NEXUS/commit/4c41117e4bf1bea1a25c49ceeaa2cd52d6567f2d) · [[Git-Verlauf/4c41117e4bf1]] |
+| J09 geprüft, drei Lücken geschlossen, unter Windows getestet | [836aec7](https://github.com/umutlocke/NEXUS/commit/836aec7a9bb453236721cf375be471253aa67742) · [[Git-Verlauf/836aec7a9bb4]] |
