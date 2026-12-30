@@ -206,7 +206,7 @@ export function render(m, held = [], report = { day: '', earlier: [] }) {
       commitLink({ id: m.main.tip }) +
       '.' +
       (m.gathering
-        ? ' Aktueller Integrationsbranch: `' +
+        ? ' Zuletzt geänderter Integrationsbranch: `' +
           m.gathering.name +
           '` ' +
           commitLink({ id: m.gathering.tip }) +

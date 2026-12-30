@@ -953,6 +953,16 @@ export function analyse(raw) {
     if (b.conflicts === null)
       say(conflicts, b.name + ' ließ sich nicht mit ' + target.name + ' vergleichen.')
   }
+  const parallel = branches.filter((b) => b.integration && !b.merged && !b.gathered)
+  if (parallel.length > 1)
+    say(
+      conflicts,
+      'Mehrere offene Integrationsbranches: ' +
+        parallel.map((b) => b.name).join(', ') +
+        '. Verglichen wird mit dem zuletzt geänderten, ' +
+        gathering.name +
+        '. Welcher gilt, legt die Integration fest.',
+    )
   const base = schema('main')
   const top = schema(target.name)
   const raised = branches.filter(

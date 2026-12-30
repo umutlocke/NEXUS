@@ -191,6 +191,18 @@ describe('Auswertung', () => {
     expect(files.sort()).toEqual(['core/schema.ts', 'docs/agentenverlauf/Claude-2/CHRONIK.md'])
     expect(count()).toBe(before)
   })
+  it('meldet mehrere offene Integrationsbranches, statt still einen zu wählen', () => {
+    const names = ['integration/a', 'claude/integration-b']
+    const tips = ['claude/j02-schreiben', 'freebuff/j03-teilen']
+    names.forEach((n, i) => git('update-ref', 'refs/remotes/origin/' + n, tips[i]))
+    try {
+      const m = analyse(collect(openGit('git', repo)))
+      expect(texts(m.conflicts)).toContain('Mehrere offene Integrationsbranches: ')
+      expect(names).toContain(m.gathering.name)
+    } finally {
+      names.forEach((n) => git('update-ref', '-d', 'refs/remotes/origin/' + n))
+    }
+  })
   it('liest Tabellen, Überschriften und Listen', () => {
     const names = { title: 'Fehler', cause: 'Ursache', fix: 'Lösung' }
     expect(
