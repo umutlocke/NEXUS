@@ -20,6 +20,7 @@ import type { Age } from '../shared/retention'
 import { setupProcesses, type Processes } from './processes'
 import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
+import { Onboarding } from './onboarding'
 export class History {
   readonly usage: UsageLog
   readonly queue: Queue
@@ -30,6 +31,7 @@ export class History {
   readonly bus: MessageBus
   readonly tasks: Tasks
   readonly memory: Memory
+  readonly onboarding: Onboarding
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     try {
@@ -74,6 +76,7 @@ export class History {
       this.usage.retries = () => this.queue.settings().retries
       setupSecrets(this.db)
       setupProcesses(this.db)
+      this.onboarding = new Onboarding(this.db, this.team, this.projects)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
     } catch (error) {
       // Closing rolls back whatever is still open.

@@ -71,6 +71,7 @@ const api: Bridge = {
   manualChat: (input) => ipcRenderer.invoke('manual-chat', input),
   post: (input) => ipcRenderer.invoke('post', input),
   saveTeam: (action) => ipcRenderer.invoke('save-team', action),
+  onboarding: (action) => ipcRenderer.invoke('onboarding', action),
   shells: () => ipcRenderer.invoke('shells'),
   terminal: (action) => ipcRenderer.invoke('terminal', action),
   listen(fn) {

@@ -317,6 +317,9 @@ export interface Bridge extends ProjectApi {
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>
+  onboarding(
+    action: import('./onboarding').OnboardingAction,
+  ): Promise<import('./onboarding').Onboarding>
   shells(): Promise<{ names: string[]; cwd: string }>
   terminal(action: TerminalAction): Promise<void>
   listen(fn: (event: TerminalEvent) => void): () => void
