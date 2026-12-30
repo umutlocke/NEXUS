@@ -5,6 +5,7 @@ import type { Usage } from '../shared/tasks'
 
 import { usageRule, usageQuery, type Overview, type Rule, type UsageQuery } from '../shared/usage'
 import { reportsUsd } from '../shared/capabilities'
+import type { ProjectScope } from './project-scope'
 export class UsagePause extends Error {}
 function reason(rule: Rule, t: Totals) {
   if (rule.calls && t.calls >= rule.calls) return 'Aufruflimit erreicht'
@@ -21,7 +22,10 @@ export class UsageLog {
   rate(input: import('../shared/ratings').Rating) {
     saveRating(this.db, input)
   }
-  constructor(private db: DatabaseSync) {
+  constructor(
+    private db: DatabaseSync,
+    private scope?: ProjectScope,
+  ) {
     db.exec(`CREATE TABLE IF NOT EXISTS model_calls(
  id INTEGER PRIMARY KEY, source TEXT NOT NULL,item TEXT NOT NULL,project TEXT NOT NULL,
  provider TEXT NOT NULL,model TEXT NOT NULL,started INTEGER NOT NULL,ms INTEGER,
@@ -35,6 +39,10 @@ export class UsageLog {
   }
   project(kind: 'Aufgabe' | 'Auftrag' | 'Chat', item?: string) {
     if (!item) return ''
+    if (this.scope) {
+      const owner = this.scope.projectOf(kind, item)
+      if (owner) return owner
+    }
     return String(
       this.db.prepare('SELECT project FROM result_projects WHERE kind=? AND item=?').get(kind, item)
         ?.project ?? '',

@@ -6,19 +6,30 @@ import type { History } from './history'
 import type { Cast, Message, Provider, Run } from '../shared/api'
 import { other } from '../shared/api'
 import type { Letter } from '../shared/chat'
+import type { Scope } from '../shared/project-scope'
 
 // Current relationships are deliberately separate from dated evidence.
-export function collect(db: DatabaseSync, h: History): Atlas {
+export function collect(db: DatabaseSync, h: History, project?: Scope): Atlas {
   const points = [user, workspace],
     links: Fact[] = [],
     facts: Fact[] = []
+  const projectId = typeof project === 'string' ? project : 'local'
   const add = (p: Point) => {
     points.push(p)
     return p
   }
   const link = (from: Point, to: Point, relation: string) =>
     links.push({ id: 's' + links.length, at: 0, from, to, relation, text: '' })
-  const team = h.team.list()
+  let team = h.team.list()
+  if (typeof project === 'string' && h.scope) {
+    const allowed = new Set(h.scope.members(project).map((m) => m.agent))
+    const agentsScoped = team.agents.filter((a) => allowed.has(a.id))
+    const positionsScoped = team.positions.filter((r) =>
+      agentsScoped.some((a) => a.position === r.id),
+    )
+    const unitsScoped = team.units.filter((u) => positionsScoped.some((r) => r.unit === u.id))
+    team = { ...team, agents: agentsScoped, positions: positionsScoped, units: unitsScoped }
+  }
   const agents = new Map(
     team.agents.map((a) => [
       a.id,
@@ -37,7 +48,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
     if (r.unit) link(roles.get(r.id)!, units.get(r.unit)!, 'Gehört zu')
   for (const a of team.agents)
     if (a.position) link(agents.get(a.id)!, roles.get(a.position)!, 'Besetzt')
-  const rooms = new Map(h.bus.rooms().map((r) => [r.id, r]))
+  const rooms = new Map(h.bus.rooms(project).map((r) => [r.id, r]))
   for (const r of rooms.values()) {
     const chat = add(point('Chat', r.id, r.title))
     for (const a of r.members)
@@ -56,7 +67,8 @@ export function collect(db: DatabaseSync, h: History): Atlas {
     Pick<Letter, 'id' | 'room' | 'name' | 'sender' | 'kind' | 'created' | 'body' | 'project'>
   >
   for (const l of letters) {
-    const r = rooms.get(l.room)!
+    const r = rooms.get(l.room)
+    if (!r) continue
     const from = l.sender === 'user' ? user : point('Agent', l.sender, l.name)
     const send = (to: Point, status?: string) =>
       facts.push({
@@ -68,7 +80,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         text: l.body,
         channel: r.title,
         message: l.id,
-        project: l.project,
+        project: typeof project === 'string' ? project : project === null ? 'local' : l.project,
         status,
       })
     if (l.kind === 'answer') send(user)
@@ -88,6 +100,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
       reviewAt: number | null
       reviewed: number
     }
+  const runFilter = h.scope ? h.scope.match('Auftrag', 'r.id', project) : { sql: '1=1', args: [] }
   const messages = db
     .prepare(
       `SELECT m.sender,m.created,m.body,r.id,r.title,r.mode,r.author,r.state,
@@ -95,9 +108,9 @@ export function collect(db: DatabaseSync, h: History): Atlas {
          EXISTS(SELECT 1 FROM messages x WHERE x.run_id=r.id AND x.sender NOT IN ('user',r.author)) reviewed
        FROM messages m JOIN runs r ON r.id=m.run_id
        LEFT JOIN run_agents a ON a.run=r.id LEFT JOIN review_starts s ON s.run=r.id
-       ORDER BY m.rowid`,
+       WHERE ${runFilter.sql} ORDER BY m.rowid`,
     )
-    .iterate() as Iterable<RunMessage>
+    .iterate(...runFilter.args) as Iterable<RunMessage>
   for (const m of messages) {
     const cast: Cast | undefined = m.profiles ? JSON.parse(m.profiles) : undefined
     const profile = (p: Provider) => {
@@ -110,7 +123,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
       at: m.created,
       channel: m.title,
       text: m.body,
-      project: 'local',
+      project: projectId,
       message: 'run:' + m.id + ':' + m.sender,
     }
     facts.push({
@@ -138,11 +151,12 @@ export function collect(db: DatabaseSync, h: History): Atlas {
       })
   }
   const notes = new Map<string, Point>()
-  const visible = `FROM notes WHERE archived=0 AND json_extract(meta,'$.visible')=1
-    ORDER BY updated DESC,rowid DESC`
-  for (const { id } of db.prepare('SELECT id ' + visible).iterate())
+  const noteFilter = h.scope ? h.scope.noteMatch('n', project) : { sql: '1=1', args: [] }
+  const visible = `FROM notes n WHERE n.archived=0 AND json_extract(n.meta,'$.visible')=1 AND ${noteFilter.sql}
+    ORDER BY n.updated DESC,n.rowid DESC`
+  for (const { id } of db.prepare('SELECT n.id ' + visible).iterate(...noteFilter.args))
     notes.set(String(id), add(point('Wissen', String(id), '')))
-  for (const row of db.prepare('SELECT meta ' + visible).iterate()) {
+  for (const row of db.prepare('SELECT n.meta ' + visible).iterate(...noteFilter.args)) {
     const n: Index = JSON.parse(String(row.meta))
     const doc = notes.get(n.id)!
     doc.name = n.title
@@ -153,9 +167,12 @@ export function collect(db: DatabaseSync, h: History): Atlas {
   }
   // Resolve forward dependencies without keeping results, plans and events for all cards.
   const cards = new Map<string, Point>()
-  for (const { id } of db.prepare('SELECT id FROM tasks ORDER BY rowid DESC').iterate())
+  const taskFilter = h.scope ? h.scope.match('Aufgabe', 't.id', project) : { sql: '1=1', args: [] }
+  for (const { id } of db
+    .prepare(`SELECT t.id FROM tasks t WHERE ${taskFilter.sql} ORDER BY t.rowid DESC`)
+    .iterate(...taskFilter.args))
     cards.set(String(id), add(point('Aufgabe', String(id), '')))
-  for (const t of h.tasks.entries()) {
+  for (const t of h.tasks.entries(project)) {
     const card = cards.get(t.id)!
     card.name = t.title
     card.state = t.state
@@ -215,7 +232,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         relation: e.kind ?? 'Status',
         text: [e.text, e.kind === 'Entscheidung' ? '' : e.body, detail].filter(Boolean).join('\n'),
         channel: target.name,
-        project: 'local',
+        project: projectId,
       })
     }
   }
