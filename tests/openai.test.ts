@@ -199,3 +199,49 @@ it('führt einen freigegebenen Direktauftrag über K02 aus und sperrt bei USD-Li
     db.close()
   }
 })
+it.each(['Recht entzogen', 'Zugang deaktiviert'])(
+  'startet einen wartenden API-Auftrag nicht mehr · %s',
+  async (change) => {
+    const db = new History(':memory:')
+    try {
+      const role = {
+        type: 'position',
+        name: 'Test',
+        unit: null,
+        policy: { online: 'allow', review: 'allow', context: 'allow', paidModels: 'allow' },
+      }
+      const position = db.team.save(role)
+      const id = db.team.save({
+        type: 'agent',
+        name: 'API',
+        position,
+        instructions: '',
+        model: 'gpt-5.4-mini:low',
+        provider: 'openai',
+      })
+      let ready = true
+      let finish = (_text: string) => {}
+      const calls: string[] = []
+      const h = new Harness(
+        db,
+        (_p, prompt) => {
+          calls.push(prompt)
+          return new Promise((resolve) => (finish = resolve))
+        },
+        () => {},
+      )
+      const start = (prompt: string) =>
+        h.start({ mode: 'direct', prompt, author: 'openai', agents: { openai: id } }, () => ready)
+      start('Erster')
+      const waiting = start('Zweiter')
+      await vi.waitFor(() => expect(calls).toHaveLength(1))
+      if (change === 'Zugang deaktiviert') ready = false
+      else db.team.save({ ...role, id: position, policy: { ...role.policy, paidModels: 'deny' } })
+      finish('Antwort')
+      await vi.waitFor(() => expect(db.runs().find((r) => r.id === waiting)!.state).toBe('stopped'))
+      expect(calls).toHaveLength(1)
+    } finally {
+      db.close()
+    }
+  },
+)

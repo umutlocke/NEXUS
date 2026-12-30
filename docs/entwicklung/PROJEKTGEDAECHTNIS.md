@@ -9,6 +9,8 @@ GitHub ist die verbindliche Quelle der Entwicklung. Obsidian zeigt denselben Sta
 | `docs/uebergaben/<KENNUNG>.md` auf GitHub | Protokoll einer Kennung, [Vorlage](../uebergaben/README.md) | Der zuständige Agent, auch ohne Zugriff auf den Vault |
 | Zentrale Dokumente auf GitHub | Zusammengeführter Stand | Integrationsverantwortlicher |
 | `Projektstände/`, `Git-Verlauf/` und `GitHub-Status.md` im Vault | Export aus Git, nicht bearbeiten | `scripts-vault.mjs`, `vault-sync.mjs` |
+| `docs/agentenverlauf/<Agent>/` auf GitHub | Bereinigter Arbeitsverlauf eines Agenten | Der jeweilige Agent |
+| `NEXUS-Chats/` im Vault | Private Chats, nur lokal, [Einrichtung](../../README.md#privates-chatarchiv-in-obsidian) | `chat-archive.mjs` |
 | `Eigene Notizen/`, `Entscheidungen/`, `KI-Freigaben/` im Vault | Private Notizen | Nur der Besitzer des Vaults |
 
 Kein Agent liest oder ändert private Notizen, außer der Besitzer beauftragt ihn ausdrücklich. Soll eine private Notiz Teil des Projekts werden, überträgt der Besitzer sie bereinigt in ein Dokument auf GitHub.

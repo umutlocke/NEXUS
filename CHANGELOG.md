@@ -1,5 +1,18 @@
 # Änderungen
 
+## Warteschlange und Einrichtung
+
+- Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Neue Aufträge und Nachrichten lassen sich absenden, während ein anderer Auftrag läuft.
+- Unterbrochene Aufträge lassen sich nach Absturz, Neustart oder Notstopp fortsetzen. Nichts startet von selbst.
+- Ein Assistent richtet Organisation, Projekte, Anbieter, Mitarbeiter und Rechte ein, mit sechs Vorlagen und eigenen Vorlagen.
+- Das Profil verwendet Schema 6. Vor der Aktualisierung legt NEXUS eine Sicherung an. Ältere Versionen öffnen das Profil danach nicht mehr.
+
+## Obsidian · Privates Chatarchiv
+
+- `install-chat-archive.ps1` richtet unter Windows ein freiwilliges, rein lokales Archiv der NEXUS-Chats im Obsidian-Vault ein.
+- Liegt der Vault in einem Git-Ordner, bricht das Archiv ab.
+- Die Arbeitsverläufe von Claude 1 und Freebuff 1 liegen unter `docs/agentenverlauf`.
+
 ## K03 · OpenAI API für Direktaufträge
 
 - Direktaufträge können die OpenAI API verwenden. Sie ist getrennt vom ChatGPT-Abo und wird separat berechnet.

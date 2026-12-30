@@ -56,6 +56,8 @@ const api: Bridge = {
   geminiVersion: () => ipcRenderer.invoke('gemini-version'),
   dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),
+  queueAction: (action) => ipcRenderer.invoke('queue-action', action),
+  resumeJob: (id) => ipcRenderer.invoke('resume-job', id),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),
   decide: (data) => ipcRenderer.invoke('decision', data),
   runTask: (action) => ipcRenderer.invoke('run-task', action),
@@ -69,6 +71,7 @@ const api: Bridge = {
   manualChat: (input) => ipcRenderer.invoke('manual-chat', input),
   post: (input) => ipcRenderer.invoke('post', input),
   saveTeam: (action) => ipcRenderer.invoke('save-team', action),
+  onboarding: (action) => ipcRenderer.invoke('onboarding', action),
   shells: () => ipcRenderer.invoke('shells'),
   terminal: (action) => ipcRenderer.invoke('terminal', action),
   listen(fn) {
