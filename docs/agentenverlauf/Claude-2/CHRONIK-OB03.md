@@ -39,3 +39,4 @@ Eigene Datei, weil die übrigen Dateien dieses Ordners bis zur Integration nur a
 - Beim Prüfen fiel auf, dass eine schon vorhandene fremde Datei nicht in den Prüfhinweisen stand. Behoben und mit Test gesichert.
 - Offen: Die eingerichtete Aufgabe auf dem Rechner nutzt noch die alten Skripte. Das ändert nur der Projektinhaber oder jemand mit seiner Freigabe.
 - `main` rückte auf 005cf40 vor und wurde übernommen. Der Bericht zeigte danach zwei offene Integrationsbranches. Das Werkzeug wählte still den neueren, jetzt meldet es den Fall.
+- Kurz danach kamen M07 und L01 mit 6a5b953 in `main` an. Ebenfalls übernommen, 477 von 477 Tests bestanden. Damit kann M08e beginnen.
