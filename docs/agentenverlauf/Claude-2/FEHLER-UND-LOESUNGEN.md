@@ -73,6 +73,16 @@ Gefunden beim Prüfen dieser Dokumentation auf [[Git-Verlauf/1b2f06a08466]]. Am 
 
 **Beinahe übersehen.** F13 zeigte sich zuerst als einmaliger Ausfall in der Testreihe. Eine einfache Wiederholung wäre wahrscheinlich grün gewesen.
 
+## F15 bis F17 · Funde aus M08e
+
+| Nr. | Symptom | Ursache | Lösung | Prüfung |
+|---|---|---|---|---|
+| F15 | Die Messung endet, obwohl noch vier Aufträge laufen | `page.waitForFunction` wartet in Playwright 1.66.1 nicht auf Promises. Auch `soak.mjs`, `ui.mjs` und `letters-ui` warteten deshalb an einigen Stellen nicht | Eigene Wartefunktion | Gegenprobe mit einem Promise, das immer `false` liefert |
+| F16 | Der erste Start mit dem neuen Stand ist langsamer | Sicherung vor dem Schemawechsel, einmalig und gewollt | Keine | Start mit altem und aktualisiertem Profil verglichen |
+| F17 | Das Fenster wächst im Dauerlauf um rund 50 MiB je Stunde, der JavaScript-Heap nicht | Chromium behält angebrochene Speicherseiten. Die lebenden Objekte bleiben bei rund 4 MiB | Keine in NEXUS. Neuladen gibt den Speicher frei | Speicherabbild nach 100 und 300 Runden |
+
+**Fehlschluss bei F15.** Die erste Gegenprobe schien Playwright zu entlasten. Sie brach aber mit einem Skriptfehler ab und nicht am Zeitlimit. Erst die Ausgabe des Fehlernamens zeigte das.
+
 ## Sicherheit
 
 - Der neue Kanal `read-window` nimmt nur Raum, Thread und Bezugsnachricht mit strengem Schema an und liefert höchstens 121 Nachrichten. Er liest dieselben Daten wie der vorhandene Kanal für den ganzen Verlauf. Siehe [SECURITY.md](../../../SECURITY.md).

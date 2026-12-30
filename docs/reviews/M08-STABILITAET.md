@@ -12,6 +12,8 @@ M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
 
 **Nachtrag vom 30.12.2026.** D3 und D5 sind behoben, siehe [Leitstand und Graph nach der Optimierung](#leitstand-und-graph-nach-der-optimierung) und [Verlorene Antworten des Teamservers](#verlorene-antworten-des-teamservers). Der Satz zum Speicherleck oben galt für die damals geprüften Wege. Terminals waren nicht dabei, und dort gab es eines. Es ist behoben, siehe [Dauerlauf](#dauerlauf-über-drei-stunden).
 
+**Abschlussmessung vom 30.12.2026.** Der gemeinsame Stand mit der Warteschlange aus M07 ist so schnell wie M08 davor. Vier gleichzeitige Aufträge laufen ohne Verlust und ohne Doppelung. Die Seitenleiste ist beschleunigt. Der Gesamtspeicher des Fensters wächst unter Dauerlast langsam, ohne dass NEXUS Daten festhält, siehe [Abschlussmessung nach M07](#abschlussmessung-nach-m07).
+
 ## Datenmengen
 
 | Daten | Stufe 1 | Stufe 2 | Stufe 4 |
@@ -193,6 +195,84 @@ Beim Wiederholen der Tests fiel ein Fehler aus D1b auf. Trafen nachgeladene Nach
 
 Der Test lief bisher in einem versteckten Fenster, das nur einmal je Sekunde zeichnet. Er fand den Fehler dadurch nur zufällig. Jetzt zeichnet das Fenster mit üblicher Bildrate, und der Test scrollt schneller, als der Browser meldet. Er dauert 46 statt rund 100 Sekunden.
 
+## Abschlussmessung nach M07
+
+Verglichen sind drei Stände auf Kopien derselben Profile: M08 vor der Integration (12953bc), der gemeinsame Stand (eeebc27, enthält `main` b00cfc5) und derselbe Stand mit gekürzter Seitenleiste. Die ersten beiden liefen abwechselnd in drei Runden, zuletzt in umgekehrter Reihenfolge. Angegeben ist der Median. Der dritte Stand lief einmal. Auf dem Rechner liefen zeitweise Tests anderer Agenten.
+
+### Ansichten auf Stufe 4
+
+| Wert | M08 | Gemeinsamer Stand | Mit neuer Seitenleiste |
+|---|---:|---:|---:|
+| Leitstand | 80 ms | 79 ms | 82 ms |
+| Aufgaben | 18 ms | 18 ms | 8 ms |
+| Ergebnisse, einschließlich Eingabepause | 338 ms | 336 ms | 329 ms |
+| Wissen | 14 ms | 15 ms | 5 ms |
+| Graph, bis zur Zeichenfläche | 22 ms | 18 ms | 22 ms |
+| Langen Chat öffnen | 33 ms | 32 ms | 20 ms |
+| Senden bis zu allen vier Antworten | 76 ms | 101 ms | 78 ms |
+| **DOM-Knoten nach dem Chat** | 30.368 | 30.381 | **9.483** |
+| Heap des Fensters | 12,7 MiB | 12,9 MiB | 8,0 MiB |
+| Fenster gesamt | 223 MiB | 223 MiB | 166 MiB |
+| **Start mit aktuellem Profil** | 1,1 s | nicht einzeln gemessen | **0,6 s** |
+
+„Senden“ schwankte je Stand zwischen 67 und 110 ms, der Unterschied ist nicht belastbar. Auch Leitstand und Graph bei laufenden Änderungen sowie alle Lesezeiten im Hauptprozess liegen in der Streuung.
+
+Der erste Start eines älteren Profils dauert einmalig länger, auf Stufe 4 rund 0,4 Sekunden. NEXUS sichert das Profil vor dem Wechsel des Schemas. Das ist beabsichtigt.
+
+### Warteschlange
+
+`tests/stress/queue.mjs` stellt je Durchgang 48 Aufträge ein: 24 Chatnachrichten in 20 Räumen, 16 Aufgaben und 8 Direktaufträge. Ein nachgestellter Aufruf dauert rund 300 ms. Der Leitstand ist dabei geöffnet. Angegeben sind beide Läufe.
+
+| Gleichzeitige Aufträge | 1 | 2 | 4 |
+|---|---:|---:|---:|
+| Dauer für 48 Aufträge | 17,2 / 17,3 s | 9,3 / 10,3 s | 5,7 / 6,6 s |
+| Höchstens gleichzeitig gelaufen | 1 | 2 | 4 |
+| Einen Schritt einreihen, Median | 20 / 21 ms | 28 / 35 ms | 37 / 51 ms |
+| Profilstand lesen, Median | 3,2 / 3,3 ms | 3,5 / 5,3 ms | 3,5 / 4,9 ms |
+| Hauptprozess längstens blockiert | 54 / 45 ms | 64 / 109 ms | 124 / 128 ms |
+| Fenster blockiert | 0 | 0 | 0 |
+
+| Prüfung | Ergebnis |
+|---|---|
+| 624 Aufträge in 13 Durchgängen | Jeder genau einmal gestartet und beendet, alle Antworten vorhanden, keine Überschneidung im selben Raum oder zwischen Direktaufträgen |
+| Speicher über 10 Durchgänge mit vier Plätzen | Hauptprozess 9,6 bis 9,7 MiB, Fenster 7,2 bis 7,9 MiB, 9.390 DOM-Knoten unverändert |
+| 50 wartende Aufträge, einer mehr | Wird abgelehnt, die Nachricht wird nicht gespeichert. Profilstand lesen: 5 ms |
+| Stopp bei vier laufenden | Nach 31 und 45 ms beendet, kein wartender Auftrag startet |
+| Absturz mit vier laufenden und 20 wartenden | Alle 24 pausiert, nichts startet von selbst. Die 20 wartenden ließen sich fortsetzen |
+
+### Dauerlauf mit vier gleichzeitigen Aufträgen
+
+Der Lauf von `tests/stress/soak.mjs` dauerte 60 Minuten. Zu jedem Zyklus gehören jetzt zusätzlich vier Chatnachrichten in vier Räumen, die gleichzeitig beantwortet werden. Er umfasste 303 Zyklen mit 909 Direktaufträgen, 1.212 Chataufträgen, 303 Terminals, 303 Commits, 31 Klonen und 907 verlorenen Serverantworten. Er endete ohne Fehler. Alle 2.121 Aufträge stimmten mit der Datenbank überein.
+
+| Median | 2. Viertel | Letztes Viertel |
+|---|---:|---:|
+| Offene Ressourcen im Hauptprozess | 3 | 3 |
+| Handles des Hauptprozesses | 1.012 | 1.012 |
+| Heap des Hauptprozesses | 12,6 MiB | 13,1 MiB |
+| Hauptprozess gesamt | 213 MiB | 215 MiB |
+| Kindprozesse | 3 | 3 |
+| Prozessorzeit des Hauptprozesses | 4,3 % | 4,6 % |
+| Heap des Fensters | 8,2 MiB | 8,6 MiB |
+| **DOM-Knoten** | 2.384 | **2.384** |
+| Listener | 309 | 309 |
+| **Fenster gesamt** | 173 MiB | **200 MiB** |
+| Profilstand lesen | 22 ms | 29 ms |
+
+DOM-Knoten und Listener wachsen durch die gekürzte Seitenleiste nicht mehr mit den Aufträgen.
+
+**Der Gesamtspeicher des Fensters wächst weiter langsam**, unter dieser Dauerlast um rund 50 MiB je Stunde. NEXUS hält dabei keine Daten fest. Ein Speicherabbild nach 100 und nach 300 Runden mit wechselnden Ansichten und Aufträgen zeigt:
+
+| Speicher der Browser-Engine (`blink_gc`) | 100 Runden | 300 Runden |
+|---|---:|---:|
+| Lebende Objekte | 4,3 MiB | 3,9 MiB |
+| Belegte Speicherseiten | 51 MiB | 65 MiB |
+
+Chromium behält angebrochene Speicherseiten, auch nach simuliertem Speichermangel. Nach dem Neuladen des Fensters fiel der Wert im Dauerlauf von 203 auf 161 MiB. Ob das Wachstum nach vielen Stunden von selbst endet, ist nicht belegt.
+
+### Berichtigung zu früheren Läufen
+
+`page.waitForFunction` wartet in Playwright 1.66.1 nicht auf Promises. Die Skripte `soak.mjs` und `ui.mjs` haben deshalb an mehreren Stellen nicht gewartet, bis ein Auftrag beendet war. Die Datenprüfungen nach den Abstürzen lasen die Datenbank direkt und bleiben gültig. Beim dreistündigen Dauerlauf waren die Zustände der Aufträge nicht einzeln geprüft. Die Speicherwerte sind weiter aussagekräftig. Beide Skripte warten jetzt richtig, und der Dauerlauf vergleicht am Ende alle Aufträge mit der Datenbank.
+
 ## Auffälligkeiten
 
 | Kennung | Priorität | Befund | Ursache und Empfehlung |
@@ -203,7 +283,7 @@ Der Test lief bisher in einem versteckten Fenster, das nur einmal je Sekunde zei
 | D4 | P2 | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
 | D5 | P2, behoben | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
 
-D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offen.
+D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offen. In der Abschlussmessung brauchte ein Speichervorgang mit 1.000 Beiträgen (3,9 MiB) 23 bis 27 ms, mit 250 Beiträgen rund 6 ms. Empfehlung: vorerst nicht umbauen, siehe [Übergabe](../uebergaben/M08.md#offen).
 
 **Kein Befund.** Direkt nach dem Verlassen eines langen Chats sind dessen DOM-Knoten kurz noch vorhanden. Nach 1,5 Sekunden sind sie freigegeben. Eine erste Messung mit stetigem Anstieg lag an Elementverweisen der Testautomatisierung. Aus demselben Grund beginnt die Speichertabelle erst bei Durchlauf 5. Davor stand ein erhöhter Wert von 96.559 Knoten, der danach nicht wieder auftrat. Seine genaue Ursache wurde nicht untersucht.
 
@@ -211,12 +291,13 @@ D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offe
 
 - macOS ist nicht geprüft.
 - Das gepackte Windows-Programm startet mit dem Profil der Stufe 4 in 1,7 Sekunden und gibt Terminals frei (30 Terminals, 3 offene Ressourcen). Das Installationsprogramm wurde nicht ausgeführt, und der Dauerlauf lief nicht im gepackten Programm.
-- Der Dauerlauf dauerte drei Stunden. Mehrere Tage, Ruhezustand und Bildschirmsperre sind nicht geprüft.
+- Der längste Dauerlauf dauerte drei Stunden, der mit der Warteschlange eine Stunde. Mehrere Tage, Ruhezustand und Bildschirmsperre sind nicht geprüft.
 - Die Speicherfreigabe nach dem Schließen eines Chats wurde im Fenster mit 2.500 Nachrichten geprüft, nicht mit 10.000.
 - Verbindungsabbrüche sind über lokale Verbindungen nachgestellt. Echte Netzwechsel, Ruhezustand und die Anbieter-CLIs fehlen.
 - Klonen und Abrufen liefen gegen lokale Repositorys, nicht über ein Netzwerk.
 - Ein harter Absturz beendet den Prozess. Stromausfall und voller Datenträger gehören zu A05.
-- Die Seitenleiste zeichnet weiterhin jeden Auftrag. Nach 2.500 Aufträgen sind das rund 30.000 DOM-Knoten. Zuständig ist L01.
+- Der Profilstand enthält weiterhin alle Aufträge. Das Lesen wird mit ihrer Zahl langsamer.
+- Die Warteschlange ist mit einem nachgestellten Dienst gemessen, nicht mit echten Modellen.
 - Ein einzelner Thread mit 5.000 Nachrichten braucht 34 ms je Aktualisierung, weil alle Bezüge verfolgt werden.
 
 ## Wiederholen
@@ -225,9 +306,9 @@ D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offe
 npm run test:stress
 ```
 
-Einzeln nach dem Build: `node tests/stress/live.mjs` (Ansichten bei laufenden Änderungen), `node tests/stress/files.mjs` (große Ordner und Notizen), `node tests/stress/soak.mjs` (Dauerlauf).
+Einzeln nach dem Build: `node tests/stress/live.mjs` (Ansichten bei laufenden Änderungen), `node tests/stress/files.mjs` (große Ordner und Notizen), `node tests/stress/soak.mjs` (Dauerlauf), `node tests/stress/queue.mjs` (Warteschlange, auch Teil von `test:stress`).
 
-Der Lauf von `test:stress` dauert etwa sechs bis sieben Minuten und belegt zeitweise deutlich über 1 GB Arbeitsspeicher. Die Skripte liegen unter `tests/stress/` und laufen nicht im Standardtest.
+Der Lauf von `test:stress` dauert etwa acht bis neun Minuten und belegt zeitweise deutlich über 1 GB Arbeitsspeicher. Die Skripte liegen unter `tests/stress/` und laufen nicht im Standardtest.
 
 | Variable | Wirkung |
 |---|---|

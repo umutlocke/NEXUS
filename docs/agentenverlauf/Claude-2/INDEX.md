@@ -31,7 +31,7 @@ Dokumentation des Chats „NEXUS 2“ seit seiner Abzweigung vom Hauptchat „NE
 | [M08b · Leitstand und Graph](Aufgaben/M08b.md) | Abgeschlossen | [[Git-Verlauf/4c2a5820198c]] |
 | [M08c · Verlorene Antworten des Teamservers](Aufgaben/M08c.md) | Abgeschlossen | [[Git-Verlauf/b0f62dfc1815]] |
 | [M08d · Dauerlauf, Terminals und große Bestände](Aufgaben/M08d.md) | Abgeschlossen unter Windows | [[Git-Verlauf/cb036582c3bd]] · [[Git-Verlauf/a68b1ee76c6d]] · [[Git-Verlauf/4708d362a5fd]] |
-| M08e · Gesamtmessung | Wartet auf M07, siehe [Offene Punkte](OFFENE-PUNKTE.md) | |
+| [M08e · Gesamtmessung](Aufgaben/M08e.md) | Abgeschlossen unter Windows | [[Git-Verlauf/eeebc277a41a]] · [[Git-Verlauf/ff756cdc74c0]] |
 
 Der verbindliche Status von M08 steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Alle Messwerte stehen im [Stabilitätsbericht](../../reviews/M08-STABILITAET.md) und werden hier nicht wiederholt.
 

@@ -15,12 +15,11 @@ Verbindlich sind die [Aufgabenliste](../../ki-agenten/FREEBUFF.md) und der [Auft
 | Punkt | Kennung | Wartet auf |
 |---|---|---|
 | Geänderte Dateien außerhalb der Liste im Auftrag bestätigen, siehe [Übergabe](../../uebergaben/M08.md#gemeinsame-änderungen) | M08 | Integration |
-| Abschlussmessung | M08e | M07 |
-| Aufgaben mit sehr langem Verlauf speichern langsamer (D4) | M08 | M07, braucht eine Migration |
-| Seitenleiste zeichnet jeden Auftrag, nach 2.500 Aufträgen rund 30.000 DOM-Knoten | M08 | L01 |
+| Aufgaben mit sehr langem Verlauf speichern langsamer (D4). Empfehlung: zurückstellen | M08 | Entscheidung des Nutzers, braucht eine Migration |
+| Wirkungslose Wartestellen in `emergency-ui`, `hostile-ui`, `project-ui` und `queue-ui`, siehe [F15](FEHLER-UND-LOESUNGEN.md) | nicht M08 | Zuständige der Tests |
 | Ein Lesevorgang des Graphen mit 50.800 Einträgen blockiert den Hauptprozess bis zu 0,4 s | M08 | Bräuchte WAL oder eine andere Architektur |
 | Ein Thread mit 5.000 Nachrichten braucht rund 34 ms je Aktualisierung | M08 | Nicht eingeplant |
-| Git-Tests überschreiten auf dem Hauptstand das Zeitlimit, siehe [F9](FEHLER-UND-LOESUNGEN.md) | nicht M08 | Claude 3 oder Freebuff 1 |
+| Fenster wächst unter Dauerlast langsam durch nicht zurückgegebene Speicherseiten, siehe [F17](FEHLER-UND-LOESUNGEN.md) | M08 | Chromium, in NEXUS nicht behebbar |
 
 ## Nicht geprüft
 

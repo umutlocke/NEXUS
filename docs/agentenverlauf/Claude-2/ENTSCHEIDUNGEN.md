@@ -30,5 +30,8 @@ tags: [nexus, agentenverlauf, claude-2]
 | E16 | Korrekturen in fremden Bereichen zuerst als geprüften Vorschlag vorlegen | Der Auftrag begrenzt die Bereiche. Der Nutzer hat beide freigegeben | Ohne Rückfrage ändern |
 | E17 | Terminalkorrektur über interne Felder von `node-pty` | Es gibt keine öffentliche Funktion. Fehlen die Felder nach einem Update, geschieht nichts und der Test schlägt fehl | `kill()` nach dem Ende, weil es eine neu vergebene Prozessnummer treffen kann |
 | E18 | `letters-ui` läuft in einem normal zeichnenden Fenster | Das versteckte Fenster verfälschte die Reihenfolge der Ereignisse | Grenzwert für Sprünge anheben |
+| E19 | M08e auf eigenem Branch `claude/m08e-abschlussmessung` | Der bisherige Branch soll laut Nutzer für die Integration unverändert bleiben | `claude/m08-performance` fortführen |
+| E20 | Verlauf der Seitenleiste in Schritten von 100, der ausgewählte Auftrag ist immer dabei | Gleiches Muster wie „Wissen“ | Virtuelle Liste |
+| E21 | D4 nur gemessen | Migrationen brauchen eine Freigabe, übliche Karten sind nicht betroffen | Verlauf eigenmächtig in eine Tabelle auslagern |
 
 E9 ändert die Bedienung. Der Nutzer wurde im Abschlussbericht darauf hingewiesen.

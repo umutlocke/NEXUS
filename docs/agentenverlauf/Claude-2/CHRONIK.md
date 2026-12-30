@@ -47,6 +47,11 @@ Zeiten in Ortszeit. Commit-Zeiten stammen aus Git, die übrigen aus dem lokalen 
 | 04:03 | Zwischenstand auf Wunsch des Nutzers gesichert und erstmals gepusht, [[Git-Verlauf/4708d362a5fd]]. PC heruntergefahren |
 | 18:23 | Fortsetzung. Scrollkorrektur mit 6 Gegenproben und 12 Läufen belegt |
 | bis 19:20 | Volle Testreihe und Windows-Paket geprüft. Git-Push-Tests scheitern auch auf dem unveränderten Hauptstand, siehe [F9](FEHLER-UND-LOESUNGEN.md). M08d unter Windows abgeschlossen |
+| ab 20:20 | Auftrag M08e. Stand mit M07 zusammengeführt, [[Git-Verlauf/eeebc277a41a]]. 481 Tests bestanden |
+| 20:30 bis 20:50 | Alter und gemeinsamer Stand in drei Runden verglichen, siehe [M08e](Aufgaben/M08e.md) |
+| danach | Neue Messung der Warteschlange deckt wirkungslose Wartestellen auf, siehe [F15](FEHLER-UND-LOESUNGEN.md). Seitenleiste beschleunigt, [[Git-Verlauf/ff756cdc74c0]] |
+| 21:09 bis 22:09 | Dauerlauf über 60 Minuten mit vier gleichzeitigen Aufträgen, ohne Fehler |
+| danach | Wachstum des Fensters untersucht, siehe [F17](FEHLER-UND-LOESUNGEN.md). K04 aus `main` übernommen, 497 Tests bestanden |
 
 Die Commits von 18:10 bis 19:27 gingen nach der damaligen Regel direkt nach `main`. Seit der Integration am 29.12.2026 pusht dieser Chat nur noch auf den eigenen Aufgabenbranch.
 
