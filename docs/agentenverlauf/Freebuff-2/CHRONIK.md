@@ -28,3 +28,10 @@ tags:
 - K10a bis K10e umgesetzt: `shared/skills.ts` additiv erweitert, `shared/skill-editor.ts` (strenge IPC-Schemas und Typen), `core/skill-library.ts` (Bibliothek, Editor, Versionen, Archiv, Kompatibilität, J11-Paket, Sicherheit), IPC/Preload/Bridge, `ui/skill-library.tsx`/`.css`, Einbindung in `ui/skills.tsx`, Beispiel-Skills, `tests/skill-library.test.ts`.
 - Build bestanden; gezielte Tests 17/17 bestanden; Gesamtlauf 56 Dateien, 489 bestanden, 1 übersprungen (490). `git diff --check` bestanden.
 - Code lokal committet (`20feb33`), GitHub-Umsetzungscommit `25b526666f25fd7f8e17e4b194eb213d98359062`; UI-Hilfen lokal in `ui/skill-library-utils.tsx` ausgelagert (`82be3b4`). Übergabedatei und Verlauf ergänzt und auf `freebuff/k10-skill-editor` bereitgestellt.
+
+## 30.12.2026 · K11 · Intelligente und automatische Skill-Auswahl
+
+- K10-Stand auf `freebuff/k10-skill-editor` verifiziert (`6696f97e…`, 29/29 Datei-Hashes, Tests grün). Danach K11 von `main` `38862a0f…` (K04) abgezweigt und K10 per Merge `2e62ae8` übernommen; Konflikt in `core/main.ts` gelöst, `anthropic` in den K10-Anbieterlisten ergänzt.
+- K11a–K11g umgesetzt: `shared/skill-selection.ts` (12 Aufgabenarten, Bewertung/Rangfolge, Auswahlregeln, Budget, Widerspruchs-/Duplikat-/Manipulationsprüfung, `modelRequirements`), `shared/plan.ts`, `core/runner.ts` (Vorschau-Bindung an Version/Prüfsumme), `shared/tasks.ts` (`skillExclusions`), `shared/skills.ts`/`core/skill-library.ts` (Herkunft/Status), `ui/skill-selection.tsx`/`.css`, `ui/board.tsx`, `ui/skills.tsx`, `ui/skill-library-utils.tsx`, `tests/skill-selection.test.ts`.
+- Build bestanden; K11-Test 16/16 mit 35 künstlichen Aufgaben (27 fachlich, 8 mehrdeutig/ungeeignet); Gesamtlauf 58 Dateien, 521 bestanden, 1 übersprungen (522); `git diff --check` bestanden. Oberfläche nicht in Electron/visuell geprüft.
+- Lokaler Codecommit `552fe30` (Tree `ffcbcfe9…`); GitHub-Umsetzungscommit `40a8ec60c225290afe04dac3fca2751c81d435a9` auf `freebuff/k11-skill-auswahl` mit Eltern `main` `38862a0f…` und K10 `6696f97e…`; 37/37 Dateien gegen `552fe30` verifiziert, `main` und K10 unverändert. Dokumentation folgt als Kind-Commit.

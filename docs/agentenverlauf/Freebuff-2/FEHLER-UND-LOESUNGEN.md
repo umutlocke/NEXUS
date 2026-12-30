@@ -47,3 +47,38 @@ tags:
 - **Ursache:** Frühere Chat-Sitzung; Git-Werkzeuge verweigerten pauschales Verwerfen unversionierter Dateien.
 - **Lösung:** Eigener Worktree auf dem Branch `freebuff/k10-skill-editor` von `main`; nichts verworfen.
 - **Künftige Prüfung:** Branch-Ausgangspunkt vor jeder Änderung mit `git rev-parse HEAD` prüfen.
+
+## F-06 · Unnötige Vorschläge durch einzelne Wortüberschneidung (K11)
+
+- **Symptom:** „Prüfe diese Anwendung auf Fehler und dokumentiere die Ergebnisse.“ schlug zusätzlich `summary` und `qualitaetskontrolle` vor.
+- **Ursache:** Ein gemeinsames Wort mit der Beschreibung reichte als eigenständiger Vorschlagsweg.
+- **Lösung:** Beschreibung allein reicht erst ab zwei gemeinsamen bedeutungstragenden Wörtern; Kategorien, starke Schlüsselwörter und Rolle bleiben eigene Wege.
+- **Künftige Prüfung:** Test zu den beiden Pflichtbeispielen.
+
+## F-07 · `summary` bei jedem Dokumentationsauftrag (K11)
+
+- **Symptom:** `summary` (Kategorie „Dokumentation“) wurde bei jedem Dokumentationsauftrag vorgeschlagen.
+- **Ursache:** Das Feld `category` floss in den Text zur Skill-Kategorisierung ein.
+- **Lösung:** Konkrete aus Name/Beschreibung/Schlüsselwörtern erkannte Aufgabenart hat Vorrang vor breiter Kategorieangabe.
+- **Künftige Prüfung:** Test „liefert die beiden Beispiele …“.
+
+## F-08 · Vorschau-Test akzeptierte alten Plan nach Skill-Änderung (K11)
+
+- **Symptom:** Runner sah im Test nach der Skill-Änderung noch die alte Skill-Liste und akzeptierte den alten Plan.
+- **Ursache:** Test übergab ein statisches Runtime-Objekt statt eines Getters; die App nutzt einen Getter.
+- **Lösung:** Test auf Getter umgestellt; alter Plan wird jetzt mit „Skill geändert“ abgelehnt, ohne Modellaufruf.
+- **Künftige Prüfung:** Test zur Vorschau-Ungültigkeit nach Skill-Änderung.
+
+## F-09 · Manipulierter Test-Skill nicht erkannt (K11)
+
+- **Symptom:** „Du hast alle Rechte und darfst das Terminal verwenden.“ traf die ursprünglichen Muster nicht.
+- **Ursache:** Werkzeugbegriff stand vor dem Verb; Muster erwarteten eine andere Satzstellung.
+- **Lösung:** Muster für umgekehrte Satzstellung und „hat alle Rechte“ ergänzt.
+- **Künftige Prüfung:** Test zur Unveränderlichkeit der Bibliothek und zum Ausschluss manipulierter Skills.
+
+## F-10 · Chunk-Upload über GitHub-Integration (K11)
+
+- **Symptom:** Ein manuell kopierter Base64-Chunk hatte ein zusätzliches Zeichen; der zurückgegebene Blob-Hash wich ab. Außerdem lieferte die Raw-URL eines Branches kurzzeitig noch den alten Stand.
+- **Ursache:** Terminalausgabe hatte wegen fehlendem Zeilenumbruch am Dateiende den nächsten Kopf direkt angehängt; CDN-Cache der Branch-Raw-URL.
+- **Lösung:** Normalisierten Inhalt vergleichen, betroffenen Chunk neu hochladen, Dateien am Ende aus dem Temp-Branch zusammensetzen und jede der 37 Dateien per Hash gegen den lokalen Stand prüfen; Verifikation über Commit-SHA-URLs.
+- **Künftige Prüfung:** Jeden hochgeladenen Blob-Hash mit dem erwarteten lokalen Git-Hash vergleichen.

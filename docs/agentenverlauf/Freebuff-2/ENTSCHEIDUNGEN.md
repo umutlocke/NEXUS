@@ -54,3 +54,17 @@ tags:
 - **Wahl:** `skillCompatible`/`matchSkills`/`SkillContext`/`SkillMatch` in `shared/skills.ts`; `selectSkills` um optionalen Kontext erweitert; feste Version und Prüfsumme in Treffern.
 - **Begründung:** K11 kann Anbieter, Rechte, Projekt und Schlüsselwörter berücksichtigen, ohne K10-Logik zu duplizieren; Änderungen invalidieren Vorschauen über `revision`.
 - **Verworfen:** Eigene automatische Auswahl in K10.
+
+## D-07 · K11 auf `main` mit K10-Stand
+
+- **Anlass:** K11 setzt auf K10 auf; `main` enthielt K10 noch nicht, inzwischen aber K04 (`38862a0f…`).
+- **Wahl:** Branch `freebuff/k11-skill-auswahl` von `main`; K10 (`6696f97e…`) per Merge `2e62ae8` übernommen; keine Änderungen an `main`, kein Force-Push.
+- **Begründung:** Kompatibel mit aktuellem `main` und vollständig auf K10 aufbauend; Integration durch Claude NEXUS 1.
+- **Verworfen:** K10 in `main` schreiben; K11 ohne K10 aufsetzen.
+
+## D-08 · Lokale, regelbasierte Auswahl und getrennte Modellbedarfsschnittstelle
+
+- **Anlass:** Auswahl soll lokal, nachvollziehbar und ohne zusätzliche Modellaufrufe laufen; Modellwahl bleibt bei Codex (K08/K09/K13).
+- **Wahl:** Reine Funktionen in `shared/skill-selection.ts`; Bewertung nur aus Metadaten, Body nur auf Manipulationsmuster; `modelRequirements` als Schnittstelle ohne eigene Modell- oder Stufenwahl; Vorschau an `id`/`version`/`revision` gebunden.
+- **Begründung:** Deterministisch, offline testbar, keine Rechte aus Skill-Texten, keine veralteten Modellaufrufe.
+- **Verworfen:** LLM-/Embedding-Auswahl; Body als Bewertungstext; eigene Modellsteuerung in K11. Details: [[K11]].

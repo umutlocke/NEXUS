@@ -8,8 +8,8 @@ zeitraum_start: 2026-12-29
 zeitraum_ende: 2026-12-30
 erstellt: 2026-12-30
 aktualisiert: 2026-12-30
-basis_commit: b00cfc5675f9ff905bdd5834b3d9b7e8307ef0d2
-branch: freebuff/k10-skill-editor
+basis_commit: 38862a0fc8079edeab88a29a5578985299ba8525
+branch: freebuff/k11-skill-auswahl
 tags:
   - nexus
   - agentenverlauf
@@ -26,8 +26,9 @@ Bearbeitete Kennungen in diesem Chat:
 
 - **J11** · Gemeinsamer Austausch von Wissen und Skills (Branch `freebuff/j11-wissen-skills`; Übergabe [[J11]], Stand am 30.12.2026 auf tatsächlichen Abschluss aktualisiert)
 - **K10** · Skill-Editor und zentrale Skill-Verwaltung (Branch `freebuff/k10-skill-editor`, Ausgangspunkt `b00cfc5…`; Übergabe [[K10]])
+- **K11** · Intelligente und automatische Skill-Auswahl (Branch `freebuff/k11-skill-auswahl`, Ausgangspunkt `main` `38862a0f…` mit K10 `6696f97e…`; Übergabe [[K11]])
 
-Die automatische Skill-Auswahl (K11) gehört zu Codex. Die Gesamtintegration verantwortet Claude NEXUS 1. Freebuff-2 arbeitet nur auf eigenen Branches.
+K11 wurde nach K10 von Freebuff-2 übernommen; Codex behält K04 bis K09 sowie K12 bis K15. Die Gesamtintegration verantwortet Claude NEXUS 1. Freebuff-2 arbeitet nur auf eigenen Branches.
 
 ## Aufbau
 
@@ -38,6 +39,8 @@ Die automatische Skill-Auswahl (K11) gehört zu Codex. Die Gesamtintegration ver
 - [[FEHLER-UND-LOESUNGEN]] · gefundene Fehler und Gegenmaßnahmen
 - [[Aufgaben/K10]] · Umsetzung K10
 - [[Uebergaben/2026-12-30-k10]] · Übergabenachweis K10
+- [[Aufgaben/K11]] · Umsetzung K11
+- [[Uebergaben/2026-12-30-k11]] · Übergabenachweis K11
 
 ## Kennzeichnung der Quellen
 
