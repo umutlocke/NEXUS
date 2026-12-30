@@ -41,7 +41,18 @@ import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfi
 import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
-import { catalog } from './skills'
+import { SkillLibrary } from './skill-library'
+import {
+  skillReadRequest,
+  skillSaveRequest,
+  skillDuplicateRequest,
+  skillStatusRequest,
+  skillHistoryRequest,
+  skillRestoreRequest,
+  skillExportRequest,
+  skillImportPreviewRequest,
+  skillImportApplyRequest,
+} from '../shared/skill-editor'
 import { openaiSession } from '../shared/openai'
 import { Providers } from './providers'
 import { processes } from './processes'
@@ -210,8 +221,14 @@ else
       approve,
       (p) => p !== 'openai' && providers[p].ready,
     )
+    const skillLibrary = new SkillLibrary(base, join(app.getAppPath(), 'skills'))
     const runtime = {
-      ...catalog(join(app.getAppPath(), 'skills')),
+      get skills() {
+        return skillLibrary.runtime().skills
+      },
+      get rejected() {
+        return skillLibrary.runtime().rejected
+      },
       get providers() {
         return providers
       },
@@ -460,6 +477,47 @@ else
     handle('edit-note', editNote, (input) => {
       if (active()) throw Error('Auftrag zuerst beenden.')
       const result = history.memory.edit(input)
+      notify()
+      return result
+    })
+    // K10: zentrale Skill-Verwaltung. Schreiben ist während laufender Aufträge gesperrt.
+    const skillsWrite = () => {
+      if (active()) throw Error('Vor einer Skill-Änderung den laufenden Auftrag beenden.')
+    }
+    handle('skill-library', z.undefined(), () => skillLibrary.inventory())
+    handle('skill-read', skillReadRequest, (input) => skillLibrary.read(input.id))
+    handle('skill-save', skillSaveRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.save(input)
+      notify()
+      return result
+    })
+    handle('skill-duplicate', skillDuplicateRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.duplicate(input)
+      notify()
+      return result
+    })
+    handle('skill-status', skillStatusRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.status(input)
+      notify()
+      return result
+    })
+    handle('skill-history', skillHistoryRequest, (input) => skillLibrary.history(input.id))
+    handle('skill-restore', skillRestoreRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.restore(input)
+      notify()
+      return result
+    })
+    handle('skill-export', skillExportRequest, (input) => skillLibrary.exportText(input))
+    handle('skill-import-preview', skillImportPreviewRequest, (input) =>
+      skillLibrary.importPreview(input),
+    )
+    handle('skill-import-apply', skillImportApplyRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.importApply(input)
       notify()
       return result
     })

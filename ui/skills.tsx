@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { Form } from '../shared/tasks'
 import { applies } from '../shared/skills'
+import { SkillLibrary } from './skill-library'
 export function Skills({
   data,
   close,
@@ -15,16 +16,21 @@ export function Skills({
   const ref = useRef<HTMLDialogElement>(null)
   const [draft, set] = useState(localStorage.getItem('skill-draft') ?? '')
   const [notice, info] = useState('')
+  const [managing, manage] = useState(false)
   useEffect(() => ref.current?.showModal(), [])
   return (
-    <dialog className="manual" ref={ref} aria-label="Skills" onClose={close}>
-      <div className="bar">
-        <h2>Skills</h2>
-        <div className="spacer" />
-        <button title="Skills schließen" onClick={close}>
-          <X />
-        </button>
-      </div>
+    <>
+      <dialog className="manual" ref={ref} aria-label="Skills" onClose={close}>
+        <div className="bar">
+          <h2>Skills</h2>
+          <div className="spacer" />
+          <button title="Skill-Bibliothek und Editor öffnen" onClick={() => manage(true)}>
+            Verwalten
+          </button>
+          <button title="Skills schließen" onClick={close}>
+            <X />
+          </button>
+        </div>
       <p>
         Gemeinsam für alle Profile. Eine eingefügte Anleitung gehört zum sichtbaren Entwurf und geht
         beim Senden an die gewählten Modelle. Bei Online-Modellen verlässt sie diesen Rechner.
@@ -77,7 +83,9 @@ export function Skills({
         </button>
         {notice}
       </div>
-    </dialog>
+      </dialog>
+      {managing && <SkillLibrary team={data.team} close={() => manage(false)} />}
+    </>
   )
 }
 export function SkillChoice({
