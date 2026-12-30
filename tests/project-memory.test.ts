@@ -124,6 +124,7 @@ const vault = (name: string) => {
 }
 const notes = (root: string) => join(root, 'Projektgedächtnis')
 const read = (root: string, name: string) => readFileSync(join(notes(root), name + '.md'), 'utf8')
+const links = /\[\[Projektgedächtnis\/([^|#\]\\]+)(?:#\^([^|\]]+))?[|\\]/g
 const model = () => analyse(collect(openGit('git', repo)))
 const texts = (rows: { text: string }[]) => rows.map((r) => r.text).join('\n')
 
@@ -233,6 +234,17 @@ describe('Notizen im Vault', () => {
     expect(decisions).toContain('[[Projektstände/' + tip + '/docs/uebergaben/J02|')
     expect(decisions).toContain('[[Git-Verlauf/' + tip + '|')
     expect(read(root, 'Agenten')).toContain('Derzeit aktiv: unbekannt')
+    const task = read(root, 'Kennungen/J02')
+    expect(task).toContain('Status: **offen**')
+    expect(task).toContain('[[Projektgedächtnis/Agenten/Claude NEXUS 2|')
+    expect(task).toContain('Voraussetzungen: [[Projektgedächtnis/Kennungen/J01|J01]] (fertig)')
+    expect(task).toContain('Wirkt auf: [[Projektgedächtnis/Kennungen/J03|J03]] (offen)')
+    expect(task).toContain('[[Projektgedächtnis/Phasen/Beta 8 Git|')
+    // Every link inside the memory has a note and, where given, a block in it.
+    const inner = [...read(root, 'Übersicht').matchAll(links), ...task.matchAll(links)]
+    expect(inner.length).toBeGreaterThan(20)
+    for (const [, name, block] of inner)
+      expect(read(root, name)).toContain(block ? ' ^' + block + '\n' : '# ')
     const all = readdirSync(notes(root), { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())
       .map((f) => readFileSync(join(f.parentPath, f.name), 'utf8'))

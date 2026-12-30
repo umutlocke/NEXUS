@@ -30,6 +30,12 @@ const table = (head, rows) =>
   rows.length ? [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n') : 'keine'
 const bullets = (rows, none = 'keine') =>
   rows.length ? rows.map((r) => '- ' + r).join('\n') : none
+/** Name of a note. Links and Windows allow fewer characters than headings do. */
+const safe = (name) =>
+  name
+    .replace(/[^\p{L}\p{N} ._-]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[ ._-]+|[ .]+$/g, '')
 const some = (text) => plain(text ?? '') || unknown
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many)
 
@@ -57,8 +63,11 @@ export function render(m, held = []) {
       ')'
     )
   }
-  const taskLink = (id) => (m.byId.has(id) ? page('Aufgabenstand', id) : id)
-  const agentLink = (name) => (name ? page('Agenten', name) : unknown)
+  // The table of R1 to R7 has no phase heading.
+  const phaseName = (phase) => phase || 'Gegenprüfung R1 bis R7'
+  const phaseLink = (phase) => page('Phasen/' + safe(phaseName(phase)), phaseName(phase))
+  const taskLink = (id) => (m.byId.has(id) ? page('Kennungen/' + id, id) : id)
+  const agentLink = (name) => (name ? page('Agenten/' + safe(name), name) : unknown)
   const status = (t) => {
     const more = []
     if (t.handover?.proposed && t.handover.proposed !== t.state)
@@ -134,32 +143,28 @@ export function render(m, held = []) {
   const names = [...new Set([...agents, ...m.logs.map((l) => l.agent)])]
   const plans = (list) =>
     list.map((a) => a.text + (a.branch ? ' (`' + a.branch + '`)' : '')).join('; ')
+  const agentFacts = (name) => {
+    const a = ofAgent(name)
+    return bullets([
+      'Auftrag laut `main`: ' + (plans(a.planned) || unknown),
+      ...(a.later.length && plans(a.later) !== plans(a.planned)
+        ? ['Auftrag laut `' + m.gathering.name + '`, noch nicht in main: ' + plans(a.later)]
+        : []),
+      'Übergaben: ' + (a.handovers.map((h) => source(h.from)).join(', ') || 'keine'),
+      'Verlauf: ' + (a.logs.length ? count(a.logs.length, 'Datei', 'Dateien') : 'keiner'),
+      'Offene Branches: ' +
+        (a.branches
+          .filter((b) => !b.merged)
+          .map((b) => '`' + b.name + '` (Zuordnung: ' + b.agentFrom + ')')
+          .join(', ') || 'keine'),
+      'Derzeit aktiv: ' + unknown,
+    ])
+  }
   note(
     'Agenten',
     'Zuständigkeiten der Agenten',
     'Ob ein Agent gerade arbeitet, ist aus GitHub nicht zu erkennen und bleibt **unbekannt**. Der letzte Commit ist nur ein Datum.',
-    ...names.map((name) => {
-      const a = ofAgent(name)
-      return (
-        '## ' +
-        name +
-        '\n\n' +
-        bullets([
-          'Auftrag laut `main`: ' + (plans(a.planned) || unknown),
-          ...(a.later.length && plans(a.later) !== plans(a.planned)
-            ? ['Auftrag laut `' + m.gathering.name + '`, noch nicht in main: ' + plans(a.later)]
-            : []),
-          'Übergaben: ' + (a.handovers.map((h) => source(h.from)).join(', ') || 'keine'),
-          'Verlauf: ' + (a.logs.length ? count(a.logs.length, 'Datei', 'Dateien') : 'keiner'),
-          'Offene Branches: ' +
-            (a.branches
-              .filter((b) => !b.merged)
-              .map((b) => '`' + b.name + '` (Zuordnung: ' + b.agentFrom + ')')
-              .join(', ') || 'keine'),
-          'Derzeit aktiv: ' + unknown,
-        ])
-      )
-    }),
+    ...names.map((name) => '## ' + agentLink(name) + '\n\n' + agentFacts(name)),
   )
 
   // Branches
@@ -332,6 +337,102 @@ export function render(m, held = []) {
         bullets(held.map((f) => '`' + f + '`')),
   )
 
+  // One page per task, agent and phase. Decisions and errors keep their text in one place.
+  const entryLink = (name) => (e) => link(folderName + '/' + name + '#^' + e.key, plain(e.title, 140))
+  const openPoint = (e) =>
+    e.title + (e.next ? ' · Nächster Schritt: ' + plain(e.next) : '') + ' · ' + source(e.from)
+  const people = (t) => [
+    ...new Set(
+      [
+        ...t.assigned.map((a) => a.agent),
+        t.handover?.agent ?? t.handover?.ref?.agent,
+        ...t.logs.map((l) => l.agent),
+      ].filter(Boolean),
+    ),
+  ]
+  for (const t of m.tasks) {
+    const has = (e) => e.ids.includes(t.id)
+    const refs = (list) =>
+      list
+        .map((id) => taskLink(id) + ' (' + (m.byId.get(id)?.status ?? unknown) + ')')
+        .join(', ') || 'keine erkannt'
+    note(
+      'Kennungen/' + t.id,
+      t.id + ' · ' + t.goal,
+      bullets([
+        'Status: **' + t.status + '** laut ' + source(t.from),
+        ...(t.handover
+          ? [
+              'Übergabe: ' + (t.handover.proposal ?? 'Status ' + unknown),
+              'Bereit zur Integration: ' + (t.handover.ready ?? unknown),
+            ]
+          : []),
+        ...(t.later && t.later.status !== t.status
+          ? ['Auf `' + m.gathering.name + '`, noch nicht in main: ' + t.later.status]
+          : []),
+        'Priorität: ' + t.priority,
+        'Phase: ' + phaseLink(t.phase),
+        'Beteiligte Agenten: ' + (people(t).map(agentLink).join(', ') || unknown),
+        'Voraussetzungen: ' + refs(t.after),
+        'Wirkt auf: ' + refs(m.tasks.filter((o) => o.after.includes(t.id)).map((o) => o.id)),
+        'Branch: ' + (t.handover?.branch ? '`' + t.handover.branch + '`' : unknown),
+      ]),
+      '## Dokumente\n\n' +
+        bullets(
+          [...(t.handover ? [t.handover.from] : []), ...t.logs.map((l) => l.from)].map(source),
+        ),
+      '## Entscheidungen\n\n' + bullets(m.decisions.filter(has).map(entryLink('Entscheidungen'))),
+      '## Fehler und Lösungen\n\n' + bullets(m.errors.filter(has).map(entryLink('Fehler'))),
+      '## Prüfungen\n\n' +
+        bullets(
+          m.tests
+            .filter((c) => c.id === t.id)
+            .map((c) => c.verdict + ' · ' + c.title + (c.result ? ' · ' + c.result : '')),
+          unknown,
+        ),
+      '## Offene Punkte\n\n' + bullets(m.open.filter(has).map(openPoint), 'keine dokumentiert'),
+      '## Commits\n\n' +
+        bullets(
+          t.commits.map(
+            (c) => commitLink(c) + ' ' + c.subject + (c.main ? '' : ' (nicht in main)'),
+          ),
+          'keine zugeordnet',
+        ),
+    )
+  }
+  for (const name of names) {
+    const own = (e) => e.agent === name
+    const mine = m.tasks.filter((t) => people(t).includes(name))
+    note(
+      'Agenten/' + safe(name),
+      name,
+      agentFacts(name),
+      '## Aufgaben\n\nLaut Zuteilung, Übergabe oder Verlauf beteiligt.\n\n' +
+        bullets(mine.map((t) => taskLink(t.id) + ' · ' + t.goal + ' · ' + status(t))),
+      '## Verlauf\n\n' +
+        bullets(
+          ofAgent(name).logs.map((l) => source(l.from)),
+          'Kein Agentenverlauf auf GitHub.',
+        ),
+      '## Entscheidungen\n\n' + bullets(m.decisions.filter(own).map(entryLink('Entscheidungen'))),
+      '## Fehler und Lösungen\n\n' + bullets(m.errors.filter(own).map(entryLink('Fehler'))),
+      '## Offene Punkte\n\n' + bullets(m.open.filter(own).map(openPoint), 'keine dokumentiert'),
+    )
+  }
+  const phases = [...new Set(m.tasks.map((t) => t.phase))].map((phase) => {
+    const list = m.tasks.filter((t) => t.phase === phase)
+    const done = list.filter((t) => t.state === 'fertig').length + ' von ' + list.length
+    note(
+      'Phasen/' + safe(phaseName(phase)),
+      phaseName(phase),
+      done + ' Aufgaben sind auf `main` fertig.',
+      taskRows(list),
+      '## Beteiligte Agenten\n\n' +
+        bullets([...new Set(list.flatMap(people))].sort().map(agentLink), unknown),
+    )
+    return phaseLink(phase) + ' · ' + done + ' fertig'
+  })
+
   note(
     'Übersicht',
     'NEXUS · Projektgedächtnis',
@@ -356,11 +457,13 @@ export function render(m, held = []) {
               title,
               group(key).length,
               group(key)
-                .map((t) => t.id)
+                .map((t) => taskLink(t.id))
                 .join(', ') || '–',
             ]),
           )
         : 'Aufgabenliste nicht gefunden. Der Status ist **unbekannt**.'),
+    '## Agenten\n\n' + names.map(agentLink).join(' · '),
+    '## Entwicklungsphasen\n\n' + bullets(phases),
     '## Ansichten\n\n' +
       bullets([
         page('Aufgabenstand') + ' · abgeschlossen, offen, in Bearbeitung, blockiert',

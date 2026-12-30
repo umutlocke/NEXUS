@@ -26,3 +26,8 @@ Eigene Datei, weil die übrigen Dateien dieses Ordners bis zur Integration nur a
 - Der erste Lauf zeigte Lücken in den Regeln. Überschriften von Verläufen galten als Entscheidung, „Nach M07“ stand nur in der Koordination unter „Wirkt auf“. Beides ist behoben.
 - Ein eigener Test war unter Last zu lang und wurde verkürzt.
 - Das Projektgedächtnis läuft als letzter Schritt des vorhandenen Abgleichs. Geprüft mit temporärem Vault, der echte Vault blieb unberührt.
+
+## 30.12.2026 · OB03c
+
+- Seiten je Kennung, Agent und Phase ergänzt. Entscheidungen und Fehler stehen nur einmal im Volltext und werden absatzgenau verlinkt.
+- 3.687 Links in einem Test-Vault geprüft, alle haben ein Ziel.
