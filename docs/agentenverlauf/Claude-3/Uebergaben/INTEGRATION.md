@@ -15,6 +15,8 @@ tags: [nexus, agentenverlauf, claude-3]
 
 [L03](../Aufgaben/L03.md) ist bereit zur Integration. Texte und gemeinsame Änderungen stehen in der [Übergabedatei](../../../uebergaben/L03.md).
 
+[L11](../Aufgaben/L11.md) folgt nach L03 und enthält es vollständig. Der neue Kanal `notify` braucht einen Eintrag in `SECURITY.md`, Text in der [Übergabedatei](../../../uebergaben/L11.md).
+
 Vorschläge für zentrale Dokumente, die Claude 3 nicht selbst ändert:
 
 | Dokument | Vorschlag |

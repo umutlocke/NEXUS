@@ -88,3 +88,21 @@ Die Oberfläche liegt vollständig in neuen Dateien. Der Test baut sie in eine e
 [L03](Aufgaben/L03.md) · [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5))
 
 Bereiche liegen flach nebeneinander statt verschachtelt. Entwürfe und Terminalsitzungen überstehen dadurch Teilen, Verschieben und Ansichtswechsel.
+
+## E14 · Suche ohne eigenen Kanal
+
+[L11](Aufgaben/L11.md) · [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c))
+
+Die Suche nutzt dieselben Kanäle wie Ergebnisse und Projektfenster. Freigaben und Pfadprüfung gelten dadurch unverändert und müssen nicht ein zweites Mal umgesetzt werden.
+
+## E15 · Schriftgröße beim Bauen skalieren
+
+[L11](Aufgaben/L11.md) · [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c))
+
+Der Build macht jede Schriftgröße vom gewählten Wert abhängig. Fremde Ansichten bleiben unverändert, künftige folgen von selbst.
+
+## E16 · Feste Tastenkombinationen aus einer Liste
+
+[L11](Aufgaben/L11.md) · [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c))
+
+Bedienung, Übersicht und Konfliktprüfung lesen dieselbe Liste. Frei belegbare Tasten hätten Konflikte erst ermöglicht.

@@ -141,6 +141,8 @@ await withApp(async ({ app, page, size, shot, title, button, tab, field, rows })
   )
   await size(1366, 768)
   await page.getByLabel('Schriftgröße').selectOption('100')
+  // The window grows a moment later. Reading too early compares against the small one.
+  await page.waitForFunction(() => innerWidth > 1300)
   const width = await page.evaluate(() => innerWidth)
   await page.getByLabel('Skalierung').selectOption('125')
   await page.waitForFunction((w) => innerWidth < w * 0.85, width)

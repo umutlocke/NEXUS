@@ -42,9 +42,18 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 | **`emergency-ui`** hing einmal in fünf Läufen, Ursache nicht belegt | Beobachten, bei Wiederholung untersuchen |
 | **macOS, Actions, Vorleseprogramm** nicht geprüft | Mit dem Pull Request und von Hand prüfen |
 
+## Aus L11
+
+| Punkt | Nächster Schritt |
+|---|---|
+| **Eigenes App-Icon** steht in der Aufgabenliste, ist aber nicht enthalten | Entwurf und Rechte klären |
+| **Unvollständiger Testlauf** (F13), Ursache nicht belegt | Bei Wiederholung das vollständige Protokoll auswerten |
+| **Erster Auftrag in fünf Minuten** ist nicht gemessen | Mit Personen ohne Vorkenntnisse prüfen |
+| **macOS, Actions, Vorleseprogramm, echte Systemmeldungen** nicht geprüft | Mit dem Pull Request und von Hand prüfen |
+
 ## Nächste Aufgabe
 
-L03 wartet auf die Integration. L11 folgt laut Nutzer in einem eigenen Branch und ist nicht begonnen.
+L03 und danach L11 warten auf die Integration.
 
 ## Erledigt seit dem letzten Bericht
 

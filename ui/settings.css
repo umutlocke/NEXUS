@@ -165,3 +165,12 @@
   width: 100%;
   margin-inline: 0;
 }
+/* These panels leave room for the dock's close button and for a later message. */
+.setBody .providerInfo {
+  padding-top: 0;
+}
+.setBody .dockInfo > :empty {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}

@@ -66,3 +66,9 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - Anfrage an NEXUS 1 zur Anbindung in `ui/app.tsx`. Die Antwort kam nach dem ersten Push: Anbindung in Ordnung, aber erst nach L01 und M07 in `main`.
 - [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) enthält L03a bis L03c in eigenen Dateien.
 - NEXUS 1 meldet L01 und M07 in `main`. [[Git-Verlauf/050ab041c39b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/050ab041c39b23a39c8bdda140cfc99f89b6fff8)) bindet die Oberfläche ein und zeigt die Warteschlange. Danach wurde auch J09 aus `main` übernommen und erneut getestet.
+
+## 30.12.2026, spätabends · Bedienkomfort, [L11](Aufgaben/L11.md)
+
+- Der Nutzer beauftragt den Abschluss von L03 und danach L11 auf eigenem Branch.
+- [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)) enthält L11a bis L11e. Ausgangspunkt ist der fertige Stand von [L03](Aufgaben/L03.md).
+- Danach K04 aus `main` übernommen, ohne Konflikt. Die Prüfung fand einen Fehler im Zusammenspiel, siehe F12.

@@ -31,6 +31,12 @@ F9 · In geteilten Bereichen blieb für Chatnachrichten kaum Höhe, und „daneb
 
 F10 · Bei zwei gleichzeitigen Aufträgen stand ein arbeitender Mitarbeiter auf „Bereit“. Aufgefallen auf einem Bildschirmfoto, behoben in [[Git-Verlauf/050ab041c39b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/050ab041c39b23a39c8bdda140cfc99f89b6fff8)). Außerdem endete der Rundgang von `hostile-ui` zu früh, weil die Seitenleiste eingeklappt war. Er wurde erweitert, nicht gelockert.
 
+F11 · Bei 140 % Schrift wurde die Seitenleiste abgeschnitten, die Kopfzeile ragte zeitweise über das Fenster hinaus. Auf Bildschirmfotos und durch die Breitenprüfung aufgefallen, behoben in [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)).
+
+F12 · Nach der Übernahme von K04 hätte die Arbeitsoberfläche Direktchats mit Anthropic-Profilen angeboten, die der Hauptprozess ablehnt. Die Prüfung nannte nur OpenAI. Sie nutzt jetzt `paidApi`, ein Test deckt alle Anbieter ab.
+
+F13 · Ein Lauf von `npm test` meldete 478 von 494 bestandenen Tests ohne sichtbaren Fehlschlag. Seine Ausgabe war gefiltert, die Ursache ist deshalb nicht belegt. Zehn weitere Läufe auf demselben Stand bestanden vollständig.
+
 ## Fehlgeschlagene Wege
 
 - **Testfenster beschleunigen (F7).** Vier Startoptionen gegen die Drosselung, `setBackgroundThrottling` und eine simulierte Aktivierung änderten nichts. Der Test läuft ungekürzt und dauert knapp drei Minuten.

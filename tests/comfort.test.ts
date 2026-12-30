@@ -1,3 +1,6 @@
+import { labels } from '../shared/models'
+import type { Agent, Provider } from '../shared/api'
+import { chats } from '../ui/desk-data'
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { conflicts, match, reserved, show, shortcuts, type Shortcut } from '../ui/shortcuts'
@@ -176,4 +179,11 @@ it('keeps readable contrast in both themes', () => {
     for (const text of ['ink', 'muted', 'steel', 'clay', 'green', 'warn', 'danger'])
       for (const back of ['bg', 'side', 'panel'])
         expect(ratio(theme[text], theme[back]), text + ' ' + back).toBeGreaterThanOrEqual(4.5)
+})
+
+it('offers chats only for providers that accept them', () => {
+  const open = (Object.keys(labels) as Provider[]).filter((provider) =>
+    chats({ provider } as Agent),
+  )
+  expect(open).toEqual(['codex', 'claude', 'ollama', 'studio'])
 })
