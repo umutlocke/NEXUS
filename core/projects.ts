@@ -118,8 +118,16 @@ export class Projects {
     else if (confirm(this.resolve({ id, path: '' }))) this.grants.add(id)
     return this.list()
   }
+  requireWrite(id: string) {
+    this.root(id)
+    if (!this.grants.has(id))
+      throw Error('Projekt ist schreibgeschützt. Editor und Git-Schreiben zuerst freischalten.')
+  }
+  private check(id: string) {
+    this.requireWrite(id)
+  }
   create(ref: Ref) {
-    this.requireWrite(ref.id)
+    this.check(ref.id)
     if (!ref.path.split('/').every(valid)) throw Error('Pfad nicht zugelassen.')
     const parts = ref.path.split('/')
     const name = parts.pop()!
@@ -128,7 +136,7 @@ export class Projects {
     return this.source(ref)
   }
   write(change: Change) {
-    this.requireWrite(change.id)
+    this.check(change.id)
     const original = this.source(change)
     if (original.version !== change.version)
       throw Error('Datei extern geändert. Entwurf sichern und Datei neu laden.')
