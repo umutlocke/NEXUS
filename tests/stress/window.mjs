@@ -17,6 +17,30 @@ export async function ended(pids) {
     await new Promise((resolve) => setTimeout(resolve, 20))
   }
 }
+/** Asks the page until the answer is true. `page.waitForFunction` does not wait for promises. */
+export async function until(page, check, label, ms = 60000) {
+  const limit = performance.now() + ms
+  while (!(await page.evaluate(check))) {
+    if (performance.now() > limit) throw Error('Zeitlimit: ' + label)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  }
+}
+export const active = (page) =>
+  until(page, () => window.nexus.snapshot().then((s) => !!s.active), 'Auftrag startet')
+/** Nothing runs and nothing waits. */
+export const idle = (page) =>
+  until(
+    page,
+    () =>
+      window.nexus
+        .snapshot()
+        .then(
+          (s) =>
+            !s.active && !s.queue.jobs.some((j) => j.state === 'wartet' || j.state === 'läuft'),
+        ),
+    'Aufträge enden',
+    120000,
+  )
 export async function launch(dir) {
   const app = await _electron.launch({
     args: [

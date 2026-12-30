@@ -4,7 +4,7 @@ import { cpSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { History } from '../../dist/core/history.js'
 import { counts, median, mib, scaled, seed, temporary } from './data.mjs'
-import { alive, ended, launch, started } from './window.mjs'
+import { active, alive, ended, idle, launch, started } from './window.mjs'
 
 const factors = (process.env.NEXUS_STRESS_FACTORS ?? '1,2,4').split(',').map(Number)
 const rounds = Number(process.env.NEXUS_STRESS_ROUNDS ?? 30)
@@ -173,7 +173,7 @@ for (const factor of factors) {
         step('Senden ' + (i + 1))
         sent.push(await send(page, body, i % 2 === 1))
         step('Angezeigt nach ' + Math.round(sent.at(-1)) + ' ms')
-        await page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
+        await idle(page)
       }
       row['Senden bis Anzeige'] = middle(sent)
       await press(page, 'Neuer Auftrag', '.bench:not([hidden])')
@@ -212,7 +212,7 @@ for (const factor of factors) {
         await openRoom(page, await newestOf(page))
         await page.getByPlaceholder('Nachricht schreiben …').fill('Hängt ' + i)
         await page.getByRole('button', { name: 'Senden', exact: true }).click()
-        await page.waitForFunction(() => window.nexus.snapshot().then((s) => !!s.active))
+        await active(page)
         const pids = await app.evaluate(({ app }) => app.getAppMetrics().map((p) => p.pid))
         step('Absturz ' + (i + 1))
         process.kill(pid, 'SIGKILL')

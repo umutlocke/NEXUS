@@ -10,8 +10,10 @@ import { once } from 'node:events'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { createTeamServer, setup } from '../../dist/core/team-server.js'
+import { mention } from '../../dist/shared/routing.js'
+import { History } from '../../dist/core/history.js'
 import { connect, median, mib, scaled, seed, temporary } from './data.mjs'
-import { alive, ended, launch, started } from './window.mjs'
+import { active, alive, ended, idle, launch, started } from './window.mjs'
 
 const minutes = Number(process.env.NEXUS_SOAK_MINUTES ?? 3)
 const pause = Number(process.env.NEXUS_SOAK_PAUSE ?? 5000)
@@ -95,6 +97,7 @@ let reloaded
 const done = {
   zyklen: 0,
   laeufe: 0,
+  chats: 0,
   abbrueche: 0,
   terminals: 0,
   commits: 0,
@@ -117,7 +120,6 @@ try {
       await page.getByRole('button', { name, exact: true }).first().click()
       await wait(400)
     }
-    const idle = () => page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
     await pick(work)
     const project = (await call('pickProject')).find((p) => p.root.endsWith('arbeit')).id
     await call('permitProject', project)
@@ -141,20 +143,31 @@ try {
     }
     await signIn()
     const task = await call('saveTask', { form: { title: 'Dauerlauf' } })
+    const { queue, rooms: known } = await call('snapshot')
+    await call('queueAction', { type: 'settings', ...queue.settings, parallel: 4 })
+    const rooms = known.filter((r) => r.title !== 'Langer Chat').slice(0, 4)
 
     const cycle = async (n) => {
       for (const view of ['Leitstand', 'Graph', 'Wissen', 'Neuer Auftrag']) await show(view)
       const start = (prompt) => call('start', { prompt, author: 'codex', mode: 'direct' })
       await start('Auftrag ' + n)
-      await idle()
+      await idle(page)
       await start('Abbruch ' + n)
-      await idle()
+      await idle(page)
       await start('Hängt ' + n)
-      await page.waitForFunction(() => window.nexus.snapshot().then((s) => !!s.active))
+      await active(page)
       await call('stop')
-      await idle()
+      await idle(page)
       done.laeufe += 3
       done.abbrueche += 2
+      // Four messages in different rooms are answered at the same time.
+      for (const { id: room, members } of rooms) {
+        const [{ id, name }] = members
+        const body = mention(name) + ' Langsam ' + n
+        await call('post', { room, id: randomUUID(), targets: [id], priority: 'normal', body })
+      }
+      await idle(page)
+      done.chats += rooms.length
       // The same entries are changed again, so growing data does not look like a leak.
       const card = await call('readTask', task.id)
       await call('saveTask', {
@@ -286,8 +299,28 @@ try {
     await sample()
     reloaded = samples.pop()
     assert.deepEqual(errors, [])
+    done.gleichzeitig = await app.evaluate(() => globalThis.load.most)
+    assert.equal(done.gleichzeitig, 4)
   } finally {
     await app.close()
+  }
+  const h = new History(join(temp.dir, 'nexus.sqlite'))
+  try {
+    const ends = (kind) =>
+      Object.fromEntries(
+        h.db
+          .prepare('SELECT state,count(*) n FROM jobs WHERE kind=? GROUP BY state')
+          .all(kind)
+          .map((r) => [r.state, r.n]),
+      )
+    assert.deepEqual(ends('Chat'), { fertig: done.chats })
+    assert.equal(ends('Auftrag').fertig, done.zyklen)
+    assert.equal(
+      Object.values(ends('Auftrag')).reduce((a, b) => a + b, 0),
+      done.laeufe,
+    )
+  } finally {
+    h.close()
   }
 } finally {
   proxy.close()

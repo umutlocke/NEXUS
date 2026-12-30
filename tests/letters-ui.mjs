@@ -133,7 +133,10 @@ try {
       window.nexus.post({ room, id, targets, body: 'Spät', priority: 'normal' }),
     [room, late, members.map((m) => m.id)],
   )
-  await page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
+  await until(
+    () => page.evaluate(() => window.nexus.snapshot().then((s) => !s.active)),
+    'Antworten',
+  )
   await new Promise((r) => setTimeout(r, 300))
   assert.equal(await box.evaluate((el) => el.scrollTop), at)
   await click('Zu den neuesten Nachrichten')

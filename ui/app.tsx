@@ -130,12 +130,16 @@ const Runs = memo(function Runs({
   selected: string
   open: RefObject<(id: string) => void>
 }) {
+  const [limit, more] = useState(100)
+  useEffect(() => more(100), [term])
   const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
+  // An older run opened from another view is still shown as selected.
+  const shown = Math.max(limit, history.findIndex((r) => r.id === selected) + 1)
   return (
     <>
       {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
       {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
-      {history.map((r) => {
+      {history.slice(0, shown).map((r) => {
         const Icon = indicators[r.state]
         return (
           <button
@@ -154,6 +158,9 @@ const Runs = memo(function Runs({
           </button>
         )
       })}
+      {history.length > shown && (
+        <button onClick={() => more(shown + 100)}>Ältere Aufträge anzeigen</button>
+      )}
     </>
   )
 })
