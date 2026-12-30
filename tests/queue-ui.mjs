@@ -178,6 +178,21 @@ try {
   await until(async () => (await calls()).length === 3, 'Nicht parallel')
   await start('Wartet beim Beenden')
 
+  // The user can queue from the interface while others work. A waiting run shows no foreign progress.
+  await page.getByRole('button', { name: 'Neuer Auftrag', exact: true }).first().click()
+  const bench = page.locator('.bench')
+  await bench.getByRole('button', { name: 'Direkt', exact: true }).click()
+  await bench.locator('#brief').fill('Aus der Oberfläche')
+  await bench.getByRole('button', { name: 'Senden', exact: true }).click()
+  await page.getByText(/In der Warteschlange · /).waitFor()
+  assert.equal(await page.getByText('arbeitet …').count(), 0)
+  await page.getByRole('button', { name: 'Chats', exact: true }).click()
+  await page.getByRole('button', { name: /Raum Beta/ }).click()
+  await page.getByPlaceholder('Nachricht schreiben …').fill('@Atlas Bitte warten')
+  await page.getByRole('button', { name: 'Senden', exact: true }).click()
+  await until(async () => (await states()).includes('Chat wartet'), 'Chat nicht eingereiht')
+  assert.equal((await calls()).length, 3)
+
   // Closing pauses the work and does not start the waiting job.
   await app.close()
   await open()
@@ -185,6 +200,8 @@ try {
     'Aufgabe pausiert',
     'Auftrag pausiert',
     'Auftrag pausiert',
+    'Auftrag pausiert',
+    'Chat pausiert',
   ])
   assert.deepEqual(await calls(), [])
   console.log('M07 UI OK')
