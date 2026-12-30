@@ -1,4 +1,5 @@
 import { capabilities } from '../shared/capabilities'
+import { anthropicModels } from '../shared/anthropic'
 import { apiModels, apiModel, apiLevels, local, labels } from '../shared/models'
 import { useEffect, useRef, useState } from 'react'
 import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
@@ -109,6 +110,7 @@ export function TeamEditor({
       agent.provider !== prior.provider ||
       agent.model !== prior.model)
   const valid =
+    (agent.provider !== 'anthropic' || anthropicModels.includes(agent.model)) &&
     (agent.provider !== 'openai' || !!apiModel(agent.model)) &&
     modelId.safeParse(agent.model).success &&
     (!local(agent.provider) || !!agent.model)
@@ -545,12 +547,32 @@ export function TeamEditor({
                     <option value="claude">Claude Code</option>
                     <option value="ollama">Ollama · lokal</option>
                     <option value="studio">LM Studio · lokal</option>
+                    <option value="anthropic">Anthropic API · separat berechnet</option>
                     <option value="openai">OpenAI API · separat berechnet</option>
                   </select>
                 </label>
               </div>
               <label>
-                {agent.provider === 'openai' ? (
+                {agent.provider === 'anthropic' ? (
+                  <>
+                    Anthropic-Modell
+                    <select
+                      aria-label="Anthropic-Modell"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Modell auswählen</option>
+                      {anthropicModels.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                    <small>
+                      Nur Direktaufträge mit Online- und Kostenfreigabe. Bis zu 4.096 Ausgabetoken.
+                    </small>
+                  </>
+                ) : agent.provider === 'openai' ? (
                   <>
                     API-Modell und Denkstufe
                     <select

@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## K04 · Anthropic API
+
+Für `anthropic-session` gelten dieselben Regeln wie für `openai-session` in K03: hinterlegter Schlüssel, Bestätigung im Hauptprozess, gültig bis zum Beenden, Notstopp oder Schlüsselwechsel. Beide Freigaben sind unabhängig voneinander.
+
+Aufträge gehen ausschließlich per HTTPS an die feste Adresse der Messages-Schnittstelle, ohne Weiterleitungen, ohne Werkzeuge und ohne automatische Wiederholung. Nur eine Antwort mit regulärem Ende zählt als Erfolg. `paidApi` sperrt beide APIs in Chat, Board, Prüfungen und Dateivorschlägen. Verliert ein wartender Auftrag das Kostenrecht oder die Freigabe, startet er nicht.
+
+Nicht geprüft: echte Aufrufe, Kontoberechtigung und Preise.
+
 ## J09 · Worktrees
 
 NEXUS legt Worktrees nur im Nachbarordner `<Projektordner>-nexus-worktrees` an. `core/git.ts` öffnet weiterhin keine fremden Worktrees. Eigene laufen über `core/worktree-git.ts`, und nur mit einer gespeicherten Verknüpfung, die vor jeder Aktion in beide Richtungen geprüft wird. Bei jeder Abweichung sperrt NEXUS den Worktree und löscht nichts.

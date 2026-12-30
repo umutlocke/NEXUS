@@ -1,8 +1,9 @@
+import { paidApi } from './models'
 import { z } from 'zod'
 import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
-export const provider = z.enum(['codex', 'claude', 'ollama', 'studio', 'openai'])
+export const provider = z.enum(['codex', 'claude', 'ollama', 'studio', 'openai', 'anthropic'])
 export type Provider = z.infer<typeof provider>
 const label = z
   .string()
@@ -168,7 +169,7 @@ export type Agent = {
 }
 export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
-const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio', 'openai'])
+const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio', 'openai', 'anthropic'])
 export const contextLimit = 48000
 const selection = z.strictObject({
   source: z.uuid(),
@@ -201,11 +202,12 @@ export const request = z
         ollama: z.uuid().optional(),
         studio: z.uuid().optional(),
         openai: z.uuid().optional(),
+        anthropic: z.uuid().optional(),
       })
       .optional(),
   })
-  .refine((r) => r.author !== 'openai' || r.mode === 'direct', {
-    message: 'OpenAI API nur im Direktauftrag.',
+  .refine((r) => !paidApi(r.author) || r.mode === 'direct', {
+    message: 'API nur im Direktauftrag.',
   })
 export type Request = z.infer<typeof request>
 /** The same right covers earlier messages and notes. The question names what is sent. */
@@ -219,6 +221,7 @@ export const other = (p: Provider): Provider =>
       ollama: 'studio',
       studio: 'ollama',
       openai: 'openai',
+      anthropic: 'anthropic',
     }) as const
   )[p]
 export type Status = {
@@ -298,6 +301,7 @@ export interface Bridge extends ProjectApi {
   endLeftovers(): Promise<void>
   previewRemoval(days: import('./retention').Age): Promise<import('./retention').Removal>
   removeHistory(days: import('./retention').Age): Promise<import('./retention').Removal | null>
+  setAnthropic(enabled: boolean): Promise<void>
   setOpenAI(enabled: boolean): Promise<void>
   secretStates(): Promise<import('./secrets').SecretState[]>
   saveSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>

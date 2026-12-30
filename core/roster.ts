@@ -1,3 +1,4 @@
+import { paidApi } from '../shared/models'
 import { local } from '../shared/models'
 import { other } from '../shared/api'
 import { Rights } from './rights'
@@ -195,7 +196,14 @@ export class Roster {
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
       const team = this.list()
-      for (const provider of ['codex', 'claude', 'ollama', 'studio', 'openai'] as const) {
+      for (const provider of [
+        'codex',
+        'claude',
+        'ollama',
+        'studio',
+        'openai',
+        'anthropic',
+      ] as const) {
         const agentId = input.agents[provider]
         if (!agentId) continue
         const agent = team.agents.find((a) => a.id === agentId)
@@ -224,12 +232,12 @@ export class Roster {
       (!cast[input.author]?.model || (input.mode === 'review' && !cast[other(input.author)]?.model))
     )
       throw Error('Lokales Profil mit Modellkennung erforderlich.')
-    if (input.author === 'openai' && !cast.openai?.model)
-      throw Error('OpenAI API erfordert ein Profil mit Modell.')
+    if (paidApi(input.author) && !cast[input.author]?.model)
+      throw Error('API erfordert ein Profil mit Modell.')
     const asks: string[] = []
     const required = (provider: Provider) => {
       const checks: (keyof Policy)[] = local(provider) ? [] : ['online']
-      if (provider === 'openai') checks.push('paidModels')
+      if (paidApi(provider)) checks.push('paidModels')
       if (input.mode === 'review') checks.push('review')
       if (input.context || input.vault || input.knowledge?.length) checks.push('context')
       return checks
