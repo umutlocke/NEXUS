@@ -1,5 +1,15 @@
 # Sicherheitsgrenzen
 
+## K03 · OpenAI API
+
+Der Kanal `openai-session` nimmt nur einen Wahrheitswert an und ist während des Notstopps gesperrt. Das Einschalten verlangt einen hinterlegten Schlüssel und eine Bestätigung im Hauptprozess. Es gilt bis zum Beenden, bis zum Notstopp oder bis der Schlüssel geändert oder entfernt wird.
+
+Aufträge gehen ausschließlich per HTTPS an die feste Adresse der Responses-Schnittstelle, ohne Weiterleitungen und mit `store: false`. Der Schlüssel verlässt den Hauptprozess nicht. Antworten sind in Zeit und Größe begrenzt. Nur ein vollständiges Abschlussereignis zählt als Erfolg. Fehlertexte des Anbieters erscheinen nicht, eine automatische Wiederholung gibt es nicht.
+
+Ein Direktauftrag braucht ein Profil mit API-Modell sowie die Rechte `online` und `paidModels`. Chat, Board, Prüfungen und Dateivorschläge weisen die API im Hauptprozess ab. Obsidian-Notizen und Folgefragen darauf bleiben lokalen Modellen vorbehalten. Kosten meldet die Schnittstelle nicht, deshalb sperrt ein USD-Limit den Start.
+
+Nicht geprüft: echte Aufrufe, Kontoberechtigung und Preise.
+
 ## Vault-Abgleich
 
 Die Windows-Aufgabe nutzt eine geprüfte lokale Skriptkopie ohne automatische Codeupdates. Alle GitHub-Branches des Projekts werden mit vorhandener Git-Anmeldung gelesen. Kein Checkout oder Push. Der Zwischenspeicher enthält die Git-Historie. Vault und Cache vertraulich behandeln. Markdown aus fremden Branches als ungeprüft behandeln, keine externen Inhalte oder ausführenden Plugins automatisch zulassen.

@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 1
+
+K03 ist übernommen. **Für Codex:** K04 kann auf dem neuen `main` beginnen. Vorlage sind `core/openai.ts`, `openai-session` in `core/main.ts` und `tests/openai.test.ts`. Den Anbieter in `provider`, `sender`, `other` und `agents` in `shared/api.ts` sowie in `shared/models.ts` und `shared/capabilities.ts` ergänzen. `paidModels` und die Sperre für Chat, Board und Dateivorschläge müssen auch für Anthropic gelten.
+
+**Für alle:** `provider` kennt jetzt fünf Werte. Neue Git-Tests nach dem Muster in [J07](../uebergaben/J07.md) aufbauen.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

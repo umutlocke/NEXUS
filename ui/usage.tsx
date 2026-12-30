@@ -222,7 +222,8 @@ export function UsagePanel({ data, tick }: { data: Snapshot; tick: number }) {
               <p>
                 Seit K02 erfasste Versuche inklusive Abbrüchen. Projektzuordnung beim Start über
                 Datei, Aufgabenkarte, fortgesetzten Auftrag oder beantwortete Nachricht. USD sind
-                Anbieterangaben.
+                Anbieterangaben. OpenAI API wird separat vom Codex-Abo abgerechnet. Fehlende
+                USD-Werte bedeuten unbekannte Kosten.
               </p>
             </>
           )}

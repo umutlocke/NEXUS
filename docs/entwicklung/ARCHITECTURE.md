@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## K03 · API neben CLI-Anbietern
+
+`openai` ist ein eigener Anbieter hinter `Providers.invoke`. `core/openai.ts` enthält Anfrage und Streaming, `core/main.ts` die Freigabe je Sitzung. Verbrauch und Grenzen laufen wie bei allen Anbietern über `usage.track`. Die API ersetzt keine CLI-Anmeldung, und NEXUS wechselt nie von selbst zwischen Abo und API.
+
+Die Modelle stehen fest in `shared/models.ts`. Eine Abfrage des Kontos entfällt, weil sie den Schlüssel ohne Auftrag verwenden würde. `paidModels` prüft bisher nur der Direktauftrag. Deshalb erhalten Chat, Board und Dateivorschläge in `core/main.ts` einen Aufruf, der die API ablehnt. Wer das ändert, muss vorher das Kostenrecht in diesen Wegen prüfen.
+
 ## M05 · Prozesse und Notstopp
 
 core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.

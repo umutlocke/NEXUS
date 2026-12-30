@@ -6,7 +6,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
-| Codex | `codex/k03-api` | K03 | [OpenAI-API](AUFTRAG-CODEX.md) |
+| Codex | neuer Branch von `main` | K04 | Anthropic-API, [bisheriger Auftrag](AUFTRAG-CODEX.md). K03 ist integriert |
 | Freebuff 1 | `freebuff/j09-worktrees` | J09 | [Git-Worktrees](AUFTRAG-FREEBUFF-1.md) |
 | Freebuff 2 | `freebuff/j10-projektmanifest` | J10 | [Projektmanifest](AUFTRAG-FREEBUFF-2.md) |
 | Claude 1 | `claude/m07-ressourcen` | M07 | [Warteschlange und Limits](AUFTRAG-CLAUDE-1.md) |
@@ -19,21 +19,21 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 | Kennung | Voraussetzung | Erfüllt | Wirkt auf |
 |---|---|---|---|
-| K03 | M04, K02 | ja | K04, K05, Anbieterauswahl in L01 |
+| K04 | K03 | ja | K05 |
 | J09 | M01, M02, J05 | ja | Parallele Agenten. Die Anbindung an Aufträge folgt nach M07 |
 | J10 | keine | ja | J11 |
 | M07 | K02, M05 | ja | K14, O01 bis O04, J09 |
 | M08 | M08a | ja | Abschlussmessung erst nach M07 |
 | L01 | keine | ja | Bietet nur Anbieter an, die `main` bereits kennt |
 
-**J08 (Konflikte) hat keinen Agenten.** Die Arbeit ist nicht auf GitHub, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-29.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
+**J08 (Konflikte)** und **J10** liegen auf GitHub bisher nur als Patchbeilage vor. Freebuff 2 stellt die Quelldateien bereit, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
 
 ## Berührungspunkte
 
 | Stelle | Beteiligt | Regelung |
 |---|---|---|
 | `core/runner.ts`, `core/chat.ts`, `core/harness.ts`, `core/bus.ts` | M07 | Gehören während dieser Runde M07. Andere ändern sie nicht |
-| `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K03 | Gehören K03. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
+| `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K04 | Gehören K04. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | Gehören J09. J10 liest das Manifest über die Projektgrenzen, nicht über Git |
 | `core/projects.ts` | J10, J09 | J10 ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |

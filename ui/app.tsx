@@ -70,6 +70,7 @@ const names = { ...labels, user: 'Du' }
 const icons = {
   ollama: Database,
   studio: Database,
+  openai: Terminal,
   codex: Terminal,
   claude: Asterisk,
   user: UserRound,
@@ -255,10 +256,12 @@ function App() {
     const saved = run?.cast?.[p]
     const wanted = run ? saved?.id : agents[p]
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
+    if (p === 'openai') checks.push('paidModels')
     if (review) checks.push('review')
     if (following || vault || knowledge?.length) checks.push('context')
     if (!wanted) {
       for (const key of checks) permissions.add(askText(key, following ? '' : vault))
+      if (p === 'openai') blocked = 'OpenAI-API-Profil mit Modell wählen.'
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
       continue
     }
@@ -278,9 +281,12 @@ function App() {
     }
     const role = data.team.positions.find((r) => r.id === current.position)
     if (providers[p].ready && !capabilities(p, providers[p], (saved ?? current).model).available)
-      blocked = local(p)
-        ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
-        : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
+      blocked =
+        p === 'openai'
+          ? 'API-Modell im Profil prüfen.'
+          : local(p)
+            ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
+            : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
     for (const key of checks)
       if (role?.policy[key] === 'ask') permissions.add(askText(key, following ? '' : vault))
     const denied = checks.find((key) => role?.policy[key] === 'deny')
@@ -294,6 +300,8 @@ function App() {
     if (data?.emergency.since) return 'Notstopp aktiv.'
     if (!following && vault && (!local(author) || mode !== 'direct' || knowledge?.length))
       return 'Obsidian entfernen oder lokalen Direktauftrag ohne weiteres Wissen wählen.'
+    if (unavailable === 'openai')
+      return 'OpenAI API unter Verbindungen für diese Sitzung aktivieren.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -644,6 +652,7 @@ function App() {
                 <button
                   aria-pressed={review}
                   className={review ? 'selected' : ''}
+                  disabled={author === 'openai'}
                   onClick={() => setMode('review')}
                 >
                   <Workflow />
@@ -670,15 +679,18 @@ function App() {
                 <select
                   aria-label="Anbieter für den Entwurf"
                   value={author}
-                  onChange={(e) => setAuthor(e.target.value as Provider)}
+                  onChange={(e) => {
+                    if (e.target.value === 'openai') setMode('direct')
+                    setAuthor(e.target.value as Provider)
+                  }}
                 >
-                  {(['codex', 'claude', 'ollama', 'studio'] as const).map((p) => (
+                  {(['codex', 'claude', 'ollama', 'studio', 'openai'] as const).map((p) => (
                     <option key={p} value={p}>
                       {names[p]}
                     </option>
                   ))}
                 </select>
-                {!review && (
+                {!review && author !== 'openai' && (
                   <button onClick={() => setAuthor(second)}>
                     <ArrowLeftRight /> Anbieter wechseln
                   </button>
