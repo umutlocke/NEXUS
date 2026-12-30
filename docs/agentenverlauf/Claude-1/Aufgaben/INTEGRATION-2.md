@@ -3,7 +3,7 @@ titel: "Zweite Gesamtintegration"
 typ: aufgabe
 agent: Claude-1
 chat: NEXUS 1
-kennungen: [J07, K03, M07, L01, J09]
+kennungen: [J07, K03, M07, L01, J09, J10, K04]
 status: laufend
 von: 2026-12-30
 bis: 2026-12-30
@@ -27,4 +27,8 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 | 3 | Einreihen aus der Oberfläche, Schema 6 | [d1b39cf](https://github.com/umutlocke/NEXUS/commit/d1b39cf59ea0324afb06e7279322d8ec1c3c9573) · [[Git-Verlauf/d1b39cf59ea0]] |
 | 4 | Worktrees mit gemeinsamer Sperre, Schema 7 | [836aec7](https://github.com/umutlocke/NEXUS/commit/836aec7a9bb453236721cf375be471253aa67742) · [[Git-Verlauf/836aec7a9bb4]] |
 
-**Nicht integriert:** J08 und J10. Auf GitHub liegen nur Patchbeilagen, die Quelldateien fehlen.
+**In `main`:** Etappe 1 mit [Pull Request 3](https://github.com/umutlocke/NEXUS/pull/3), Etappen 2 und 3 mit [Pull Request 4](https://github.com/umutlocke/NEXUS/pull/4), Etappe 4 mit [Pull Request 5](https://github.com/umutlocke/NEXUS/pull/5). K04 folgte mit [Pull Request 6](https://github.com/umutlocke/NEXUS/pull/6). Alle gab ein Entwickler ohne Ergebnisse von GitHub frei, weil dort über eine Stunde kein Rechner zugeteilt wurde.
+
+**Etappe 5:** J10 mit Schema 8.
+
+**Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

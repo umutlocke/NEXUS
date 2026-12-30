@@ -25,7 +25,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | M08 | M08a | ja | Abschlussmessung nach der Integration von M07, also auf `main` |
 | K14, O01 bis O04 | M07 | ja | Neue Aufträge über die Warteschlange einreihen |
 
-**J08 (Konflikte)** und **J10** liegen auf GitHub bisher nur als Patchbeilage vor. Freebuff 2 stellt die Quelldateien bereit, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
+**J08 (Konflikte)** ist nicht integriert. Auf dem Branch fehlen `core/git.ts` und `tests/git.test.ts`, Freebuff 2 stellt sie bereit, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
 
 ## Berührungspunkte
 
@@ -35,7 +35,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K05 | Gehören K05. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | J09 ist integriert. J08 ändert `core/git.ts`, J10 liest das Manifest über die Projektgrenzen, nicht über Git |
-| `core/projects.ts` | J10, J09 | J10 ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
+| `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
 | `ui/app.tsx` | M08 | L01 ist integriert. M08 darf die Seitenleiste jetzt beschleunigen |
@@ -44,7 +44,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 ## Empfohlene Reihenfolge der Integration
 
-1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien.
+1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien. K03 ist in `main`, J10 folgt mit Etappe 5.
 2. **M07**. Ändert den Kern der Ausführung und sollte nicht lange getrennt bleiben.
 3. **J09**, danach die Anbindung von Worktrees an Aufträge.
 4. **L01** mit den dann vorhandenen Anbietern.

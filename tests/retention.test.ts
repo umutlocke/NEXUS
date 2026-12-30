@@ -67,24 +67,27 @@ const ids = (table: string) =>
 const sorted = (...list: string[]) => list.sort()
 
 it('löscht nur Älteres und behält alles, worauf Verbleibendes verweist', () => {
+  // One transaction, see below. Bookmarks use the other connection and need the committed rows.
+  db.exec('BEGIN')
   const root = run(200)
   const middle = run(150, root)
   const recent = run(5, middle)
   const lone = run(200)
   run(150, lone)
   const marked = run(300)
-  history.bookmark({ kind: 'Auftrag', id: marked, saved: true })
 
   const mixed = room(200, 5)
   room(200, 100)
   const kept = room(200)
-  history.bookmark({ kind: 'Chat', id: kept.letters[0], saved: true })
   const linked = room(200)
 
   const base = task(300)
   const open = task(300, 'Backlog', { depends: [base], room: linked.id })
   task(300, 'Abgebrochen')
   const now = task(5)
+  db.exec('COMMIT')
+  history.bookmark({ kind: 'Auftrag', id: marked, saved: true })
+  history.bookmark({ kind: 'Chat', id: kept.letters[0], saved: true })
 
   const order = () => history.bus.rooms().map((r) => r.id)
   const before = order()

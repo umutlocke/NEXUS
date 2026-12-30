@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 5 · J10
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j10-projektmanifest` (f5790f0) mit Schema 8. Bei der Integration kamen die einheitliche Schreibweise der Kennung, die Sperre gegen gleichzeitige Git-Aktionen und der Umbruch der Reiter hinzu. `manifest-ui` lief erstmals und bestand unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J10.md).
+
 ## Zweite Gesamtintegration · K04
 
 Stand vom 30.12.2026. Übernommen ist `codex/k04-anthropic` (9d7f4e4). Warteschlange, Notstopp und Kostenrecht aus M07 gelten auch für die Anthropic API, `openai` prüft wartende Aufträge für beide Anbieter. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K04.md).
