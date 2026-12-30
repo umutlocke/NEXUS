@@ -5,6 +5,7 @@ import type { Agent, Provider, Policy } from '../shared/api'
 import { rules, rightsHint } from '../shared/api'
 import { chatInput, type Post } from '../shared/chat'
 import { route } from '../shared/routing'
+import type { Scope } from '../shared/project-scope'
 
 import { UsagePause } from './usage'
 export class Chat {
@@ -17,24 +18,28 @@ export class Chat {
     private approve: (lines: string[]) => boolean,
     private ready: (p: Provider) => boolean,
   ) {}
-  create(title: string, ids: string[]) {
+  create(title: string, ids: string[], project?: Scope) {
     const team = this.history.team.list()
+    if (typeof project === 'string') this.history.scope.requireProject(project)
     return this.history.bus.create(
       title,
       ids.map((id) => {
         const a = team.agents.find((agent) => agent.id === id)
         if (!a?.position || a.state !== 'active')
           throw Error('Profil ist nicht aktiv oder ohne Position.')
+        if (typeof project === 'string') this.history.scope.requireAgent(project, a.id)
         return a
       }),
+      project,
     )
   }
-  start(data: Post) {
+  start(data: Post, project?: Scope) {
     const input = chatInput.parse(data)
     const bus = this.history.bus
-    if (bus.has(input.id)) return
+    if (typeof project === 'string') this.history.scope.requireProject(project)
+    if (bus.has(input.id, project)) return
     if (this.active) throw Error('Ein Chat ist bereits aktiv.')
-    const room = bus.room(input.room)
+    const room = bus.room(input.room, project)
     const routing = route(input.body, room.members)
     if (
       routing.error ||
@@ -69,6 +74,7 @@ export class Chat {
         member.name !== agent.name
       )
         throw Error('Besetzung geändert oder inaktiv. Bitte neuen Chat anlegen.')
+      if (typeof project === 'string') this.history.scope.requireAgent(project, id)
       const receives = input.targets.includes(id)
       if (receives && !this.ready(agent.provider))
         throw Error(agent.name + ' benötigt eine CLI-Anmeldung.')
@@ -79,7 +85,11 @@ export class Chat {
       // Jede Antwort außer der letzten löst ohne weitere Eingabe den Aufruf des nächsten Profils aus.
       if (input.chain && receives && id !== input.targets.at(-1)) checks.push('delegation')
       for (const key of checks) {
-        const value = this.history.rights.level(role, null, key)
+        const value = this.history.rights.level(
+          role,
+          typeof project === 'string' ? project : null,
+          key,
+        )
         if (value === 'deny')
           throw Error(
             agent.name + ' darf diese Aktion nicht ausführen: ' + rules[key] + '. ' + rightsHint,
@@ -106,13 +116,14 @@ export class Chat {
           ' Sekunden',
       )
     if (asks.length && !this.approve(asks)) throw Error('Versand nicht freigegeben.')
-    if (!bus.post(input)) return
+    if (!bus.post(input, project)) return
     this.controller = new AbortController()
     void this.dispatch(
       input,
       allowed,
       quote ? JSON.stringify({ von: quote.name, text: quote.body }) : undefined,
       this.controller.signal,
+      project,
     )
   }
   room = ''
@@ -124,9 +135,12 @@ export class Chat {
     allowed: Map<string, Agent>,
     quote: string | undefined,
     signal: AbortSignal,
+    scope?: Scope,
   ) {
     const bus = this.history.bus
-    const project = this.history.usage.project('Chat', input.reply)
+    const project =
+      this.history.scope.projectOf('Chat', input.room) ??
+      (typeof scope === 'string' ? scope : this.history.usage.project('Chat', input.reply))
     const plan = input.chain
     const visited = new Set<string>()
     const answers = new Set<string>()
