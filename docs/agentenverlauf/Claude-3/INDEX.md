@@ -30,6 +30,7 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
 | [J07](Aufgaben/J07.md) | Push-Tests beschleunigen | Auf eigenem Branch, bereit zur Integration |
 | [L01](Aufgaben/L01.md) | Erststart und Vorlagen | Umgesetzt auf eigenem Branch, nicht in `main` |
+| [L03](Aufgaben/L03.md) | Arbeitsoberfläche | Als eigene Komponente fertig, Anbindung an die App offen |
 
 M04b, M05, J06 und J07 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 

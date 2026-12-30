@@ -58,3 +58,10 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - Der Nutzer beauftragt L01 vollständig, ohne Zusammenführung mit `main`.
 - **23:42** [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a)) enthält L01a: Vorlagen als Daten, Speicherung und gemeinsame Übernahme.
 - **30.12.2026** [[Git-Verlauf/6e52ae8e088c]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6e52ae8e088c3e7606c919f07470aba6951c11f3)) enthält L01b und L01c: Assistent mit acht Schritten, Wiederaufnahme nach Neustart und eigene Vorlagen. Oberfläche und Tests lassen sich nur zusammen sinnvoll prüfen und liegen deshalb in einem Commit.
+
+## 30.12.2026, abends · Arbeitsoberfläche, [L03](Aufgaben/L03.md)
+
+- Der Nutzer beauftragt L03 auf eigenem Branch. Gemeinsame Dateien erst nach Abstimmung mit der Gesamtintegration.
+- Ausgangspunkt ist der Stand von [L01](Aufgaben/L01.md), weil L01 noch nicht in `main` ist.
+- Anfrage an NEXUS 1 zur Anbindung in `ui/app.tsx`. Eine Antwort lag bis zum Abschluss der Teilphase nicht vor.
+- [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) enthält L03a bis L03c in eigenen Dateien.

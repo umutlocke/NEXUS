@@ -35,9 +35,17 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 | **Zeitlimits der Git-Tests.** Unter starker Last scheiterten 6 bis 10 von 400 Tests, auf dem Hauptstand ebenso. Mit 30 Sekunden bestanden alle | Branch aus [J07](Aufgaben/J07.md) integrieren |
 | **K03** soll in der Einrichtung nicht von selbst erscheinen | Nach der Integration bewusst entscheiden |
 
+## Aus L03
+
+| Punkt | Nächster Schritt |
+|---|---|
+| **Anbindung in `ui/app.tsx`** fehlt, die Oberfläche ist in der App noch nicht erreichbar | Nach der Integration von L01 `main` übernehmen und anbinden |
+| **Warteschlange aus M07** wird noch nicht angezeigt | Nach der Integration von M07 ergänzen |
+| **macOS, Actions, Vorleseprogramm** nicht geprüft | Nach der Anbindung prüfen |
+
 ## Nächste Aufgabe
 
-L03 und L11 folgen laut Nutzer in getrennten Branches. Nichts davon ist begonnen.
+L03d, die Anbindung. L11 folgt laut Nutzer in einem eigenen Branch und ist nicht begonnen.
 
 ## Erledigt seit dem letzten Bericht
 
