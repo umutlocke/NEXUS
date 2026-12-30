@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Skizzen für Quorfold, Polyweft, Concilora, Tessivara und Lodestra">
+<rect y="0" width="1200" height="300" fill="#10203f"/><g transform="translate(190 150)">
+<path d="M0 -80L-80 -36V64L0 20Z" fill="#f7f5ee"/><path d="M0 -80L80 -36V64L0 20Z" fill="#f7f5ee" opacity=".55"/><path d="M-80 64L0 20L80 64L0 88Z" fill="#f4c430"/>
+</g>
+<text x="350" y="155" font-size="92" font-weight="600" fill="#f7f5ee">Quorfold</text><text x="354" y="208" font-size="30" fill="#f7f5ee" opacity=".85">Viele Köpfe. Eine Entscheidung.</text>
+<rect x="1000" y="126" width="40" height="40" rx="6" fill="#10203f" stroke="#f7f5ee" stroke-opacity=".5"/>
+<rect x="1048" y="126" width="40" height="40" rx="6" fill="#f7f5ee" stroke="#f7f5ee" stroke-opacity=".5"/>
+<rect x="1096" y="126" width="40" height="40" rx="6" fill="#f4c430" stroke="#f7f5ee" stroke-opacity=".5"/>
+<rect y="300" width="1200" height="300" fill="#12382f"/><g transform="translate(190 450)">
+<rect x="-71" y="-85" width="34" height="170" rx="6" fill="#f1e9da"/>
+<rect x="-17" y="-85" width="34" height="170" rx="6" fill="#f1e9da"/>
+<rect x="37" y="-85" width="34" height="170" rx="6" fill="#f1e9da"/>
+<rect x="-85" y="-71" width="170" height="34" rx="6" fill="#ff7a5c"/>
+<rect x="-71" y="-75" width="34" height="42" fill="#f1e9da"/>
+<rect x="37" y="-75" width="34" height="42" fill="#f1e9da"/>
+<rect x="-85" y="-17" width="170" height="34" rx="6" fill="#ff7a5c"/>
+<rect x="-17" y="-21" width="34" height="42" fill="#f1e9da"/>
+<rect x="-85" y="37" width="170" height="34" rx="6" fill="#ff7a5c"/>
+<rect x="-71" y="33" width="34" height="42" fill="#f1e9da"/>
+<rect x="37" y="33" width="34" height="42" fill="#f1e9da"/>
+</g>
+<text x="350" y="455" font-size="92" font-weight="600" fill="#f1e9da">Polyweft</text><text x="354" y="508" font-size="30" fill="#f1e9da" opacity=".85">Alle Fäden in deiner Hand.</text>
+<rect x="1000" y="426" width="40" height="40" rx="6" fill="#12382f" stroke="#f1e9da" stroke-opacity=".5"/>
+<rect x="1048" y="426" width="40" height="40" rx="6" fill="#f1e9da" stroke="#f1e9da" stroke-opacity=".5"/>
+<rect x="1096" y="426" width="40" height="40" rx="6" fill="#ff7a5c" stroke="#f1e9da" stroke-opacity=".5"/>
+<rect y="600" width="1200" height="300" fill="#3a1d3f"/><g transform="translate(190 750)">
+<path d="M31.6 -60.2A68 68 0 0 1 60.2 -31.6" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M64.9 -20.3A68 68 0 0 1 64.9 20.3" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M60.2 31.6A68 68 0 0 1 31.6 60.2" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M20.3 64.9A68 68 0 0 1 -20.3 64.9" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M-31.6 60.2A68 68 0 0 1 -60.2 31.6" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M-64.9 20.3A68 68 0 0 1 -64.9 -20.3" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<path d="M-60.2 -31.6A68 68 0 0 1 -31.6 -60.2" fill="none" stroke="#efe3cf" stroke-width="26"/>
+<circle cy="-68" r="15" fill="#d08a4e"/>
+</g>
+<text x="350" y="755" font-size="92" font-weight="400" fill="#efe3cf" font-family="Georgia, serif">Concilora</text><text x="354" y="808" font-size="30" fill="#efe3cf" opacity=".85">Jede Stimme zählt. Du entscheidest.</text>
+<rect x="1000" y="726" width="40" height="40" rx="6" fill="#3a1d3f" stroke="#efe3cf" stroke-opacity=".5"/>
+<rect x="1048" y="726" width="40" height="40" rx="6" fill="#efe3cf" stroke="#efe3cf" stroke-opacity=".5"/>
+<rect x="1096" y="726" width="40" height="40" rx="6" fill="#d08a4e" stroke="#efe3cf" stroke-opacity=".5"/>
+<rect y="900" width="1200" height="300" fill="#0d4a52"/><g transform="translate(190 1050)">
+<rect x="-82" y="-82" width="50" height="50" rx="4" fill="#f6f1e3" opacity="1"/>
+<rect x="-26" y="-82" width="50" height="50" rx="4" fill="#f6f1e3" opacity="0.72"/>
+<rect x="-82" y="-26" width="50" height="50" rx="4" fill="#f6f1e3" opacity="0.5"/>
+<rect x="-26" y="-26" width="50" height="50" rx="4" fill="#f6f1e3" opacity="1"/>
+<rect x="30" y="-26" width="50" height="50" rx="4" fill="#f6f1e3" opacity="0.72"/>
+<rect x="-82" y="30" width="50" height="50" rx="4" fill="#f6f1e3" opacity="0.72"/>
+<rect x="-26" y="30" width="50" height="50" rx="4" fill="#f6f1e3" opacity="0.5"/>
+<rect x="30" y="30" width="50" height="50" rx="4" fill="#f6f1e3" opacity="1"/>
+<rect x="38" y="-92" width="50" height="50" rx="4" fill="#d9673f" transform="rotate(12 63 -67)"/>
+</g>
+<text x="350" y="1055" font-size="92" font-weight="600" fill="#f6f1e3">Tessivara</text><text x="354" y="1108" font-size="30" fill="#f6f1e3" opacity=".85">Aus Teilen wird ein Ganzes.</text>
+<rect x="1000" y="1026" width="40" height="40" rx="6" fill="#0d4a52" stroke="#f6f1e3" stroke-opacity=".5"/>
+<rect x="1048" y="1026" width="40" height="40" rx="6" fill="#f6f1e3" stroke="#f6f1e3" stroke-opacity=".5"/>
+<rect x="1096" y="1026" width="40" height="40" rx="6" fill="#d9673f" stroke="#f6f1e3" stroke-opacity=".5"/>
+<rect y="1200" width="1200" height="300" fill="#2a1f52"/><g transform="translate(190 1350)">
+<path d="M-80 85Q-50 0 46 -46" fill="none" stroke="#e4e3ea" stroke-width="7" stroke-linecap="round"/>
+<path d="M-34 85Q-4 0 46 -46" fill="none" stroke="#e4e3ea" stroke-width="7" stroke-linecap="round"/>
+<path d="M14 85Q44 0 46 -46" fill="none" stroke="#e4e3ea" stroke-width="7" stroke-linecap="round"/>
+<circle cx="46" cy="-46" r="25" fill="#ffd59a"/>
+</g>
+<text x="350" y="1355" font-size="92" font-weight="500" fill="#e4e3ea">Lodestra</text><text x="354" y="1408" font-size="30" fill="#e4e3ea" opacity=".85">Du gibst die Richtung vor.</text>
+<rect x="1000" y="1326" width="40" height="40" rx="6" fill="#2a1f52" stroke="#e4e3ea" stroke-opacity=".5"/>
+<rect x="1048" y="1326" width="40" height="40" rx="6" fill="#e4e3ea" stroke="#e4e3ea" stroke-opacity=".5"/>
+<rect x="1096" y="1326" width="40" height="40" rx="6" fill="#ffd59a" stroke="#e4e3ea" stroke-opacity=".5"/>
+</svg>
