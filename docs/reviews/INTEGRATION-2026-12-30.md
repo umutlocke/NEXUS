@@ -117,5 +117,8 @@ Die elf Quelldateien entsprechen der geprüften Patchbeilage. Schema 8 statt 5.
 ## Offen nach Etappe 5
 
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **macOS:** Für alle Etappen fehlen die Ergebnisse von GitHub.
+- **GitHub, `main` 38862a0** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52828774918)): macOS Intel bestanden, Apple Silicon und Windows fehlgeschlagen.
+- **GitHub, J10 6f39f7f** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52829808211)): beide macOS-Pakete bestanden, Windows fehlgeschlagen.
+- **Apple Silicon auf `main`:** Der Editor verdeckt im Projektbereich den Reiter **Rechte**. Der Umbruch der Reiter aus Etappe 5 behebt das.
+- **Windows:** Ein Test in `tests/retention.test.ts` überschritt 5 Sekunden, weil er seine Daten einzeln schrieb. Er nutzt jetzt eine Transaktion. Zeitlimit und Prüfungen sind unverändert, die Bestätigung durch GitHub steht aus.
 - **M08:** Wird getrennt integriert.
