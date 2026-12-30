@@ -888,7 +888,7 @@ export function analyse(raw) {
         t.from,
       )
   }
-  for (const d of split.values())
+  for (const d of split.values()) {
     say(
       duplicates,
       d.folder +
@@ -899,6 +899,8 @@ export function analyse(raw) {
         '. Beide Fassungen lesen und zusammenführen.',
       ...d.from,
     )
+    duplicates.at(-1).split = true
+  }
   for (const id of new Set(twice))
     say(duplicates, id + ' steht mehrfach in der Aufgabenliste.', byId.get(id).from)
   for (const t of tasks) {

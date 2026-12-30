@@ -4,6 +4,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
   unlinkSync,
@@ -39,8 +40,16 @@ const safe = (name) =>
 const some = (text) => plain(text ?? '') || unknown
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many)
 
+/** What a later report compares with. */
+const snapshot = (m) => ({
+  tips: Object.fromEntries(m.refs.map((r) => [r.name, r.tip])),
+  tasks: Object.fromEntries(m.tasks.map((t) => [t.id, t.status])),
+  handovers: Object.fromEntries(m.handovers.map((h) => [h.id, h.proposal ?? unknown])),
+})
+const german = (day) => day.split('-').reverse().join('.')
+
 /** Pages as text. The same state of GitHub always gives the same text. */
-export function render(m, held = []) {
+export function render(m, held = [], report = { day: '', earlier: [] }) {
   const notes = new Map()
   const note = (name, title, ...blocks) =>
     notes.set(
@@ -338,7 +347,8 @@ export function render(m, held = []) {
   )
 
   // One page per task, agent and phase. Decisions and errors keep their text in one place.
-  const entryLink = (name) => (e) => link(folderName + '/' + name + '#^' + e.key, plain(e.title, 140))
+  const entryLink = (name) => (e) =>
+    link(folderName + '/' + name + '#^' + e.key, plain(e.title, 140))
   const openPoint = (e) =>
     e.title + (e.next ? ' · Nächster Schritt: ' + plain(e.next) : '') + ' · ' + source(e.from)
   const people = (t) => [
@@ -433,6 +443,211 @@ export function render(m, held = []) {
     return phaseLink(phase) + ' · ' + done + ' fertig'
   })
 
+  // Management report. The day is the only value that does not come from GitHub.
+  const name = 'Berichte/' + report.day
+  const { base } = report
+  const since = base?.tips ?? { main: m.main.tip }
+  const fresh = m
+    .git(
+      'rev-list',
+      '--no-merges',
+      ...m.refs.map((r) => r.tip),
+      '--not',
+      // A tip can be gone after a branch was deleted. Its commits then count as new.
+      ...Object.values(since).filter((id) => m.commits.has(id)),
+    )
+    .split('\n')
+    .map((id) => m.commits.get(id))
+    .filter(Boolean)
+  const steps = m.tasks
+    .map((t) => ({ t, list: t.commits.filter((c) => fresh.includes(c)) }))
+    .filter((x) => x.list.length)
+  const other = fresh.filter((c) => !steps.some((x) => x.list.includes(c))).length
+  const moved = base
+    ? m.tasks.filter((t) => base.tasks[t.id] !== undefined && base.tasks[t.id] !== t.status)
+    : []
+  const told = m.handovers.filter(
+    (h) => !h.ref?.merged && (!base || base.handovers[h.id] !== (h.proposal ?? unknown)),
+  )
+  const arrived = base
+    ? m.branches.filter(
+        (b) => b.merged && !m.git.test('merge-base', '--is-ancestor', b.tip, since.main),
+      )
+    : []
+  const short = (list) =>
+    list
+      .map(
+        (t) => taskLink(t.id) + ' ' + t.goal + (t.state === 'offen' ? '' : ' (' + t.status + ')'),
+      )
+      .join(', ') || 'keine'
+  const waits = (agent) => {
+    const a = ofAgent(agent)
+    const rows = a.handovers
+      .filter((h) => h.ref && !h.ref.merged && !h.ref.gathered)
+      .map((h) =>
+        h.readiness === 'ja'
+          ? taskLink(h.id) +
+            ' ist als bereit gemeldet und wartet auf die Integration' +
+            (h.ref.conflicts?.length
+              ? '. Mit `' +
+                m.target.name +
+                '` gibt es ' +
+                count(h.ref.conflicts.length, 'Konfliktdatei', 'Konfliktdateien')
+              : '')
+          : taskLink(h.id) + ', Bereitschaft laut Übergabe: ' + (h.ready ?? unknown),
+      )
+    for (const t of m.tasks)
+      if (t.needs.length && t.state !== 'fertig' && people(t).includes(agent))
+        rows.push(taskLink(t.id) + ' setzt voraus: ' + needs(t))
+    // The newer plan says best what comes next, even before it reaches main.
+    for (const p of a.later.length ? a.later : a.planned)
+      if (/\b(?:Vergabe|wartet|warten)\b/i.test(p.text)) rows.push('Koordination: ' + p.text)
+    return rows
+  }
+  const nextFree = group('blockiert').filter((t) => t.needs.every((n) => n.soon === 'gathered'))
+  const priorities = [...new Set(group('frei').map((t) => t.priority))].sort()
+  const unassigned = m.tasks.filter((t) => t.state !== 'fertig' && !t.human && !people(t).length)
+  const sure = m.waiting.filter((w) => w.sure)
+  const hints = m.waiting.filter((w) => !w.sure)
+  const asked = (w) => w.text + ' · ' + source(w.from)
+  if (report.day) {
+    note(
+      name,
+      'Managementbericht ' + german(report.day),
+      base
+        ? 'Verglichen mit dem Bericht vom ' + german(report.baseDay) + '.'
+        : 'Erster Bericht. Einen früheren Stand gibt es nicht, verglichen wird mit `main` ' +
+            commitLink({ id: m.main.tip }) +
+            '.',
+      m.tasks.length
+        ? '**Kurz:** ' +
+            group('fertig').length +
+            ' von ' +
+            m.tasks.length +
+            ' Aufgaben sind auf `main` fertig, ' +
+            group('integration').length +
+            ' sind bereit gemeldet oder auf dem Integrationsbranch, ' +
+            group('blockiert').length +
+            ' sind blockiert. ' +
+            count(sure.length, 'Entscheidung ist', 'Entscheidungen sind') +
+            ' offen.'
+        : '**Kurz:** Die Aufgabenliste fehlt. Der Status ist unbekannt.',
+      '## Seit dem letzten Bericht erledigt\n\n' +
+        bullets([
+          'Status auf `main` geändert: ' +
+            (base
+              ? moved
+                  .map((t) => taskLink(t.id) + ' von ' + base.tasks[t.id] + ' auf ' + t.status)
+                  .join(', ') || 'keiner'
+              : unknown + ', kein früherer Bericht'),
+          ...(arrived.length
+            ? ['Neu in `main`: ' + arrived.map((b) => '`' + b.name + '`').join(', ')]
+            : []),
+          'Neue Meldungen der Agenten, noch nicht in `main`: ' +
+            (told
+              .map(
+                (h) => taskLink(h.id) + ' ' + (h.proposed ?? '„' + (h.proposal ?? unknown) + '“'),
+              )
+              .join(', ') || 'keine'),
+          'Neue Commits: ' +
+            fresh.length +
+            (steps.length
+              ? '. Davon ' +
+                steps
+                  .map(
+                    (x) =>
+                      taskLink(x.t.id) +
+                      ' (' +
+                      x.list.length +
+                      ', zuletzt ' +
+                      commitLink(x.list[0]) +
+                      ')',
+                  )
+                  .join(', ') +
+                '. Ohne Kennung: ' +
+                other +
+                '. Ein Commit kann mehrere Kennungen nennen'
+              : ''),
+        ]) +
+        '\n\nEin Commit belegt einen Arbeitsschritt, keinen Abschluss.',
+      '## Aktuell offen\n\n' +
+        bullets(
+          groups
+            .filter(([key]) => key !== 'fertig')
+            .map(
+              ([key, title]) =>
+                title +
+                ': ' +
+                group(key).length +
+                (['frei', 'mensch'].includes(key)
+                  ? ', siehe unten'
+                  : group(key).length
+                    ? ' · ' +
+                      group(key)
+                        .map((t) => taskLink(t.id))
+                        .join(', ')
+                    : ''),
+            ),
+        ),
+      '## Konflikte\n\n' +
+        bullets(
+          [...m.contradictions, ...m.conflicts, ...m.duplicates.filter((d) => d.split)].map((f) =>
+            plain(f.text, 260),
+          ),
+        ) +
+        '\n\nQuellen: ' +
+        page('Prüfhinweise'),
+      '## Kann als Nächstes beginnen\n\n' +
+        'Ohne erkannte Voraussetzung und ohne Zuteilung auf `main`.\n\n' +
+        bullets([
+          ...priorities.map((p) => p + ': ' + short(group('frei').filter((t) => t.priority === p))),
+          'Frei, sobald der Integrationsbranch in `main` ist: ' + short(nextFree),
+        ]),
+      '## Entscheidungen des Projektinhabers\n\n' +
+        bullets(sure.map(asked), 'Keine ausdrücklich gemeldet.') +
+        (hints.length
+          ? '\n\nMöglicher Klärungsbedarf, nur an Stichworten erkannt und eventuell schon erledigt:\n\n' +
+            bullets(hints.map(asked))
+          : '') +
+        '\n\nNur durch Menschen möglich: ' +
+        short(group('mensch')),
+      '## Wartende Agenten\n\n' +
+        bullets(
+          names.map((n) => {
+            const rows = waits(n)
+            return (
+              agentLink(n) +
+              (rows.length
+                ? '\n' + rows.map((w) => '    - ' + w).join('\n')
+                : ': keine Wartesituation dokumentiert')
+            )
+          }),
+        ),
+      '## Unbekannt\n\n' +
+        bullets([
+          'Ob ein Agent gerade arbeitet. Ein Commit zeigt nur, dass er es einmal tat.',
+          'Beteiligter Agent bei ' +
+            count(unassigned.length, 'offenen Aufgabe', 'offenen Aufgaben') +
+            '.',
+          ...(m.gaps.length
+            ? [
+                count(m.gaps.length, 'fehlende Angabe', 'fehlende Angaben') +
+                  ' in Protokollen, siehe ' +
+                  page('Prüfhinweise') +
+                  '.',
+              ]
+            : []),
+        ]),
+    )
+    note(
+      'Managementbericht',
+      'Managementbericht',
+      '![[' + folderName + '/' + name + ']]',
+      '## Frühere Berichte\n\n' +
+        bullets(report.earlier.map((d) => page('Berichte/' + d, german(d)))),
+    )
+  }
+
   note(
     'Übersicht',
     'NEXUS · Projektgedächtnis',
@@ -466,6 +681,7 @@ export function render(m, held = []) {
     '## Entwicklungsphasen\n\n' + bullets(phases),
     '## Ansichten\n\n' +
       bullets([
+        ...(report.day ? [page('Managementbericht') + ' · ' + german(report.day)] : []),
         page('Aufgabenstand') + ' · abgeschlossen, offen, in Bearbeitung, blockiert',
         page('Agenten') + ' · Zuständigkeiten',
         page('Branches') +
@@ -562,7 +778,8 @@ export function write(out, notes, state) {
     files[name] = pending[name]
   }
   for (const name of Object.keys(state.files)) {
-    if (notes.has(name) || !safeName(name)) continue
+    // A report of an earlier day stays as it is and may be annotated.
+    if (notes.has(name) || !safeName(name) || name.startsWith('Berichte/')) continue
     const path = join(out, name)
     const now = content(path)
     if (now === undefined) continue
@@ -583,8 +800,20 @@ const version = () =>
       .map((f) => readFileSync(new URL(f, import.meta.url), 'utf8'))
       .join('\n'),
   )
+/** Day of the report and the state it compares with. Without a change it keeps both. */
+export function period(before, last, today) {
+  if (!before) return { day: today }
+  if (before.day === today || JSON.stringify(before.last) === JSON.stringify(last))
+    return { day: before.day, base: before.base, baseDay: before.baseDay }
+  return { day: today, base: before.last, baseDay: before.day }
+}
 /** Brings the folder in the vault up to date with the branches known to this repository. */
-export function update(vault, repo, gitPath = 'git') {
+export function update(
+  vault,
+  repo,
+  gitPath = 'git',
+  today = new Date().toLocaleDateString('sv-SE'),
+) {
   const root = resolve(vault)
   if (!existsSync(root) || !lstatSync(root).isDirectory() || lstatSync(root).isSymbolicLink())
     throw Error('Vault prüfen')
@@ -600,15 +829,32 @@ export function update(vault, repo, gitPath = 'git') {
   )
   const out = folder(join(root, folderName))
   const state = load(out)
-  const held = changed(out, state)
+  // A report is a place for remarks, a changed one needs no hint.
+  const held = changed(out, state).filter((name) => !name.startsWith('Berichte/'))
   const complete = Object.keys(state.files).every((name) => existsSync(join(out, name)))
   if (state.input === input && complete && JSON.stringify(held) === JSON.stringify(state.held))
     return { written: 0, removed: 0, skipped: held, unchanged: true }
   const model = analyse(collect(git))
-  const result = write(out, render(model, held), state)
+  const last = snapshot(model)
+  const { day, base, baseDay } = period(state.report, last, today)
+  const reports = join(out, 'Berichte')
+  const earlier = existsSync(reports)
+    ? readdirSync(reports)
+        .map((f) => /^(\d{4}-\d\d-\d\d)\.md$/.exec(f)?.[1])
+        .filter((d) => d && d !== day)
+        .sort()
+        .reverse()
+    : []
+  const report = { day, base, baseDay, earlier }
+  const result = write(out, render(model, held, report), state)
   save(
     join(out, stateName),
-    JSON.stringify({ files: result.files, held: result.skipped.toSorted(), input }),
+    JSON.stringify({
+      files: result.files,
+      held,
+      input,
+      report: { day, base, baseDay, last },
+    }),
   )
   return { ...result, unchanged: false }
 }

@@ -23,7 +23,7 @@ import {
   verdict,
 } from '../project-memory-data.mjs'
 // @ts-ignore local standalone Node program
-import { update, write } from '../project-memory.mjs'
+import { period, render, update, write } from '../project-memory.mjs'
 // @ts-ignore local standalone Node program
 import { remember } from '../vault-sync.mjs'
 
@@ -123,9 +123,11 @@ const vault = (name: string) => {
   return path
 }
 const notes = (root: string) => join(root, 'Projektgedächtnis')
+const state = (root: string) => join(notes(root), '.projektgedaechtnis.json')
 const read = (root: string, name: string) => readFileSync(join(notes(root), name + '.md'), 'utf8')
 const links = /\[\[Projektgedächtnis\/([^|#\]\\]+)(?:#\^([^|\]]+))?[|\\]/g
-const model = () => analyse(collect(openGit('git', repo)))
+let known: ReturnType<typeof analyse>
+const model = () => (known ??= analyse(collect(openGit('git', repo))))
 const texts = (rows: { text: string }[]) => rows.map((r) => r.text).join('\n')
 
 beforeAll(() => {
@@ -261,13 +263,14 @@ describe('Notizen im Vault', () => {
       ['A.md', 'a1'],
       ['B.md', 'b1'],
       ['Alt.md', 'alt'],
+      ['Berichte/2026-01-01.md', 'Bericht'],
       ['Alt bearbeitet.md', 'alt'],
       ['Ordner/C.md', 'c1'],
     ])
     writeFileSync(file('Eigene.md'), 'Meins')
     writeFileSync(file('B.md'), 'Schon da')
     let r = write(root, first, { files: {} })
-    expect(r).toMatchObject({ written: 4, removed: 0, skipped: ['B.md'] })
+    expect(r).toMatchObject({ written: 5, removed: 0, skipped: ['B.md'] })
     writeFileSync(file('A.md'), 'Ergänzt')
     writeFileSync(file('Alt bearbeitet.md'), 'Ergänzt')
     const next = new Map([
@@ -287,6 +290,7 @@ describe('Notizen im Vault', () => {
       'c2',
     ])
     expect(existsSync(file('Alt.md'))).toBe(false)
+    expect(text('Berichte/2026-01-01.md')).toBe('Bericht')
     // Deleting the edited file brings the generated one back.
     rmSync(file('A.md'))
     write(root, next, { files: r.files })
@@ -305,10 +309,44 @@ describe('Notizen im Vault', () => {
   })
   it('nennt bearbeitete Notizen in den Prüfhinweisen', () => {
     const root = vault('Hinweis')
-    update(root, repo)
+    mkdirSync(notes(root))
     writeFileSync(join(notes(root), 'Fehler.md'), 'Ergänzt')
+    writeFileSync(state(root), JSON.stringify({ files: { 'Fehler.md': 'frühere Fassung' } }))
     expect(update(root, repo).skipped).toEqual(['Fehler.md'])
     expect(read(root, 'Prüfhinweise')).toContain('`Fehler.md`')
+  })
+  it('vergleicht mit dem Bericht eines früheren Tages', () => {
+    const one = period(undefined, { n: 1 }, '2026-01-01')
+    expect(one).toEqual({ day: '2026-01-01' })
+    const first = { ...one, last: { n: 1 } }
+    // A day without a change on GitHub needs no report.
+    expect(period(first, { n: 1 }, '2026-01-02').day).toBe('2026-01-01')
+    const two = period(first, { n: 2 }, '2026-01-03')
+    expect(two).toEqual({ day: '2026-01-03', base: { n: 1 }, baseDay: '2026-01-01' })
+    expect(period({ ...two, last: { n: 2 } }, { n: 3 }, '2026-01-03')).toEqual(two)
+  })
+  it('berichtet nur Neues und nennt Unbekanntes', () => {
+    const m = model()
+    const day = '2026-01-03'
+    const first = render(m, [], { day, earlier: [] }).get('Berichte/' + day + '.md')
+    expect(first).toContain('Erster Bericht')
+    expect(first).toContain('Status auf `main` geändert: unbekannt')
+    expect(first).toContain('Neue Commits: 3')
+    expect(first).toContain('ist als bereit gemeldet und wartet auf die Integration')
+    expect(first).toContain('Soll YAML später folgen?')
+    expect(first).toContain('Ob ein Agent gerade arbeitet')
+    const base = {
+      tips: { main: git('rev-parse', 'main'), a: git('rev-parse', 'claude/j02-schreiben') },
+      tasks: { J01: 'offen', J02: 'offen' },
+      handovers: { J02: 'fertig' },
+    }
+    const all = render(m, [], { day, base, baseDay: '2026-01-01', earlier: ['2026-01-01'] })
+    const next = all.get('Berichte/' + day + '.md')
+    expect(next).toContain('Verglichen mit dem Bericht vom 01.01.2026')
+    expect(next).toMatch(/J01\]\] von offen auf fertig/)
+    expect(next).toContain('noch nicht in `main`: keine')
+    expect(next).toContain('Neue Commits: 1')
+    expect(all.get('Managementbericht.md')).toContain('Berichte/2026-01-01|01.01.2026')
   })
   it('folgt keinen Verknüpfungen und schreibt nicht in Git-Ordner', () => {
     expect(() => update(repo, repo)).toThrow(/Git-Ordner/)
@@ -326,5 +364,7 @@ describe('Notizen im Vault', () => {
     mkdirSync(notes(root))
     writeFileSync(join(notes(root), 'Fehler.md'), 'Schon da')
     expect(await remember(root, repo, 'git')).toContain('1 lokal geänderte')
+    // The hint about it was not shown yet, so the next run has to write the notes again.
+    expect(JSON.parse(readFileSync(state(root), 'utf8')).held).toEqual([])
   })
 })
