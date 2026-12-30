@@ -48,6 +48,14 @@ import { saveTask, decision } from '../shared/tasks'
 import { TaskRunner } from './runner'
 import { taskAction } from '../shared/plan'
 import { lookup, editNote, exportRefs, maxBytes } from '../shared/memory'
+import {
+  scopeName,
+  knowledgeShare,
+  projectAgentInput,
+  projectSetting,
+  type Scope,
+  type ScopeName,
+} from '../shared/project-scope'
 if (!app.requestSingleInstanceLock()) app.quit()
 else
   app.whenReady().then(async () => {
@@ -71,6 +79,14 @@ else
       app.quit()
       return
     }
+    let activeScope: ScopeName = 'all'
+    const currentScope = (): Scope =>
+      activeScope === 'all' ? undefined : activeScope === 'none' ? null : activeScope
+    const guardProject = (id: string) => {
+      if (activeScope !== 'all' && id !== activeScope)
+        throw Error('Projekt nicht im aktiven Bereich.')
+    }
+    const scopeInfo = () => history.scope.info(activeScope, history.projects.list())
     const provider = new Providers(cwd)
     const pending = { version: '', ready: false, label: 'Wird geprüft …' }
     let providers: Snapshot['providers'] = {
@@ -365,22 +381,22 @@ else
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())
     win.webContents.on('render-process-gone', () => terminals.dispose())
-    handle('export-notes', exportRefs, (refs) => history.memory.exportFile(refs))
+    handle('export-notes', exportRefs, (refs) => history.memory.exportFile(refs, currentScope()))
     handle('import-notes', z.string().max(maxBytes), (text) => {
       if (active()) throw Error('Auftrag zuerst beenden.')
-      const count = history.memory.importFile(text)
+      const count = history.memory.importFile(text, currentScope())
       notify()
       return count
     })
-    handle('notes', lookup, (input) => history.memory.list(input))
+    handle('notes', lookup, (input) => history.memory.list(input, currentScope()))
     handle(
       'read-note',
       z.strictObject({ id: z.uuid(), version: z.int().positive().optional() }),
-      (input) => history.memory.read(input.id, input.version),
+      (input) => history.memory.read(input.id, input.version, currentScope()),
     )
     handle('edit-note', editNote, (input) => {
       if (active()) throw Error('Auftrag zuerst beenden.')
-      const result = history.memory.edit(input)
+      const result = history.memory.edit(input, currentScope())
       notify()
       return result
     })
@@ -514,6 +530,7 @@ else
     let cloneTargetPick: BoundTarget | undefined
     const rights = history.rights
     handle('pick-clone-target', z.undefined(), () => {
+      if (activeScope !== 'all') throw Error('Klonen nur im Gesamtbestand starten.')
       const choice = dialog.showOpenDialogSync(win, {
         title: 'Leeren Zielordner für den Klon wählen',
         properties: ['openDirectory', 'createDirectory'],
@@ -531,6 +548,7 @@ else
       }
     })
     handle('clone-repo', cloneRepo, async (input) => {
+      if (activeScope !== 'all') throw Error('Klonen nur im Gesamtbestand starten.')
       if (clones.active) throw Error('Es läuft bereits ein Klon.')
       if (active()) throw Error('Vor dem Klonen den laufenden Auftrag abschließen oder stoppen.')
       const picked = cloneTargetPick
@@ -549,57 +567,78 @@ else
       return list
     })
     handle('cancel-clone', z.undefined(), () => clones.cancel())
-    handle('git-status', projectId, (id) => git.status(id))
-    handle('git-diff', gitDiffRequest, (input) => git.diff(input))
+    handle('git-status', projectId, (id) => {
+      guardProject(id)
+      return git.status(id)
+    })
+    handle('git-diff', gitDiffRequest, (input) => {
+      guardProject(input.id)
+      return git.diff(input)
+    })
     handle('git-stage', gitStageRequest, async (input) => {
+      guardProject(input.id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
       return git.stage(input)
     })
     handle('git-commit-preview', projectId, async (id) => {
+      guardProject(id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return git.previewCommit(id)
     })
     handle('git-commit', gitCommitRequest, async (input) => {
+      guardProject(input.id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
       return git.commit(input)
     })
-    handle('git-branches', projectId, (id) => git.branches(id))
+    handle('git-branches', projectId, (id) => {
+      guardProject(id)
+      return git.branches(id)
+    })
     handle('git-create-branch', gitBranchRequest, async (input) => {
+      guardProject(input.id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
       return git.createBranch(input)
     })
     handle('git-switch-branch', gitBranchRequest, async (input) => {
+      guardProject(input.id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
       return git.switchBranch(input)
     })
-    handle('git-sync', projectId, (id) => git.syncInfo(id))
+    handle('git-sync', projectId, (id) => {
+      guardProject(id)
+      return git.syncInfo(id)
+    })
     handle('git-fetch', projectId, async (id) => {
+      guardProject(id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(id)
       return git.fetch(id)
     })
     handle('git-pull', projectId, async (id) => {
+      guardProject(id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(id)
       return git.pull(id)
     })
     handle('git-push-preview', projectId, async (id) => {
+      guardProject(id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return git.previewPush(id)
     })
     handle('git-push', gitPushRequest, async (input) => {
+      guardProject(input.id)
       if (clones.active) throw Error('Während ein Klon läuft, keine Git-Aktion.')
       if (active()) throw Error('Vor Git-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
@@ -607,11 +646,63 @@ else
     })
     handle('project-rights', z.undefined(), () => rights.list())
     handle('save-project-right', projectRight, (input) => {
+      guardProject(input.project)
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       return rights.set(input.project, input.role, input.action, input.policy)
     })
-    handle('projects', z.undefined(), () => projects.list())
+    handle('projects', z.undefined(), () => {
+      if (activeScope === 'all') return projects.list()
+      if (activeScope === 'none') return []
+      return projects.list().filter((p) => p.id === activeScope)
+    })
+    handle('project-scope', z.undefined(), () => scopeInfo())
+    handle('set-project-scope', scopeName, (name) => {
+      if (active())
+        throw Error('Vor Wechsel des Projekts den laufenden Auftrag abschließen oder stoppen.')
+      if (name !== 'all' && name !== 'none' && !history.scope.hasProject(name))
+        throw Error('Projekt nicht gefunden.')
+      activeScope = name
+      notify()
+      return scopeInfo()
+    })
+    const activeProject = () => {
+      if (activeScope === 'all' || activeScope === 'none') throw Error('Kein Projekt ausgewählt.')
+      return activeScope
+    }
+    handle('share-knowledge', knowledgeShare, (input) => {
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
+      if (activeScope !== 'all' && !history.scope.hasProject(input.project))
+        throw Error('Projekt nicht gefunden.')
+      if (activeScope !== 'all') {
+        const home = history.scope.projectOf('Wissen', input.note)
+        const activeHome: Scope = activeScope === 'none' ? null : activeScope
+        if (input.approved) {
+          if (home !== activeHome) throw Error('Nur eigenes Wissen für andere Projekte freigeben.')
+        } else if (home !== activeHome && input.project !== activeHome)
+          throw Error('Nur eigene Freigaben widerrufen.')
+      }
+      history.scope.shareKnowledge(input)
+      notify()
+      return scopeInfo()
+    })
+    handle('assign-project-agent', projectAgentInput, (input) => {
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
+      if (input.project !== activeProject())
+        throw Error('Nur Zuordnungen des aktiven Projekts änderbar.')
+      const members = history.scope.assignAgent(input)
+      notify()
+      return members
+    })
+    handle('save-project-setting', projectSetting, (input) => {
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
+      if (input.project !== activeProject())
+        throw Error('Nur Einstellungen des aktiven Projekts änderbar.')
+      const settings = history.scope.saveSetting(input)
+      notify()
+      return settings
+    })
     handle('pick-project', z.undefined(), () => {
+      if (activeScope !== 'all') throw Error('Projektordner nur im Gesamtbestand hinzufügen.')
       const choice = dialog.showOpenDialogSync(win, {
         title: 'Lokalen Projektordner öffnen',
         properties: ['openDirectory'],
@@ -619,11 +710,16 @@ else
       return choice?.[0] ? projects.add(choice[0]) : projects.list()
     })
     handle('forget-project', projectId, (id) => {
+      guardProject(id)
+      if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
       rights.forget(id)
-      return projects.forget(id)
+      history.forgetProject(id)
+      if (activeScope === id) activeScope = 'all'
+      notify()
     })
-    handle('permit-project', projectId, (id) =>
-      projects.permit(
+    handle('permit-project', projectId, (id) => {
+      guardProject(id)
+      return projects.permit(
         id,
         (root) =>
           dialog.showMessageBoxSync(win, {
@@ -636,23 +732,49 @@ else
             defaultId: 0,
             cancelId: 0,
           }) === 1,
-      ),
-    )
-    handle('write-source', changeFile, (input) => projects.write(input))
-    handle('create-source', file, (input) => projects.create(input))
-    handle('entries', file, (ref) => projects.entries(ref))
-    handle('source', file, (ref) => projects.source(ref))
+      )
+    })
+    handle('write-source', changeFile, (input) => {
+      guardProject(input.id)
+      return projects.write(input)
+    })
+    handle('create-source', file, (input) => {
+      guardProject(input.id)
+      return projects.create(input)
+    })
+    handle('entries', file, (ref) => {
+      guardProject(ref.id)
+      return projects.entries(ref)
+    })
+    handle('source', file, (ref) => {
+      guardProject(ref.id)
+      return projects.source(ref)
+    })
     let reader: Worker | undefined
     handle('bookmark', bookmark, (input) => history.bookmark(input))
-    handle('assign-project', assignment, (input) => history.assignProject(input))
+    handle('assign-project', assignment, (input) => {
+      if (activeScope === 'none' && input.project)
+        throw Error('Nur im Gesamtbestand einem Projekt zuordnen.')
+      if (
+        typeof activeScope === 'string' &&
+        activeScope !== 'all' &&
+        activeScope !== 'none' &&
+        input.project &&
+        input.project !== activeScope
+      )
+        throw Error('Nur dem aktiven Projekt zuordnen.')
+      history.assignProject(input)
+      notify()
+    })
     handle(
       'search-results',
       lookupResults,
       (input) =>
         new Promise((resolve, reject) => {
           void reader?.terminate()
+          const scoped = activeScope === 'all' ? input : { ...input, project: activeScope }
           const current = (reader = new Worker(join(__dirname, 'result-worker.js'), {
-            workerData: { path: join(base, database), input },
+            workerData: { path: join(base, database), input: scoped },
           }))
           current.once('message', resolve)
           current.once('error', () => reject(Error('Lokale Suche fehlgeschlagen.')))
@@ -663,26 +785,30 @@ else
         }),
     )
     handle('usage-rate', rating, (r) => history.usage.rate(r))
-    handle('usage-overview', usageQuery, (q) => history.usage.overview(q))
+    handle('usage-overview', usageQuery, (q) =>
+      history.usage.overview(activeScope === 'all' ? q : { ...q, scope: activeScope }),
+    )
     handle('usage-save', usageRule, (r) => {
       if (active()) throw Error('Zuerst laufenden Auftrag beenden.')
+      if (activeScope !== 'all' && r.scope !== activeScope)
+        throw Error('Nur Einstellungen des aktiven Projekts änderbar.')
       history.usage.save(r)
     })
     handle('gemini-version', z.undefined(), () => geminiVersion())
-    handle('dashboard', z.undefined(), () => history.dashboard())
-    handle('graph', z.undefined(), () => history.graph())
-    handle('task-cards', z.undefined(), () => history.tasks.cards())
-    handle('read-task', z.uuid(), (id) => history.tasks.get(id))
-    handle('tasks', z.undefined(), () => history.tasks.list())
+    handle('dashboard', z.undefined(), () => history.dashboard(currentScope()))
+    handle('graph', z.undefined(), () => history.graph(currentScope()))
+    handle('task-cards', z.undefined(), () => history.tasks.cards(currentScope()))
+    handle('read-task', z.uuid(), (id) => history.tasks.get(id, currentScope()))
+    handle('tasks', z.undefined(), () => history.tasks.list(currentScope()))
     handle('save-task', saveTask, (data) => {
       if (runner.active) throw Error('Aufgabenlauf aktiv.')
-      const saved = history.tasks.save(data)
+      const saved = history.tasks.save(data, currentScope())
       notify()
       return saved
     })
     handle('decision', decision, (data) => {
       if (active()) throw Error('Auftrag läuft.')
-      const task = history.tasks.decide(data)
+      const task = history.tasks.decide(data, currentScope())
       notify()
       return task
     })
@@ -691,7 +817,7 @@ else
     })
     handle('run-task', taskAction, (action) => {
       if (active()) throw Error('Auftrag läuft.')
-      return runner.start(action)
+      return runner.start(action, currentScope())
     })
     handle('save-team', teamAction, (action) => {
       if (active()) throw Error('Vor Änderungen den laufenden Auftrag abschließen oder stoppen.')
@@ -706,9 +832,9 @@ else
         arch: process.arch,
         packaged: app.isPackaged,
       },
-      rooms: history.bus.rooms(),
+      rooms: history.bus.rooms(currentScope()),
       team: history.team.list(),
-      runs: history.runs(),
+      runs: history.runs(currentScope()),
       active: active(),
       activeTask: runner.id,
       emergency: {
@@ -723,16 +849,16 @@ else
       preview: harness.preview,
       providers,
     }))
-    handle('messages', z.uuid(), (id) => history.messages(id))
+    handle('messages', z.uuid(), (id) => history.messages(id, currentScope()))
     handle('create-room', roomInput, (input) => {
-      const id = chat.create(input.title, input.members)
+      const id = chat.create(input.title, input.members, currentScope())
       notify()
       return id
     })
-    handle('read-room', z.uuid(), (id) => history.bus.read(id))
-    handle('read-window', roomWindow, (input) => history.bus.window(input))
+    handle('read-room', z.uuid(), (id) => history.bus.read(id, currentScope()))
+    handle('read-window', roomWindow, (input) => history.bus.window(input, currentScope()))
     handle('manual-chat', manualInput, async (input) => {
-      const id = history.bus.manual(input)
+      const id = history.bus.manual(input, currentScope())
       notify()
       if (input.type === 'request') {
         try {
@@ -746,11 +872,11 @@ else
     })
     handle('post', chatInput, (input) => {
       if (active()) throw Error('Auftrag läuft.')
-      chat.start(input)
+      chat.start(input, currentScope())
     })
     handle('start', z.unknown(), (input) => {
       if (active()) throw Error('Auftrag läuft.')
-      return harness.start(input, (p) => providers[p].ready)
+      return harness.start(input, (p) => providers[p].ready, currentScope())
     })
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
