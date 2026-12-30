@@ -49,27 +49,36 @@ export function search(db: DatabaseSync, input: Search): Matches {
   for (const kind of Object.keys(sources) as Hit['kind'][]) {
     if (input.kind && input.kind !== kind) continue
     if (input.room && kind !== 'Chat') continue
-    const sql = `SELECT s.*,coalesce(p.project,'') project,b.item IS NOT NULL saved FROM (${sources[kind]}) s
- LEFT JOIN result_bookmarks b ON b.kind=? AND b.item=s.id
- LEFT JOIN result_projects p ON p.kind=? AND p.item=s.id
- WHERE (NOT ? OR b.item IS NOT NULL) ${input.room ? 'AND s.room=?' : ''}
- AND s.seq<? AND s.time>=? AND s.time<? AND (?='' OR coalesce(p.project,'none')=?) ORDER BY s.seq DESC LIMIT 64`
+    const itemRef = kind === 'Chat' ? 's.room' : 's.id'
+    const shared =
+      kind === 'Wissen' && input.project && input.project !== 'none'
+        ? `OR EXISTS(SELECT 1 FROM knowledge_shares sh WHERE sh.note=s.id AND sh.project=?
+             AND coalesce((SELECT ps.value FROM project_settings ps WHERE ps.project=? AND ps.key='knowledgeMode'),'explicit')='explicit')`
+        : ''
+    const sql = `SELECT s.*,CASE WHEN ? NOT IN ('','none') THEN ? ELSE coalesce(p.project,'') END project,
+        b.item IS NOT NULL saved FROM (${sources[kind]}) s
+      LEFT JOIN result_bookmarks b ON b.kind=? AND b.item=s.id
+      LEFT JOIN project_items p ON p.kind=? AND p.item=${itemRef}
+      WHERE (NOT ? OR b.item IS NOT NULL) ${input.room ? 'AND s.room=?' : ''}
+      AND s.seq<? AND s.time>=? AND s.time<?
+      AND (?='' OR (?='none' AND p.project IS NULL) OR p.project=? ${shared})
+      ORDER BY s.seq DESC LIMIT 64`
     const stmt = db.prepare(sql)
     let upper = Number.MAX_SAFE_INTEGER
     // Close the read cursor between batches so writes can proceed.
     while (true) {
       let count = 0
-      for (const r of stmt.iterate(
+      const args: (string | number)[] = [
+        input.project,
+        input.project,
         kind,
         kind,
         Number(!!input.saved),
-        ...(input.room ? [input.room] : []),
-        upper,
-        input.from,
-        input.until,
-        input.project,
-        input.project,
-      )) {
+      ]
+      if (input.room) args.push(input.room)
+      args.push(upper, input.from, input.until, input.project, input.project, input.project)
+      if (shared) args.push(input.project, input.project)
+      for (const r of stmt.iterate(...args)) {
         upper = Number(r.seq)
         count++
         const hit: Hit = {

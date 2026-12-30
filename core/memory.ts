@@ -6,7 +6,10 @@ import { clearText, plain } from '../shared/text'
 import { safeExport } from '../shared/secrets'
 
 import { fileSchema, exportRefs, maxBytes, fields } from '../shared/memory'
+import type { Scope } from '../shared/project-scope'
+import type { ProjectScope } from './project-scope'
 export class Memory {
+  private scope?: ProjectScope
   constructor(
     private db: DatabaseSync,
     private roster: Roster,
@@ -18,27 +21,39 @@ export class Memory {
    INSERT INTO note_index(note_index,rank) VALUES('secure-delete',1);
   `)
   }
-  list(input: unknown = {}): Index[] {
+  attach(scope: ProjectScope) {
+    this.scope = scope
+  }
+  private visibility(project?: Scope, alias = 'n') {
+    return this.scope && project !== undefined
+      ? this.scope.noteMatch(alias, project)
+      : { sql: '1=1', args: [] as string[] }
+  }
+  list(input: unknown = {}, project?: Scope): Index[] {
     const { query, archived } = lookup.parse(input)
     const words = query.match(/[\p{L}\p{N}]+/gu) ?? []
+    const filter = this.visibility(project)
     const sql = words.length
-      ? 'SELECT n.meta FROM note_index f JOIN notes n ON n.id=f.id WHERE n.archived=? AND note_index MATCH ? ORDER BY rank,n.updated DESC'
-      : 'SELECT meta FROM notes WHERE archived=? ORDER BY updated DESC,rowid DESC'
+      ? `SELECT n.meta FROM note_index f JOIN notes n ON n.id=f.id WHERE n.archived=? AND note_index MATCH ? AND ${filter.sql} ORDER BY rank,n.updated DESC`
+      : `SELECT n.meta FROM notes n WHERE n.archived=? AND ${filter.sql} ORDER BY n.updated DESC,n.rowid DESC`
     const rows = this.db
       .prepare(sql)
       .iterate(
         Number(archived),
         ...(words.length ? [words.map((w) => '"' + w + '"*').join(' AND ')] : []),
+        ...filter.args,
       )
     return Array.from(rows, (r) => JSON.parse(String(r.meta)))
   }
-  read(id: string, version?: number): Note {
+  read(id: string, version?: number, project?: Scope): Note {
     const row = this.db
       .prepare(
         'SELECT * FROM revisions WHERE id=? AND version=COALESCE(?,(SELECT version FROM notes WHERE id=?))',
       )
       .get(id, version ?? null, id)
     if (!row) throw Error('Eintrag nicht mehr verfügbar.')
+    if (project !== undefined && this.scope && !this.scope.noteVisible(id, project))
+      throw Error('Eintrag nicht mehr verfügbar.')
     return { ...JSON.parse(String(row.content)), id, version: row.version, updated: row.updated }
   }
   private atomic<T>(fn: () => T) {
@@ -74,6 +89,7 @@ export class Memory {
     refs: import('../shared/memory').Notes,
     cast: import('../shared/api').Cast,
     mode: 'direct' | 'review',
+    project?: Scope,
   ) {
     const recipients = Object.values(cast)
     if (recipients.length !== (mode === 'review' ? 2 : 1))
@@ -84,7 +100,8 @@ export class Memory {
       if (
         n.archived ||
         n.version !== ref.version ||
-        recipients.some((a) => !n.grants.includes(a.id) || !inScope(n, a, team))
+        recipients.some((a) => !n.grants.includes(a.id) || !inScope(n, a, team)) ||
+        (project !== undefined && this.scope && !this.scope.noteVisible(n.id, project))
       )
         throw Error('Wissen geändert oder nicht für alle Profile freigegeben.')
       if (ref.summary && !n.summary) throw Error('Keine Kurzfassung hinterlegt.')
@@ -99,7 +116,7 @@ export class Memory {
       throw Error('Wissenskontext über 24.000 Zeichen. Kurzfassung auswählen.')
     return rows
   }
-  exportFile(input: unknown) {
+  exportFile(input: unknown, project?: Scope) {
     const refs = exportRefs.parse(input)
     const keep = new Set(refs.map((r) => r.id))
     // Match JSON.stringify(..., null, 2) without retaining every revision until the end.
@@ -108,7 +125,7 @@ export class Memory {
     const parts = [header]
     let bytes = Buffer.byteLength(header) + Buffer.byteLength(footer)
     for (const { id, version } of refs) {
-      const n = this.read(id)
+      const n = this.read(id, undefined, project)
       if (n.version !== version) throw Error('Auswahl wurde geändert.')
       const { title, body, summary, tags, scope, source, links } = n
       const item = {
@@ -130,7 +147,7 @@ export class Memory {
     parts.push(footer)
     return safeExport(parts.join(''))
   }
-  importFile(text: string) {
+  importFile(text: string, project?: Scope) {
     if (Buffer.byteLength(text) > maxBytes) throw Error('Maximal 5 MiB.')
     const { items } = fileSchema.parse(JSON.parse(text))
     const ids = new Map(items.map((n) => [n.id, randomUUID()]))
@@ -146,7 +163,7 @@ export class Memory {
           return next
         })
         const { id, ...rest } = n
-        this.store(ids.get(id)!, 1, {
+        const stored = this.store(ids.get(id)!, 1, {
           ...rest,
           links,
           scope: n.scope === 'Entscheidung' || n.scope === 'Präferenzen' ? n.scope : 'Projekt',
@@ -155,26 +172,34 @@ export class Memory {
           visible: false,
           grants: [],
         })
+        if (typeof project === 'string' && this.scope)
+          this.scope.assign('Wissen', stored.id, project)
       }
       return items.length
     })
   }
-  edit(input: unknown) {
+  edit(input: unknown, project?: Scope) {
     const op = editNote.parse(input)
     return this.atomic(() => {
       const id = op.base?.id ?? randomUUID()
       if (op.base && this.read(id).version !== op.base.version)
         throw Error('Veraltete Version. Erneut öffnen.')
+      if (op.base && project !== undefined && this.scope && !this.scope.noteWritable(id, project))
+        throw Error('Wissen ist in diesem Projekt schreibgeschützt.')
       if (op.type === 'delete') {
         for (const row of this.db
           .prepare(
             "SELECT id FROM notes WHERE EXISTS(SELECT 1 FROM json_each(meta,'$.links') WHERE value=?)",
           )
           .all(id)) {
-          const n = this.read(String(row.id))
+          const linked = String(row.id)
+          if (project !== undefined && this.scope && !this.scope.noteWritable(linked, project))
+            continue
+          const n = this.read(linked)
           this.store(n.id, n.version + 1, { ...fields(n), links: n.links.filter((k) => k !== id) })
         }
         this.db.prepare('DELETE FROM note_index WHERE id=?').run(id)
+        this.db.prepare("DELETE FROM project_items WHERE kind='Wissen' AND item=?").run(id)
         this.db.prepare('DELETE FROM notes WHERE id=?').run(id)
         return null
       }
@@ -198,9 +223,16 @@ export class Memory {
         if (!team.agents.some((a) => a.id === grant && inScope(form, a, team)))
           throw Error('Freigabe passt nicht zum Bereich.')
       for (const target of form.links)
-        if (target === id || !this.db.prepare('SELECT 1 FROM notes WHERE id=?').get(target))
+        if (
+          target === id ||
+          !this.db.prepare('SELECT 1 FROM notes WHERE id=?').get(target) ||
+          (project !== undefined && this.scope && !this.scope.noteVisible(target, project))
+        )
           throw Error('Ungültiger Querverweis.')
-      return this.store(id, (op.base?.version ?? 0) + 1, form)
+      const saved = this.store(id, (op.base?.version ?? 0) + 1, form)
+      if (!op.base && typeof project === 'string' && this.scope)
+        this.scope.assign('Wissen', saved.id, project)
+      return saved
     })
   }
 }
