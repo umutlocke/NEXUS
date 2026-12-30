@@ -2,13 +2,18 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { saveTask, decision, scope, fields } from '../shared/tasks'
 import type { Task, TaskCard, Trace } from '../shared/tasks'
+import type { Scope } from '../shared/project-scope'
+import type { ProjectScope } from './project-scope'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
   return { ...task, ...fields(task) }
 }
 export class Tasks {
-  constructor(private db: DatabaseSync) {
+  constructor(
+    private db: DatabaseSync,
+    private scope?: ProjectScope,
+  ) {
     db.exec(
       'CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL)',
     )
@@ -33,33 +38,48 @@ export class Tasks {
       )
     }
   }
-  *entries(): Generator<Task> {
-    for (const row of this.db.prepare('SELECT data FROM tasks ORDER BY rowid DESC').iterate())
+  private owned(id: string, project?: Scope) {
+    if (project === undefined || !this.scope) return
+    const owner = this.scope.projectOf('Aufgabe', id)
+    if (project === null ? owner !== null : owner !== project)
+      throw Error('Aufgabe nicht gefunden.')
+  }
+  *entries(project?: Scope): Generator<Task> {
+    const filter = this.scope
+      ? this.scope.match('Aufgabe', 't.id', project)
+      : { sql: '1=1', args: [] }
+    for (const row of this.db
+      .prepare(`SELECT t.data FROM tasks t WHERE ${filter.sql} ORDER BY t.rowid DESC`)
+      .iterate(...filter.args))
       yield read(row.data)
   }
-  list(): Task[] {
-    return Array.from(this.entries())
+  list(project?: Scope): Task[] {
+    return Array.from(this.entries(project))
   }
-  cards(): TaskCard[] {
+  cards(project?: Scope): TaskCard[] {
+    const filter = this.scope
+      ? this.scope.match('Aufgabe', 't.id', project)
+      : { sql: '1=1', args: [] }
     return this.db
       .prepare(
-        `SELECT id,version,json_extract(data,'$.title') title,
-          coalesce(json_extract(data,'$.description'),'') description,
-          coalesce(json_extract(data,'$.state'),'Backlog') state,
-          coalesce(json_extract(data,'$.priority'),'Normal') priority,
-          coalesce(json_extract(data,'$.owner'),'') owner,
-          coalesce(json_extract(data,'$.due'),'') due,
-          coalesce(json_extract(data,'$.progress'),0) progress
-         FROM tasks ORDER BY rowid DESC`,
+        `SELECT t.id,t.version,json_extract(t.data,'$.title') title,
+          coalesce(json_extract(t.data,'$.description'),'') description,
+          coalesce(json_extract(t.data,'$.state'),'Backlog') state,
+          coalesce(json_extract(t.data,'$.priority'),'Normal') priority,
+          coalesce(json_extract(t.data,'$.owner'),'') owner,
+          coalesce(json_extract(t.data,'$.due'),'') due,
+          coalesce(json_extract(t.data,'$.progress'),0) progress
+         FROM tasks t WHERE ${filter.sql} ORDER BY t.rowid DESC`,
       )
-      .all() as TaskCard[]
+      .all(...filter.args) as TaskCard[]
   }
-  get(id: string): Task {
+  get(id: string, project?: Scope): Task {
     const row = this.db.prepare('SELECT data FROM tasks WHERE id=?').get(id)
     if (!row) throw Error('Aufgabe nicht gefunden.')
+    this.owned(id, project)
     return read(row.data)
   }
-  check(t: Pick<Task, 'id' | 'depends'>, ready = true) {
+  check(t: Pick<Task, 'id' | 'depends'>, ready = true, project?: Scope) {
     const queue = [...t.depends],
       seen = new Set<string>()
     while (queue.length) {
@@ -67,15 +87,15 @@ export class Tasks {
       if (id === t.id) throw Error('Zyklische Abhängigkeit.')
       if (seen.has(id)) continue
       seen.add(id)
-      const other = this.get(id)
+      const other = this.get(id, project)
       if (ready && other.state !== 'Abgeschlossen')
         throw Error('Zuerst abschließen · ' + other.title)
       queue.push(...other.depends)
     }
   }
-  decide(data: unknown) {
+  decide(data: unknown, project?: Scope) {
     const { id, version, choice, note, confirmed } = decision.parse(data)
-    const t = this.get(id)
+    const t = this.get(id, project)
     if (
       t.version !== version ||
       t.state !== 'Wartet auf Benutzer' ||
@@ -83,7 +103,7 @@ export class Tasks {
     )
       throw Error('Keine aktuelle Entscheidung.')
     if (choice === 'Freigeben') {
-      this.check(t)
+      this.check(t, true, project)
       if (
         !confirmed ||
         !t.readyForApproval ||
@@ -107,9 +127,11 @@ export class Tasks {
       body: note,
     })
   }
-  save(data: unknown) {
+  save(data: unknown, project?: Scope) {
     const { id, version, form } = saveTask.parse(data)
-    const old = id ? this.get(id) : undefined
+    if (typeof project === 'string' && this.scope && !this.scope.hasProject(project))
+      throw Error('Projekt nicht gefunden.')
+    const old = id ? this.get(id, project) : undefined
     if (old?.version !== version) throw Error('Aufgabe wurde geändert. Bitte neu öffnen.')
     if (
       form.owner &&
@@ -118,7 +140,11 @@ export class Tasks {
         .get(form.owner)
     )
       throw Error('Profil nicht verfügbar.')
-    this.check({ ...form, id: id ?? '' }, form.state === 'Abgeschlossen')
+    if (typeof project === 'string' && this.scope) {
+      if (form.owner) this.scope.requireAgent(project, form.owner)
+      if (form.reviewer) this.scope.requireAgent(project, form.reviewer)
+    }
+    this.check({ ...form, id: id ?? '' }, form.state === 'Abgeschlossen', project)
     if (
       old?.state === 'Abgeschlossen' &&
       form.state !== 'Abgeschlossen' &&
@@ -152,8 +178,15 @@ export class Tasks {
       form.state === old.state &&
       scope(old) === scope(form) &&
       form.result === old.result
-    if (form.room && !this.db.prepare('SELECT 1 FROM rooms WHERE id=?').get(form.room))
-      throw Error('Chat nicht gefunden.')
+    if (form.room) {
+      if (!this.db.prepare('SELECT 1 FROM rooms WHERE id=?').get(form.room))
+        throw Error('Chat nicht gefunden.')
+      if (project !== undefined && this.scope) {
+        const owner = this.scope.projectOf('Chat', form.room)
+        if (project === null ? owner !== null : owner !== project)
+          throw Error('Chat nicht gefunden.')
+      }
+    }
     if (form.state === 'Abgeschlossen') {
       if (!form.criteria.trim() || !form.accepted || !form.result.trim())
         throw Error('Ergebnis eintragen und Akzeptanzkriterien bestätigen.')
@@ -181,9 +214,13 @@ export class Tasks {
       updated: Date.now(),
       events: old?.events ?? [],
     }
-    return this.record(task, old ? 'Gespeichert · ' + task.state : 'Erstellt · ' + task.state, {
-      kind: 'Benutzer',
-    })
+    const saved = this.record(
+      task,
+      old ? 'Gespeichert · ' + task.state : 'Erstellt · ' + task.state,
+      { kind: 'Benutzer' },
+    )
+    if (typeof project === 'string' && this.scope) this.scope.assign('Aufgabe', saved.id, project)
+    return saved
   }
   record(task: Task, text: string, trace: Trace = {}) {
     const next = {

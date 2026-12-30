@@ -1,25 +1,28 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Dashboard, Card, Activity } from '../shared/dashboard'
 import type { Meter } from '../shared/tasks'
+import type { Scope } from '../shared/project-scope'
+import type { ProjectScope } from './project-scope'
 
 // One current reading per card. Events contain cumulative copies of the same counters.
-export function dashboard(db: DatabaseSync): Dashboard {
+export function dashboard(db: DatabaseSync, project?: Scope, scope?: ProjectScope): Dashboard {
+  const filter = scope ? scope.match('Aufgabe', 't.id', project) : { sql: '1=1', args: [] }
   const rows = db
     .prepare(
       `
-    SELECT id, json_extract(data,'$.title') title, json_extract(data,'$.state') state,
-      json_extract(data,'$.priority') priority, json_extract(data,'$.progress') progress,
-      json_extract(data,'$.updated') updated, json_extract(data,'$.meter') meter,
-      json_extract(data,'$.checkpoint.inFlight') running,
-      CASE WHEN json_extract(data,'$.state')='Wartet auf Benutzer' THEN
-        CASE WHEN length(json_extract(data,'$.question'))>0 THEN 'Rückfrage'
-          WHEN json_extract(data,'$.readyForApproval') THEN 'Freigabe'
-          WHEN json_extract(data,'$.checkpoint.active')=0 THEN 'Pausiert'
+    SELECT t.id, json_extract(t.data,'$.title') title, json_extract(t.data,'$.state') state,
+      json_extract(t.data,'$.priority') priority, json_extract(t.data,'$.progress') progress,
+      json_extract(t.data,'$.updated') updated, json_extract(t.data,'$.meter') meter,
+      json_extract(t.data,'$.checkpoint.inFlight') running,
+      CASE WHEN json_extract(t.data,'$.state')='Wartet auf Benutzer' THEN
+        CASE WHEN length(json_extract(t.data,'$.question'))>0 THEN 'Rückfrage'
+          WHEN json_extract(t.data,'$.readyForApproval') THEN 'Freigabe'
+          WHEN json_extract(t.data,'$.checkpoint.active')=0 THEN 'Pausiert'
         END
       END action
-    FROM tasks ORDER BY updated DESC, rowid DESC`,
+    FROM tasks t WHERE ${filter.sql} ORDER BY json_extract(t.data,'$.updated') DESC, t.rowid DESC`,
     )
-    .all()
+    .all(...filter.args)
   const usage = { plans: 0, calls: 0, ms: 0, tokens: 0, usd: 0, missingTokens: 0, missingUsd: 0 }
   const cards = rows.map(({ meter, running, action, ...card }) => {
     if (meter) {
@@ -34,22 +37,23 @@ export function dashboard(db: DatabaseSync): Dashboard {
     }
     return (action ? { ...card, action } : card) as Card
   })
-  return { cards, usage, activity: activity(db, Date.now()) }
+  return { cards, usage, activity: activity(db, Date.now(), project, scope) }
 }
 
 // Count letters before joining recipients so a group post is still one message.
-function activity(db: DatabaseSync, now: number): Activity {
+function activity(db: DatabaseSync, now: number, project?: Scope, scope?: ProjectScope): Activity {
   const start = now - 24 * 60 * 60 * 1000
+  const filter = scope ? scope.match('Chat', 'r.id', project) : { sql: '1=1', args: [] }
   const rooms = db
     .prepare(
       `
     SELECT r.id,r.title,MAX(l.created) latest,COUNT(*) count,
       SUM((SELECT COUNT(*) FROM deliveries d WHERE d.message=l.id AND d.state IN ('failed','paused'))) issues
     FROM letters l JOIN rooms r ON r.id=l.room
-    WHERE l.created>? AND l.created<=?
+    WHERE l.created>? AND l.created<=? AND ${filter.sql}
     GROUP BY l.room ORDER BY latest DESC, r.id`,
     )
-    .all(start, now) as Activity['rooms']
+    .all(start, now, ...filter.args) as Activity['rooms']
 
   // Same relations as the full chat graph, restricted to completed deliveries and final answers.
   const links = db
@@ -57,15 +61,16 @@ function activity(db: DatabaseSync, now: number): Activity {
       `
     WITH pairs AS (
       SELECT l.sender src, d.target dst FROM letters l
-      JOIN deliveries d ON d.message=l.id
-      WHERE d.state='done' AND l.created>:start AND l.created<=:end
+      JOIN deliveries d ON d.message=l.id JOIN rooms r ON r.id=l.room
+      WHERE d.state='done' AND l.created>? AND l.created<=? AND ${filter.sql}
       UNION ALL
-      SELECT sender,'user' FROM letters WHERE kind='answer' AND created>:start AND created<=:end
+      SELECT l.sender,'user' FROM letters l JOIN rooms r ON r.id=l.room
+      WHERE l.kind='answer' AND l.created>? AND l.created<=? AND ${filter.sql}
     )
     SELECT min(src,dst) a,max(src,dst) b,count(*) weight
     FROM pairs WHERE src<>dst GROUP BY a,b ORDER BY weight DESC,a,b LIMIT 3`,
     )
-    .all({ ':start': start, ':end': now }) as Activity['links']
+    .all(start, now, ...filter.args, start, now, ...filter.args) as Activity['links']
   return {
     rooms: rooms.slice(0, 4),
     links,

@@ -59,6 +59,7 @@ export function removeHistory(db: DatabaseSync, days: Age, now = Date.now()): Re
     const links = (kind: string, items: string) => [
       `DELETE FROM result_bookmarks WHERE kind='${kind}' AND item IN ${items}`,
       `DELETE FROM result_projects WHERE kind='${kind}' AND item IN ${items}`,
+      `DELETE FROM project_items WHERE kind='${kind}' AND item IN ${items}`,
     ]
     const letters = '(SELECT id FROM letters WHERE room IN $ids)'
     drop(
@@ -74,6 +75,7 @@ export function removeHistory(db: DatabaseSync, days: Age, now = Date.now()): Re
     drop(
       found.rooms,
       ...links('Chat', letters),
+      "DELETE FROM project_items WHERE kind='Chat' AND item IN $ids",
       `DELETE FROM chat_plans WHERE task IN ${letters}`,
       `DELETE FROM deliveries WHERE message IN ${letters}`,
       'DELETE FROM letters WHERE room IN $ids',
