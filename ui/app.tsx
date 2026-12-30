@@ -76,6 +76,7 @@ const icons = {
   studio: Database,
   openai: Terminal,
   anthropic: Terminal,
+  compatible: Terminal,
   codex: Terminal,
   claude: Asterisk,
   user: UserRound,
@@ -732,13 +733,21 @@ function App() {
                     setAuthor(e.target.value as Provider)
                   }}
                 >
-                  {(['codex', 'claude', 'ollama', 'studio', 'openai', 'anthropic'] as const).map(
-                    (p) => (
-                      <option key={p} value={p}>
-                        {names[p]}
-                      </option>
-                    ),
-                  )}
+                  {(
+                    [
+                      'codex',
+                      'claude',
+                      'ollama',
+                      'studio',
+                      'openai',
+                      'anthropic',
+                      'compatible',
+                    ] as const
+                  ).map((p) => (
+                    <option key={p} value={p}>
+                      {names[p]}
+                    </option>
+                  ))}
                 </select>
                 {!review && !paidApi(author) && (
                   <button onClick={() => setAuthor(second)}>

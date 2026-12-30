@@ -13,7 +13,8 @@ export function apiModel(id: string) {
   if (effort !== undefined && !level) return
   return { model, level }
 }
-export const paidApi = (p: string | undefined) => p === 'openai' || p === 'anthropic'
+export const paidApi = (p: string | undefined) =>
+  p === 'openai' || p === 'anthropic' || p === 'compatible'
 export const labels = {
   codex: 'Codex',
   claude: 'Claude Code',
@@ -21,4 +22,5 @@ export const labels = {
   studio: 'LM Studio',
   openai: 'OpenAI API',
   anthropic: 'Anthropic API',
+  compatible: 'Kompatible API',
 }

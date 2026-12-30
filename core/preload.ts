@@ -10,6 +10,7 @@ const api: Bridge = {
   endLeftovers: () => ipcRenderer.invoke('processes-end'),
   previewRemoval: (days) => ipcRenderer.invoke('history-preview', days),
   removeHistory: (days) => ipcRenderer.invoke('history-remove', days),
+  setCompatible: (config) => ipcRenderer.invoke('compatible-session', config),
   setAnthropic: (enabled) => ipcRenderer.invoke('anthropic-session', enabled),
   setOpenAI: (enabled) => ipcRenderer.invoke('openai-session', enabled),
   secretStates: () => ipcRenderer.invoke('secret-states'),

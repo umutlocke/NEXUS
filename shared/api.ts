@@ -3,7 +3,15 @@ import { z } from 'zod'
 import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
-export const provider = z.enum(['codex', 'claude', 'ollama', 'studio', 'openai', 'anthropic'])
+export const provider = z.enum([
+  'codex',
+  'claude',
+  'ollama',
+  'studio',
+  'openai',
+  'anthropic',
+  'compatible',
+])
 export type Provider = z.infer<typeof provider>
 const label = z
   .string()
@@ -169,7 +177,16 @@ export type Agent = {
 }
 export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
-const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio', 'openai', 'anthropic'])
+const sender = z.enum([
+  'user',
+  'codex',
+  'claude',
+  'ollama',
+  'studio',
+  'openai',
+  'anthropic',
+  'compatible',
+])
 export const contextLimit = 48000
 const selection = z.strictObject({
   source: z.uuid(),
@@ -203,6 +220,7 @@ export const request = z
         studio: z.uuid().optional(),
         openai: z.uuid().optional(),
         anthropic: z.uuid().optional(),
+        compatible: z.uuid().optional(),
       })
       .optional(),
   })
@@ -222,6 +240,7 @@ export const other = (p: Provider): Provider =>
       studio: 'ollama',
       openai: 'openai',
       anthropic: 'anthropic',
+      compatible: 'compatible',
     }) as const
   )[p]
 export type Status = {
@@ -301,6 +320,7 @@ export interface Bridge extends ProjectApi {
   endLeftovers(): Promise<void>
   previewRemoval(days: import('./retention').Age): Promise<import('./retention').Removal>
   removeHistory(days: import('./retention').Age): Promise<import('./retention').Removal | null>
+  setCompatible(config: import('./compatible').CompatibleSettings): Promise<void>
   setAnthropic(enabled: boolean): Promise<void>
   setOpenAI(enabled: boolean): Promise<void>
   secretStates(): Promise<import('./secrets').SecretState[]>

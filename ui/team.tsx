@@ -110,6 +110,8 @@ export function TeamEditor({
       agent.provider !== prior.provider ||
       agent.model !== prior.model)
   const valid =
+    (agent.provider !== 'compatible' ||
+      !!providers.compatible.models?.some((m) => m.name === agent.model)) &&
     (agent.provider !== 'anthropic' || anthropicModels.includes(agent.model)) &&
     (agent.provider !== 'openai' || !!apiModel(agent.model)) &&
     modelId.safeParse(agent.model).success &&
@@ -547,13 +549,31 @@ export function TeamEditor({
                     <option value="claude">Claude Code</option>
                     <option value="ollama">Ollama · lokal</option>
                     <option value="studio">LM Studio · lokal</option>
+                    <option value="compatible">Kompatible API</option>
                     <option value="anthropic">Anthropic API · separat berechnet</option>
                     <option value="openai">OpenAI API · separat berechnet</option>
                   </select>
                 </label>
               </div>
               <label>
-                {agent.provider === 'anthropic' ? (
+                {agent.provider === 'compatible' ? (
+                  <>
+                    Kompatibles Modell
+                    <select
+                      aria-label="Kompatibles Modell"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Ziel unter Verbindungen freigeben</option>
+                      {providers.compatible.models?.map((m) => (
+                        <option key={m.name} value={m.name}>
+                          {providers.compatible.version} · {providers.compatible.label}
+                        </option>
+                      ))}
+                    </select>
+                    <small>Nur Direktaufträge mit Online- und Kostenrecht.</small>
+                  </>
+                ) : agent.provider === 'anthropic' ? (
                   <>
                     Anthropic-Modell
                     <select
