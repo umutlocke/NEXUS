@@ -1,5 +1,27 @@
 # Änderungen
 
+## Warteschlange und Einrichtung
+
+- Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Neue Aufträge und Nachrichten lassen sich absenden, während ein anderer Auftrag läuft.
+- Unterbrochene Aufträge lassen sich nach Absturz, Neustart oder Notstopp fortsetzen. Nichts startet von selbst.
+- Ein Assistent richtet Organisation, Projekte, Anbieter, Mitarbeiter und Rechte ein, mit sechs Vorlagen und eigenen Vorlagen.
+- Das Profil verwendet Schema 6. Vor der Aktualisierung legt NEXUS eine Sicherung an. Ältere Versionen öffnen das Profil danach nicht mehr.
+
+## Obsidian · Privates Chatarchiv
+
+- `install-chat-archive.ps1` richtet unter Windows ein freiwilliges, rein lokales Archiv der NEXUS-Chats im Obsidian-Vault ein.
+- Liegt der Vault in einem Git-Ordner, bricht das Archiv ab.
+- Die Arbeitsverläufe von Claude 1 und Freebuff 1 liegen unter `docs/agentenverlauf`.
+
+## K03 · OpenAI API für Direktaufträge
+
+- Direktaufträge können die OpenAI API verwenden. Sie ist getrennt vom ChatGPT-Abo und wird separat berechnet.
+- Die API ist ausgeschaltet, bis du sie unter **Verbindungen** für die laufende Sitzung freigibst. Notstopp, Schlüsselwechsel und Neustart schalten sie wieder aus.
+- Nötig sind ein Profil mit API-Modell und eine Position, die Internetzugriff und kostenpflichtige Modelle erlaubt oder nachfragt.
+- Das Recht „Kostenpflichtige Modelle“ wirkt jetzt. Der Standard bleibt „verboten“.
+- Chats, Aufgaben, Prüfungen und Dateivorschläge verwenden die API nicht.
+- Die Push-Tests aus J07 sind kürzer und prüfen die Bindung an Branch und Commit einzeln.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

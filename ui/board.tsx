@@ -36,7 +36,8 @@ export function Board({
   const dialog = useRef<HTMLDialogElement>(null)
   const [current, setCurrent] = useState<Task>()
   const latest = tasks.find((t) => t.id === id)?.version
-  const running = !!id && data.activeTask === id
+  const job = data.queue.jobs.find((j) => j.kind === 'Aufgabe' && j.item === id)
+  const running = job?.state === 'läuft'
   const dirty = current && JSON.stringify(fields(current)) !== JSON.stringify(form)
   const [note, setNote] = useState('')
   const [confirmed, confirmResult] = useState(false)
@@ -340,7 +341,20 @@ export function Board({
             {running ? (
               <div className="bar">
                 <button onClick={() => void api.pauseTask(id).catch(fail)}>Pausieren</button>
-                <button onClick={() => void api.stop().catch(fail)}>Aufgabe stoppen</button>
+                <button
+                  onClick={() => void api.queueAction({ type: 'cancel', id: job.id }).catch(fail)}
+                >
+                  Aufgabe stoppen
+                </button>
+              </div>
+            ) : job?.state === 'wartet' ? (
+              <div className="bar">
+                <span role="status">In der Warteschlange · {job.reason}</span>
+                <button
+                  onClick={() => void api.queueAction({ type: 'cancel', id: job.id }).catch(fail)}
+                >
+                  Aus Warteschlange entfernen
+                </button>
               </div>
             ) : (
               !['Abgeschlossen', 'Abgebrochen'].includes(current.state) && (
@@ -413,7 +427,7 @@ export function Board({
                       </small>
                       <button
                         className="primary"
-                        disabled={!!data.active || !!dirty || !!reason}
+                        disabled={!!dirty || !!reason}
                         onClick={() => {
                           warn('')
                           follow(true)
@@ -431,8 +445,9 @@ export function Board({
                       </button>
                     </>
                   )}
+                  {data.active && <small>Startet nach den laufenden Aufträgen.</small>}
                   <button
-                    disabled={!!data.active || !!dirty || !!reason}
+                    disabled={!!dirty || !!reason}
                     onClick={() => {
                       if (
                         (current.result || current.question || current.checkpoint) &&

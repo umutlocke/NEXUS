@@ -1,5 +1,33 @@
 # Sicherheitsgrenzen
 
+## L01 · Einrichtung
+
+Der Kanal `onboarding` speichert den Entwurf der Einrichtung und legt nach Bestätigung Abteilungen, Positionen, Profile und Projekte an. Projektpfade stammen ausschließlich aus dem nativen Auswahldialog und durchlaufen dieselbe Prüfung wie unter „Projekte“. Ordner werden nur zum Lesen geöffnet. Neue Positionen beginnen mit den vorsichtigen Standardrechten. Kostenpflichtige Modelle lassen sich über diesen Kanal nicht erlauben.
+
+## M07 · Warteschlange
+
+Die Warteschlange speichert keine Anfragen, Antworten oder Notizen. Nach Neustart, Absturz oder Notstopp startet kein Auftrag von selbst. `queue-action` und `resume-job` prüfen ihre Eingaben. `resume-job` ist während des Notstopps gesperrt, `queue-action` startet dann nichts. Vor dem Start eines wartenden Auftrags prüft NEXUS Rechte, Profile und Verbindung erneut. Ein fortgesetzter Auftrag braucht eine neue Prüfung. War ein Aufruf beim Abbruch offen, warnt die Rückfrage vor doppeltem Verbrauch. Der Text einer Obsidian-Notiz bleibt im Arbeitsspeicher. Solche Aufträge gelten nach einer Unterbrechung als abgebrochen.
+
+Der Notstopp beendet laufende Aufträge und pausiert alle wartenden. Das Aufheben startet nichts. Wird die OpenAI API abgeschaltet oder das Recht für kostenpflichtige Modelle entzogen, während ein API-Auftrag wartet, startet er nicht.
+
+## Privates Chatarchiv
+
+`chat-archive.mjs` liest Sitzungsdateien von Codex und Claude Code unter dem eigenen Benutzerkonto und schreibt nur in den lokalen Vault. Es überträgt nichts, meldet sich nirgends an und gehört nicht zur App. Um NEXUS-Sitzungen zu erkennen, öffnet es auch die Dateien anderer Claude-Projekte und sucht dort nach dem Titel. Übernommen werden daraus nur Sitzungen mit NEXUS im Titel.
+
+Übernommen wird sichtbarer Text. Denkschritte, Werkzeugausgaben und Systemereignisse entfallen. Bekannte Schlüsselformate werden ersetzt, das erkennt nicht jedes Geheimnis. Geänderte Dateien im Archiv werden nicht überschrieben. Liegt der Vault in einem Git-Ordner, bricht das Archiv ab, damit private Chats nicht in einen Commit gelangen.
+
+Das Archiv bleibt bestehen, wenn die ursprüngliche Sitzung gelöscht wird. Kein Modell erhält Zugriff darauf.
+
+## K03 · OpenAI API
+
+Der Kanal `openai-session` nimmt nur einen Wahrheitswert an und ist während des Notstopps gesperrt. Das Einschalten verlangt einen hinterlegten Schlüssel und eine Bestätigung im Hauptprozess. Es gilt bis zum Beenden, bis zum Notstopp oder bis der Schlüssel geändert oder entfernt wird.
+
+Aufträge gehen ausschließlich per HTTPS an die feste Adresse der Responses-Schnittstelle, ohne Weiterleitungen und mit `store: false`. Der Schlüssel verlässt den Hauptprozess nicht. Antworten sind in Zeit und Größe begrenzt. Nur ein vollständiges Abschlussereignis zählt als Erfolg. Fehlertexte des Anbieters erscheinen nicht, eine automatische Wiederholung gibt es nicht.
+
+Ein Direktauftrag braucht ein Profil mit API-Modell sowie die Rechte `online` und `paidModels`. Chat, Board, Prüfungen und Dateivorschläge weisen die API im Hauptprozess ab. Obsidian-Notizen und Folgefragen darauf bleiben lokalen Modellen vorbehalten. Kosten meldet die Schnittstelle nicht, deshalb sperrt ein USD-Limit den Start.
+
+Nicht geprüft: echte Aufrufe, Kontoberechtigung und Preise.
+
 ## Vault-Abgleich
 
 Die Windows-Aufgabe nutzt eine geprüfte lokale Skriptkopie ohne automatische Codeupdates. Alle GitHub-Branches des Projekts werden mit vorhandener Git-Anmeldung gelesen. Kein Checkout oder Push. Der Zwischenspeicher enthält die Git-Historie. Vault und Cache vertraulich behandeln. Markdown aus fremden Branches als ungeprüft behandeln, keine externen Inhalte oder ausführenden Plugins automatisch zulassen.

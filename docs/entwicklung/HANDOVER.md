@@ -1,5 +1,23 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 3
+
+**Warteschlange:** `start`, `post` und `run-task` weisen bei laufendem Auftrag nicht mehr ab, sondern reihen ein. Ein wartender Direktauftrag hat ebenfalls den Zustand `running`. Den Fortschritt nur zeigen, wenn sein Eintrag in `queue.jobs` läuft.
+
+**Kosten:** Chat, Board und Dateivorschläge lehnen die OpenAI API weiter ab. Die Sperre `unpaid` in `core/main.ts` bleibt, bis `prepare` in `core/chat.ts` und `shared/plan.ts` das Recht `paidModels` prüfen. Das gilt auch für K04.
+
+**Schema:** Die nächste freie Nummer ist 7. M08 muss seinen Branch vor der Integration auf `main` bringen, weil M07 und L01 dieselben Dateien ändern.
+
+## Zweite Gesamtintegration · Etappe 2
+
+**Chatarchiv:** Wer es schon eingerichtet hat, kopiert `chat-archive.mjs` nach dem Update von Hand in den Installationsordner. Der ältere Stand hat die Sperre für Vaults im Git-Ordner nicht. Ändern sich die Sitzungsformate von Codex oder Claude Code, den Parser anhand von `tests/chat-archive.test.ts` prüfen.
+
+## Zweite Gesamtintegration · Etappe 1
+
+K03 ist übernommen. **Für Codex:** K04 kann auf dem neuen `main` beginnen. Vorlage sind `core/openai.ts`, `openai-session` in `core/main.ts` und `tests/openai.test.ts`. Den Anbieter in `provider`, `sender`, `other` und `agents` in `shared/api.ts` sowie in `shared/models.ts` und `shared/capabilities.ts` ergänzen. `paidModels` und die Sperre für Chat, Board und Dateivorschläge müssen auch für Anthropic gelten.
+
+**Für alle:** `provider` kennt jetzt fünf Werte. Neue Git-Tests nach dem Muster in [J07](../uebergaben/J07.md) aufbauen.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

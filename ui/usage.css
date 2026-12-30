@@ -1,18 +1,18 @@
-.usagePanel {
+:is(.usagePanel, .queuePanel) {
   max-width: 1220px;
   margin: 0 auto 18px;
   font-size: 14px;
 }
-.usagePanel summary {
+:is(.usagePanel, .queuePanel) summary {
   cursor: pointer;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.usagePanel summary small {
+:is(.usagePanel, .queuePanel) summary small {
   margin-left: 12px;
   font-weight: 400;
 }
-.usagePanel fieldset,
+:is(.usagePanel, .queuePanel) fieldset,
 .usageFilters,
 .usageNumbers {
   display: grid;
@@ -24,11 +24,11 @@
   min-width: 0;
   border: 0;
 }
-.usagePanel legend {
+:is(.usagePanel, .queuePanel) legend {
   font-weight: 600;
   margin-bottom: 10px;
 }
-.usagePanel label,
+:is(.usagePanel, .queuePanel) label,
 .usageNumbers > div {
   display: grid;
   gap: 6px;
@@ -36,7 +36,7 @@
   font-size: 12px;
   color: var(--muted);
 }
-.usagePanel :is(input, select) {
+:is(.usagePanel, .queuePanel) :is(input, select) {
   min-width: 0;
   width: 100%;
   padding: 8px;
@@ -47,10 +47,10 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.usagePanel p {
+:is(.usagePanel, .queuePanel) p {
   line-height: 1.55;
 }
-.usagePanel [role='alert'] {
+:is(.usagePanel, .queuePanel) [role='alert'] {
   font-weight: bold;
   color: var(--ink);
 }
@@ -77,4 +77,7 @@
   position: sticky;
   top: 0;
   background: var(--panel);
+}
+.queuePanel td button {
+  white-space: nowrap;
 }

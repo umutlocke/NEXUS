@@ -11,11 +11,17 @@ import { plan, type Action, type Steps } from '../shared/plan'
 import type { Task } from '../shared/tasks'
 
 import { empty, charge, limit } from './meter'
+import type { Outcome, StopReason } from './queue'
 import type { Usage, Trace } from '../shared/tasks'
 export class TaskRunner {
-  active: Provider | null = null
-  id = ''
-  private controller?: AbortController
+  private working = new Map<string, Provider>()
+  get active(): Provider | null {
+    return this.working.values().next().value ?? null
+  }
+  /** First running task. */
+  get id() {
+    return this.working.keys().next().value ?? ''
+  }
   constructor(
     private db: History,
     private invoke: Invoke,
@@ -24,19 +30,96 @@ export class TaskRunner {
     private ready: (p: Provider) => boolean,
     private runtime: Runtime = {},
   ) {}
-  pause(reason: 'pause' | 'halt' = 'pause') {
-    this.controller?.abort(reason)
+  pause(reason: StopReason = 'pause', id?: string) {
+    this.db.queue.abort('Aufgabe', reason, id)
   }
   stop() {
-    this.controller?.abort()
+    this.db.queue.abort('Aufgabe')
   }
+  /** Resolves when the task has ended or left the queue. */
   async start(action: Action) {
-    if (this.active) throw Error('Auftrag läuft.')
+    const { queue, usage } = this.db
+    queue.admit('Aufgabe', action.id)
+    let granted: string[] = []
+    const prepared = this.prepare(action, (items) => {
+      granted = items
+      return this.approve([...items, ...(action.type === 'resume' ? usage.warning(action.id) : [])])
+    })
+    if (!prepared) return
+    const { task } = prepared
+    const { done } = queue.add(
+      {
+        kind: 'Aufgabe',
+        item: task.id,
+        project: usage.project('Aufgabe', task.id),
+        seconds: task.seconds - (action.type === 'resume' ? (task.meter?.ms ?? 0) / 1000 : 0),
+      },
+      {
+        ready: () => this.dependency(this.db.tasks.get(task.id)),
+        run: async (signal) => {
+          let current: ReturnType<TaskRunner['prepare']>
+          try {
+            // Card, plan and rights may have changed while waiting.
+            current = this.prepare(action, (items) => items.every((x) => granted.includes(x)))
+          } catch (e) {
+            return {
+              state: 'pausiert',
+              reason: 'Freigabe nicht mehr gültig. ' + (e instanceof Error ? e.message : ''),
+            }
+          }
+          if (!current) return { state: 'fertig' }
+          this.working.set(task.id, current.steps[0].agent.provider)
+          try {
+            return await this.execute(current.task, current.steps, signal, action.type === 'resume')
+          } finally {
+            this.working.delete(task.id)
+          }
+        },
+        settled: this.notify,
+      },
+    )
+    await done
+  }
+  /** Takes up a task from its checkpoint, or starts it if it was still waiting. */
+  resume(id: string) {
+    const task = this.db.tasks.get(id)
+    if (!task.checkpoint && task.meter)
+      throw Error('Kein Checkpoint. Die Aufgabe im Board neu starten.')
+    return this.start({
+      id,
+      version: task.version,
+      type: task.checkpoint ? 'resume' : 'start',
+      plan: JSON.stringify(plan(task, this.db.team.list(), this.ready, this.runtime)),
+    })
+  }
+  /** What the task waits for. Throws if that can never happen. */
+  private dependency(task: Task) {
+    try {
+      this.db.tasks.check(task)
+      return ''
+    } catch (error) {
+      this.db.tasks.check(task, false)
+      const open = task.depends
+        .map((id) => this.db.tasks.get(id))
+        .filter((t) => t.state !== 'Abgeschlossen')
+      const pending = open.map((t) =>
+        this.db.queue.open('Aufgabe', t.id)
+          ? 'Wartet auf Aufgabe · ' + t.title
+          : t.state === 'Wartet auf Benutzer' && t.readyForApproval
+            ? 'Wartet auf Abnahme · ' + t.title
+            : '',
+      )
+      if (!pending.length || pending.includes('')) throw error
+      return pending[0]
+    }
+  }
+  /** Checks card, plan, limits and rights as they are now. Nothing is returned for local sums. */
+  private prepare(action: Action, approve: (items: string[]) => boolean) {
     const task = this.db.tasks.get(action.id)
     if (task.version !== action.version || ['Abgeschlossen', 'Abgebrochen'].includes(task.state))
       throw Error('Karte erneut öffnen oder neu planen.')
     if (!task.criteria.trim()) throw Error('Vor dem Start Akzeptanzkriterien festlegen.')
-    this.db.tasks.check(task)
+    this.dependency(task)
     const steps = plan(task, this.db.team.list(), this.ready, this.runtime)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
     const answer = calculation(task, this.runtime)
@@ -98,20 +181,17 @@ export class TaskRunner {
         requireRight('context')
       }
     }
-    if (questions.size && !this.approve([...questions])) throw Error('Freigabe abgelehnt.')
-    this.id = task.id
-    this.controller = new AbortController()
-    this.active = steps[0].agent.provider
-    try {
-      await this.execute(task, steps, this.controller.signal, resume)
-    } finally {
-      this.controller = undefined
-      this.active = null
-      this.id = ''
-      this.notify()
-    }
+    const uncertain = resume && this.db.usage.uncertain(task.id)
+    if ((questions.size || uncertain) && !approve([...questions]))
+      throw Error('Freigabe abgelehnt.')
+    return { task, steps }
   }
-  private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
+  private async execute(
+    task: Task,
+    steps: Steps,
+    signal: AbortSignal,
+    resume: boolean,
+  ): Promise<Outcome> {
     const project = this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
     let inFlight: number | undefined
@@ -130,8 +210,10 @@ export class TaskRunner {
     const used = meter.ms
     const begin = performance.now()
     const elapsed = () => (meter.ms = used + Math.ceil(performance.now() - begin))
-    const timeout = AbortSignal.timeout(Math.max(0, task.seconds * 1000 - used))
-    const bounded = AbortSignal.any([signal, timeout])
+    const pause = (reason: string): Outcome => {
+      save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + reason)
+      return { state: 'pausiert', reason }
+    }
     if (resume)
       save({ state: 'In Bearbeitung', meter }, 'Fortgesetzt · ' + offset + ' Schritte erledigt')
     else
@@ -161,13 +243,10 @@ export class TaskRunner {
         signal.throwIfAborted()
         elapsed()
         const exhausted = limit(task, meter)
-        if (exhausted) {
-          save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + exhausted)
-          return
-        }
+        if (exhausted) return pause(exhausted)
         let agent = primary
         let actor = { id: agent.id, name: agent.name }
-        this.active = agent.provider
+        this.working.set(task.id, agent.provider)
         save(
           { state: review ? 'Im Review' : 'Wartet auf Agent' },
           'Schritt ' +
@@ -198,7 +277,7 @@ export class TaskRunner {
           agent = current?.agent ?? primary
           const role = current?.role ?? initialRole
           actor = { id: agent.id, name: agent.name }
-          this.active = agent.provider
+          this.working.set(task.id, agent.provider)
           const level = voting
             ? judge!.route?.level
             : replacement
@@ -243,12 +322,15 @@ export class TaskRunner {
                 eskalation:
                   'Bei fehlenden Entscheidungen oder Widersprüchen beginne deine Antwort mit KLÄRUNG: und stelle eine konkrete Rückfrage.',
               })
-          let u: Usage = {}
           const invoke = this.db.usage.track(
             {
               item: task.id,
               project,
               source: voting ? 'Abstimmung' : raised ? 'Erhöhung' : review ? 'Review' : 'Aufgabe',
+              limit: () => {
+                elapsed()
+                return limit(task, meter)
+              },
               onStart: () => {
                 meter.calls++
                 inFlight = Date.now()
@@ -267,27 +349,24 @@ export class TaskRunner {
                     (route ? ' · Stufe ' + (level ?? 'Standard') : ''),
                 )
               },
+              onEnd: (used: Usage) => {
+                if (inFlight !== undefined) charge(meter, used)
+                inFlight = undefined
+                elapsed()
+              },
             },
             this.invoke,
           )
-          try {
-            text = await invoke(
-              agent.provider,
-              prompt,
-              bounded,
-              () => {},
-              agent.model,
-              (data) => {
-                u = data
-              },
-              level,
-            )
-          } finally {
-            if (inFlight !== undefined) charge(meter, u)
-            inFlight = undefined
-            elapsed()
-          }
-          bounded.throwIfAborted()
+          text = await invoke(
+            agent.provider,
+            prompt,
+            signal,
+            () => {},
+            agent.model,
+            undefined,
+            level,
+          )
+          signal.throwIfAborted()
           if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
           if (voting) {
             const vote = decision(text)
@@ -315,11 +394,8 @@ export class TaskRunner {
             )
           }
           const stop = limit(task, meter)
-          if (stop) {
-            save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + stop)
-            return
-          }
-          bounded.throwIfAborted()
+          if (stop) return pause(stop)
+          signal.throwIfAborted()
         }
         if (/^KLÄRUNG\s*:/iu.test(text.trim())) {
           save(
@@ -327,7 +403,7 @@ export class TaskRunner {
             agent.name + ' bittet um Klärung.',
             { kind: 'Rückfrage', actor, body: text },
           )
-          return
+          return { state: 'fertig' }
         }
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
@@ -351,28 +427,29 @@ export class TaskRunner {
         { state: 'Wartet auf Benutzer', readyForApproval: true },
         'Ergebnis zur Abnahme bereit.' + (warning ? ' · ' + warning : ''),
       )
+      return { state: 'fertig' }
     } catch (e) {
       elapsed()
-      if (e instanceof UsagePause) {
-        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + e.message)
-        return
-      }
+      if (e instanceof UsagePause) return pause(e.message)
       if (signal.reason === 'pause' || signal.reason === 'halt') {
         save(
           { state: 'Wartet auf Benutzer' },
           (signal.reason === 'halt' ? 'Notstopp' : 'Pausiert') +
             ' · unvollständiger Schritt wird beim Fortsetzen neu angefragt.',
         )
-        return
+        return {
+          state: 'pausiert',
+          reason: signal.reason === 'halt' ? 'Durch Notstopp unterbrochen.' : 'Pausiert.',
+        }
       }
-      if (timeout.aborted && !signal.aborted) {
-        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · Zeitlimit erreicht')
-        return
-      }
+      if (signal.reason === 'zeit') return pause('Zeitlimit erreicht')
       save(
         { state: signal.aborted ? 'Abgebrochen' : 'Blockiert' },
         signal.aborted ? 'Gestoppt' : e instanceof Error ? e.message.slice(0, 300) : 'Fehler',
       )
+      return signal.aborted
+        ? { state: 'abgebrochen', reason: 'Gestoppt.' }
+        : { state: 'Fehler', reason: 'Schritt fehlgeschlagen. Einzelheiten auf der Karte.' }
     }
   }
 }

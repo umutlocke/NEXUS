@@ -159,7 +159,10 @@ await withApp('receiver', async ({ page, app, click, agents }) => {
       'deny',
     ],
   )
-  assert.equal(await page.locator('.rule').filter({ hasText: 'noch ohne Funktion' }).count(), 8)
+  assert.equal(await page.locator('.rule').filter({ hasText: 'noch ohne Funktion' }).count(), 7)
+  const paid = page.locator('.rule').filter({ hasText: 'Kostenpflichtige Modelle verwenden' })
+  assert.equal(await paid.locator('em').count(), 0)
+  assert.equal(await paid.locator('select').inputValue(), 'deny')
   await page.getByLabel('Name der Position').fill('Qualitätsprüfung')
   await page.getByLabel('Aufgabenbeschreibung').fill('Nur lokal abnehmen')
   await page.getByLabel('Internetzugriff für Online-Modelle').selectOption('deny')

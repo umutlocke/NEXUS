@@ -2,11 +2,11 @@
 
 ## Obsidian als Projektgedächtnis
 
-Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
+Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch, auf Wunsch mit einem privaten Chatarchiv (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Als Nächstes laufen K03, J09, J10, M07, M08 und L01 gleichzeitig auf getrennten Branches. Zuständigkeiten, Abhängigkeiten und die Reihenfolge der Integration stehen in der [Koordination](../ki-agenten/KOORDINATION.md). J08 bleibt offen und ist keinem Agenten zugewiesen.
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. K03 ist in `main`, K04 kann beginnen. Chatarchiv, Warteschlange (M07) und Einrichtung (L01) sind übernommen. J09, J08 und J10 folgen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
 ## K15a · Modellwechsel im bestehenden Profil
 

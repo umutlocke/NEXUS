@@ -1,5 +1,21 @@
 # Architekturentscheidungen
 
+## M07 und L01 · Warteschlange und Einrichtung
+
+`core/queue.ts` verwaltet Reihenfolge, Zeitlimit und Zustand aller Aufträge. `core/usage.ts` prüft Grenzen und Wiederholungen vor jedem Aufruf. Direktauftrag, Chat und Board reichen ihre Arbeit nur noch ein. Direkt vor dem Start prüft jeder Auftrag Rechte, Profile und Verbindung erneut. Die Tabelle `jobs` enthält weder Anfragen noch Antworten.
+
+Neue Modellaufrufe gehören in einen Eintrag der Warteschlange und laufen über `usage.track`. Automatisch ausgelöste Aufträge brauchen `parent`, sonst greifen Schleifenerkennung und Rundenlimit nicht. Aufträge mit nicht gespeichertem Inhalt brauchen `secret: true`.
+
+`core/onboarding.ts` hält den Entwurf der Einrichtung in der Datenbank und übernimmt ihn in einer Transaktion. Ordnerpfade kommen nur aus dem nativen Auswahldialog. Vorlagen kennen weder Rechte noch Anbieter noch Modelle.
+
+**Schema 6** fasst beide Erweiterungen zusammen. Auf den Branches hatten M07 und L01 jeweils die Nummer 5 mit unterschiedlichen Tabellen. Die 5 wird deshalb nicht verwendet, damit auch Testprofile dieser Branches vor der Aktualisierung gesichert werden.
+
+## K03 · API neben CLI-Anbietern
+
+`openai` ist ein eigener Anbieter hinter `Providers.invoke`. `core/openai.ts` enthält Anfrage und Streaming, `core/main.ts` die Freigabe je Sitzung. Verbrauch und Grenzen laufen wie bei allen Anbietern über `usage.track`. Die API ersetzt keine CLI-Anmeldung, und NEXUS wechselt nie von selbst zwischen Abo und API.
+
+Die Modelle stehen fest in `shared/models.ts`. Eine Abfrage des Kontos entfällt, weil sie den Schlüssel ohne Auftrag verwenden würde. `paidModels` prüft bisher nur der Direktauftrag. Deshalb erhalten Chat, Board und Dateivorschläge in `core/main.ts` einen Aufruf, der die API ablehnt. Wer das ändert, muss vorher das Kostenrecht in diesen Wegen prüfen.
+
 ## M05 · Prozesse und Notstopp
 
 core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.
