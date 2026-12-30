@@ -20,7 +20,15 @@ In einem neuen Direktauftrag mit Ollama oder LM Studio ein lokales Profil wähle
 
 ## API-Schlüssel und Verläufe
 
-Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. API-Aufträge sind noch nicht verfügbar.
+Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. Der OpenAI-Schlüssel wird für die OpenAI API verwendet, der Anthropic-Schlüssel noch nicht.
+
+**OpenAI API einrichten.** Sie wird getrennt vom ChatGPT-Abo berechnet und gilt nur für Direktaufträge.
+
+1. Unter **Verbindungen** den Schlüssel übernehmen und **OpenAI API aktivieren**. Die Freigabe gilt bis zum Beenden von NEXUS.
+2. Unter **Agenten verwalten → Positionen & Rechte** Internetzugriff und kostenpflichtige Modelle erlauben oder auf „Vorher fragen“ stellen.
+3. Ein Profil mit **OpenAI API**, Modell und Denkstufe anlegen und im Direktauftrag auswählen.
+
+NEXUS zeigt gemeldete Token, aber keine Kosten. Ein gesetztes USD-Limit sperrt die API deshalb.
 
 Unter **Daten → Verläufe löschen** das Alter wählen und die angezeigte Anzahl prüfen. NEXUS löscht nichts von selbst. Gemerktes, offene Aufgaben, Wissen und Verbrauchswerte bleiben erhalten.
 
@@ -60,7 +68,7 @@ Die Zählung beginnt mit K02. Sie umfasst Versuche der NEXUS-Adapter einschließ
 
 Unter **Verbindungen → Funktionen** zeigt NEXUS für Codex, Claude Code, Ollama und LM Studio die Anmeldung, Modellwahl, Denkstufen und möglichen Messwerte. Nach einem Update **Verbindungen prüfen** wählen. CLI-Kennungen bleiben gespeichert. Ob das Konto ein bestimmtes Modell nutzen darf, entscheidet der Anbieter beim Auftrag. Ohne passende Denkstufe bleibt der Modellstandard aktiv.
 
-Lokale Modelle erscheinen nach der Erkennung. Die automatische Auswahl schließt unpassende Profile aus. Eine Fortsetzung verwendet ausgewählten Kontext. API-Schlüssel und Monatsbudgets sind noch in Planung.
+Lokale Modelle erscheinen nach der Erkennung. Die automatische Auswahl schließt unpassende Profile aus. Eine Fortsetzung verwendet ausgewählten Kontext. Monatsbudgets sind noch in Planung.
 
 Für einen eigenen Teamserver gibt es ein [separates Linux-x64-Paket mit Hostinger-Anleitung](deploy/team/README.md). Nach dem Build erzeugt `node deploy/team/build.mjs` das Archiv und die Prüfsumme unter `release/team`.
 
