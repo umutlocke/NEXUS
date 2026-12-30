@@ -13,11 +13,11 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 | M07, Warteschlange | `claude/m07-ressourcen` 66fd74a | Übernommen, Oberfläche angepasst | 3 |
 | L01, Einrichtung | `claude/l01-oberflaeche` 644f819 | Übernommen | 3 |
 | J09, Worktrees | `freebuff/j09-worktrees` f0252af | Übernommen, drei Lücken geschlossen | 4 |
-| J08, Konflikte | `freebuff/j08-konflikte` d297d62 | **Quelldateien fehlen.** Nur Dokumente und eine gepackte Patchbeilage | 4, sobald die Quelldateien vorliegen |
-| J10, Projektmanifest | `freebuff/j10-projektmanifest` 15f96e7 | **Quelldateien fehlen.** Nur gepackte Patchbeilagen | 4, sobald die Quelldateien vorliegen |
+| J08, Konflikte | `freebuff/j08-konflikte` d297d62 | **Zwei von zehn Quelldateien fehlen:** `core/git.ts` und `tests/git.test.ts` | Offen |
+| J10, Projektmanifest | `freebuff/j10-projektmanifest` 15f96e7 | Quelldateien liegen seit f5790f0 vor und entsprechen der Beilage. Prüfung ausstehend | Offen |
 | M08, Dauerbetrieb | `claude/m08-performance` | In Arbeit | Nicht Teil dieser Integration |
 
-Die Beilagen zu J08 und J10 sind lesbar und stimmen mit den dort angegebenen Prüfsummen überein. Freebuff 2 stellt die Quelldateien bereit.
+Die Beilagen zu J08 und J10 sind lesbar und stimmen mit den dort angegebenen Prüfsummen überein. Freebuff 2 hat die Quelldateien am 30.12.2026 nachgeliefert, bei J08 noch unvollständig.
 
 ## Etappe 1 · J07-Tests und K03
 
@@ -36,6 +36,8 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 **Hinweis zu bestehenden Profilen:** „Kostenpflichtige Modelle“ war bisher ein Recht ohne Wirkung. Wer es schon erlaubt hat, erlaubt damit jetzt die API. Schlüssel, Freigabe der Sitzung und ein eigenes Profil sind trotzdem nötig.
 
 **Tests unter Windows:** Build, 401 Tests in 50 Dateien ohne Zeitüberschreitung, `openai-ui`, `capabilities-ui`, `secrets-ui`, `profiles-ui`, `usage-ui`, `emergency-ui` und `vault-ui` bestanden. Kein echter API-Aufruf.
+
+**Übernahme:** Seit dem 30.12.2026 in `main` mit [Pull Request 3](https://github.com/umutlocke/NEXUS/pull/3), Commit 005cf40. GitHub teilte den Prüfungen über eine Stunde lang keinen Rechner zu, auch nicht nach einem Neustart. Ein Entwickler gab die Übernahme deshalb ohne diese Ergebnisse frei. Für macOS steht der Nachweis aus, der Lauf auf `main` holt ihn nach.
 
 ## Etappe 2 · Chatarchiv und Agentenverläufe
 
@@ -61,6 +63,8 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 **Geänderter Test:** M07 fragt vor dem Fortsetzen nach, wenn ein abgebrochener Online-Aufruf bereits Kontingent verbraucht haben kann. `board-ui` beantwortete diese Rückfrage nicht und blieb hängen. Der Test prüft jetzt den Warntext und bestätigt ihn.
 
 **Tests unter Windows:** Build, 462 Tests in 54 Dateien, 24 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein früherer Lauf neben Lasttests anderer Agenten meldete drei Zeitüberschreitungen in Git-Tests. Das Limit blieb unverändert. Nicht gestartet: `codex-store-ui` und `beta-upgrade` (brauchen ein gebautes Programm) sowie `continue` (echtes Kontingent).
+
+**Übernahme der Etappen 2 und 3:** Seit dem 30.12.2026 in `main` mit [Pull Request 4](https://github.com/umutlocke/NEXUS/pull/4), Commit 6a5b953, ebenfalls nach Freigabe durch einen Entwickler ohne Ergebnisse von GitHub. Für macOS steht der Nachweis aus.
 
 ## Etappe 4 · J09
 
