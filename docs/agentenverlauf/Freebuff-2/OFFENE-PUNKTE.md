@@ -4,7 +4,7 @@ agent: Freebuff-2
 hauptchat: "[[NEXUS 1]]"
 aufgabe: "[[J08]]"
 erstellt: 2026-12-29
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags:
   - nexus
   - agentenverlauf
@@ -16,9 +16,9 @@ tags:
 
 ## O1 · Vollständiger J08-Stand nicht per Git auf GitHub
 
-Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Eltern: [[Git-Verlauf/1b2f06a08466]] und `e95676f25749`) in der lokalen Arbeitskopie; der ursprüngliche Stand ist [[Git-Verlauf/ee4e4b1be2a4]]. Ein direkter `git push` ist ohne Zugangsdaten weiter nicht möglich. Auf GitHub trägt der Branch `freebuff/j08-konflikte` Dokumentation, Übergabe und **Patchbeilagen** ([[Anhang/README]]), aber nicht die Quelldateien direkt im Baum.
+Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Eltern: [[Git-Verlauf/1b2f06a08466]] und `e95676f25749`) in der lokalen Arbeitskopie; der ursprüngliche Stand ist [[Git-Verlauf/ee4e4b1be2a4]]. Ein direkter `git push` ist ohne Zugangsdaten weiter nicht möglich. Auf GitHub trägt der Branch `freebuff/j08-konflikte` (Stand `cf03828e5dd3`, Parent `d297d62de04e`) jetzt **8 der 10 Quelldateien direkt** im Baum; `core/git.ts` (66.233 B) und `tests/git.test.ts` (71.017 B) wurden von der GitHub-Integration wegen der Nutzlastgrenze abgewiesen und bleiben nur in der Patchbeilage.
 
-**Nächster Schritt:** In einer Arbeitskopie mit GitHub-Zugang den Branch auf [[Git-Verlauf/3685adebc3a3]] aktualisieren oder die Patchbeilage `j08-main.patch*` auf `1b2f06a08466` anwenden, prüfen und pushen.
+**Nächster Schritt:** Für die fehlenden zwei Dateien die Anleitung in [[Anhang/README]] befolgen: `j08-main.patch*` auf `1b2f06a08466` anwenden, Quellbaum `859af091f5ab5132c615ddc85e9148b4bf16370e` und Blob-IDs `0aa9d3f2…`/`56235807…` prüfen, die beiden Dateien übernehmen und anschließend integrieren.
 
 ## O2 · Oberflächentest ausstehend
 
@@ -34,7 +34,7 @@ Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Elte
 
 ## O4 · Kein Pull Request, keine Integration
 
-Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen. Der GitHub-Branch ist nicht auf dem lokalen Commit-Stand, sondern trägt Dokumentation und Patchbeilage; dies wird in [docs/uebergaben/J08.md](../../uebergaben/J08.md) offen benannt.
+Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen. Der GitHub-Branch trägt Dokumentation, Patchbeilage und 8 von 10 Quelldateien; dies wird in [docs/uebergaben/J08.md](../../uebergaben/J08.md) offen benannt.
 
 ## O5 · Grenzen der J08-Umsetzung
 
