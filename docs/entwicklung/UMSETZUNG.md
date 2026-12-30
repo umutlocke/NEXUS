@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 3 · M07 und L01
+
+Stand vom 30.12.2026. Übernommen sind `claude/m07-ressourcen` (66fd74a) und `claude/l01-oberflaeche` (644f819). Die Schemanummer ist 6. Die Oberfläche sperrt neue Direktaufträge, Folgefragen und Chatnachrichten nicht mehr, während etwas läuft, und kennzeichnet wartende Aufträge. `queue-ui` prüft das, `openai` prüft wartende API-Aufträge. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben zu [M07](../uebergaben/M07.md) und [L01](../uebergaben/L01.md).
+
 ## Zweite Gesamtintegration · Etappe 2 · Chatarchiv und Agentenverläufe
 
 Stand vom 30.12.2026. Übernommen sind `codex/obsidian-chats` (6d0fdfb), `freebuff/agentenverlauf` (0268ad4) und `claude/nexus-1-verlauf` (8b9c791). Beim Chatarchiv kam die Sperre für einen Vault im Git-Ordner mit eigenem Test hinzu. Seine gleichlautenden Abschnitte in sieben Dokumenten sind durch je einen passenden Text ersetzt. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).

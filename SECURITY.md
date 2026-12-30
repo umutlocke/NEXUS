@@ -1,5 +1,15 @@
 # Sicherheitsgrenzen
 
+## L01 · Einrichtung
+
+Der Kanal `onboarding` speichert den Entwurf der Einrichtung und legt nach Bestätigung Abteilungen, Positionen, Profile und Projekte an. Projektpfade stammen ausschließlich aus dem nativen Auswahldialog und durchlaufen dieselbe Prüfung wie unter „Projekte“. Ordner werden nur zum Lesen geöffnet. Neue Positionen beginnen mit den vorsichtigen Standardrechten. Kostenpflichtige Modelle lassen sich über diesen Kanal nicht erlauben.
+
+## M07 · Warteschlange
+
+Die Warteschlange speichert keine Anfragen, Antworten oder Notizen. Nach Neustart, Absturz oder Notstopp startet kein Auftrag von selbst. `queue-action` und `resume-job` prüfen ihre Eingaben. `resume-job` ist während des Notstopps gesperrt, `queue-action` startet dann nichts. Vor dem Start eines wartenden Auftrags prüft NEXUS Rechte, Profile und Verbindung erneut. Ein fortgesetzter Auftrag braucht eine neue Prüfung. War ein Aufruf beim Abbruch offen, warnt die Rückfrage vor doppeltem Verbrauch. Der Text einer Obsidian-Notiz bleibt im Arbeitsspeicher. Solche Aufträge gelten nach einer Unterbrechung als abgebrochen.
+
+Der Notstopp beendet laufende Aufträge und pausiert alle wartenden. Das Aufheben startet nichts. Wird die OpenAI API abgeschaltet oder das Recht für kostenpflichtige Modelle entzogen, während ein API-Auftrag wartet, startet er nicht.
+
 ## Privates Chatarchiv
 
 `chat-archive.mjs` liest Sitzungsdateien von Codex und Claude Code unter dem eigenen Benutzerkonto und schreibt nur in den lokalen Vault. Es überträgt nichts, meldet sich nirgends an und gehört nicht zur App. Um NEXUS-Sitzungen zu erkennen, öffnet es auch die Dateien anderer Claude-Projekte und sucht dort nach dem Titel. Übernommen werden daraus nur Sitzungen mit NEXUS im Titel.

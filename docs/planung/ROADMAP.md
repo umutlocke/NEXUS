@@ -6,7 +6,7 @@ Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind um
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. K03 ist in `main`, K04 kann beginnen. Das Chatarchiv ist übernommen. M07, L01, J09, J08 und J10 folgen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. K03 ist in `main`, K04 kann beginnen. Chatarchiv, Warteschlange (M07) und Einrichtung (L01) sind übernommen. J09, J08 und J10 folgen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
 ## K15a · Modellwechsel im bestehenden Profil
 

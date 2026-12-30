@@ -64,6 +64,15 @@ Bestehende Aufgaben behalten die Profil-ID. Bei abweichendem Anbieter oder Model
 
 Öffne **Leitstand → Verbrauch & Grenzen → Letzte Aufrufe**. Unter „Bewerten“ kannst du Testausgang, Korrekturbedarf und Urteil unabhängig erfassen. „Offen“ entfernt die jeweilige Bewertung. Die jüngsten 50 Versuche des Filters sind sichtbar. **Modellbewertung** fasst alle passenden Versuche zusammen. Kennungen sind angeforderte Modelle oder Aliase. Die Auswertung ermittelt keine Rangfolge und verändert die automatische Auswahl nicht.
 
+## Warteschlange
+
+Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Du kannst weiterarbeiten und Neues absenden, während ein Auftrag läuft. Unter **Leitstand → Warteschlange** siehst du laufende, wartende und unterbrochene Aufträge mit Grund.
+
+- **Anhalten und fortsetzen:** Angehalten startet kein wartender Auftrag, der laufende arbeitet weiter.
+- **Einstellungen:** 1 bis 4 gleichzeitige Aufträge, 1 bis 20 Modellaufrufe ohne neue Eingabe, Zeitlimit von 60 bis 3.600 Sekunden, 0 bis 3 Wiederholungen für lokale Modelle. Direktaufträge laufen untereinander immer nacheinander.
+- **Nach Absturz, Neustart oder Notstopp** startet nichts von selbst. Setze jeden Auftrag einzeln fort. Gespeicherte Antworten werden nicht noch einmal angefragt.
+- **Online-Aufrufe** wiederholt NEXUS nie automatisch, weil sie bereits Kontingent verbraucht haben können.
+
 ## Verbrauch und Grenzen
 
 Öffne **Leitstand → Verbrauch & Grenzen**. Wähle das gesamte lokale Profil, ein Projekt oder „Ohne Projekt“. Der Anzeigezeitraum filtert die Summen und die letzten 50 Versuche. „Je Auftrag“ legt eine Regel für jeden einzelnen Auftrag fest. Aufgabenkarten behalten zusätzlich ihre eigenen Laufgrenzen.
@@ -221,6 +230,12 @@ Weitere Informationen stehen im [Zielbild](docs/planung/PROJECT_SPEC.md), in der
 Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Bei einer frischen Kopie von GitHub zuerst die folgenden Installationsschritte ausführen. Die App benötigt zur Laufzeit kein GitHub-Konto.
 
 Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlauf enthält nur abgeschlossene Nachrichten. Mit **Auftrag stoppen** kannst du den laufenden KI-Auftrag abbrechen. Eigene Terminal-Tabs laufen dabei weiter.
+
+## Einrichtung mit Assistent
+
+Bei leerem Profil bietet NEXUS die Einrichtung auf der Startseite an, sonst über **Einrichtung** in der Seitenleiste. Acht Schritte führen durch Vorlage, Organisation, Projektordner, Anbieter, Mitarbeiter und Rechte. Jeder Schritt lässt sich überspringen und später fortsetzen. Erst die Bestätigung der Zusammenfassung legt etwas an, vorhandene Einträge bleiben unverändert.
+
+Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die OpenAI API gehört nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
 
 ## Den ersten Agenten einrichten
 

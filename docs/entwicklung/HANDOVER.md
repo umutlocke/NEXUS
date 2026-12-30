@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 3
+
+**Warteschlange:** `start`, `post` und `run-task` weisen bei laufendem Auftrag nicht mehr ab, sondern reihen ein. Ein wartender Direktauftrag hat ebenfalls den Zustand `running`. Den Fortschritt nur zeigen, wenn sein Eintrag in `queue.jobs` läuft.
+
+**Kosten:** Chat, Board und Dateivorschläge lehnen die OpenAI API weiter ab. Die Sperre `unpaid` in `core/main.ts` bleibt, bis `prepare` in `core/chat.ts` und `shared/plan.ts` das Recht `paidModels` prüfen. Das gilt auch für K04.
+
+**Schema:** Die nächste freie Nummer ist 7. M08 muss seinen Branch vor der Integration auf `main` bringen, weil M07 und L01 dieselben Dateien ändern.
+
 ## Zweite Gesamtintegration · Etappe 2
 
 **Chatarchiv:** Wer es schon eingerichtet hat, kopiert `chat-archive.mjs` nach dem Update von Hand in den Installationsordner. Der ältere Stand hat die Sperre für Vaults im Git-Ordner nicht. Ändern sich die Sitzungsformate von Codex oder Claude Code, den Parser anhand von `tests/chat-archive.test.ts` prüfen.
