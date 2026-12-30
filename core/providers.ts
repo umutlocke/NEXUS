@@ -80,10 +80,21 @@ import { cliCapabilities } from './cli-contract'
 import { capabilities } from '../shared/capabilities'
 export { modelArgs } from './cli-contract'
 
+import { openai } from './openai'
+import type { Secrets } from './secrets'
+
 export class Providers {
+  api?: Pick<Secrets, 'use'>
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
     signal?.throwIfAborted()
+    if (p === 'openai')
+      return {
+        ready: !!this.api,
+        effortLevels: ['low', 'medium', 'high'],
+        label: this.api ? 'Freigegeben · Schlüssel ungeprüft' : 'Deaktiviert',
+        version: '',
+      }
     if (local(p)) {
       try {
         const models = await discover(
@@ -177,6 +188,10 @@ export class Providers {
     level?: import('../shared/models').Level,
   ) {
     processes.guard()
+    if (p === 'openai') {
+      if (!this.api) throw Error('OpenAI API ist deaktiviert.')
+      return openai(this.api, prompt, signal, publish, model ?? '', report, level)
+    }
     if (local(p)) return localChat(p, model ?? '', prompt, signal, publish, report, level)
     const stream = new CliOutput(p, publish)
     const { file, status, locks } = await this.probeCli(p, signal)
