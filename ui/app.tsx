@@ -43,6 +43,7 @@ import {
   Moon,
   ArrowLeftRight,
   MessageSquare,
+  ShieldCheck,
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
 import { askText, contextLimit, rules, type Policy } from '../shared/api'
@@ -56,6 +57,7 @@ import { Dashboard } from './dashboard'
 import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
 import { Beta } from './beta'
+import { ProjectScopeView } from './project-scope'
 import './workbench.css'
 const GraphView = lazy(async () => ({ default: (await import('./network.js')).Network }))
 const ConsolePanel = lazy(async () => ({ default: (await import('./console.js')).ConsolePanel }))
@@ -182,7 +184,7 @@ function App() {
   const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
-    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
+    'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results' | 'scope'
   >('home')
   const [direct, goTo] = useState('')
   function visit(next: typeof page, target = '') {
@@ -523,6 +525,9 @@ function App() {
           <button className={library ? 'selected' : ''} onClick={() => visit('library')}>
             <BookOpen /> Wissen
           </button>
+          <button className={page === 'scope' ? 'selected' : ''} onClick={() => visit('scope')}>
+            <ShieldCheck /> Projektbereiche
+          </button>
           <button className={graph ? 'selected' : ''} onClick={() => visit('graph')}>
             <Network /> Graph
           </button>
@@ -571,13 +576,15 @@ function App() {
                   ? 'Wissen'
                   : graph
                     ? 'Graph'
-                    : board
-                      ? 'Aufgaben'
-                      : chats
-                        ? 'Nachrichten'
-                        : run
-                          ? 'Auftrag'
-                          : 'Neuer Auftrag'}
+                    : page === 'scope'
+                      ? 'Projektbereiche'
+                      : board
+                        ? 'Aufgaben'
+                        : chats
+                          ? 'Nachrichten'
+                          : run
+                            ? 'Auftrag'
+                            : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button disabled={checking || !!active} onClick={() => api.refresh().catch(fail)}>
@@ -624,6 +631,7 @@ function App() {
         )}
         {board && <Board initial={direct} data={data} hidden={false} />}
         {library && <Library initial={direct} hidden={false} data={data} />}
+        {page === 'scope' && <ProjectScopeView fail={fail} />}
         <section hidden={page !== 'home'} className={'bench' + (run ? ' executionView' : '')}>
           <div className="bar benchTitle">
             {!run && <h1>Neuer Auftrag</h1>}
