@@ -34,6 +34,35 @@ export class Projects {
     db.exec(
       'CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,root TEXT UNIQUE NOT NULL,identity TEXT NOT NULL)',
     )
+    // J10: stabile Kennung aus dem gemeinsamen Projektmanifest, getrennt von der lokalen id.
+    const columns = db
+      .prepare('PRAGMA table_info(projects)')
+      .all()
+      .map((row) => String(row.name))
+    if (!columns.includes('manifest')) db.exec('ALTER TABLE projects ADD COLUMN manifest TEXT')
+    db.exec(
+      'CREATE UNIQUE INDEX IF NOT EXISTS projects_manifest ON projects(manifest) WHERE manifest IS NOT NULL',
+    )
+  }
+  /** Stabile Projektkennung aus einem bestätigten Manifest; bestehende lokale Zuordnungen bleiben. */
+  stable(id: string): string | null {
+    this.root(id)
+    const row = this.db.prepare('SELECT manifest FROM projects WHERE id=?').get(id)
+    return row && row.manifest ? String(row.manifest) : null
+  }
+  stableOwner(stableId: string): string | null {
+    const row = this.db.prepare('SELECT id FROM projects WHERE manifest=?').get(stableId)
+    return row ? String(row.id) : null
+  }
+  bindStable(id: string, stableId: string): void {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stableId))
+      throw Error('Ungültige Projektkennung.')
+    this.root(id)
+    const current = this.stable(id)
+    if (current && current !== stableId) throw Error('Projekt hat bereits eine andere Kennung.')
+    const owner = this.stableOwner(stableId)
+    if (owner && owner !== id) throw Error('Kennung ist bereits einem anderen Projekt zugeordnet.')
+    this.db.prepare('UPDATE projects SET manifest=? WHERE id=?').run(stableId, id)
   }
   private previous?: { key: string; version: string; text: string }
   private grants = new Set<string>()
