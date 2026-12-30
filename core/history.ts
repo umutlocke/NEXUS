@@ -1,5 +1,6 @@
-import { setupResults, assign, mark } from './results'
-import type { Assignment } from '../shared/results'
+import { setupResults, mark } from './results'
+import { assignment, type Assignment } from '../shared/results'
+import type { Scope } from '../shared/project-scope'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import type { Request, Run, Message } from '../shared/api'
@@ -9,6 +10,7 @@ import { Rights } from './rights'
 import { Roster } from './roster'
 import { MessageBus } from './bus'
 import { Tasks } from './tasks'
+import { ProjectScope } from './project-scope'
 
 import { collect } from './graph'
 import { dashboard } from './dashboard'
@@ -28,6 +30,7 @@ export class History {
   readonly bus: MessageBus
   readonly tasks: Tasks
   readonly memory: Memory
+  readonly scope: ProjectScope
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     try {
@@ -62,10 +65,13 @@ export class History {
       this.team = new Roster(this.db)
       this.rights = new Rights(this.db)
       this.memory = new Memory(this.db, this.team)
-      this.bus = new MessageBus(this.db)
-      this.tasks = new Tasks(this.db)
+      this.scope = new ProjectScope(this.db)
+      this.memory.attach(this.scope)
+      this.bus = new MessageBus(this.db, this.scope)
+      this.tasks = new Tasks(this.db, this.scope)
       setupResults(this.db)
-      this.usage = new UsageLog(this.db)
+      this.scope.migrateLegacy()
+      this.usage = new UsageLog(this.db, this.scope)
       setupSecrets(this.db)
       setupProcesses(this.db)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
@@ -94,14 +100,30 @@ export class History {
     mark(this.db, input)
   }
   assignProject(input: Assignment) {
-    assign(this.db, input)
+    const parsed = assignment.parse(input)
+    if (parsed.project && !this.scope.hasProject(parsed.project))
+      throw Error('Projekt nicht gefunden.')
+    if (parsed.kind === 'Chat') {
+      const row = this.db.prepare('SELECT room FROM letters WHERE id=?').get(parsed.id)
+      if (!row) throw Error('Quelle fehlt.')
+      this.scope.assign('Chat', String(row.room), parsed.project || null)
+    } else this.scope.assign(parsed.kind, parsed.id, parsed.project || null)
   }
-  private resolve(input: Request) {
+  forgetProject(id: string) {
+    this.scope.forget(id)
+    return this.projects.forget(id)
+  }
+  private resolve(input: Request, project?: Scope) {
     if (!input.context) return []
     const { source, senders } = input.context
     const parent = this.db.prepare('SELECT state, author, mode FROM runs WHERE id=?').get(source)
     if (parent?.state !== 'done')
       throw Error('Nur abgeschlossene Aufträge können fortgesetzt werden.')
+    if (project !== undefined) {
+      const owner = this.scope.projectOf('Auftrag', source)
+      if (project === null ? owner !== null : owner !== project)
+        throw Error('Auftrag nicht mehr verfügbar.')
+    }
     if (parent.author !== input.author || parent.mode !== input.mode)
       throw Error('Anbieter und Modus dürfen bei der Fortsetzung nicht wechseln.')
     const selected = this.messages(source).filter((message) => senders.includes(message.sender))
@@ -110,28 +132,30 @@ export class History {
       throw Error('Kontext ist länger als 48.000 Zeichen.')
     return selected
   }
-  begin(input: Request, approve?: (details: string[]) => boolean) {
-    return this.beginWithContext(input, approve).id
+  begin(input: Request, approve?: (details: string[]) => boolean, project?: Scope) {
+    return this.beginWithContext(input, approve, project).id
   }
-  beginWithContext(input: Request, approve?: (details: string[]) => boolean) {
+  beginWithContext(input: Request, approve?: (details: string[]) => boolean, project?: Scope) {
+    if (typeof project === 'string') this.scope.requireProject(project)
     const id = randomUUID()
     this.db.exec('BEGIN')
     try {
-      const selected = this.resolve(input)
+      const selected = this.resolve(input, project)
       this.db
         .prepare("INSERT INTO runs(id,created,title,author,mode,state) VALUES(?,?,?,?,?,'running')")
         .run(id, Date.now(), input.prompt.slice(0, 100), input.author, input.mode)
+      if (typeof project === 'string') this.scope.assign('Auftrag', id, project)
       this.add(id, 'user', input.prompt)
       if (input.knowledge && input.context)
         throw Error('Wissen nur für einen neuen Auftrag auswählen.')
-      const cast = this.team.capture(id, input, approve)
+      const cast = this.team.capture(id, input, approve, project)
       const inherited = input.context
         ? this.db.prepare('SELECT refs FROM run_notes WHERE run=?').get(input.context.source)
         : undefined
       const refs: Request['knowledge'] = inherited
         ? JSON.parse(String(inherited.refs))
         : input.knowledge
-      const knowledge = refs ? this.memory.context(refs, cast, input.mode) : []
+      const knowledge = refs ? this.memory.context(refs, cast, input.mode, project) : []
       if (refs) this.db.prepare('INSERT INTO run_notes VALUES(?,?)').run(id, JSON.stringify(refs))
       if (input.context)
         this.db
@@ -150,21 +174,28 @@ export class History {
   finish(id: string, state: Exclude<Run['state'], 'running'>, error = '') {
     this.db.prepare('UPDATE runs SET state=?,error=? WHERE id=?').run(state, error, id)
   }
-  runs() {
+  runs(project?: Scope) {
+    const filter = this.scope.match('Auftrag', 'r.id', project)
     const rows = this.db
       .prepare(
         `SELECT r.*, c.source, c.senders, a.profiles FROM runs r
       LEFT JOIN run_agents a ON a.run=r.id
-      LEFT JOIN continuations c ON c.child=r.id ORDER BY r.rowid DESC`,
+      LEFT JOIN continuations c ON c.child=r.id
+      WHERE ${filter.sql} ORDER BY r.rowid DESC`,
       )
-      .all()
+      .all(...filter.args)
     return rows.map(({ source, senders, profiles, ...row }) => ({
       ...row,
       ...(profiles ? { cast: JSON.parse(String(profiles)) } : {}),
       ...(source ? { context: { source, senders: JSON.parse(String(senders)) } } : {}),
     })) as Run[]
   }
-  messages(id: string) {
+  messages(id: string, project?: Scope) {
+    if (project !== undefined) {
+      const owner = this.scope.projectOf('Auftrag', id)
+      if (project === null ? owner !== null : owner !== project)
+        throw Error('Auftrag nicht gefunden.')
+    }
     return this.db
       .prepare('SELECT sender,body,created FROM messages WHERE run_id=? ORDER BY rowid')
       .all(id) as Message[]
@@ -172,11 +203,11 @@ export class History {
   beginReview(id: string) {
     this.db.prepare('INSERT INTO review_starts VALUES(?,?)').run(id, Date.now())
   }
-  dashboard() {
-    return dashboard(this.db)
+  dashboard(project?: Scope) {
+    return dashboard(this.db, project, this.scope)
   }
-  graph() {
-    return collect(this.db, this)
+  graph(project?: Scope) {
+    return collect(this.db, this, project)
   }
   close() {
     if (this.db.isOpen) this.db.close()
