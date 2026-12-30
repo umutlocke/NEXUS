@@ -1,5 +1,12 @@
 # Änderungen
 
+## Worktrees für parallele Agentenarbeit
+
+- Der Projektbereich hat einen Reiter **Worktrees**. Jeder freigegebene Auftrag kann einen eigenen Branch und Arbeitsordner erhalten.
+- Unterschiede werden vor der Übernahme geprüft. Übernommen wird nur ein sauberer Stand ohne Konflikte.
+- Vor dem Entfernen nennt NEXUS ignorierte Dateien, die dabei verloren gehen.
+- Das Profil verwendet Schema 7.
+
 ## Warteschlange und Einrichtung
 
 - Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Neue Aufträge und Nachrichten lassen sich absenden, während ein anderer Auftrag läuft.

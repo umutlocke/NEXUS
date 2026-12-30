@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## J09 · Worktrees
+
+`core/worktrees.ts` verwaltet Besitz, Aufgabe, Branch, Pfad und Zustand in der Tabelle `worktrees` (Schema 7). `core/worktree-git.ts` führt die zugehörigen Git-Befehle aus. Beide teilen sich die Sperre je Projekt mit `core/git.ts`, damit Commit, Branchwechsel und Übernahme nicht gleichzeitig laufen.
+
+Worktrees sind keine Projekte und erscheinen nicht in der Projektliste. Die Konfliktprüfung läuft nur im Objektspeicher. Konflikte löst J09 nicht, das gehört zu J08. Aufträge der Warteschlange arbeiten noch nicht in Worktrees. Dafür ist je Worktree ein eigenes `lane` vorgesehen.
+
 ## M07 und L01 · Warteschlange und Einrichtung
 
 `core/queue.ts` verwaltet Reihenfolge, Zeitlimit und Zustand aller Aufträge. `core/usage.ts` prüft Grenzen und Wiederholungen vor jedem Aufruf. Direktauftrag, Chat und Board reichen ihre Arbeit nur noch ein. Direkt vor dem Start prüft jeder Auftrag Rechte, Profile und Verbindung erneut. Die Tabelle `jobs` enthält weder Anfragen noch Antworten.

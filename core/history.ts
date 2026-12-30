@@ -21,6 +21,7 @@ import { setupProcesses, type Processes } from './processes'
 import { Secrets, setupSecrets, type Vault } from './secrets'
 import { checkSchema, schema } from './schema'
 import { Onboarding } from './onboarding'
+import { setupWorktrees } from './worktrees'
 export class History {
   readonly usage: UsageLog
   readonly queue: Queue
@@ -76,6 +77,7 @@ export class History {
       this.usage.retries = () => this.queue.settings().retries
       setupSecrets(this.db)
       setupProcesses(this.db)
+      setupWorktrees(this.db)
       this.onboarding = new Onboarding(this.db, this.team, this.projects)
       this.db.exec('PRAGMA user_version=' + schema + '; COMMIT')
     } catch (error) {

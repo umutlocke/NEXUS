@@ -1,0 +1,30 @@
+---
+titel: "Zweite Gesamtintegration"
+typ: aufgabe
+agent: Claude-1
+chat: NEXUS 1
+kennungen: [J07, K03, M07, L01, J09]
+status: laufend
+von: 2026-12-30
+bis: 2026-12-30
+aktualisiert: 2026-12-30
+tags: [nexus, agentenverlauf, claude-1]
+---
+
+# Zweite Gesamtintegration
+
+Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte stehen im [Integrationsbericht](../../../reviews/INTEGRATION-2026-12-30.md).
+
+**Auftrag:** Alle fertigen Branches in geprüften Etappen zusammenführen, K03 zuerst, M08 nicht.
+
+| Etappe | Ergebnis | Commit |
+|---|---|---|
+| 1 | Push-Tests aus J07 | [6d364c4](https://github.com/umutlocke/NEXUS/commit/6d364c4403ce9420c9cef2021f7de07df5603a48) · [[Git-Verlauf/6d364c4403ce]] |
+| 1 | OpenAI API für Direktaufträge | [45d6718](https://github.com/umutlocke/NEXUS/commit/45d6718d78355ccc99183e356300c1048572dc6c) · [[Git-Verlauf/45d6718d7835]] |
+| 2 | Privates Chatarchiv mit zusätzlicher Sperre, Agentenverläufe | [66d3404](https://github.com/umutlocke/NEXUS/commit/66d3404e551d51f045016f948e4ec2331c88dccc) · [[Git-Verlauf/66d3404e551d]] |
+| 3 | Warteschlange | [e7eb08d](https://github.com/umutlocke/NEXUS/commit/e7eb08de22c82fdc82278b8996ca0b1671ad346c) · [[Git-Verlauf/e7eb08de22c8]] |
+| 3 | Einrichtungsassistent | [26851bd](https://github.com/umutlocke/NEXUS/commit/26851bd7549563feea4d6fc96778ddce3018295c) · [[Git-Verlauf/26851bd75495]] |
+| 3 | Einreihen aus der Oberfläche, Schema 6 | [d1b39cf](https://github.com/umutlocke/NEXUS/commit/d1b39cf59ea0324afb06e7279322d8ec1c3c9573) · [[Git-Verlauf/d1b39cf59ea0]] |
+| 4 | Worktrees mit gemeinsamer Sperre, Schema 7 | [836aec7](https://github.com/umutlocke/NEXUS/commit/836aec7a9bb453236721cf375be471253aa67742) · [[Git-Verlauf/836aec7a9bb4]] |
+
+**Nicht integriert:** J08 und J10. Auf GitHub liegen nur Patchbeilagen, die Quelldateien fehlen.

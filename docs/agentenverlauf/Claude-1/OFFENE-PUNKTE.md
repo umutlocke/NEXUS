@@ -33,13 +33,11 @@ Zurück zum [Index](INDEX.md). Verbindlicher Status in der [Aufgabenliste](../..
 
 | Punkt | Wartet auf |
 |---|---|
-| J09 Worktrees | Abgestimmter Entwurf, siehe [Übergabe](Uebergaben/J09-GIT-GRENZEN.md) |
-| Einreihen neuer Direktaufträge und Chatnachrichten in der Oberfläche | L01, siehe [Übergabedatei](../../uebergaben/M07.md#übergaben) |
-| Kostenpflichtige API in Chat und Board | Prüfung von `paidModels` nach Integration von K03 |
-| Endgültige Schemanummer | Integration. M07 und L01 verwenden beide 5 |
-| J08 Konflikte | Prüfung und Integration. Der Branch `freebuff/j08-konflikte` liegt inzwischen auf GitHub |
-| `codex/obsidian-chats` | Prüfung und Integration. Der Branch entstand nach der Gesamtintegration: [6d0fdfb](https://github.com/umutlocke/NEXUS/commit/6d0fdfbf4dc0e9c725a3ec5ce100796b17b088f6) · [[Git-Verlauf/6d0fdfbf4dc0]] |
-| Installierte Kopie des Vault-Abgleichs | Hat die Sperre für Vaults im Git-Ordner noch nicht. Skripte aus `main` von Hand übernehmen |
+| Agentenaufträge in Worktrees | Anbindung an die Warteschlange, siehe [Übergabe](../../uebergaben/J09.md) |
+| Kostenpflichtige API in Chat und Board | Prüfung von `paidModels` in `core/chat.ts` und `shared/plan.ts` |
+| Schemanummern für J10, J12 und M08 | Nächste freie Nummer ist 8 |
+| J08 und J10 | Quelldateien von Freebuff 2 |
+| Installierte Kopie des Vault-Abgleichs | Hat die Sperre für Vaults im Git-Ordner noch nicht, das gilt auch für das Chatarchiv. Skripte aus `main` von Hand übernehmen |
 
 ## Entscheidungen der Verantwortlichen
 

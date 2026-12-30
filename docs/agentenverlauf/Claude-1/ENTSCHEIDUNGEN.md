@@ -78,3 +78,13 @@ Alle Entscheidungen mit Anlass in der [Übergabedatei](../../uebergaben/M07.md#e
 | Rechte direkt vor dem Start erneut prüfen | Sie können sich während des Wartens ändern | Freigabe bis zum Start gelten lassen |
 | Voreinstellung: ein Auftrag gleichzeitig | Entspricht dem bisherigen Verhalten | Parallelität sofort einschalten |
 | Testzeitlimit nicht erhöhen | Vorgabe des Benutzers. Diagnose nur über die Kommandozeile | Limit in den Tests anheben |
+
+## Zweite Gesamtintegration · 30.12.
+
+| Entscheidung | Begründung | Verworfen |
+|---|---|---|
+| Je Etappe ein eigener Pull Request | K03 gelangt früh nach `main`, K04 muss nicht auf den Rest warten | Alles in einem Pull Request |
+| Schema 6 für M07 und L01, 7 für J09 | Beide Branches nutzten 5 mit unterschiedlichen Tabellen. So werden auch Testprofile dieser Branches vor der Aktualisierung gesichert | Gemeinsam 5 verwenden |
+| J08 und J10 nicht aus den Patchbeilagen übernehmen | Freebuff 2 stellt die Quelldateien bereit | Beilagen selbst anwenden |
+| Git-Sperre je Projekt für Worktrees mitbenutzen | Zwei getrennte Sperren hätten Commit und Übernahme gleichzeitig zugelassen | Eigene Sperre für Worktrees |
+| Lange Worktree-Tests aufteilen | Vorgabe des Benutzers: Zeitlimit nicht erhöhen | Limit anheben |

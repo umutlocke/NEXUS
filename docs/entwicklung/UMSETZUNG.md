@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 4 · J09
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j09-worktrees` (f0252af). Bei der Integration kamen die gemeinsame Sperre, der Hinweis auf ignorierte Dateien und die Tabelle in der abgesicherten Schemaaktualisierung hinzu. `worktrees` und `worktrees-ui` prüfen den Ablauf jetzt auch unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J09.md).
+
 ## Zweite Gesamtintegration · Etappe 3 · M07 und L01
 
 Stand vom 30.12.2026. Übernommen sind `claude/m07-ressourcen` (66fd74a) und `claude/l01-oberflaeche` (644f819). Die Schemanummer ist 6. Die Oberfläche sperrt neue Direktaufträge, Folgefragen und Chatnachrichten nicht mehr, während etwas läuft, und kennzeichnet wartende Aufträge. `queue-ui` prüft das, `openai` prüft wartende API-Aufträge. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben zu [M07](../uebergaben/M07.md) und [L01](../uebergaben/L01.md).
