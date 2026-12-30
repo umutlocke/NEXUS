@@ -10,7 +10,7 @@ M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
 
 **Nachtrag vom 29.12.2026.** D1 und D2 sind behoben. Die Werte vor und nach der Änderung stehen unter [Lange Chats nach der Optimierung](#lange-chats-nach-der-optimierung). Die übrigen Tabellen zeigen den Stand 72ec82b.
 
-**Nachtrag vom 30.12.2026.** D3 und D5 sind behoben, siehe [Leitstand und Graph nach der Optimierung](#leitstand-und-graph-nach-der-optimierung) und [Verlorene Antworten des Teamservers](#verlorene-antworten-des-teamservers).
+**Nachtrag vom 30.12.2026.** D3 und D5 sind behoben, siehe [Leitstand und Graph nach der Optimierung](#leitstand-und-graph-nach-der-optimierung) und [Verlorene Antworten des Teamservers](#verlorene-antworten-des-teamservers). Der Satz zum Speicherleck oben galt für die damals geprüften Wege. Terminals waren nicht dabei, und dort gab es eines. Es ist behoben, siehe [Dauerlauf](#dauerlauf-über-drei-stunden).
 
 ## Datenmengen
 
@@ -157,7 +157,41 @@ Projekt mit rund 22.000 versionierten Dateien, 1.000 geänderten und 3.000 neuen
 
 Die Ansicht „Wissen“ zeichnete alle Einträge auf einmal. Jetzt sind es 200 je Schritt. Das Öffnen dauert damit 309 bis 323 ms, mit 1.284 statt 20.283 DOM-Elementen.
 
-<!-- DAUERLAUF -->
+## Dauerlauf über drei Stunden
+
+Zwei Läufe zu je 180 Minuten liefen gleichzeitig im echten Fenster, einer mit und einer ohne Terminalkorrektur. Jeder Zyklus wechselt vier Ansichten, startet drei Aufträge (Erfolg, Abbruch, Stopp), öffnet und schließt ein Terminal, führt Git-Befehle mit einem Commit aus und schreibt dreimal in einen Teamserver, der jede dritte Antwort verliert. Jeder zehnte Zyklus klont ein Projekt. Nach jeder Stichprobe wurde der Speicher bereinigt.
+
+Der Lauf mit Korrektur umfasste 691 Zyklen mit 2.073 Aufträgen, 691 Terminals, 691 Commits, 70 Klonen und 2.072 verlorenen Serverantworten. Beide Läufe endeten ohne Fehler.
+
+| Median | 2. Viertel ohne | letztes ohne | 2. Viertel mit | letztes mit |
+|---|---:|---:|---:|---:|
+| **Offene Ressourcen im Hauptprozess** | 267 | **616** | 3 | **3** |
+| **Handles des Hauptprozesses** | 1.246 | **1.616** | 975 | **975** |
+| Heap des Hauptprozesses | 12,8 MiB | 13,6 MiB | 12,6 MiB | 13,2 MiB |
+| Hauptprozess gesamt | 194 MiB | 201 MiB | 196 MiB | 198 MiB |
+| Kindprozesse | 3 | 3 | 3 | 3 |
+| Prozessorzeit des Hauptprozesses | 4,1 % | 3,6 % | 3,9 % | 3,6 % |
+| Heap des Fensters | 14,7 MiB | 20,4 MiB | 14,6 MiB | 20,4 MiB |
+| Fenster gesamt | 214 MiB | 302 MiB | 208 MiB | 291 MiB |
+| DOM-Knoten | 15.712 | 27.578 | 15.712 | 27.544 |
+| Profilstand lesen (`snapshot`) | 47 ms | 75 ms | 45 ms | 73 ms |
+
+**Das Fenster wächst mit den Daten, nicht durch ein Leck.** Je Auftrag kommen etwa 11 DOM-Knoten, ein Listener und 6 KiB Heap hinzu, weil die Seitenleiste jeden Auftrag zeichnet. Zwei Gegenproben:
+
+- Nach 600 weiteren Aufträgen und dem Neuladen des Fensters waren alle 13.336 Knoten wieder da. Der Heap lag zuerst bei 9,3 statt 12,0 MiB und nach drei weiteren Aufträgen bei 11,8 MiB. React hält nach der ersten Änderung eine zweite Fassung jeder Zeile.
+- 300 Runden durch vier Ansichten ohne neue Aufträge ließen Knoten und Listener unverändert. Der Heap stieg von 7,6 auf 8,6 MiB und flachte dabei ab (0,6, 0,3 und 0,1 MiB je 100 Runden).
+
+Der Dauerlauf lädt das Fenster seitdem am Ende neu und zeigt beide Werte.
+
+## Scrollen während des Nachladens
+
+Beim Wiederholen der Tests fiel ein Fehler aus D1b auf. Trafen nachgeladene Nachrichten ein, bevor der Browser das letzte Scrollen gemeldet hatte, stellte NEXUS die alte Position wieder her. Der Scrollschritt ging verloren. Jetzt wird die Position unmittelbar vor dem Einsetzen gelesen.
+
+| `tests/letters-ui.mjs` | Ohne Korrektur | Mit Korrektur |
+|---|---:|---:|
+| Fehlgeschlagene Läufe | 6 von 6 | 0 von 12 |
+
+Der Test lief bisher in einem versteckten Fenster, das nur einmal je Sekunde zeichnet. Er fand den Fehler dadurch nur zufällig. Jetzt zeichnet das Fenster mit üblicher Bildrate, und der Test scrollt schneller, als der Browser meldet. Er dauert 46 statt rund 100 Sekunden.
 
 ## Auffälligkeiten
 
@@ -175,13 +209,14 @@ D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offe
 
 ## Grenzen und offene Punkte für M08
 
-- macOS und das gepackte Programm sind nicht geprüft.
-- Der längste zusammenhängende Lauf im Fenster dauerte rund eine Minute. Ein Dauerbetrieb über mehrere Stunden fehlt.
+- macOS ist nicht geprüft.
+- Das gepackte Windows-Programm startet mit dem Profil der Stufe 4 in 1,7 Sekunden und gibt Terminals frei (30 Terminals, 3 offene Ressourcen). Das Installationsprogramm wurde nicht ausgeführt, und der Dauerlauf lief nicht im gepackten Programm.
+- Der Dauerlauf dauerte drei Stunden. Mehrere Tage, Ruhezustand und Bildschirmsperre sind nicht geprüft.
 - Die Speicherfreigabe nach dem Schließen eines Chats wurde im Fenster mit 2.500 Nachrichten geprüft, nicht mit 10.000.
 - Verbindungsabbrüche sind über lokale Verbindungen nachgestellt. Echte Netzwechsel, Ruhezustand und die Anbieter-CLIs fehlen.
-- Terminals, Klonen und Git-Netzwerkbefehle unter Last sind nicht enthalten.
+- Klonen und Abrufen liefen gegen lokale Repositorys, nicht über ein Netzwerk.
 - Ein harter Absturz beendet den Prozess. Stromausfall und voller Datenträger gehören zu A05.
-- Sehr viele Aufträge in der Seitenleiste werden weiterhin vollständig gezeichnet, wenn sich einer davon ändert.
+- Die Seitenleiste zeichnet weiterhin jeden Auftrag. Nach 2.500 Aufträgen sind das rund 30.000 DOM-Knoten. Zuständig ist L01.
 - Ein einzelner Thread mit 5.000 Nachrichten braucht 34 ms je Aktualisierung, weil alle Bezüge verfolgt werden.
 
 ## Wiederholen

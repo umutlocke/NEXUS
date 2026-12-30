@@ -4,7 +4,7 @@ agent: Claude 2
 chat: NEXUS 2
 hauptchat: NEXUS 1
 plattform: Claude Code
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-2]
 ---
 
@@ -32,8 +32,23 @@ Zeiten in Ortszeit. Commit-Zeiten stammen aus Git, die übrigen aus dem lokalen 
 | 22:39 | Integration durch einen anderen Chat, [[Git-Verlauf/1b2f06a08466]]. Alle fünf Commits sind enthalten. Der Branch `claude/m08-performance` ist zugewiesen |
 | 22:42 | Auftrag zu dieser Dokumentation, dauerhaft für die weitere Arbeit |
 | 22:50 | Prüfung vor dem Push: Build bestanden, einzelne Git-Tests überschreiten das Zeitlimit, siehe [F9](FEHLER-UND-LOESUNGEN.md). Dokumentation mit diesem Vermerk auf `claude/m08-performance` veröffentlicht, [[Git-Verlauf/6633a026d492]] |
+| ab 22:55 | Auftrag, M08 fortzusetzen. [M08b](Aufgaben/M08b.md), 23:31 gesichert als [[Git-Verlauf/4c2a5820198c]] |
+| 23:40 | [M08c](Aufgaben/M08c.md) gesichert, [[Git-Verlauf/b0f62dfc1815]] |
+| 23:57 | Zwei Dauerläufe über je 180 Minuten gestartet, mit und ohne Terminalkorrektur |
 
-Die Commits von 18:10 bis 19:27 gingen nach der damaligen Regel direkt nach `main`. Seit der Integration pusht dieser Chat nur noch auf den eigenen Aufgabenbranch.
+## 30.12.2026
+
+| Zeit | Ereignis |
+|---|---|
+| 00:23 | Dauerlauf, Test großer Ordner und Übergabe gesichert, [[Git-Verlauf/cb036582c3bd]]. Zwei Korrekturen außerhalb der eigenen Bereiche als Vorschlag vorgelegt |
+| 00:56 | Nach Freigabe durch den Nutzer übernommen, [[Git-Verlauf/a68b1ee76c6d]] |
+| 02:57 | Beide Dauerläufe ohne Fehler beendet. Wachstum im Fenster danach als Datenzuwachs belegt |
+| gegen 03:30 | `letters-ui` meldet einen Sprung beim Scrollen, siehe [F13](FEHLER-UND-LOESUNGEN.md) |
+| 04:03 | Zwischenstand auf Wunsch des Nutzers gesichert und erstmals gepusht, [[Git-Verlauf/4708d362a5fd]]. PC heruntergefahren |
+| 18:23 | Fortsetzung. Scrollkorrektur mit 6 Gegenproben und 12 Läufen belegt |
+| bis 19:20 | Volle Testreihe und Windows-Paket geprüft. Git-Push-Tests scheitern auch auf dem unveränderten Hauptstand, siehe [F9](FEHLER-UND-LOESUNGEN.md). M08d unter Windows abgeschlossen |
+
+Die Commits von 18:10 bis 19:27 gingen nach der damaligen Regel direkt nach `main`. Seit der Integration am 29.12.2026 pusht dieser Chat nur noch auf den eigenen Aufgabenbranch.
 
 ## Zwischenstände, die nicht auf GitHub liegen
 

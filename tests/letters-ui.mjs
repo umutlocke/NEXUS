@@ -1,11 +1,11 @@
 // Long chats keep every function while only a part of the letters is loaded. Offline host.
-import { _electron } from 'playwright'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
+import { launch } from './stress/window.mjs'
 const profile = await mkdtemp(join(tmpdir(), 'nexus-letters-'))
 const db = new History(join(profile, 'nexus.sqlite'))
 const position = db.team.save({
@@ -35,20 +35,9 @@ for (let i = 0; i < 300; i++) {
   ids.push(id, db.bus.complete(db.bus.claim(id), members[i % 2], 'Antwort ' + i))
 }
 db.close()
-const app = await _electron.launch({
-  args: [
-    'tests/stress/host.cjs',
-    '--smoke',
-    '--user-data-dir=' + profile,
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-  ],
-})
+// Beside the screen the window draws at the usual rate. A hidden one draws once per second.
+const { app, page, errors } = await launch(profile)
 try {
-  const page = await app.firstWindow()
-  page.setDefaultTimeout(15000)
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const shown = () =>
     page.locator('.letter').evaluateAll((rows) => rows.map((r) => r.id.slice('letter-'.length)))
@@ -89,7 +78,7 @@ try {
         const wait = () => new Promise((r) => setTimeout(r, pause))
         let most = 0
         let worst = 0
-        for (let i = 0; i < 2000; i++) {
+        for (let i = 0; i < 20000; i++) {
           const top = box.getBoundingClientRect().top
           const rows = Array.from(document.querySelectorAll('.letter'))
           most = Math.max(most, rows.length)
@@ -120,8 +109,8 @@ try {
   for (const [down, part, pause] of [
     [false, 0.6, 25],
     [true, 0.6, 25],
-    [false, 0.6, 2],
-    [true, 0.6, 2],
+    [false, 0.1, 0],
+    [true, 0.1, 0],
   ]) {
     const { seen, most, worst } = await scroll(down, part, pause)
     assert.equal(seen.length, ids.length, 'übersprungene Nachrichten')

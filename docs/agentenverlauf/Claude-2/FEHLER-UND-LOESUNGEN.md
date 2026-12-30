@@ -4,7 +4,7 @@ agent: Claude 2
 chat: NEXUS 2
 hauptchat: NEXUS 1
 plattform: Claude Code
-aktualisiert: 2026-12-29
+aktualisiert: 2026-12-30
 tags: [nexus, agentenverlauf, claude-2]
 ---
 
@@ -56,6 +56,22 @@ Gefunden beim Prüfen dieser Dokumentation auf [[Git-Verlauf/1b2f06a08466]]. Am 
 - **Messung:** Liefen nur `clone.test.ts` und `hostile-git.test.ts`, bestanden alle 41 Tests. Die ersten beiden brauchten dabei 4,5 und 5,3 Sekunden. Es bleibt also keine Reserve. Eine Momentaufnahme nach dem ersten Lauf zeigte 8 Prozent Prozessorlast und keine Tests anderer Agenten.
 - **Nicht geklärt:** Warum dieselben Tests bei der Integration bestanden.
 - **Nicht geändert:** Die Git-Tests gehören nicht zu M08. Ein pauschal höheres Zeitlimit hat der Nutzer ausgeschlossen. Siehe [Übergabe](Uebergaben/2026-12-29-M08.md).
+
+## F10 bis F14 · Funde aus M08b bis M08d
+
+| Nr. | Symptom | Ursache | Lösung | Prüfung |
+|---|---|---|---|---|
+| F10 | Nach jedem Terminal bleiben unter Windows Pipe, Thread und Handles offen | `node-pty` 1.1.0 gibt sie nicht frei | Freigabe beim Ende der Shell | `tests/terminal.test.ts`, Dauerlauf |
+| F11 | „Wissen“ braucht mit 4.000 Notizen 3,2 s | Alle Einträge werden gezeichnet | Schritte von 200 | `tests/memory-ui.mjs` |
+| F12 | Eigene Messskripte hängen mit „Auftrag nicht freigegeben“ | Die Rückfrage zum Nutzungslimit blieb unbeantwortet. Kein Fehler in NEXUS | Der Test beantwortet Dialoge selbst | `tests/stress/soak.mjs` |
+| F13 | Beim Scrollen in langen Chats springt die Ansicht um einen Schritt zurück | Eigener Fehler aus D1b. Nachgeladene Nachrichten treffen vor dem Scrollereignis ein, die gemerkte Position ist veraltet | Position unmittelbar vor dem Einsetzen lesen | `tests/letters-ui.mjs`, ohne Korrektur 6 von 6 gescheitert |
+| F14 | Dauerlauf bricht nach dem Neuladen im Teambereich ab | NEXUS verwirft die Teamanmeldung bei jeder Navigation. Das ist gewollt | Der Test meldet sich neu an | `tests/stress/soak.mjs` |
+
+**Ungeklärt.** `manual-ui` brach am 29.12.2026 einmal mit „Target crashed“ ab. 16 Wiederholungen mit dem neuen und 14 mit dem alten Stand bestanden. Der virtuelle Speicher war durch parallele Läufe knapp.
+
+**F9 unter Last.** Während der Dauerläufe scheiterten 11 von 385 Tests, alle Git-Tests am Limit von 5 Sekunden. Ohne Fremdlast bestanden in einem Lauf alle 386, in vier weiteren scheiterten 3 oder 4 Push-Tests. Drei Vergleichsläufe auf [[Git-Verlauf/1b2f06a08466]] ergaben 4, 4 und 3 Ausfälle in denselben Dateien.
+
+**Beinahe übersehen.** F13 zeigte sich zuerst als einmaliger Ausfall in der Testreihe. Eine einfache Wiederholung wäre wahrscheinlich grün gewesen.
 
 ## Sicherheit
 
