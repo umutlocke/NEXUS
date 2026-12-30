@@ -10,6 +10,19 @@ import { rating } from '../shared/ratings'
 import { probeAll, geminiVersion } from './extensions'
 import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
+import { Changes } from './changes'
+import {
+  changeCancelRequest,
+  changeDecideAll,
+  changeEditFile,
+  changeFileDecision,
+  changeListRequest,
+  changeRecoverRequest,
+  changeRef,
+  changeSelectHunks,
+  changeStart,
+  changeUndoRequest,
+} from '../shared/changes'
 import { Git } from './git'
 import { Worktrees } from './worktrees'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
@@ -227,21 +240,30 @@ else
       runtime,
     )
     const proposals = new Proposals(history, unpaid, notify, approve)
-    const active = () => harness.active ?? chat.active ?? runner.active ?? proposals.active
+    const changes = new Changes(history, unpaid, notify, approve, join(base, 'change-proposals'))
+    await changes.recoverAll()
+    const active = () =>
+      harness.active ?? chat.active ?? runner.active ?? proposals.active ?? changes.active
     handle('propose-file', proposeFile, (input) => {
       if (active()) throw Error('Auftrag läuft.')
       return proposals.start(input, providers).finally(() => history.queue.pump())
     })
+    handle('change-start', changeStart, (input) => {
+      if (active()) throw Error('Auftrag läuft.')
+      return changes.start(input, providers).finally(() => history.queue.pump())
+    })
     const stop = () => {
       proposals.stop()
+      changes.stop()
       history.queue.stop()
     }
     history.queue.changed = notify
     history.queue.blocked = () =>
-      quitting || checking || !!proposals.active || processes.since !== null
+      quitting || checking || !!proposals.active || !!changes.active || processes.since !== null
     // These channels start a program, a model call or a change to a repository.
     const starting = new Set([
       'propose-file',
+      'change-start',
       'clone-repo',
       'git-stage',
       'git-commit-preview',
@@ -792,6 +814,41 @@ else
       worktrees.forget(id)
       return projects.forget(id)
     })
+    handle('change-list', changeListRequest, (input) => changes.list(input))
+    handle('change-get', changeRef, (input) => changes.get(input))
+    handle('change-edit-file', changeEditFile, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      return changes.editFile(input)
+    })
+    handle('change-select-hunks', changeSelectHunks, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      return changes.selectHunks(input)
+    })
+    handle('change-decide-file', changeFileDecision, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      return changes.decideFile(input)
+    })
+    handle('change-decide-all', changeDecideAll, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      return changes.decideProposal(input)
+    })
+    handle('change-reopen', changeRef, (input) => {
+      if (active()) throw Error('Auftrag zuerst beenden.')
+      return changes.reopen(input)
+    })
+    handle('change-apply', changeRef, (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Dateiübernahme.')
+      if (active()) throw Error('Vor der Übernahme laufende Aufträge beenden oder stoppen.')
+      return changes.apply(input)
+    })
+    handle('change-cancel', changeCancelRequest, (input) => changes.cancel(input))
+    handle('change-history', changeListRequest, (input) => changes.historyList(input))
+    handle('change-undo', changeUndoRequest, (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Rücknahme.')
+      if (active()) throw Error('Vor der Rücknahme laufende Aufträge beenden oder stoppen.')
+      return changes.undo(input)
+    })
+    handle('change-recover', changeRecoverRequest, (input) => changes.recover(input))
     handle('permit-project', projectId, (id) =>
       projects.permit(
         id,
