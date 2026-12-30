@@ -63,5 +63,5 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 
 - Der Nutzer beauftragt L03 auf eigenem Branch. Gemeinsame Dateien erst nach Abstimmung mit der Gesamtintegration.
 - Ausgangspunkt ist der Stand von [L01](Aufgaben/L01.md), weil L01 noch nicht in `main` ist.
-- Anfrage an NEXUS 1 zur Anbindung in `ui/app.tsx`. Eine Antwort lag bis zum Abschluss der Teilphase nicht vor.
+- Anfrage an NEXUS 1 zur Anbindung in `ui/app.tsx`. Die Antwort kam nach dem ersten Push: Anbindung in Ordnung, aber erst nach L01 und M07 in `main`.
 - [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) enthält L03a bis L03c in eigenen Dateien.

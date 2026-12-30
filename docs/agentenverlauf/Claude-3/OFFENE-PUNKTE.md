@@ -39,8 +39,8 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Anbindung in `ui/app.tsx`** fehlt, die Oberfläche ist in der App noch nicht erreichbar | Nach der Integration von L01 `main` übernehmen und anbinden |
-| **Warteschlange aus M07** wird noch nicht angezeigt | Nach der Integration von M07 ergänzen |
+| **Anbindung in `ui/app.tsx`** fehlt, die Oberfläche ist in der App noch nicht erreichbar | Nach der Integration von L01 und M07 `main` übernehmen und anbinden, mit NEXUS 1 abgestimmt |
+| **Warteschlange aus M07** wird noch nicht angezeigt. „Auftrag stoppen“ würde damit alle Aufträge beenden | Zusammen mit der Anbindung umstellen |
 | **macOS, Actions, Vorleseprogramm** nicht geprüft | Nach der Anbindung prüfen |
 
 ## Nächste Aufgabe
