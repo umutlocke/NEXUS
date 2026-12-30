@@ -117,8 +117,12 @@ Die Patchbeilagen bleiben als Sicherung erhalten.
 `shared/project.ts`, `tests/project-ui.mjs`, `ui/conflict.tsx`, `ui/git-tab.tsx`,
 `ui/workspace.css`, `ui/workspace.tsx`. Die beiden großen Dateien `core/git.ts` (66.233 Byte) und
 `tests/git.test.ts` (71.017 Byte) konnten wegen der Nutzlastgrenze der GitHub-Integration nicht als
-einzelne Blobs hochgeladen werden (31,5 KB gingen durch; 66–71 KB wurden abgewiesen). Sie liegen
-vollständig und prüfsummenverifiziert in `j08-main.patch`.
+einzelne Blobs hochgeladen werden (31,5 KB gingen durch; 66–71 KB wurden abgewiesen). Unter
+diesen beiden Pfaden stehen auf dem Branch noch die **alten Fassungen** aus `d297d62`
+(`core/git.ts` Blob `b2af8b26b4f5f759c1f611a15c4139de5ee49c6b`, `tests/git.test.ts` Blob
+`a8e1066a74a958e53d7fea287f059bd337de4676`); sie müssen vor Build/Integration durch die
+Patch-Fassungen ersetzt werden. Die vollständigen J08-Fassungen liegen prüfsummenverifiziert in
+`j08-main.patch`.
 
 ### Wiederherstellung der fehlenden zwei J08-Dateien
 
