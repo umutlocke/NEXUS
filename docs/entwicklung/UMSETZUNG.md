@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 5 · J10
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j10-projektmanifest` (f5790f0) mit Schema 8. Bei der Integration kamen die einheitliche Schreibweise der Kennung, die Sperre gegen gleichzeitige Git-Aktionen und der Umbruch der Reiter hinzu. `manifest-ui` lief erstmals und bestand unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J10.md).
+
 ## Zweite Gesamtintegration · Etappe 4 · J09
 
 Stand vom 30.12.2026. Übernommen ist `freebuff/j09-worktrees` (f0252af). Bei der Integration kamen die gemeinsame Sperre, der Hinweis auf ignorierte Dateien und die Tabelle in der abgesicherten Schemaaktualisierung hinzu. `worktrees` und `worktrees-ui` prüfen den Ablauf jetzt auch unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J09.md).

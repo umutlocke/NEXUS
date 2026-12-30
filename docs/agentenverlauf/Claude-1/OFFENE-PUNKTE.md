@@ -35,8 +35,9 @@ Zurück zum [Index](INDEX.md). Verbindlicher Status in der [Aufgabenliste](../..
 |---|---|
 | Agentenaufträge in Worktrees | Anbindung an die Warteschlange, siehe [Übergabe](../../uebergaben/J09.md) |
 | Kostenpflichtige API in Chat und Board | Prüfung von `paidModels` in `core/chat.ts` und `shared/plan.ts` |
-| Schemanummern für J10, J12 und M08 | Nächste freie Nummer ist 8 |
-| J08 und J10 | Quelldateien von Freebuff 2 |
+| Schemanummern für J12 und M08 | Nächste freie Nummer ist 9 |
+| J08 | `core/git.ts` und `tests/git.test.ts` von Freebuff 2 |
+| Manifest für Projekte mit mehr als 2000 Dateien | J10, von Git ignorierte Ordner auslassen |
 | Installierte Kopie des Vault-Abgleichs | Hat die Sperre für Vaults im Git-Ordner noch nicht, das gilt auch für das Chatarchiv. Skripte aus `main` von Hand übernehmen |
 
 ## Entscheidungen der Verantwortlichen

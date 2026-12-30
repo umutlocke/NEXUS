@@ -1,5 +1,13 @@
 # Änderungen
 
+## Gemeinsames Projektmanifest
+
+- Der Projektbereich hat einen Reiter **Manifest**. `nexus.project.json` enthält Kennung, Name und relative Dateipfade, aber keine Inhalte, Rechte oder Zugangsdaten.
+- Export und Import zeigen immer zuerst eine Vorschau. Geschrieben oder übernommen wird erst nach Bestätigung.
+- Projekte mit mehr als 2000 Dateien werden noch abgelehnt. Das betrifft auch Ordner wie `node_modules`.
+- Die Reiter im Projektbereich brechen um, statt aus der Seitenleiste zu ragen.
+- Das Profil verwendet Schema 8.
+
 ## Worktrees für parallele Agentenarbeit
 
 - Der Projektbereich hat einen Reiter **Worktrees**. Jeder freigegebene Auftrag kann einen eigenen Branch und Arbeitsordner erhalten.

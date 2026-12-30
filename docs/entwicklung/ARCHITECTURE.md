@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## J10 · Projektmanifest
+
+`shared/manifest.ts` enthält Format und Prüfung, `core/manifest.ts` Vorschau, Export und Import, `ui/manifest.tsx` den Reiter. Die gemeinsame Kennung steht in `projects.manifest` und ist je Profil eindeutig. Die lokale `projects.id` bleibt davon getrennt, daran hängen weiterhin Rechte, Aufgaben und Verlauf.
+
+Jede Vorschau liefert eine einmalige Referenz. Hat sich Datei oder Projekt seitdem geändert, verfällt sie. J11 erweitert dieses Format und braucht dafür eine neue Version.
+
 ## J09 · Worktrees
 
 `core/worktrees.ts` verwaltet Besitz, Aufgabe, Branch, Pfad und Zustand in der Tabelle `worktrees` (Schema 7). `core/worktree-git.ts` führt die zugehörigen Git-Befehle aus. Beide teilen sich die Sperre je Projekt mit `core/git.ts`, damit Commit, Branchwechsel und Übernahme nicht gleichzeitig laufen.

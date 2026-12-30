@@ -1,10 +1,16 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 5
+
+**Projektmanifest:** Der Branch von Freebuff 2 enthielt seit f5790f0 alle Quelldateien. Schema 8, die nächste freie Nummer ist 9. Das betrifft J12 und M08.
+
+**Offen:** Das Manifest lehnt Projekte mit mehr als 2000 Dateien ab, weil es auch von Git ignorierte Ordner zählt. J08 ist nicht integriert. Auf seinem Branch fehlen `core/git.ts` und `tests/git.test.ts`, beide stehen nur in der geprüften Patchbeilage.
+
 ## Zweite Gesamtintegration · Etappe 4
 
-**Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Die nächste freie Schemanummer ist 8, das betrifft J10, J12 und M08.
+**Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Schema 7.
 
-**Offen:** Agentenaufträge laufen noch nicht in Worktrees. J08 und J10 sind nicht integriert, weil ihre Quelldateien auf GitHub fehlen. Die Patchbeilagen sind vollständig und geprüft.
+**Offen:** Agentenaufträge laufen noch nicht in Worktrees.
 
 ## Zweite Gesamtintegration · Etappe 3
 

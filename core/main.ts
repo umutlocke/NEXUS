@@ -11,6 +11,7 @@ import { usageRule, usageQuery } from '../shared/usage'
 import { Proposals } from './proposals'
 import { Git } from './git'
 import { Worktrees } from './worktrees'
+import { Manifests } from './manifest'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
 import {
   worktreeCreateRequest,
@@ -32,6 +33,11 @@ import {
   projectRight,
   id as projectId,
 } from '../shared/project'
+import {
+  manifestApplyRequest,
+  manifestExportPreviewRequest,
+  manifestImportPreviewRequest,
+} from '../shared/manifest'
 import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
@@ -627,6 +633,7 @@ else
     })
     const projects = history.projects
     const git = new Git(projects)
+    const manifests = new Manifests(projects)
     const clones = new Clones(projects)
     const worktrees = new Worktrees(
       history.inspect((db) => db),
@@ -792,6 +799,27 @@ else
     handle('create-source', file, (input) => projects.create(input))
     handle('entries', file, (ref) => projects.entries(ref))
     handle('source', file, (ref) => projects.source(ref))
+    // J10: Manifest lesen, Vorschau und bestätigte Übernahme; Schreiben nur mit Schreibfreigabe.
+    handle('manifest-status', projectId, (id) => manifests.status(id))
+    handle('manifest-export-preview', manifestExportPreviewRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
+      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return manifests.exportPreview(input)
+    })
+    handle('manifest-export', manifestApplyRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
+      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      projects.requireWrite(input.id)
+      return git.locked(projects.root(input.id), async () => manifests.exportApply(input))
+    })
+    handle('manifest-import-preview', manifestImportPreviewRequest, (input) =>
+      manifests.importPreview(input),
+    )
+    handle('manifest-import', manifestApplyRequest, async (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
+      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      return manifests.importApply(input)
+    })
     let reader: Worker | undefined
     handle('bookmark', bookmark, (input) => history.bookmark(input))
     handle('assign-project', assignment, (input) => history.assignProject(input))
