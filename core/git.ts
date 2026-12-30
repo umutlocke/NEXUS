@@ -262,7 +262,8 @@ export class Git {
     })
   }
 
-  private async locked<T>(root: string, work: () => Promise<T>): Promise<T> {
+  /** One write per project at a time. Worktree actions share this lock. */
+  async locked<T>(root: string, work: () => Promise<T>): Promise<T> {
     const previous = this.locks.get(root) ?? Promise.resolve()
     let release!: () => void
     const gate = new Promise<void>((done) => {

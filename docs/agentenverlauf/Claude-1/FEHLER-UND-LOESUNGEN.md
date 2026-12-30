@@ -91,3 +91,13 @@ Zurück zum [Index](INDEX.md).
 | M07 auf eigenem Branch | 418 in 51 Dateien | [60ed0b6](https://github.com/umutlocke/NEXUS/commit/60ed0b66f959acb21efdf7cd1bbcdfbe11756b91) · [[Git-Verlauf/60ed0b66f959]] |
 
 Der Zuwachs stammt von allen Beteiligten, nicht nur aus diesem Chat.
+
+## Zweite Gesamtintegration · 30.12.
+
+| Symptom | Ursache | Lösung |
+|---|---|---|
+| Private Chats konnten in einen Commit gelangen | Das Chatarchiv prüfte nicht, ob der Vault in einem Git-Ordner liegt | Sperre wie beim Vault-Export, mit Test |
+| `board-ui` hängt beim Fortsetzen | M07 fragt nach einem abgebrochenen Online-Aufruf nach, der Test beantwortete den Dialog nicht | Der Test prüft die Warnung und antwortet |
+| Entfernen eines Worktrees löscht ignorierte Dateien ohne Hinweis | Für Git gilt ein solcher Ordner als sauber | Die Vorschau nennt sie, neue Dateien verwerfen die Bestätigung |
+| Worktree-Test scheitert nur unter Windows mit EPERM | Git versteckt die Datei `.git`, Windows verweigert dann das Überschreiben | Der Test löscht die Datei und legt sie neu an |
+| Git-Tests überschreiten fünf Sekunden | Gleichzeitige Last- und Volltests anderer Agenten | Limit unverändert, Wiederholung bei ruhigem Rechner |

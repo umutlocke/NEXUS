@@ -7,7 +7,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
 | Codex | neuer Branch von `main` | K04 | Anthropic-API, [bisheriger Auftrag](AUFTRAG-CODEX.md). K03 ist integriert |
-| Freebuff 1 | `freebuff/j09-worktrees` | J09 | [Git-Worktrees](AUFTRAG-FREEBUFF-1.md) |
+| Freebuff 1 | `freebuff/j12-projekttrennung` | J12 | [Bisheriger Auftrag zu J09](AUFTRAG-FREEBUFF-1.md). J09 ist bis auf die Anbindung an Aufträge integriert |
 | Freebuff 2 | `freebuff/j10-projektmanifest` | J10 | [Projektmanifest](AUFTRAG-FREEBUFF-2.md) |
 | Claude 1 | `integration/2026-12-30` | Integration | [Bericht](../reviews/INTEGRATION-2026-12-30.md). M07 ist integriert |
 | Claude 2 | `claude/m08-performance` | M08 | [Langzeitstabilität](AUFTRAG-CLAUDE-2.md) |
@@ -34,7 +34,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/runner.ts`, `core/chat.ts`, `core/harness.ts`, `core/bus.ts` | M07 | M07 ist integriert. Änderungen vorher abstimmen |
 | `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K04 | Gehören K04. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
-| `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | Gehören J09. J10 liest das Manifest über die Projektgrenzen, nicht über Git |
+| `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | J09 ist integriert. J08 ändert `core/git.ts`, J10 liest das Manifest über die Projektgrenzen, nicht über Git |
 | `core/projects.ts` | J10, J09 | J10 ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |

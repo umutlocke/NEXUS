@@ -12,7 +12,7 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 | Agentenverläufe | `claude/nexus-1-verlauf`, `claude/m07-ressourcen`, `claude/l01-oberflaeche`, `freebuff/agentenverlauf` | Geprüft, keine privaten Daten gefunden. Claude 3 kommt mit L01, Freebuff 2 mit J08 und J10, Claude 2 mit M08 | 2 bis 4 |
 | M07, Warteschlange | `claude/m07-ressourcen` 66fd74a | Übernommen, Oberfläche angepasst | 3 |
 | L01, Einrichtung | `claude/l01-oberflaeche` 644f819 | Übernommen | 3 |
-| J09, Worktrees | `freebuff/j09-worktrees` f0252af | Prüfung ausstehend, bisher nur unter Linux getestet | 4 |
+| J09, Worktrees | `freebuff/j09-worktrees` f0252af | Übernommen, drei Lücken geschlossen | 4 |
 | J08, Konflikte | `freebuff/j08-konflikte` d297d62 | **Zwei von zehn Quelldateien fehlen:** `core/git.ts` und `tests/git.test.ts` | Offen |
 | J10, Projektmanifest | `freebuff/j10-projektmanifest` 15f96e7 | Quelldateien liegen seit f5790f0 vor und entsprechen der Beilage. Prüfung ausstehend | Offen |
 | M08, Dauerbetrieb | `claude/m08-performance` | In Arbeit | Nicht Teil dieser Integration |
@@ -63,3 +63,17 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 **Geänderter Test:** M07 fragt vor dem Fortsetzen nach, wenn ein abgebrochener Online-Aufruf bereits Kontingent verbraucht haben kann. `board-ui` beantwortete diese Rückfrage nicht und blieb hängen. Der Test prüft jetzt den Warntext und bestätigt ihn.
 
 **Tests unter Windows:** Build, 462 Tests in 54 Dateien, 24 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein früherer Lauf neben Lasttests anderer Agenten meldete drei Zeitüberschreitungen in Git-Tests. Das Limit blieb unverändert. Nicht gestartet: `codex-store-ui` und `beta-upgrade` (brauchen ein gebautes Programm) sowie `continue` (echtes Kontingent).
+
+**Übernahme der Etappen 2 und 3:** Seit dem 30.12.2026 in `main` mit [Pull Request 4](https://github.com/umutlocke/NEXUS/pull/4), Commit 6a5b953, ebenfalls nach Freigabe durch einen Entwickler ohne Ergebnisse von GitHub. Für macOS steht der Nachweis aus.
+
+## Etappe 4 · J09
+
+**Bei der Prüfung geschlossen:**
+
+- **Eigene Sperre:** Worktree-Aktionen warteten nicht auf andere Git-Aktionen desselben Projekts. Beide teilen sich jetzt eine Sperre, mit Test.
+- **Ignorierte Dateien:** Git löscht sie beim Entfernen eines Worktrees ohne Hinweis mit. Die Vorschau nennt sie jetzt. Kommen danach neue hinzu, verfällt die Bestätigung.
+- **Tabelle außerhalb der Schemaaktualisierung:** Sie entsteht jetzt in derselben Transaktion wie alle anderen. Schema 7 statt 5.
+
+**Tests:** Angepasst sind das Überschreiben der versteckten Datei `.git` unter Windows und die feste Schemanummer. Ein langer Test ist auf drei verteilt.
+
+**Tests unter Windows:** Build, 476 Tests, 25 Oberflächentests mit `worktrees-ui` und `project-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein erster voller Lauf meldete drei Zeitüberschreitungen in Git-Tests, die Wiederholung keine. Diese Tests liegen unter Last nah am Limit von fünf Sekunden.

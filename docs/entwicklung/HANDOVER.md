@@ -1,5 +1,11 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 4
+
+**Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Die nächste freie Schemanummer ist 8, das betrifft J10, J12 und M08.
+
+**Offen:** Agentenaufträge laufen noch nicht in Worktrees. J08 und J10 sind nicht integriert, weil ihre Quelldateien auf GitHub fehlen. Die Patchbeilagen sind vollständig und geprüft.
+
 ## Zweite Gesamtintegration · Etappe 3
 
 **Warteschlange:** `start`, `post` und `run-task` weisen bei laufendem Auftrag nicht mehr ab, sondern reihen ein. Ein wartender Direktauftrag hat ebenfalls den Zustand `running`. Den Fortschritt nur zeigen, wenn sein Eintrag in `queue.jobs` läuft.
