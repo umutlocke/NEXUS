@@ -1,6 +1,16 @@
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
-import { app, BrowserWindow, ipcMain, session, dialog, clipboard, safeStorage } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  session,
+  dialog,
+  clipboard,
+  Notification,
+  safeStorage,
+} from 'electron'
+import { alertKind, alertTexts } from '../shared/alerts'
 import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -293,6 +303,22 @@ else
       if (processes.left.length) void processes.endLeft().catch(notify)
     }
     handle('halt', z.undefined(), halt)
+    // The page only names the occasion. The text is fixed and holds no content.
+    const alerts = new Set<Notification>()
+    handle('notify', alertKind, (kind) => {
+      if (!Notification.isSupported() || (kind !== 'test' && win.isFocused())) return false
+      const alert = new Notification({ title: 'NEXUS', body: alertTexts[kind] })
+      // Without a reference the click would be lost.
+      alerts.add(alert)
+      alert.on('close', () => alerts.delete(alert))
+      alert.on('click', () => {
+        alerts.delete(alert)
+        win.restore()
+        win.focus()
+      })
+      alert.show()
+      return true
+    })
     // Works in every view and dialog of the window.
     win.webContents.on('before-input-event', (event, input) => {
       if (

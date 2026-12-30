@@ -1,0 +1,167 @@
+.settings {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.setNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 250px;
+  padding: 20px 12px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.setNav button {
+  justify-content: start;
+  padding: 9px 12px;
+  text-align: left;
+}
+.setNav [aria-selected='true'] {
+  background: var(--wash);
+  box-shadow: inset 2px 0 var(--steel);
+}
+.setBody {
+  flex: 1;
+  min-width: 0;
+  padding: 24px clamp(18px, 4vw, 48px) 40px;
+  overflow: auto;
+}
+.setBody > * {
+  max-width: 860px;
+}
+.setBody h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.setBody p,
+.setBody caption {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.setRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.setRow > :first-child {
+  max-width: 62ch;
+}
+.setRow > :last-child:not(:first-child) {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  max-width: 50%;
+}
+.setRow b {
+  font-weight: 600;
+}
+.setRow button,
+.setEmpty button {
+  border: 1px solid var(--line);
+}
+.setRow select {
+  min-width: 100px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+.setRow input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+.setThemes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.setThemes legend {
+  margin-bottom: 9px;
+  font-weight: 600;
+}
+.setThemes label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.setThemes label:has(:checked) {
+  border-color: var(--steel);
+}
+.swatch {
+  width: 30px;
+  height: 20px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background: #111110;
+}
+.swatch.light {
+  background: #f6f5f1;
+}
+.swatch.system {
+  background: linear-gradient(110deg, #111110 50%, #f6f5f1 50%);
+}
+.setList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setList li {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.setList small {
+  color: var(--muted);
+}
+.setEmpty {
+  padding: 18px 0;
+}
+.setKeys {
+  width: 100%;
+  margin-bottom: 20px;
+  border-collapse: collapse;
+}
+.setKeys caption {
+  padding: 6px 0;
+  text-align: left;
+}
+.setKeys :is(th, td) {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+.setKeys td {
+  text-align: right;
+}
+.setKeys kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 12px var(--mono);
+}
+.setBody .dockInfo {
+  height: auto;
+  max-height: none;
+  margin-top: 16px;
+}
+.setBody section {
+  width: 100%;
+  margin-inline: 0;
+}

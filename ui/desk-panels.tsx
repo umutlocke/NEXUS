@@ -365,16 +365,19 @@ const kinds = {
 }
 /** Read only. Editing, approvals and Git writes stay in the project window. */
 export function ProjectPane({
+  initial,
   project,
   hidden,
   manage,
 }: {
+  /** File from the search. It opens with its folder. */
+  initial?: string
   project?: Project
   hidden: boolean
   manage: () => void
 }) {
   const [git, status] = useState<GitStatus | string>()
-  const [path, walk] = useState('')
+  const [path, walk] = useState(initial?.split('/').slice(0, -1).join('/') ?? '')
   const [rows, show] = useState<FileEntry[]>([])
   const [file, read] = useState<{ path: string; text: string }>()
   const [error, warn] = useState('')
@@ -396,6 +399,15 @@ export function ProjectPane({
       alive = false
     }
   }, [id, path, tick, hidden])
+  useEffect(() => {
+    if (id && initial) load(id, initial)
+  }, [id, initial])
+  const load = (project: string, target: string) => {
+    api
+      .source({ id: project, path: target })
+      .then((s) => read({ path: target, text: s.text }))
+      .catch((e) => warn(reason(e)))
+  }
   if (!project) return <Gone text="Dieses Projekt ist nicht mehr in der Liste." />
   const child = (name: string) => [path, name].filter(Boolean).join('/')
   const pick = (entry: FileEntry) => {
@@ -404,11 +416,7 @@ export function ProjectPane({
       walk(child(entry.name))
       return
     }
-    const target = child(entry.name)
-    api
-      .source({ id: project.id, path: target })
-      .then((s) => read({ path: target, text: s.text }))
-      .catch((e) => warn(reason(e)))
+    load(project.id, child(entry.name))
   }
   return (
     <div className="deskProject">

@@ -42,7 +42,10 @@ import { Board } from './board'
 import { Chats } from './chats'
 import { Connections } from './connections'
 import { Dashboard } from './dashboard'
+import { Elapsed } from './activity'
 import { HaltButton } from './emergency'
+import { Finder, subjects, type Choice } from './finder'
+import { match, show, shortcuts } from './shortcuts'
 import { Library } from './library'
 import { Results } from './results'
 import {
@@ -52,6 +55,7 @@ import {
   pair,
   reason,
   running,
+  goalOf,
   timeline,
   useSummary,
   type Goal,
@@ -89,18 +93,6 @@ const shapes = [
   ['pair', 'Zwei Mitarbeiter'],
   ['team', 'Zwei Mitarbeiter und Chat'],
 ] as const
-const mac = navigator.platform.startsWith('Mac')
-const ctrl = mac ? 'Cmd' : 'Strg'
-const shortcuts = [
-  [ctrl + '+K', 'Öffnen und Befehle suchen'],
-  ['F6', 'Zum nächsten Bereich, auch aus dem Terminal'],
-  [ctrl + '+1 bis 6', 'Bereich direkt wählen'],
-  [ctrl + '+Bild auf/ab', 'Tab wechseln'],
-  [ctrl + '+B', 'Navigation ein- oder ausblenden'],
-  [ctrl + '+J', 'Unteren Bereich ein- oder ausblenden'],
-  [ctrl + '+Umschalt+E', 'Entscheidungen ein- oder ausblenden'],
-  [ctrl + '+Umschalt+X', 'Notstopp'],
-]
 const percent = (n: number) => n * 100 + '%'
 const split = (t: Tab) => t.split(':') as [keyof typeof icons, string | undefined]
 
@@ -175,74 +167,6 @@ function Grip({
   )
 }
 
-type Choice = { key: string; label: string; hint: string; tab?: Tab; run?: () => void }
-function Palette({
-  choices,
-  pick,
-  close,
-}: {
-  choices: Choice[]
-  pick: (c: Choice, beside: boolean) => void
-  close: () => void
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const [query, search] = useState('')
-  const [at, move] = useState(0)
-  useEffect(() => ref.current?.showModal(), [])
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const found = choices
-    .filter((c) => words.every((w) => (c.label + ' ' + c.hint).toLowerCase().includes(w)))
-    .slice(0, 50)
-  const index = Math.min(at, found.length - 1)
-  useEffect(() => {
-    ref.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' })
-  }, [index])
-  return (
-    <dialog ref={ref} className="deskPalette" aria-label="Öffnen" onClose={close}>
-      <input
-        role="combobox"
-        aria-label="Öffnen und Befehle"
-        aria-expanded
-        aria-controls="deskChoices"
-        aria-activedescendant={found[index] ? 'deskChoice' + index : undefined}
-        placeholder="Mitarbeiter, Chat, Projekt, Aufgabe oder Befehl"
-        value={query}
-        onChange={(e) => {
-          search(e.target.value)
-          move(0)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault()
-            const step = e.key === 'ArrowDown' ? 1 : -1
-            if (found.length) move((index + step + found.length) % found.length)
-          } else if (e.key === 'Enter' && found[index]) {
-            e.preventDefault()
-            pick(found[index], e.shiftKey)
-          }
-        }}
-      />
-      <div id="deskChoices" role="listbox" aria-label="Treffer">
-        {found.map((c, i) => (
-          <div
-            key={c.key}
-            id={'deskChoice' + i}
-            role="option"
-            aria-selected={i === index}
-            onPointerMove={() => i !== index && move(i)}
-            onClick={(e) => pick(c, e.shiftKey)}
-          >
-            <span>{c.label}</span>
-            <small>{c.hint}</small>
-          </div>
-        ))}
-        {!found.length && <p className="deskEmpty">Keine Treffer</p>}
-      </div>
-      <small>Eingabe öffnet · mit Umschalt daneben in einem neuen Bereich · Esc schließt</small>
-    </dialog>
-  )
-}
-
 export type DeskProps = {
   data: Snapshot
   hidden: boolean
@@ -256,6 +180,10 @@ export type DeskProps = {
   manage: () => void
   projects: () => void
   share: (hit: Hit) => void
+  /** Actions of the whole app for the search. */
+  actions: Choice[]
+  /** Something another page wants to open here. Each request counts once. */
+  wish?: { goal: Goal; beside: boolean }
 }
 
 export function Desk(props: DeskProps) {
@@ -382,7 +310,7 @@ export function Desk(props: DeskProps) {
     set(kind === 'project' ? { ...next, project: id! } : next)
     focusTab(next.focus)
   }
-  function go(goal: Goal) {
+  function go(goal: Goal, aside = false) {
     if ('run' in goal) return openRun(goal.run)
     const { tab, item } = goal
     if (item) {
@@ -392,8 +320,14 @@ export function Desk(props: DeskProps) {
       if (draft?.value.trim() && !window.confirm('Den Entwurf in diesem Chat verwerfen?')) return
       target((old) => ({ ...old, [tab]: { item, n: (old[tab]?.n ?? 0) + 1 } }))
     }
-    open(tab)
+    open(tab, aside)
   }
+  const served = useRef<DeskProps['wish']>(undefined)
+  useEffect(() => {
+    if (hidden || !props.wish || served.current === props.wish) return
+    served.current = props.wish
+    go(props.wish.goal, props.wish.beside)
+  }, [props.wish, hidden])
   function arrange(shape: (typeof shapes)[number][0]) {
     let wanted: Tab[] = current.active ? [current.active] : []
     if (shape !== 'focus') {
@@ -447,22 +381,22 @@ export function Desk(props: DeskProps) {
   keys.current = (e) => {
     if (document.querySelector('dialog[open]')) return
     const inTerminal = !!(e.target as HTMLElement).closest?.('.pty')
-    const mod = (mac ? e.metaKey : e.ctrlKey) && !e.altKey
+    const id = match(e, 'desk') ?? match(e, 'all')
     let done = true
-    if (e.key === 'F6' && !mod) region(e.shiftKey ? -1 : 1)
+    if (id === 'region') region(e.shiftKey ? -1 : 1)
     else if (e.key === 'Escape' && drawer) pull('')
     // Every other key belongs to the shell.
-    else if (inTerminal || !mod) done = false
-    else if (e.shiftKey) {
-      if (e.code === 'KeyE') toggle('side')
-      else done = false
-    } else if (e.code === 'KeyK') search(true)
-    else if (e.code === 'KeyB') toggle('nav')
-    else if (e.code === 'KeyJ') toggle('dock')
-    else if (e.key === 'PageDown') step(1)
-    else if (e.key === 'PageUp') step(-1)
-    else if (/^[1-6]$/.test(e.key) && areas[+e.key - 1]) {
-      const { id } = areas[+e.key - 1]
+    else if (inTerminal) done = false
+    else if (id === 'decisions') toggle('side')
+    else if (id === 'find') search(true)
+    else if (id === 'nav') toggle('nav')
+    else if (id === 'dock') toggle('dock')
+    else if (id === 'next') step(1)
+    else if (id === 'previous') step(-1)
+    else if (id === 'close' && current.active) close(current.active)
+    else if (id === 'beside') beside('row')
+    else if (id === 'area' && areas[+e.code.slice(5) - 1]) {
+      const { id } = areas[+e.code.slice(5) - 1]
       set({ ...layout, focus: id })
       focusTab(id)
     } else done = false
@@ -510,6 +444,8 @@ export function Desk(props: DeskProps) {
       case 'project':
         return (
           <ProjectPane
+            key={n}
+            initial={item}
             project={folders.find((p) => p.id === id)}
             hidden={off || editing}
             manage={props.projects}
@@ -538,21 +474,7 @@ export function Desk(props: DeskProps) {
           </Suspense>
         )
       case 'results':
-        return (
-          <Results
-            rooms={data.rooms}
-            share={props.share}
-            jump={(hit) =>
-              go(
-                hit.kind === 'Auftrag'
-                  ? { run: hit.id }
-                  : hit.kind === 'Chat'
-                    ? { tab: `room:${hit.room}`, item: hit.id }
-                    : { tab: hit.kind === 'Aufgabe' ? 'board' : 'library', item: hit.id },
-              )
-            }
-          />
-        )
+        return <Results rooms={data.rooms} share={props.share} jump={(hit) => go(goalOf(hit))} />
     }
   }
 
@@ -564,24 +486,7 @@ export function Desk(props: DeskProps) {
     else set(divide(current.active, dir))
   }
   const choices = (): Choice[] => [
-    ...agents.map((a) => ({
-      key: 'agent:' + a.id,
-      tab: `agent:${a.id}` as Tab,
-      label: a.name,
-      hint: 'Mitarbeiter · ' + labels[a.provider],
-    })),
-    ...data.rooms.map((r) => ({
-      key: 'room:' + r.id,
-      tab: `room:${r.id}` as Tab,
-      label: r.title,
-      hint: r.members.length > 1 ? 'Gruppenchat' : 'Direktchat',
-    })),
-    ...folders.map((p) => ({
-      key: 'project:' + p.id,
-      tab: `project:${p.id}` as Tab,
-      label: folder(p.root),
-      hint: 'Projekt',
-    })),
+    ...subjects(data, folders),
     ...views.map((v) => ({ key: v, tab: v, label: viewNames[v], hint: 'Ansicht' })),
     ...shapes.map(([shape, label]) => ({
       key: shape,
@@ -597,9 +502,7 @@ export function Desk(props: DeskProps) {
     })),
     { key: 'right', label: 'Nach rechts teilen', hint: 'Bereich', run: () => beside('row') },
     { key: 'down', label: 'Nach unten teilen', hint: 'Bereich', run: () => beside('column') },
-    { key: 'new', label: 'Neuer Auftrag', hint: 'Eigene Seite', run: compose },
-    { key: 'team', label: 'Agenten verwalten', hint: 'Fenster', run: manage },
-    { key: 'folders', label: 'Projekte verwalten', hint: 'Fenster', run: props.projects },
+    ...props.actions,
     ...(summary?.cards ?? []).map((c) => ({
       key: 'task' + c.id,
       label: c.title,
@@ -640,13 +543,13 @@ export function Desk(props: DeskProps) {
       <div className="deskTools" role="toolbar" aria-label="Arbeitsoberfläche">
         <button
           aria-pressed={navOpen}
-          title={'Navigation · ' + ctrl + '+B'}
+          title={'Navigation · ' + show('nav')}
           onClick={() => toggle('nav')}
         >
           <PanelLeft /> Navigation
         </button>
         <button className="deskSearch" onClick={() => search(true)}>
-          <Search /> Öffnen oder suchen <kbd>{ctrl}+K</kbd>
+          <Search /> Öffnen oder suchen <kbd>{show('find')}</kbd>
         </button>
         <details
           className="deskMenu"
@@ -710,14 +613,14 @@ export function Desk(props: DeskProps) {
         <div className="spacer" />
         <button
           aria-pressed={layout.dock.open}
-          title={'Unterer Bereich · ' + ctrl + '+J'}
+          title={'Unterer Bereich · ' + show('dock')}
           onClick={() => toggle('dock')}
         >
           <PanelBottom /> Unten
         </button>
         <button
           aria-pressed={sideOpen}
-          title={'Entscheidungen · ' + ctrl + '+Umschalt+E'}
+          title={'Entscheidungen · ' + show('decisions')}
           onClick={() => toggle('side')}
         >
           <ListChecks /> Entscheidungen
@@ -964,12 +867,14 @@ export function Desk(props: DeskProps) {
                       </button>
                     </div>
                     <dl>
-                      {shortcuts.map(([press, text]) => (
-                        <div key={press}>
-                          <dt>{press}</dt>
-                          <dd>{text}</dd>
-                        </div>
-                      ))}
+                      {shortcuts
+                        .filter((s) => s.scope === 'desk' || ['find', 'help'].includes(s.id))
+                        .map((s) => (
+                          <div key={s.id}>
+                            <dt>{show(s.id)}</dt>
+                            <dd>{s.label}</dd>
+                          </div>
+                        ))}
                     </dl>
                   </div>
                 ),
@@ -1193,6 +1098,7 @@ export function Desk(props: DeskProps) {
             : data.active
               ? labels[data.active] + ' arbeitet'
               : 'Leerlauf'}
+          <Elapsed jobs={working} />
           {!!queued && ' · ' + queued + (queued === 1 ? ' wartet' : ' warten')}
           {data.queue.held && !!queued && <span className="stopped">· angehalten</span>}
         </button>
@@ -1215,12 +1121,18 @@ export function Desk(props: DeskProps) {
         <HaltButton fail={fail} />
       </div>
       {searching && (
-        <Palette
+        <Finder
           choices={choices()}
+          projects={folders}
+          project={layout.project}
+          jump={(hit) => {
+            search(false)
+            go(goalOf(hit))
+          }}
           close={() => search(false)}
           pick={(c, aside) => {
             search(false)
-            if (c.tab) open(c.tab, aside)
+            if (c.tab) go({ tab: c.tab, item: c.item }, aside)
             else c.run?.()
           }}
         />

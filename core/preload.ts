@@ -1,6 +1,12 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  notify: (kind) => ipcRenderer.invoke('notify', kind),
+  // Stays in the page and needs no channel. Electron remembers the factor.
+  scale(factor) {
+    if (typeof factor === 'number' && factor >= 0.8 && factor <= 1.5) webFrame.setZoomFactor(factor)
+    return webFrame.getZoomFactor()
+  },
   teamConnect: (login) => ipcRenderer.invoke('team-connect', login),
   teamExchange: (command) => ipcRenderer.invoke('team-exchange', command),
   teamDisconnect: () => ipcRenderer.invoke('team-disconnect'),

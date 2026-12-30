@@ -3,11 +3,18 @@ import { labels } from '../shared/models'
 import type { Agent, Provider, Snapshot } from '../shared/api'
 import { group, type Card, type Dashboard } from '../shared/dashboard'
 import type { Room } from '../shared/chat'
+import type { Hit } from '../shared/results'
 import type { Tab } from './desk-layout'
 
-export const reason = (e: unknown) => String(e).split('Error: ').pop() || 'Unbekannter Fehler'
+export { plain as reason } from './errors'
 /** What a click on an entry opens. A run lives on the order page outside the tabs. */
 export type Goal = { tab: Tab; item?: string } | { run: string }
+export const goalOf = (hit: Hit): Goal =>
+  hit.kind === 'Auftrag'
+    ? { run: hit.id }
+    : hit.kind === 'Chat'
+      ? { tab: `room:${hit.room}`, item: hit.id }
+      : { tab: hit.kind === 'Aufgabe' ? 'board' : 'library', item: hit.id }
 export type Entry = {
   key: string
   time: number
