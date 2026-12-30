@@ -1,4 +1,5 @@
 import { local } from '../shared/models'
+import type { Scope } from '../shared/project-scope'
 import { other } from '../shared/api'
 import { Rights } from './rights'
 import type { DatabaseSync } from 'node:sqlite'
@@ -185,12 +186,17 @@ export class Roster {
     }
     return id
   }
-  capture(id: string, input: Request, approve?: (details: string[]) => boolean): Cast {
+  capture(
+    id: string,
+    input: Request,
+    approve?: (details: string[]) => boolean,
+    project?: Scope,
+  ): Cast {
     let cast: Cast = {}
     if (input.context) {
       if (input.agents) throw Error('Profilwechsel in einer Folgefrage ist ausgeschlossen.')
       const row = this.db
-        .prepare('SELECT profiles FROM run_agents WHERE run=?')
+        .prepare('SELECT profiles FROM run_agents WHERE run=?',)
         .get(input.context.source)
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
@@ -237,6 +243,13 @@ export class Roster {
       if (!current || current.state !== 'active')
         throw Error(agent.name + ' ist deaktiviert oder archiviert.')
       if (
+        typeof project === 'string' &&
+        !this.db
+          .prepare('SELECT 1 FROM project_agents WHERE project=? AND agent=?')
+          .get(project, agent.id)
+      )
+        throw Error(agent.name + ' ist diesem Projekt nicht zugeordnet.')
+      if (
         !role ||
         current.position !== agent.position ||
         current.provider !== agent.provider ||
@@ -244,7 +257,7 @@ export class Roster {
       )
         throw Error('Besetzung geändert. Bitte einen neuen Auftrag starten.')
       for (const check of required(agent.provider)) {
-        const value = this.rights.level(role, null, check)
+        const value = this.rights.level(role, typeof project === 'string' ? project : null, check)
         if (value === 'deny')
           throw Error(role.name + ' verbietet die Aktion „' + rules[check] + '“.')
         if (value === 'ask')
