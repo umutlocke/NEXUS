@@ -1,0 +1,188 @@
+.workspace .workGrid.changes {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace .workGrid.changes .editor {
+  display: none;
+}
+.workspace .changeProposals {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.workspace .changeProposals .cp-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  min-height: 0;
+  padding-right: 4px;
+}
+.workspace .changeProposals .cp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.workspace .changeProposals .cp-head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.workspace .changeProposals small {
+  color: var(--muted);
+  display: block;
+}
+.workspace .changeProposals .cp-card,
+.workspace .changeProposals .cp-file {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.workspace .changeProposals .cp-file {
+  background: var(--bg);
+}
+.workspace .changeProposals .cp-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.workspace .changeProposals label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+  font-size: 12px;
+}
+.workspace .changeProposals textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+.workspace .changeProposals .cp-edit textarea {
+  min-height: 180px;
+  font-family: ui-monospace, monospace;
+}
+.workspace .changeProposals button:disabled {
+  opacity: 0.55;
+}
+.workspace .changeProposals .cp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--panel);
+}
+.workspace .changeProposals .cp-item > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.workspace .changeProposals .cp-item em,
+.workspace .changeProposals .cp-item i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+.workspace .changeProposals .cp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.workspace .changeProposals .cp-error {
+  color: var(--danger, #ff8b8b);
+  margin: 0;
+}
+.workspace .changeProposals .cp-warn {
+  color: var(--warn, #ffd27a);
+  margin: 0;
+}
+.workspace .changeProposals .cp-badge {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.workspace .changeProposals .cp-badge.new {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.workspace .changeProposals .cp-reason,
+.workspace .changeProposals .cp-instruction {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+.workspace .changeProposals .cp-instruction {
+  color: var(--muted);
+}
+.workspace .changeProposals .cp-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.workspace .changeProposals .cp-hunk {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.workspace .changeProposals .cp-hunk-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--wash);
+  cursor: pointer;
+}
+.workspace .changeProposals .cp-hunk pre {
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  background: var(--bg);
+  white-space: pre;
+}
+.workspace .changeProposals .cp-hunk .del {
+  display: block;
+  color: #ff8b8b;
+  background: rgba(255, 90, 90, 0.09);
+}
+.workspace .changeProposals .cp-hunk .add {
+  display: block;
+  color: #8fe3a4;
+  background: rgba(80, 210, 120, 0.09);
+}
+.workspace .changeProposals .cp-journal-files {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.workspace .changeProposals .cp-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
