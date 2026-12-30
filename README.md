@@ -8,6 +8,18 @@ GitHub-Status.md verlinkt die Branches, Projektindex.md sammelt die Stände. Das
 
 Letztes Prüfergebnis unter `%LOCALAPPDATA%\NEXUS-VaultSync\cache.git\status.txt`. Bei lokal geändertem GitHub-Status.md eigene Fassung umbenennen und erneut starten. Quellcode wird aus einer festen lokalen Kopie ausgeführt. Aktualisierte Skripte nach Prüfung manuell in den Installationsordner kopieren.
 
+## Privates Chatarchiv in Obsidian
+
+Das Archiv läuft nur auf dem eigenen Rechner und ist freiwillig. Nach dem Vault-Abgleich einmal `./install-chat-archive.ps1` ausführen. Die Windows-Aufgabe NEXUS-Obsidian-Chats läuft danach bei der Anmeldung und alle 15 Minuten. In der Aufgabenplanung lässt sie sich deaktivieren.
+
+- **Codex:** Sitzungen, deren Titel mit NEXUS beginnt.
+- **Claude Code:** Sitzungen im NEXUS-Ordner oder mit entsprechendem Titel.
+- **Freebuff:** Text- oder Markdown-Exporte als `NEXUS-1.md` oder `NEXUS-2.txt` in `Dokumente/NEXUS Freebuff Import` ablegen.
+
+Im Vault `NEXUS-Chats/Index` öffnen. Links entstehen aus Aufgabenkennungen und Commit-IDs und belegen nur eine Erwähnung. Das Ergebnis des letzten Laufs steht in `%LOCALAPPDATA%\NEXUS-VaultSync\chat-status.txt`. Eigene Ergänzungen in `Eigene Notizen` ablegen, denn eine geänderte Archivdatei wird nicht mehr aktualisiert.
+
+Die installierte Kopie aktualisiert sich nicht selbst. Nach einem Update `chat-archive.mjs` von Hand in den Ordner `%LOCALAPPDATA%\NEXUS-VaultSync` kopieren. Zum Entfernen die Aufgabe löschen und danach Archiv, Importordner und `chat-state.json` einzeln prüfen.
+
 ## Obsidian · Lokale Projektnotizen
 
 Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Ohne den automatischen Abgleich jeden Stand von Hand ergänzen, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.

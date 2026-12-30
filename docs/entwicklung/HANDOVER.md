@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 2
+
+**Chatarchiv:** Wer es schon eingerichtet hat, kopiert `chat-archive.mjs` nach dem Update von Hand in den Installationsordner. Der ältere Stand hat die Sperre für Vaults im Git-Ordner nicht. Ändern sich die Sitzungsformate von Codex oder Claude Code, den Parser anhand von `tests/chat-archive.test.ts` prüfen.
+
 ## Zweite Gesamtintegration · Etappe 1
 
 K03 ist übernommen. **Für Codex:** K04 kann auf dem neuen `main` beginnen. Vorlage sind `core/openai.ts`, `openai-session` in `core/main.ts` und `tests/openai.test.ts`. Den Anbieter in `provider`, `sender`, `other` und `agents` in `shared/api.ts` sowie in `shared/models.ts` und `shared/capabilities.ts` ergänzen. `paidModels` und die Sperre für Chat, Board und Dateivorschläge müssen auch für Anthropic gelten.

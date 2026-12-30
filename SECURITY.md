@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## Privates Chatarchiv
+
+`chat-archive.mjs` liest Sitzungsdateien von Codex und Claude Code unter dem eigenen Benutzerkonto und schreibt nur in den lokalen Vault. Es überträgt nichts, meldet sich nirgends an und gehört nicht zur App. Um NEXUS-Sitzungen zu erkennen, öffnet es auch die Dateien anderer Claude-Projekte und sucht dort nach dem Titel. Übernommen werden daraus nur Sitzungen mit NEXUS im Titel.
+
+Übernommen wird sichtbarer Text. Denkschritte, Werkzeugausgaben und Systemereignisse entfallen. Bekannte Schlüsselformate werden ersetzt, das erkennt nicht jedes Geheimnis. Geänderte Dateien im Archiv werden nicht überschrieben. Liegt der Vault in einem Git-Ordner, bricht das Archiv ab, damit private Chats nicht in einen Commit gelangen.
+
+Das Archiv bleibt bestehen, wenn die ursprüngliche Sitzung gelöscht wird. Kein Modell erhält Zugriff darauf.
+
 ## K03 · OpenAI API
 
 Der Kanal `openai-session` nimmt nur einen Wahrheitswert an und ist während des Notstopps gesperrt. Das Einschalten verlangt einen hinterlegten Schlüssel und eine Bestätigung im Hauptprozess. Es gilt bis zum Beenden, bis zum Notstopp oder bis der Schlüssel geändert oder entfernt wird.

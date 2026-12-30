@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 2 · Chatarchiv und Agentenverläufe
+
+Stand vom 30.12.2026. Übernommen sind `codex/obsidian-chats` (6d0fdfb), `freebuff/agentenverlauf` (0268ad4) und `claude/nexus-1-verlauf` (8b9c791). Beim Chatarchiv kam die Sperre für einen Vault im Git-Ordner mit eigenem Test hinzu. Seine gleichlautenden Abschnitte in sieben Dokumenten sind durch je einen passenden Text ersetzt. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
 ## Zweite Gesamtintegration · Etappe 1 · J07-Tests und K03
 
 Stand vom 30.12.2026 auf `integration/2026-12-30`, Ausgangspunkt 1b2f06a. Übernommen sind `claude/j07-testlaufzeit` (12d6bb7) und `codex/k03-api` (64348e2). Einzelheiten stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), in [K03](../uebergaben/K03.md) und in [J07](../uebergaben/J07.md).

@@ -1,5 +1,11 @@
 # Änderungen
 
+## Obsidian · Privates Chatarchiv
+
+- `install-chat-archive.ps1` richtet unter Windows ein freiwilliges, rein lokales Archiv der NEXUS-Chats im Obsidian-Vault ein.
+- Liegt der Vault in einem Git-Ordner, bricht das Archiv ab.
+- Die Arbeitsverläufe von Claude 1 und Freebuff 1 liegen unter `docs/agentenverlauf`.
+
 ## K03 · OpenAI API für Direktaufträge
 
 - Direktaufträge können die OpenAI API verwenden. Sie ist getrennt vom ChatGPT-Abo und wird separat berechnet.
