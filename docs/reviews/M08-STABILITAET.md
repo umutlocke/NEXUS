@@ -1,4 +1,4 @@
-# M08a · Stabilität und Belastung
+# M08 · Stabilität und Belastung
 
 Stand 72ec82b (M04b), gemessen am 29.12.2026 unter Windows 11 mit Node 26.15.1, Electron 45.8.2 und 32 GB RAM. Alle Daten sind künstlich und liegen in temporären Profilen. Keine Modellaufrufe, keine kostenpflichtigen Dienste.
 
@@ -11,6 +11,8 @@ M08 ist damit nur teilweise abgeschlossen. Die offenen Punkte stehen am Ende.
 **Nachtrag vom 29.12.2026.** D1 und D2 sind behoben. Die Werte vor und nach der Änderung stehen unter [Lange Chats nach der Optimierung](#lange-chats-nach-der-optimierung). Die übrigen Tabellen zeigen den Stand 72ec82b.
 
 **Nachtrag vom 30.12.2026.** D3 und D5 sind behoben, siehe [Leitstand und Graph nach der Optimierung](#leitstand-und-graph-nach-der-optimierung) und [Verlorene Antworten des Teamservers](#verlorene-antworten-des-teamservers). Der Satz zum Speicherleck oben galt für die damals geprüften Wege. Terminals waren nicht dabei, und dort gab es eines. Es ist behoben, siehe [Dauerlauf](#dauerlauf-über-drei-stunden).
+
+**Abnahme.** Unter Windows sind alle Messungen abgeschlossen. **Die Abnahme auf macOS fehlt.** Kein Wert in diesem Bericht wurde auf macOS gemessen.
 
 **Abschlussmessung vom 30.12.2026.** Der gemeinsame Stand mit der Warteschlange aus M07 ist so schnell wie M08 davor. Vier gleichzeitige Aufträge laufen ohne Verlust und ohne Doppelung. Die Seitenleiste ist beschleunigt. Der Gesamtspeicher des Fensters wächst unter Dauerlast langsam, ohne dass NEXUS Daten festhält, siehe [Abschlussmessung nach M07](#abschlussmessung-nach-m07).
 
@@ -280,16 +282,16 @@ Chromium behält angebrochene Speicherseiten, auch nach simuliertem Speichermang
 | D1 | P1, behoben | Lange Chats reagieren träge und brauchen viel Speicher. Ab etwa 5.000 Nachrichten ist es beim Tippen spürbar. | [ui/chats.tsx](../../ui/chats.tsx) zeichnet bei jedem Zeichen alle Nachrichten neu und sucht für jede Antwort die Bezugsnachricht in der ganzen Liste. Zuerst die Nachrichtenliste vom Eingabefeld trennen und Bezüge über eine Zuordnung nach ID auflösen. Danach nur sichtbare Nachrichten darstellen oder seitenweise laden. |
 | D2 | P1, behoben | Eine Nachricht an vier Profile löste in einer Einzelmessung fünf Aktualisierungen aus. Jede lädt den ganzen Chat neu, auf Stufe 4 sind das 8,4 MiB. | Nur neue oder geänderte Nachrichten nachladen oder Aktualisierungen zusammenfassen. |
 | D3 | P2, behoben | Leitstand und Graph lesen im Hauptprozess. Auf Stufe 4 ist er dabei 111 und 138 ms belegt. Der Graph überträgt 25,9 MiB, weil alle Nachrichtentexte enthalten sind. | Texte erst bei Auswahl laden. Alternativ in den vorhandenen Hintergrundprozess der Ergebnissuche verlagern. |
-| D4 | P2 | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
+| D4 | P2, zurückgestellt | Eine Aufgabe mit sehr langem Verlauf wird langsamer. Bei 1.000 Beiträgen zu je 4.000 Zeichen dauert ein Speichervorgang 14 bis 22 ms. | Bei jeder Änderung wird die ganze Karte neu gespeichert. Für übliche Karten unkritisch. Bei Bedarf Verlauf getrennt ablegen, das wäre eine Migration. |
 | D5 | P2, behoben | Geht nur die Antwort des Teamservers verloren, meldet NEXUS zuerst „nicht erreichbar“ und beim Wiederholen „Versionskonflikt“. Der Eintrag ist aber gespeichert. | Daten bleiben korrekt, der Hinweis ist missverständlich. Nach einem Abbruch zuerst abgleichen und den eigenen Eintrag erkennen. |
 
-D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offen. In der Abschlussmessung brauchte ein Speichervorgang mit 1.000 Beiträgen (3,9 MiB) 23 bis 27 ms, mit 250 Beiträgen rund 6 ms. Empfehlung: vorerst nicht umbauen, siehe [Übergabe](../uebergaben/M08.md#offen).
+D1 und D2 sind mit D1a und D1b behoben, D3 mit M08b und D5 mit M08c. D4 ist offen. In der Abschlussmessung brauchte ein Speichervorgang mit 1.000 Beiträgen (3,9 MiB) 23 bis 27 ms, mit 250 Beiträgen rund 6 ms. Der Nutzer hat D4 am 30.12.2026 zurückgestellt. D4 steht als offene Leistungsoptimierung in der [Roadmap](../planung/ROADMAP.md#offene-leistungsoptimierung--d4-lange-kartenverläufe).
 
 **Kein Befund.** Direkt nach dem Verlassen eines langen Chats sind dessen DOM-Knoten kurz noch vorhanden. Nach 1,5 Sekunden sind sie freigegeben. Eine erste Messung mit stetigem Anstieg lag an Elementverweisen der Testautomatisierung. Aus demselben Grund beginnt die Speichertabelle erst bei Durchlauf 5. Davor stand ein erhöhter Wert von 96.559 Knoten, der danach nicht wieder auftrat. Seine genaue Ursache wurde nicht untersucht.
 
 ## Grenzen und offene Punkte für M08
 
-- macOS ist nicht geprüft.
+- **Die Abnahme auf macOS fehlt.** Die nötigen Schritte stehen in der [Übergabe](../uebergaben/M08.md#fehlende-abnahme-auf-macos).
 - Das gepackte Windows-Programm startet mit dem Profil der Stufe 4 in 1,7 Sekunden und gibt Terminals frei (30 Terminals, 3 offene Ressourcen). Das Installationsprogramm wurde nicht ausgeführt, und der Dauerlauf lief nicht im gepackten Programm.
 - Der längste Dauerlauf dauerte drei Stunden, der mit der Warteschlange eine Stunde. Mehrere Tage, Ruhezustand und Bildschirmsperre sind nicht geprüft.
 - Die Speicherfreigabe nach dem Schließen eines Chats wurde im Fenster mit 2.500 Nachrichten geprüft, nicht mit 10.000.

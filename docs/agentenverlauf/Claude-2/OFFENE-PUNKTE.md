@@ -15,7 +15,8 @@ Verbindlich sind die [Aufgabenliste](../../ki-agenten/FREEBUFF.md) und der [Auft
 | Punkt | Kennung | Wartet auf |
 |---|---|---|
 | Geänderte Dateien außerhalb der Liste im Auftrag bestätigen, siehe [Übergabe](../../uebergaben/M08.md#gemeinsame-änderungen) | M08 | Integration |
-| Aufgaben mit sehr langem Verlauf speichern langsamer (D4). Empfehlung: zurückstellen | M08 | Entscheidung des Nutzers, braucht eine Migration |
+| **Abnahme auf macOS fehlt**, siehe [Schritte](../../uebergaben/M08.md#fehlende-abnahme-auf-macos) | M08 | Zugang zu einem Mac |
+| Offene Leistungsoptimierung D4: Aufgaben mit sehr langem Verlauf speichern langsamer. Vom Nutzer am 30.12.2026 zurückgestellt, siehe [Roadmap](../../planung/ROADMAP.md#offene-leistungsoptimierung--d4-lange-kartenverläufe) | M08 | Bedarf, danach Freigabe einer Migration |
 | Wirkungslose Wartestellen in `emergency-ui`, `hostile-ui`, `project-ui` und `queue-ui`, siehe [F15](FEHLER-UND-LOESUNGEN.md) | nicht M08 | Zuständige der Tests |
 | Ein Lesevorgang des Graphen mit 50.800 Einträgen blockiert den Hauptprozess bis zu 0,4 s | M08 | Bräuchte WAL oder eine andere Architektur |
 | Ein Thread mit 5.000 Nachrichten braucht rund 34 ms je Aktualisierung | M08 | Nicht eingeplant |

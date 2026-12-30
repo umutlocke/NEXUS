@@ -8,6 +8,17 @@ Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind um
 
 Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03) und Anthropic API (K04) sind übernommen, K05 kann beginnen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09) und Projektmanifest (J10) sind übernommen. J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
+## Offene Leistungsoptimierung · D4 lange Kartenverläufe
+
+Der Nutzer hat D4 am 30.12.2026 zurückgestellt. NEXUS speichert bei jeder Änderung einer Aufgabe die ganze Karte samt Verlauf. Das dauert mit 250 Beiträgen rund 6 ms und mit 1.000 Beiträgen (3,9 MiB) 23 bis 27 ms. Übliche Karten sind nicht betroffen.
+
+- **Ziel:** Der Verlauf liegt in einer eigenen Tabelle. Die Speicherzeit hängt nicht mehr von seiner Länge ab.
+- **Voraussetzung:** Freigabe für eine Migration. Die Schemanummer vergibt die Integration.
+- **Betroffen:** Aufgaben, Graph, Ergebnissuche und Board, dazu Sicherung und Wiederherstellung.
+- **Wieder aufnehmen,** sobald Karten mit mehreren Hundert Beiträgen vorkommen.
+
+D4 gehört zu M08. Messwerte stehen im [Stabilitätsbericht](../reviews/M08-STABILITAET.md#auffälligkeiten).
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.

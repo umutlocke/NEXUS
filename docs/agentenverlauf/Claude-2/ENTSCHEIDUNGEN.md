@@ -33,5 +33,6 @@ tags: [nexus, agentenverlauf, claude-2]
 | E19 | M08e auf eigenem Branch `claude/m08e-abschlussmessung` | Der bisherige Branch soll laut Nutzer für die Integration unverändert bleiben | `claude/m08-performance` fortführen |
 | E20 | Verlauf der Seitenleiste in Schritten von 100, der ausgewählte Auftrag ist immer dabei | Gleiches Muster wie „Wissen“ | Virtuelle Liste |
 | E21 | D4 nur gemessen | Migrationen brauchen eine Freigabe, übliche Karten sind nicht betroffen | Verlauf eigenmächtig in eine Tabelle auslagern |
+| E22 | D4 zurückgestellt und als offene Leistungsoptimierung in die Roadmap aufgenommen | Entscheidung des Nutzers vom 30.12.2026. Übliche Karten sind nicht betroffen | Umbau mit Migration |
 
 E9 ändert die Bedienung. Der Nutzer wurde im Abschlussbericht darauf hingewiesen.
