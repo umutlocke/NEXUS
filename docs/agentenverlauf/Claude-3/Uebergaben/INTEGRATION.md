@@ -13,6 +13,10 @@ tags: [nexus, agentenverlauf, claude-3]
 
 **Status:** Bereit zur Integration. Der Branch `claude/l01-oberflaeche` enthält jetzt [L01](../Aufgaben/L01.md) und die Dokumentation von Claude 3. Texte für zentrale Dokumente zu L01 stehen in der [Übergabedatei](../../../uebergaben/L01.md).
 
+[L03](../Aufgaben/L03.md) ist bereit zur Integration. Texte und gemeinsame Änderungen stehen in der [Übergabedatei](../../../uebergaben/L03.md).
+
+[L11](../Aufgaben/L11.md) folgt nach L03 und enthält es vollständig. Der neue Kanal `notify` braucht einen Eintrag in `SECURITY.md`, Text in der [Übergabedatei](../../../uebergaben/L11.md).
+
 Vorschläge für zentrale Dokumente, die Claude 3 nicht selbst ändert:
 
 | Dokument | Vorschlag |

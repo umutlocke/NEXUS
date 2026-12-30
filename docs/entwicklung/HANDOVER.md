@@ -1,5 +1,13 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 6
+
+**Oberflächentests:** `page.waitForFunction` wartet nicht auf Bedingungen mit `async` oder Promises, sondern kehrt sofort zurück. Für Abfragen über `window.nexus` `truly` aus `tests/truly.mjs` verwenden. Nach einem Neustart öffnet NEXUS die letzte Ansicht, Tests müssen die erwartete Ansicht selbst öffnen.
+
+**Für K05:** Die Arbeitsoberfläche bietet für alle Anbieter in `paidApi` keinen Chat an. K05 trägt `compatible` dort ein.
+
+**Für J13:** Strg+S, Strg+F und Strg+Tab sind in `ui/shortcuts.ts` für den Editor reserviert.
+
 ## Zweite Gesamtintegration · Etappe 5
 
 **Projektmanifest:** Der Branch von Freebuff 2 enthielt seit f5790f0 alle Quelldateien. Schema 8, die nächste freie Nummer ist 9. Das betrifft J12 und M08.

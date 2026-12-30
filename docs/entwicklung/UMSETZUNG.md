@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 6 · L03 und L11
+
+Stand vom 30.12.2026. Übernommen sind `claude/l03-arbeitsoberflaeche` (aa2cb0e) und `claude/l11-bedienkomfort` (965b107), ohne neues Schema. Offen bleiben App-Icon, Bedienung auf macOS und die Prüfung mit einem Vorleseprogramm. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [L03](../uebergaben/L03.md) und [L11](../uebergaben/L11.md).
+
 ## Zweite Gesamtintegration · Etappe 5 · J10
 
 Stand vom 30.12.2026. Übernommen ist `freebuff/j10-projektmanifest` (f5790f0) mit Schema 8. Bei der Integration kamen die einheitliche Schreibweise der Kennung, die Sperre gegen gleichzeitige Git-Aktionen und der Umbruch der Reiter hinzu. `manifest-ui` lief erstmals und bestand unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J10.md).

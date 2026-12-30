@@ -6,7 +6,7 @@ Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind um
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03) und Anthropic API (K04) sind übernommen, K05 kann beginnen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09) und Projektmanifest (J10) sind übernommen. J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). M08 läuft weiter und wird getrennt integriert. Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03) und Anthropic API (K04) sind übernommen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09), Projektmanifest (J10), Arbeitsoberfläche (L03) und Bedienkomfort (L11) sind übernommen. Als Nächstes sind die kompatiblen Endpunkte (K05) und danach die Langzeitstabilität (M08e) vorgesehen, jeweils als eigene Etappe. J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
 ## K15a · Modellwechsel im bestehenden Profil
 

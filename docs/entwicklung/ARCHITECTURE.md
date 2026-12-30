@@ -1,5 +1,13 @@
 # Architekturentscheidungen
 
+## L03 und L11 · Arbeitsoberfläche
+
+`ui/desk.tsx` bettet vorhandene Ansichten in Tabs ein und baut sie nicht nach. `ui/desk-layout.ts` hält die Anordnung als flache Liste von Rechtecken, dadurch bleiben Entwürfe beim Verschieben erhalten. Es gibt ein Terminal für die ganze App, das zwischen den Ansichten umgehängt wird.
+
+Neue Tastenkürzel gehören in `ui/shortcuts.ts`, neue Einstellungen in `ui/settings.tsx`. `vite.config.mjs` macht Schriftgrößen in Pixeln beim Bauen skalierbar. Die Datei lädt auch Vitest, dort keine Testeinstellungen eintragen.
+
+Welche Anbieter in Tabs chatten dürfen, entscheidet `paidApi` in `shared/models.ts`. Neue abgerechnete Anbieter dort eintragen.
+
 ## J10 · Projektmanifest
 
 `shared/manifest.ts` enthält Format und Prüfung, `core/manifest.ts` Vorschau, Export und Import, `ui/manifest.tsx` den Reiter. Die gemeinsame Kennung steht in `projects.manifest` und ist je Profil eindeutig. Die lokale `projects.id` bleibt davon getrennt, daran hängen weiterhin Rechte, Aufgaben und Verlauf.

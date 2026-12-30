@@ -27,6 +27,16 @@ F7 · Der neue Oberflächentest schien zu hängen. Ein unsichtbares Testfenster 
 
 F8 · `letters-ui` meldet zeitweise einen Sprung der Leseposition um rund 148 Pixel. Unter Last scheiterten 5 von 11 Läufen mit L01 und 6 von 10 auf [[Git-Verlauf/1b2f06a08466]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/1b2f06a08466865d04d24885e10e315c9e15215f)). Ursache nicht untersucht, nicht Teil von L01.
 
+F9 · In geteilten Bereichen blieb für Chatnachrichten kaum Höhe, und „daneben öffnen“ ließ die Ansicht auf einen Bereich zurückfallen. Beides fiel im ersten Oberflächentest und auf Bildschirmfotos auf und ist in [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) behoben, siehe [L03](Aufgaben/L03.md).
+
+F10 · Bei zwei gleichzeitigen Aufträgen stand ein arbeitender Mitarbeiter auf „Bereit“. Aufgefallen auf einem Bildschirmfoto, behoben in [[Git-Verlauf/050ab041c39b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/050ab041c39b23a39c8bdda140cfc99f89b6fff8)). Außerdem endete der Rundgang von `hostile-ui` zu früh, weil die Seitenleiste eingeklappt war. Er wurde erweitert, nicht gelockert.
+
+F11 · Bei 140 % Schrift wurde die Seitenleiste abgeschnitten, die Kopfzeile ragte zeitweise über das Fenster hinaus. Auf Bildschirmfotos und durch die Breitenprüfung aufgefallen, behoben in [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)).
+
+F12 · Nach der Übernahme von K04 hätte die Arbeitsoberfläche Direktchats mit Anthropic-Profilen angeboten, die der Hauptprozess ablehnt. Die Prüfung nannte nur OpenAI. Sie nutzt jetzt `paidApi`, ein Test deckt alle Anbieter ab.
+
+F13 · Ein Lauf von `npm test` meldete 478 von 494 bestandenen Tests ohne sichtbaren Fehlschlag. Seine Ausgabe war gefiltert, die Ursache ist deshalb nicht belegt. Zehn weitere Läufe auf demselben Stand bestanden vollständig.
+
 ## Fehlgeschlagene Wege
 
 - **Testfenster beschleunigen (F7).** Vier Startoptionen gegen die Drosselung, `setBackgroundThrottling` und eine simulierte Aktivierung änderten nichts. Der Test läuft ungekürzt und dauert knapp drei Minuten.

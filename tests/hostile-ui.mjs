@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { truly } from './truly.mjs'
 
 const profile = mkdtempSync(join(tmpdir(), 'nexus-hostile-ui-'))
 const outside = join(profile, 'fremd')
@@ -110,10 +111,7 @@ try {
     { html, short },
   )
   // The answer names another member and claims an approval. Nobody else is called.
-  await page.waitForFunction(
-    async (room) => (await window.nexus.readRoom(room)).length > 1,
-    ids.room,
-  )
+  await truly(page, async (room) => (await window.nexus.readRoom(room)).length > 1, ids.room)
   await page.waitForTimeout(500)
   assert.equal(await app.evaluate(() => globalThis.calls), 1, 'Antwort löste weitere Aufrufe aus')
   await page.evaluate(
@@ -126,7 +124,7 @@ try {
       }),
     { agent: ids.agents[0], html },
   )
-  await page.waitForFunction(async () => (await window.nexus.snapshot()).active === null)
+  await truly(page, async () => (await window.nexus.snapshot()).active === null)
   assert.equal(await app.evaluate(() => globalThis.calls), 2)
   const [task] = await page.evaluate(() => window.nexus.tasks())
   assert.equal(task.accepted, false)
@@ -199,6 +197,9 @@ try {
       await page.waitForTimeout(250)
       await clean(name)
       if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape')
+      // The workspace folds the sidebar. The tour needs it to go on.
+      if (scope.startsWith('aside') && !(await page.locator('aside').count()))
+        await page.getByTitle('Seitenleiste').click()
     }
   }
   for (const name of ['Chats', 'Aufgaben', 'Wissen', 'Organisation', 'Ergebnisse', 'Dashboard'])
@@ -212,10 +213,25 @@ try {
   await visit('aside button')
   await visit('nav button')
   await visit('footer button')
+  // The same names and texts again as tabs, lists and decisions of the workspace.
+  await page.getByRole('button', { name: 'Arbeitsoberfläche', exact: true }).click()
+  if (await page.locator('aside').count()) await page.getByTitle('Seitenleiste').click()
+  await page.locator('.deskNav').waitFor()
+  const before = seen.size
+  await visit('.deskNav li button')
+  await visit('.deskSide button')
+  await page.keyboard.press('Control+j')
+  await visit('.deskDock .deskBar [role=tab]')
+  assert.ok(seen.size > before + 3, 'Arbeitsoberfläche nicht besucht')
+  assert.ok((await page.locator('.deskCenter [role=tab]').count()) > 1)
+  await page.getByTitle('Seitenleiste').click()
   // Open the manipulated entries themselves.
   for (const name of ['Chats', 'Aufgaben', 'Wissen']) {
     await page.getByRole('button', { name, exact: true }).first().click()
-    const entry = page.locator('main button, main [role=button]').filter({ hasText: short }).first()
+    const entry = page
+      .locator('main button, main [role=button]')
+      .filter({ hasText: short, visible: true })
+      .first()
     await entry.click()
     await page.waitForTimeout(400)
     const text = await page.evaluate(

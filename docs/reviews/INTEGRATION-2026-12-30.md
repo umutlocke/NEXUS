@@ -16,7 +16,10 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 | J09, Worktrees | `freebuff/j09-worktrees` f0252af | Übernommen, drei Lücken geschlossen | 4 |
 | J08, Konflikte | `freebuff/j08-konflikte` 11de77a | **Zwei von zehn Quelldateien fehlen:** `core/git.ts` und `tests/git.test.ts` | Offen |
 | J10, Projektmanifest | `freebuff/j10-projektmanifest` f5790f0 | Übernommen, zwei Lücken geschlossen | 5 |
-| M08, Dauerbetrieb | `claude/m08-performance` | In Arbeit | Nicht Teil dieser Integration |
+| L03, Arbeitsoberfläche | `claude/l03-arbeitsoberflaeche` aa2cb0e | Übernommen, nachträglich beauftragt | 6 |
+| L11, Bedienkomfort | `claude/l11-bedienkomfort` 965b107 | Übernommen, nachträglich beauftragt | 6 |
+| K05, Kompatible Endpunkte | `codex/k05-kompatibel` 9c2d4e6 | Bereit, Zusammenspiel mit L03 vorgeprüft | 7 |
+| M08, Dauerbetrieb | `claude/m08e-abschlussmessung` 09d2b79 | Bereit nach Angabe von Claude 2 | 8, getrennt |
 
 Die Beilagen zu J08 und J10 sind lesbar und stimmen mit den dort angegebenen Prüfsummen überein. Freebuff 2 hat die Quelldateien am 30.12.2026 nachgeliefert, bei J08 noch unvollständig.
 
@@ -114,11 +117,32 @@ Die elf Quelldateien entsprechen der geprüften Patchbeilage. Schema 8 statt 5.
 
 **Tests unter Windows:** Build, 482 Tests in zwei Läufen ohne Zeitüberschreitung, 25 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Nach dem Zusammenführen mit K04 bestanden erneut Build, 498 Tests, `manifest-ui`, `anthropic-ui`, `project-ui` und `worktrees-ui`.
 
-## Offen nach Etappe 5
+**Übernahme:** Seit dem 30.12.2026 in `main` mit [Pull Request 7](https://github.com/umutlocke/NEXUS/pull/7), Commit 9608e8c. Pull Request und `main` bestanden auf Windows, macOS Intel und Apple Silicon ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52851558587)).
 
+Vorher scheiterte `main` 38862a0 auf zwei Plattformen ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52828774918)). Auf Apple Silicon verdeckte der Editor den Reiter **Rechte**, das behebt der Umbruch der Reiter. Unter Windows schrieb ein Löschtest seine Daten einzeln und überschritt 5 Sekunden. Er nutzt jetzt eine Transaktion, Zeitlimit und Prüfungen sind unverändert.
+
+## Etappe 6 · L03 und L11
+
+L11 baut auf L03 auf. Beide ließen sich ohne Konflikte übernehmen, kein neues Schema.
+
+**Geprüft:**
+
+- **Rechte und Kosten:** Die neue Oberfläche nutzt nur vorhandene Kanäle. Neu ist allein `notify` mit festen Texten.
+- **K04:** API-Profile erhalten in Tabs keinen Chat.
+- **K05, vorab auf einem lokalen Probestand:** Build, 60 Tests zu Oberfläche und Anbietern sowie `compatible-ui`, `desk-ui`, `comfort-ui` und `capabilities-ui` bestanden.
+- **J10:** Konflikte in `core/main.ts`, `core/schema.ts`, `shared/api.ts` und `ui/workspace.tsx` gibt es nur gegen den alten Branch von Freebuff 2. Gegen `main` sind es keine, Manifest und Schema 8 bleiben vollständig erhalten.
+- **Tastenkürzel aus J13:** Der Editor nutzt Strg mit S, F, H, W, Y, Z und Tab. Alle sind in `ui/shortcuts.ts` reserviert, ein Test meldet Überschneidungen.
+- **J12 und J13:** Beide stehen schon mit `main` in Konflikt und müssen vor ihrer Integration angepasst werden.
+
+**Tests verschärft:** `waitForFunction` wartet nicht auf Bedingungen mit `async`. Neun Stellen in `emergency-ui`, `hostile-ui`, `letters-ui`, `project-ui` und `queue-ui` kehrten deshalb sofort zurück. Sie nutzen jetzt `tests/truly.mjs`.
+
+**Tests unter Windows, lokal:** Build, 28 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden, dazu `emergency-ui` zehnmal in Folge.
+
+**`npm test` lokal nicht grün:** 510 bis 514 von 518 bestanden. Vier bis acht Tests, die viele Git-Prozesse starten, überschritten ihr Zeitlimit. Direkt daneben scheiterte `main` 9608e8c auf demselben Rechner an denselben Tests, obwohl er vorher lokal und auf GitHub bestand. Der Lauf dauerte rund 90 statt 52 Sekunden. Ursache ist also der langsamere Rechner, nicht L03 oder L11. Zeitlimits blieben unverändert, maßgeblich ist die Prüfung auf GitHub.
+
+## Offen nach Etappe 6
+
+- **K05:** Nächste Etappe. Zu prüfen sind Zielbestätigung, Schlüsselübergabe und die Bindung von Profilen an Ziel und Modell.
+- **M08e:** Danach als eigene Etappe. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **GitHub, `main` 38862a0** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52828774918)): macOS Intel bestanden, Apple Silicon und Windows fehlgeschlagen.
-- **GitHub, J10 6f39f7f** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52829808211)): beide macOS-Pakete bestanden, Windows fehlgeschlagen.
-- **Apple Silicon auf `main`:** Der Editor verdeckt im Projektbereich den Reiter **Rechte**. Der Umbruch der Reiter aus Etappe 5 behebt das.
-- **Windows:** Ein Test in `tests/retention.test.ts` überschritt 5 Sekunden, weil er seine Daten einzeln schrieb. Er nutzt jetzt eine Transaktion. Zeitlimit und Prüfungen sind unverändert, die Bestätigung durch GitHub steht aus.
-- **M08:** Wird getrennt integriert.
+- **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.
