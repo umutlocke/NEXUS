@@ -81,12 +81,12 @@ try {
   )
 
   // Scroll like a person. Each step must keep the letters in place and never skip one.
-  const scroll = (down) =>
+  const scroll = (down, part, pause) =>
     page.evaluate(
-      async ([down, last]) => {
+      async ([down, last, part, pause]) => {
         const box = document.querySelector('.letters')
         const seen = new Set()
-        const wait = () => new Promise((r) => setTimeout(r, 25))
+        const wait = () => new Promise((r) => setTimeout(r, pause))
         let most = 0
         let worst = 0
         for (let i = 0; i < 2000; i++) {
@@ -101,7 +101,7 @@ try {
           if (seen.has(last)) return { seen: Array.from(seen), most, worst }
           const mark = visible[0]
           const before = mark.getBoundingClientRect().top
-          const step = (down ? 1 : -1) * Math.round(box.clientHeight * 0.6)
+          const step = (down ? 1 : -1) * Math.round(box.clientHeight * part)
           const room = down ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop
           const moved = Math.min(Math.abs(step), room) * Math.sign(step)
           box.scrollTop += step
@@ -112,11 +112,18 @@ try {
         }
         throw Error('Ende des Verlaufs nicht erreicht')
       },
-      [down, down ? ids.at(-1) : ids[0]],
+      [down, down ? ids.at(-1) : ids[0], part, pause],
     )
   const order = new Map(ids.map((id, i) => [id, i]))
-  for (const down of [false, true]) {
-    const { seen, most, worst } = await scroll(down)
+  // The quick pass scrolls again before the browser reports the last step. Letters that arrive
+  // in between must not undo it.
+  for (const [down, part, pause] of [
+    [false, 0.6, 25],
+    [true, 0.6, 25],
+    [false, 0.6, 2],
+    [true, 0.6, 2],
+  ]) {
+    const { seen, most, worst } = await scroll(down, part, pause)
     assert.equal(seen.length, ids.length, 'übersprungene Nachrichten')
     assert.ok(most <= 121, 'zu viele Nachrichten geladen: ' + most)
     assert.ok(worst < 2, 'Position springt um ' + worst + ' px')

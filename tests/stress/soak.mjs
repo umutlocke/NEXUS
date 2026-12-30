@@ -91,6 +91,7 @@ await once(proxy, 'listening')
 const origin = 'http://127.0.0.1:' + proxy.address().port
 
 const samples = []
+let reloaded
 const done = {
   zyklen: 0,
   laeufe: 0,
@@ -129,14 +130,16 @@ try {
       done: false,
       owner: '',
     }
-    for (let i = 0; ; i++) {
-      try {
-        await call('teamConnect', { origin, token: key })
-        break
-      } catch (error) {
-        if (i > 3) throw error
+    const signIn = async () => {
+      for (let i = 0; ; i++) {
+        try {
+          return await call('teamConnect', { origin, token: key })
+        } catch (error) {
+          if (i > 3) throw error
+        }
       }
     }
+    await signIn()
     const task = await call('saveTask', { form: { title: 'Dauerlauf' } })
 
     const cycle = async (n) => {
@@ -274,6 +277,14 @@ try {
       await wait(pause)
     }
     await sample()
+    // A reloaded window only holds what it shows. Anything missing afterwards had been left behind.
+    // React keeps a second copy of every row once it has been updated, hence the extra cycles.
+    await page.reload()
+    await signIn() // NEXUS forgets the team login on every navigation
+    for (let i = 0; i < 2; i++) await cycle(done.zyklen)
+    await wait(1000)
+    await sample()
+    reloaded = samples.pop()
     assert.deepEqual(errors, [])
   } finally {
     await app.close()
@@ -306,6 +317,11 @@ const report = Object.keys(samples[0])
   })
 console.log(JSON.stringify({ minuten: minutes, ...done }))
 console.table(report)
+console.log('Fenster vor und nach dem Neuladen')
+console.table([samples.at(-1), reloaded], ['fensterHeapMiB', 'domKnoten', 'listener'])
 if (process.env.NEXUS_REPORT)
-  writeFileSync(process.env.NEXUS_REPORT, JSON.stringify({ done, report, samples }, null, 2))
+  writeFileSync(
+    process.env.NEXUS_REPORT,
+    JSON.stringify({ done, report, samples, reloaded }, null, 2),
+  )
 console.log('Stress soak OK')
