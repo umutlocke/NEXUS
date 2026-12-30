@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
+import { truly } from './truly.mjs'
 const profile = await mkdtemp(join(tmpdir(), 'nexus-letters-'))
 const db = new History(join(profile, 'nexus.sqlite'))
 const position = db.team.save({
@@ -137,7 +138,7 @@ try {
       window.nexus.post({ room, id, targets, body: 'Spät', priority: 'normal' }),
     [room, late, members.map((m) => m.id)],
   )
-  await page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
+  await truly(page, () => window.nexus.snapshot().then((s) => !s.active))
   await new Promise((r) => setTimeout(r, 300))
   assert.equal(await box.evaluate((el) => el.scrollTop), at)
   await click('Zu den neuesten Nachrichten')

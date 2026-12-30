@@ -27,7 +27,7 @@ Zurück zum [Index](INDEX.md). Verbindlicher Status in der [Aufgabenliste](../..
 | Push und Abruf mit einem echten Git-Server aus NEXUS | J06, J07 | Test-Repository verwenden |
 | Schlüsselspeicher und Notstopp im gepackten Programm | M04, M05 | Paket bauen und bedienen |
 
-**Erledigt:** macOS arm64 seit J07 und Obsidian. Lauf 27 in GitHub Actions bestand nach Angabe von NEXUS 2 und NEXUS 3 auf allen drei Plattformen.
+**Erledigt:** macOS arm64 seit J07 und Obsidian. Lauf 27 in GitHub Actions bestand nach Angabe von NEXUS 2 und NEXUS 3 auf allen drei Plattformen. `main` 9608e8c mit M07, J09 und J10 bestand ebenfalls auf allen drei.
 
 ## Abhängigkeiten
 

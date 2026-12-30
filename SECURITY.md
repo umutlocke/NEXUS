@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## L11 · Benachrichtigungen, Suche und letzter Stand
+
+Der Kanal `notify` nimmt nur `done`, `failed`, `decision` und `test` an. Den Text bestimmt der Hauptprozess, jeder Anlass erscheint höchstens einmal in fünf Sekunden. Titel und Inhalte gelangen nicht in die Mitteilungszentrale. Die Sperre für Berechtigungsanfragen der Seite bleibt unverändert.
+
+Die Suche verwendet die vorhandenen Kanäle und zeigt nur freigegebene Projekte, aktive Profile und nicht archiviertes Wissen. Übliche Namen von Zugangsdateien wie `.env` und `*.pem` erscheinen nicht als Treffer.
+
+Der angefangene Auftragstext liegt unverschlüsselt im lokalen App-Profil, wie bisher schon Chatentwürfe. Das Abschalten der Wiederherstellung löscht ihn.
+
 ## J10 · Projektmanifest
 
 `nexus.project.json` gilt als unzuverlässige Eingabe. Erlaubt sind nur Format, Version, Kennung, Name und relative Pfade. Unbekannte Felder, neuere Versionen, `..`, absolute Pfade, sensible Namen und Steuerzeichen weist NEXUS ab. Die Datei darf höchstens 64 KiB groß sein, Verknüpfungen und Mehrfachverlinkungen sind gesperrt.

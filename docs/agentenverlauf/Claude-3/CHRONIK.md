@@ -58,3 +58,18 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - Der Nutzer beauftragt L01 vollständig, ohne Zusammenführung mit `main`.
 - **23:42** [[Git-Verlauf/878db0dd877f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/878db0dd877f73414651243e30ef46e02b70de9a)) enthält L01a: Vorlagen als Daten, Speicherung und gemeinsame Übernahme.
 - **30.12.2026** [[Git-Verlauf/6e52ae8e088c]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6e52ae8e088c3e7606c919f07470aba6951c11f3)) enthält L01b und L01c: Assistent mit acht Schritten, Wiederaufnahme nach Neustart und eigene Vorlagen. Oberfläche und Tests lassen sich nur zusammen sinnvoll prüfen und liegen deshalb in einem Commit.
+
+## 30.12.2026, abends · Arbeitsoberfläche, [L03](Aufgaben/L03.md)
+
+- Der Nutzer beauftragt L03 auf eigenem Branch. Gemeinsame Dateien erst nach Abstimmung mit der Gesamtintegration.
+- Ausgangspunkt ist der Stand von [L01](Aufgaben/L01.md), weil L01 noch nicht in `main` ist.
+- Anfrage an NEXUS 1 zur Anbindung in `ui/app.tsx`. Die Antwort kam nach dem ersten Push: Anbindung in Ordnung, aber erst nach L01 und M07 in `main`.
+- [[Git-Verlauf/6d90171a3b7a]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/6d90171a3b7a871f3f84bc12a2d9d278a8a478a5)) enthält L03a bis L03c in eigenen Dateien.
+- NEXUS 1 meldet L01 und M07 in `main`. [[Git-Verlauf/050ab041c39b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/050ab041c39b23a39c8bdda140cfc99f89b6fff8)) bindet die Oberfläche ein und zeigt die Warteschlange. Danach wurde auch J09 aus `main` übernommen und erneut getestet.
+
+## 30.12.2026, spätabends · Bedienkomfort, [L11](Aufgaben/L11.md)
+
+- Der Nutzer beauftragt den Abschluss von L03 und danach L11 auf eigenem Branch.
+- [[Git-Verlauf/9f9c8419b6fb]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9f9c8419b6fb5b0c795621f5da160066aa32d03c)) enthält L11a bis L11e. Ausgangspunkt ist der fertige Stand von [L03](Aufgaben/L03.md).
+- Danach K04 aus `main` übernommen, ohne Konflikt. Die Prüfung fand einen Fehler im Zusammenspiel, siehe F12.
+- Hinweise von NEXUS 1 umgesetzt: Systemmeldungen sind in der Häufigkeit begrenzt, Tasten des künftigen Editors reserviert.

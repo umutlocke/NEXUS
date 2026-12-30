@@ -231,6 +231,12 @@ Für den vorbereiteten Ordner sind keine Installationsbefehle nötig. Bei einer 
 
 Während einer Antwort erscheint je nach Anbieter eine Live-Vorschau. Der Verlauf enthält nur abgeschlossene Nachrichten. Mit **Auftrag stoppen** kannst du den laufenden KI-Auftrag abbrechen. Eigene Terminal-Tabs laufen dabei weiter.
 
+## Arbeitsoberfläche und Einstellungen
+
+**Arbeitsoberfläche** in der Seitenleiste zeigt Mitarbeiter, Chats, Projekte und weitere Ansichten als Tabs nebeneinander. Damit mehrere Aufträge zugleich laufen, unter **Einstellungen** die Grenze **Gleichzeitige Aufträge** erhöhen. Voreingestellt ist einer.
+
+Strg+K sucht und öffnet, Strg+Komma öffnet die Einstellungen, F1 zeigt Hilfe und alle Tastenkombinationen.
+
 ## Einrichtung mit Assistent
 
 Bei leerem Profil bietet NEXUS die Einrichtung auf der Startseite an, sonst über **Einrichtung** in der Seitenleiste. Acht Schritte führen durch Vorlage, Organisation, Projektordner, Anbieter, Mitarbeiter und Rechte. Jeder Schritt lässt sich überspringen und später fortsetzen. Erst die Bestätigung der Zusammenfassung legt etwas an, vorhandene Einträge bleiben unverändert.

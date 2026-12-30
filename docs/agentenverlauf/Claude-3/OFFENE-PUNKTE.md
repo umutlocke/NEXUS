@@ -28,16 +28,32 @@ Stand 30.12.2026. Verbindlich ist die [Aufgabenliste](../../ki-agenten/FREEBUFF.
 
 | Punkt | Nächster Schritt |
 |---|---|
-| **Schemanummer 5** ist auf `claude/m07-ressourcen` ebenfalls vergeben | Integration vergibt die endgültige Nummer |
 | **macOS und Actions** nicht geprüft | Pull Request öffnen, er startet Actions |
 | **Vorleseprogramm** nicht ausprobiert, nur Beschriftungen, Fokus und Tastatur | Von Hand mit Windows-Sprachausgabe oder VoiceOver prüfen |
 | **Leseposition in Chats** springt im Test `letters-ui` zeitweise, auch ohne L01 | Dem Zuständigen für Chats melden |
 | **Zeitlimits der Git-Tests.** Unter starker Last scheiterten 6 bis 10 von 400 Tests, auf dem Hauptstand ebenso. Mit 30 Sekunden bestanden alle | Branch aus [J07](Aufgaben/J07.md) integrieren |
 | **K03** soll in der Einrichtung nicht von selbst erscheinen | Nach der Integration bewusst entscheiden |
 
+## Aus L03
+
+| Punkt | Nächster Schritt |
+|---|---|
+| **Zustand je Mitarbeiter** ist nur für Direktchats genau | Warteschlange müsste die Profile nennen, Vorschlag an M07 |
+| **`emergency-ui`** hing einmal in fünf Läufen, Ursache nicht belegt | Beobachten, bei Wiederholung untersuchen |
+| **macOS, Actions, Vorleseprogramm** nicht geprüft | Mit dem Pull Request und von Hand prüfen |
+
+## Aus L11
+
+| Punkt | Nächster Schritt |
+|---|---|
+| **Eigenes App-Icon** steht in der Aufgabenliste, ist aber nicht enthalten | Entwurf und Rechte klären |
+| **Unvollständiger Testlauf** (F13), Ursache nicht belegt | Bei Wiederholung das vollständige Protokoll auswerten |
+| **Erster Auftrag in fünf Minuten** ist nicht gemessen | Mit Personen ohne Vorkenntnisse prüfen |
+| **macOS, Actions, Vorleseprogramm, echte Systemmeldungen** nicht geprüft | Mit dem Pull Request und von Hand prüfen |
+
 ## Nächste Aufgabe
 
-L03 und L11 folgen laut Nutzer in getrennten Branches. Nichts davon ist begonnen.
+L03 und danach L11 warten auf die Integration.
 
 ## Erledigt seit dem letzten Bericht
 

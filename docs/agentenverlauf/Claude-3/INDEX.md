@@ -29,7 +29,9 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | [M05](Aufgaben/M05.md) | Übrig gebliebene Prozesse auf macOS erkennen | In `main`, auf macOS Intel und Apple Silicon bestätigt |
 | [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
 | [J07](Aufgaben/J07.md) | Push-Tests beschleunigen | Auf eigenem Branch, bereit zur Integration |
-| [L01](Aufgaben/L01.md) | Erststart und Vorlagen | Umgesetzt auf eigenem Branch, nicht in `main` |
+| [L01](Aufgaben/L01.md) | Erststart und Vorlagen | In `main` |
+| [L03](Aufgaben/L03.md) | Arbeitsoberfläche | Umgesetzt und eingebunden auf eigenem Branch, nicht in `main` |
+| [L11](Aufgaben/L11.md) | Bedienkomfort | Umgesetzt auf eigenem Branch, wartet auf L03 |
 
 M04b, M05, J06 und J07 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 

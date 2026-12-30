@@ -1,6 +1,6 @@
 # N01 · Freigabematrix für Version 1.0
 
-Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I), einzelne Punkte zu K03 und M07 am 30.12.2026. Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
+Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I), einzelne Punkte zu K03, L03 und M07 am 30.12.2026. Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
 
 ## Ergebnis
 
@@ -48,7 +48,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 1 | Start auf Windows und macOS | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `package.mjs` startet das Paket zweimal | macOS arm64 ab T1, frische Systeme, Upgrade und Deinstallation (N02) |
 | 2 | Beliebige Positionen | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `positions`, `roster`, `phase3b`, `profiles-ui` | Persönliche Abnahme A01 |
 | 3 | Zwei echte KI-Agenten | **Teilweise** · L1, L2 | **Nachweis fehlt** | `harness` und `local` mit simulierten Anbietern | Live-Lauf auf aktuellem Stand (A02), Ollama und LM Studio (A03) |
-| 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | Kein Test für „Nebeneinander“ | Bis zu vier Aufträge gleichzeitig seit M07, mit echten Modellen ungeprüft. Geteilte Panels L03 offen |
+| 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | `desk-ui` seit 30.12.2026 | Bis zu vier Aufträge gleichzeitig seit M07, mit echten Modellen ungeprüft. Zwei Mitarbeiter und Chat nebeneinander seit L03, unter Windows mit Testanbietern geprüft |
 | 5 | Automatische Kommunikation beider Agenten | **Teilweise** · W simuliert, L1, L2 | **Nachweis fehlt** · C nur simuliert | `chat`, `bus`, `harness`, `runner` | Live-Lauf auf aktuellem Stand (A02) |
 | 6 | Eingriff über gemeinsamen Chat | **Teilweise** · W | **Nachweis fehlt** | `chat`, `chat-ui` | Neue Nachrichten warten seit M07 in der Warteschlange. Eingriff in den laufenden Ablauf fehlt. `chat-ui` lief nie dokumentiert auf macOS |
 | 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
@@ -143,7 +143,7 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
-| P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht testen | 4 | Beide | L03 |
+| P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht mit echten Modellen testen | 4 | Beide | L03 |
 | P1 | Eingriff in einen laufenden Chat | 6 | Beide | Neu |
 | P1 | Gemeinsame Grenzen für Chat und Board auf macOS prüfen | 13 | macOS | M07 |
 | P1 | Lokale Modelle und durchgängiger Praxistest | 3, 9 | Beide | A03, O05 |

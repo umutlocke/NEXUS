@@ -99,3 +99,6 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 4 mit J09 nach Freigabe in `main` | [b00cfc5](https://github.com/umutlocke/NEXUS/commit/b00cfc5675f9ff905bdd5834b3d9b7e8307ef0d2) · [[Git-Verlauf/b00cfc5675f9]] |
 | J10 geprüft, zwei Lücken und die Reiterzeile korrigiert | [2fd003b](https://github.com/umutlocke/NEXUS/commit/2fd003b76e06aaf3f67de8336e43d5e7b747fada) · [[Git-Verlauf/2fd003b76e06]] |
 | K04 nach Freigabe in `main`, K05 kann beginnen | [38862a0](https://github.com/umutlocke/NEXUS/commit/38862a0fc8079edeab88a29a5578985299ba8525) · [[Git-Verlauf/38862a0fc807]] |
+| Löschtest beschleunigt, erste vollständig grüne Prüfung auf drei Plattformen | [0f72318](https://github.com/umutlocke/NEXUS/commit/0f723186a6a4a1fdd55ab4b3685d9f6492154b83) · [[Git-Verlauf/0f723186a6a4]] |
+| Etappe 5 mit J10 nach Freigabe in `main` | [9608e8c](https://github.com/umutlocke/NEXUS/commit/9608e8c30c6bbda833ef2647b6ff3751b9ee3088) · [[Git-Verlauf/9608e8c30c6b]] |
+| L03 und L11 zusammengeführt, wirkungslose Wartestellen gefunden und ersetzt | |
