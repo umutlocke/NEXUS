@@ -1,8 +1,9 @@
 import { tiers, calculation, complexity, distance, eligible, routeStep } from './router'
 import { local } from './models'
 import { z } from 'zod'
-import type { Team, Provider } from './api'
-import { selectSkills, type Runtime } from './skills'
+import { rightKeys, type Team, type Provider, type Policy } from './api'
+import type { Runtime } from './skills'
+import { selectSkillsForTask, type SkillSelection } from './skill-selection'
 import type { Form } from './tasks'
 export const taskAction = z.strictObject({
   id: z.uuid(),
@@ -12,6 +13,33 @@ export const taskAction = z.strictObject({
 })
 export type Action = z.infer<typeof taskAction>
 const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu))
+export type SkillStep = {
+  line: string
+  agent: { provider: Provider; model: string; instructions: string }
+  role: { name: string; brief?: string; policy: Policy }
+}
+/** Gemeinsame Auswahl für Vorschau und Ausführung. Nur aktive und passende Skills werden gewählt. */
+export function skillSelectionForStep(t: Form, step: SkillStep, runtime: Runtime = {}): SkillSelection {
+  const allowedRights = rightKeys.filter((right) => step.role.policy[right] === 'allow')
+  return selectSkillsForTask(runtime.skills ?? [], {
+    title: t.title,
+    description: t.description,
+    criteria: t.criteria,
+    line: step.line,
+    auto: !!t.suggest,
+    manualIds: t.skillIds ?? [],
+    excludedIds: t.skillExclusions ?? [],
+    provider: step.agent.provider,
+    model: step.agent.model,
+    ...(runtime.providers ? { providers: runtime.providers } : {}),
+    allowedRights,
+    role: {
+      name: step.role.name,
+      ...(step.role.brief ? { brief: step.role.brief } : {}),
+      instructions: step.agent.instructions,
+    },
+  })
+}
 export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runtime: Runtime = {}) {
   if (t.routing?.vote && !t.reviewer) throw Error('Für die Abstimmung ein Prüfprofil wählen.')
   if (calculation(t, runtime) !== undefined) return []
@@ -58,7 +86,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
     })
   }
   return steps.map((step) => {
-    const selected = selectSkills(t.skillIds, t.suggest, step.line, runtime.skills)
+    const selected = skillSelectionForStep(t, step, runtime).selected
     const config = t.routing
     const rank = (id: string) =>
       tiers.indexOf(config?.pool.find((p) => p.id === id)?.tier ?? 'medium')
@@ -90,7 +118,11 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
           }
         : {}),
       ...(t.routing ? { route: routeStep(t, step.agent, step.line, step.review, runtime) } : {}),
-      ...(selected.length ? { skills: selected } : {}),
+      ...(selected.length
+        ? {
+            skills: selected.map(({ id, version, revision }) => ({ id, version, revision })),
+          }
+        : {}),
     }
   })
 }
