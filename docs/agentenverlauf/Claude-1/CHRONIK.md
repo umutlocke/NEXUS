@@ -94,3 +94,8 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | M07 und L01 vereint, Sperren in der Oberfläche entfernt | [d1b39cf](https://github.com/umutlocke/NEXUS/commit/d1b39cf59ea0324afb06e7279322d8ec1c3c9573) · [[Git-Verlauf/d1b39cf59ea0]] |
 | Test für die Rückfrage vor dem Fortsetzen ergänzt | [4c41117](https://github.com/umutlocke/NEXUS/commit/4c41117e4bf1bea1a25c49ceeaa2cd52d6567f2d) · [[Git-Verlauf/4c41117e4bf1]] |
 | J09 geprüft, drei Lücken geschlossen, unter Windows getestet | [836aec7](https://github.com/umutlocke/NEXUS/commit/836aec7a9bb453236721cf375be471253aa67742) · [[Git-Verlauf/836aec7a9bb4]] |
+| Etappe 1 nach Freigabe in `main`, K03 damit verfügbar | [005cf40](https://github.com/umutlocke/NEXUS/commit/005cf409b933f242bfc3c0ef169673e1543be88f) · [[Git-Verlauf/005cf409b933]] |
+| Etappen 2 und 3 nach Freigabe in `main` | [6a5b953](https://github.com/umutlocke/NEXUS/commit/6a5b953edea8bfca0c6863a81332ae8e6b984ebf) · [[Git-Verlauf/6a5b953edea8]] |
+| Etappe 4 mit J09 nach Freigabe in `main` | [b00cfc5](https://github.com/umutlocke/NEXUS/commit/b00cfc5675f9ff905bdd5834b3d9b7e8307ef0d2) · [[Git-Verlauf/b00cfc5675f9]] |
+| J10 geprüft, zwei Lücken und die Reiterzeile korrigiert | [2fd003b](https://github.com/umutlocke/NEXUS/commit/2fd003b76e06aaf3f67de8336e43d5e7b747fada) · [[Git-Verlauf/2fd003b76e06]] |
+| K04 nach Freigabe in `main`, K05 kann beginnen | [38862a0](https://github.com/umutlocke/NEXUS/commit/38862a0fc8079edeab88a29a5578985299ba8525) · [[Git-Verlauf/38862a0fc807]] |

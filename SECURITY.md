@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## J10 · Projektmanifest
+
+`nexus.project.json` gilt als unzuverlässige Eingabe. Erlaubt sind nur Format, Version, Kennung, Name und relative Pfade. Unbekannte Felder, neuere Versionen, `..`, absolute Pfade, sensible Namen und Steuerzeichen weist NEXUS ab. Die Datei darf höchstens 64 KiB groß sein, Verknüpfungen und Mehrfachverlinkungen sind gesperrt.
+
+Der Export liest keine Dateiinhalte. Verborgene und sensible Namen lässt er aus, von `.gitignore` erfasste Namen dagegen nicht. Die Vorschau zeigt deshalb die vollständige Datei. Schreiben verlangt die Schreibfreigabe des Projekts und wartet auf laufende Git-Aktionen.
+
+Der Import ändert keine Projektdateien. Er übernimmt nach Bestätigung nur die Kennung ins lokale Profil. Doppelte Kennungen weist er ab, auch bei anderer Groß- und Kleinschreibung.
+
 ## K04 · Anthropic API
 
 Für `anthropic-session` gelten dieselben Regeln wie für `openai-session` in K03: hinterlegter Schlüssel, Bestätigung im Hauptprozess, gültig bis zum Beenden, Notstopp oder Schlüsselwechsel. Beide Freigaben sind unabhängig voneinander.

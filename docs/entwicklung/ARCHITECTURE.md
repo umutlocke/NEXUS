@@ -1,5 +1,11 @@
 # Architekturentscheidungen
 
+## J10 · Projektmanifest
+
+`shared/manifest.ts` enthält Format und Prüfung, `core/manifest.ts` Vorschau, Export und Import, `ui/manifest.tsx` den Reiter. Die gemeinsame Kennung steht in `projects.manifest` und ist je Profil eindeutig. Die lokale `projects.id` bleibt davon getrennt, daran hängen weiterhin Rechte, Aufgaben und Verlauf.
+
+Jede Vorschau liefert eine einmalige Referenz. Hat sich Datei oder Projekt seitdem geändert, verfällt sie. J11 erweitert dieses Format und braucht dafür eine neue Version.
+
 ## K04 · Anthropic API
 
 `core/anthropic.ts` ist ein eigener Adapter neben der Claude-Code-CLI, `Providers.invoke` wählt ihn aus. `paidApi` in `shared/models.ts` fasst alle getrennt berechneten Anbieter zusammen und ist die einzige Stelle, die K05 für die Sperren erweitern muss.

@@ -14,8 +14,8 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 | M07, Warteschlange | `claude/m07-ressourcen` 66fd74a | Übernommen, Oberfläche angepasst | 3 |
 | L01, Einrichtung | `claude/l01-oberflaeche` 644f819 | Übernommen | 3 |
 | J09, Worktrees | `freebuff/j09-worktrees` f0252af | Übernommen, drei Lücken geschlossen | 4 |
-| J08, Konflikte | `freebuff/j08-konflikte` d297d62 | **Zwei von zehn Quelldateien fehlen:** `core/git.ts` und `tests/git.test.ts` | Offen |
-| J10, Projektmanifest | `freebuff/j10-projektmanifest` 15f96e7 | Quelldateien liegen seit f5790f0 vor und entsprechen der Beilage. Prüfung ausstehend | Offen |
+| J08, Konflikte | `freebuff/j08-konflikte` 11de77a | **Zwei von zehn Quelldateien fehlen:** `core/git.ts` und `tests/git.test.ts` | Offen |
+| J10, Projektmanifest | `freebuff/j10-projektmanifest` f5790f0 | Übernommen, zwei Lücken geschlossen | 5 |
 | M08, Dauerbetrieb | `claude/m08-performance` | In Arbeit | Nicht Teil dieser Integration |
 
 Die Beilagen zu J08 und J10 sind lesbar und stimmen mit den dort angegebenen Prüfsummen überein. Freebuff 2 hat die Quelldateien am 30.12.2026 nachgeliefert, bei J08 noch unvollständig.
@@ -79,6 +79,8 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 
 **Tests unter Windows:** Build, 476 Tests, 24 Oberflächentests mit `worktrees-ui` und `project-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Ein erster voller Lauf meldete drei Zeitüberschreitungen in Git-Tests, die Wiederholung keine. Diese Tests liegen unter Last nah am Limit von fünf Sekunden.
 
+**Übernahme:** Seit dem 30.12.2026 in `main` mit [Pull Request 5](https://github.com/umutlocke/NEXUS/pull/5), Commit b00cfc5, nach Freigabe durch einen Entwickler ohne Ergebnisse von GitHub.
+
 ## K04 · Anthropic-API
 
 **Konflikt:** Nur die Liste gesperrter Kanäle in `core/main.ts`.
@@ -94,4 +96,29 @@ Beide Branches ließen sich ohne Konflikt zusammenführen.
 
 **Tests unter Windows:** Build, 492 Tests in zwei Läufen ohne Zeitüberschreitung, 25 Oberflächentests mit `anthropic-ui`, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
 
-**Übernahme:** Ein Entwickler gab K04 am 30.12.2026 ohne Ergebnisse von GitHub frei. Für macOS steht der Nachweis aus.
+**Übernahme:** Seit dem 30.12.2026 in `main` mit [Pull Request 6](https://github.com/umutlocke/NEXUS/pull/6), Commit 38862a0, nach Freigabe durch einen Entwickler ohne Ergebnisse von GitHub. Für macOS steht der Nachweis aus.
+
+## Etappe 5 · J10
+
+Die elf Quelldateien entsprechen der geprüften Patchbeilage. Schema 8 statt 5.
+
+**Bei der Prüfung geschlossen:**
+
+- **Kennung:** In Großbuchstaben galt dieselbe Kennung als eine andere und umging die Prüfung auf Duplikate. Mit Test.
+- **Sperre:** Der Export wartet jetzt auf laufende Git-Aktionen desselben Projekts.
+- **Reiterzeile:** Mit fünf Reitern lag **Rechte** hinter dem Editor und war nicht anklickbar. `project-ui` hat das gefunden, die Reiter brechen jetzt um.
+
+**Geänderter Test:** Verknüpfungen auf Dateien verlangen unter Windows Adminrechte. Dort prüft der Test dieselbe Sperre mit einer Junction.
+
+**Grenze:** Projekte mit mehr als 2000 Dateien lehnt das Manifest ab. Es zählt auch Ordner, die Git ignoriert, etwa `node_modules`. J10 bleibt deshalb **teilweise**.
+
+**Tests unter Windows:** Build, 482 Tests in zwei Läufen ohne Zeitüberschreitung, 25 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden. Nach dem Zusammenführen mit K04 bestanden erneut Build, 498 Tests, `manifest-ui`, `anthropic-ui`, `project-ui` und `worktrees-ui`.
+
+## Offen nach Etappe 5
+
+- **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
+- **GitHub, `main` 38862a0** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52828774918)): macOS Intel bestanden, Apple Silicon und Windows fehlgeschlagen.
+- **GitHub, J10 6f39f7f** ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52829808211)): beide macOS-Pakete bestanden, Windows fehlgeschlagen.
+- **Apple Silicon auf `main`:** Der Editor verdeckt im Projektbereich den Reiter **Rechte**. Der Umbruch der Reiter aus Etappe 5 behebt das.
+- **Windows:** Ein Test in `tests/retention.test.ts` überschritt 5 Sekunden, weil er seine Daten einzeln schrieb. Er nutzt jetzt eine Transaktion. Zeitlimit und Prüfungen sind unverändert, die Bestätigung durch GitHub steht aus.
+- **M08:** Wird getrennt integriert.
