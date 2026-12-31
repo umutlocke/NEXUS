@@ -20,7 +20,10 @@ export function Connections({
 }) {
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
-  const enabled = providers.openai.ready || providers.anthropic.ready
+  const [base, setBase] = useState(''),
+    [model, setModel] = useState(''),
+    [useKey, setUseKey] = useState(false)
+  const enabled = providers.compatible.ready || providers.openai.ready || providers.anthropic.ready
   const [version, setVersion] = useState<string>()
   return (
     <section className="dockInfo providerInfo" aria-label="Anbieterfähigkeiten">
@@ -56,7 +59,9 @@ export function Connections({
                     {c.tokens && 'Token'}
                     {c.usd && ' und USD'} nach Rückmeldung
                   </small>
-                  {p === 'anthropic' ? (
+                  {p === 'compatible' ? (
+                    <small>Nur Direktaufträge · vollständige Textantwort</small>
+                  ) : p === 'anthropic' ? (
                     <small>{anthropicModels.join(', ')} · nur Direktaufträge</small>
                   ) : p === 'openai' ? (
                     <small>
@@ -91,6 +96,56 @@ export function Connections({
         )
       })}
       <Keys active={active} />
+      <div className="providerNote">
+        <strong>Kompatible API · Chat Completions</strong>
+        {!providers.compatible.ready && (
+          <>
+            <small>
+              Nur Ziel ohne Zugangsdaten. Lokal http://127.0.0.1:8080/v1 ohne Schlüssel oder extern
+              https://anbieter.de/v1. Auch lokale Dienste können Anfragen weiterleiten.
+            </small>
+            <input
+              aria-label="API-Basisadresse"
+              placeholder="Basisadresse mit /v1"
+              value={base}
+              onChange={(e) => setBase(e.target.value)}
+            />
+            <input
+              aria-label="Modell-ID"
+              placeholder="Modell-ID"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={useKey}
+                onChange={(e) => setUseKey(e.target.checked)}
+              />{' '}
+              Eigenen Schlüssel aus Zwischenablage für diese Sitzung übernehmen
+            </label>
+          </>
+        )}
+        <button
+          disabled={busy || active || providers.compatible.label.startsWith('Wird')}
+          onClick={async () => {
+            setBusy(true)
+            setProblem('')
+            try {
+              await window.nexus.setCompatible(
+                providers.compatible.ready ? null : { base, model, key: useKey },
+              )
+              setUseKey(false)
+            } catch {
+              setProblem('Ziel, Modell, Schlüssel und laufende Aufträge prüfen.')
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          {providers.compatible.ready ? 'Ziel trennen' : 'Ziel prüfen und freigeben'}
+        </button>
+      </div>
       {(['openai', 'anthropic'] as const).map((name) => (
         <div className="providerNote" key={name}>
           <strong>{labels[name]} · separate Abrechnung</strong>

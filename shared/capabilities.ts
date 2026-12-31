@@ -20,9 +20,11 @@ export function capabilities(p: Provider, status: Status, model = '') {
     status.ready &&
     (access === 'api' || connections[access].enabled) &&
     (paidApi(p)
-      ? p === 'anthropic'
-        ? anthropicModels.includes(model)
-        : !!apiModel(model)
+      ? p === 'compatible'
+        ? !!selected
+        : p === 'anthropic'
+          ? anthropicModels.includes(model)
+          : !!apiModel(model)
       : offline
         ? !!selected
         : !model || status.customModel !== false)
@@ -37,7 +39,7 @@ export function capabilities(p: Provider, status: Status, model = '') {
     levels,
     login: access === 'api' ? 'key' : offline ? 'none' : status.ready ? 'verified' : 'unconfirmed',
     models: offline ? 'discovery' : status.customModel === false ? 'default' : 'manual',
-    streaming: status.ready,
+    streaming: p !== 'compatible' && status.ready,
     abort: status.ready,
     nativeSession: false,
     resume: 'context',

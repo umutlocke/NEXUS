@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## K05 · Kompatible APIs
+
+`core/compatible.ts` prüft das Ziel und sendet an Chat Completions. Die freigegebene Verbindung liegt nur in `Providers.compatible`, immer höchstens eine. Als Modell speichert ein Profil `compat:` und einen Hash aus Basisadresse und Modell. Damit braucht K05 weder ein neues Schema noch einen eigenen Speicherort.
+
 ## L03 und L11 · Arbeitsoberfläche
 
 `ui/desk.tsx` bettet vorhandene Ansichten in Tabs ein und baut sie nicht nach. `ui/desk-layout.ts` hält die Anordnung als flache Liste von Rechtecken, dadurch bleiben Entwürfe beim Verschieben erhalten. Es gibt ein Terminal für die ganze App, das zwischen den Ansichten umgehängt wird.

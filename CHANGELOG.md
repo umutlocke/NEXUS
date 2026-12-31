@@ -1,5 +1,12 @@
 # Änderungen
 
+## Kompatible APIs für Direktaufträge
+
+- Unter **Verbindungen → Kompatible API** lässt sich ein Dienst mit OpenAI-kompatibler Schnittstelle freigeben, lokal auf dem eigenen Rechner oder extern über HTTPS.
+- Vor der Freigabe zeigt ein Dialog Ziel und Modell. Sie gilt bis zum Trennen, bis zum Notstopp oder bis zum Beenden von NEXUS.
+- Ein Profil ist fest an Ziel und Modell gebunden. Nach einem Wechsel muss es neu zugeordnet werden.
+- Nur Direktaufträge, ohne Live-Vorschau und ohne Kostenangabe.
+
 ## Arbeitsoberfläche und Bedienkomfort
 
 - **Arbeitsoberfläche:** Mitarbeiter, Chats, Projekte, Aufgaben und weitere Ansichten öffnen sich als Tabs in bis zu sechs Bereichen. Rechts stehen offene Entscheidungen, unten Terminal, Fehler, Prozesse und Ereignisse. Die Anordnung bleibt nach einem Neustart erhalten.

@@ -59,6 +59,8 @@ import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
+import { connection as compatibleConnection, endpoint } from './compatible'
+import { compatibleSettings } from '../shared/compatible'
 import { anthropicSession } from '../shared/anthropic'
 import { openaiSession } from '../shared/openai'
 import { Providers } from './providers'
@@ -109,6 +111,7 @@ else
       studio: pending,
       openai: pending,
       anthropic: pending,
+      compatible: pending,
     }
     const blocked = { version: '', ready: false, label: 'Notstopp' }
     const page = pathToFileURL(join(__dirname, '../ui/index.html')).href
@@ -276,12 +279,14 @@ else
       'start',
       'openai-session',
       'anthropic-session',
+      'compatible-session',
       'resume-job',
       'refresh',
     ])
     const lock = () => {
       provider.api = undefined
       provider.anthropic = undefined
+      provider.compatible = undefined
       providers = {
         codex: blocked,
         claude: blocked,
@@ -289,6 +294,7 @@ else
         studio: blocked,
         openai: blocked,
         anthropic: blocked,
+        compatible: blocked,
       }
     }
     processes.changed = notify
@@ -407,10 +413,12 @@ else
         studio: pending,
         openai: pending,
         anthropic: pending,
+        compatible: pending,
       }
       notify()
       try {
         providers = await probeAll((p, s) => provider.probe(p, s))
+        providers.compatible = provider.compatibleStatus()
         if (!provider.anthropic)
           providers.anthropic = { ready: false, label: 'Deaktiviert', version: '' }
         if (!provider.api) providers.openai = { ready: false, label: 'Deaktiviert', version: '' }
@@ -588,6 +596,43 @@ else
       decrypt: async (data) => (await safeStorage.decryptStringAsync(data)).result,
     })
 
+    handle('compatible-session', compatibleSettings, async (config) => {
+      if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
+      if (config) {
+        const target = endpoint(config)
+        const copied = config.key ? await clipboard.readText() : ''
+        const conn = compatibleConnection(config, copied.trim())
+        const choice = dialog.showMessageBoxSync(win, {
+          type: 'question',
+          title: 'NEXUS · Kompatible API',
+          message: 'Dieses Ziel für Direktaufträge freigeben?',
+          detail:
+            (target.local
+              ? 'Lokaler Anschluss, Weiterleitung durch Dienst möglich'
+              : 'Externer HTTPS-Dienst') +
+            '\n' +
+            target.base +
+            '/chat/completions\nModell: ' +
+            target.model +
+            '\nEingaben, Rollenhinweise und freigegebener Kontext werden übertragen. Kosten möglich. ' +
+            (config.key
+              ? 'Den bereits kopierten Schlüssel ausschließlich für dieses Ziel freigeben. Die Zwischenablage wird anschließend geleert.'
+              : 'Ohne Schlüssel.'),
+          buttons: ['Abbrechen', 'Ziel freigeben'],
+          defaultId: 0,
+          cancelId: 0,
+          noLink: true,
+        })
+        if (choice !== 1) return
+        processes.guard()
+        if (active() || checking || provider.compatible)
+          throw Error('Aktive Verbindung zuerst trennen.')
+        provider.compatible = conn
+        if (copied && (await clipboard.readText()) === copied) clipboard.clear()
+      } else provider.compatible = undefined
+      if (processes.since === null) providers.compatible = provider.compatibleStatus()
+      notify()
+    })
     function apiAccess(name: 'openai' | 'anthropic', on: boolean) {
       provider[name === 'openai' ? 'api' : 'anthropic'] = on ? secrets : undefined
       providers[name] =
@@ -851,12 +896,14 @@ else
     handle('manifest-status', projectId, (id) => manifests.status(id))
     handle('manifest-export-preview', manifestExportPreviewRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
-      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      if (active())
+        throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return manifests.exportPreview(input)
     })
     handle('manifest-export', manifestApplyRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
-      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      if (active())
+        throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       projects.requireWrite(input.id)
       return git.locked(projects.root(input.id), async () => manifests.exportApply(input))
     })
@@ -865,7 +912,8 @@ else
     )
     handle('manifest-import', manifestApplyRequest, async (input) => {
       if (clones.active) throw Error('Während ein Klon läuft, keine Manifest-Aktion.')
-      if (active()) throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      if (active())
+        throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return manifests.importApply(input)
     })
     let reader: Worker | undefined

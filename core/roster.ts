@@ -203,6 +203,7 @@ export class Roster {
         'studio',
         'openai',
         'anthropic',
+        'compatible',
       ] as const) {
         const agentId = input.agents[provider]
         if (!agentId) continue

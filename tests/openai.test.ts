@@ -204,6 +204,8 @@ it.each([
   ['openai', 'gpt-5.4-mini:low', 'Zugang deaktiviert'],
   ['anthropic', 'claude-sonnet-4-6', 'Recht entzogen'],
   ['anthropic', 'claude-sonnet-4-6', 'Zugang deaktiviert'],
+  ['compatible', 'compat:' + 'a'.repeat(32), 'Recht entzogen'],
+  ['compatible', 'compat:' + 'a'.repeat(32), 'Zugang deaktiviert'],
 ] as const)(
   'startet einen wartenden API-Auftrag nicht mehr · %s · %s · %s',
   async (author, model, change) => {

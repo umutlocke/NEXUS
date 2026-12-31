@@ -85,11 +85,19 @@ import { openai } from './openai'
 import type { Secrets } from './secrets'
 
 export class Providers {
+  compatible?: ReturnType<typeof import('./compatible').connection>
+  compatibleStatus(): Status {
+    const c = this.compatible
+    return c
+      ? { ready: true, label: c.label, version: c.model, models: [{ name: c.id, levels: [] }] }
+      : { ready: false, label: 'Deaktiviert', version: '' }
+  }
   anthropic?: Pick<Secrets, 'use'>
   api?: Pick<Secrets, 'use'>
   constructor(private cwd: string) {}
   async probe(p: Provider, signal?: AbortSignal): Promise<Status> {
     signal?.throwIfAborted()
+    if (p === 'compatible') return this.compatibleStatus()
     if (p === 'anthropic')
       return {
         ready: !!this.anthropic,
@@ -196,6 +204,11 @@ export class Providers {
     level?: import('../shared/models').Level,
   ) {
     processes.guard()
+    if (p === 'compatible') {
+      if (!this.compatible || level !== undefined)
+        throw Error('Ziel oder Denkstufe nicht verfügbar.')
+      return this.compatible.invoke(model ?? '', prompt, signal, publish, report)
+    }
     if (p === 'anthropic') {
       if (!this.anthropic) throw Error('Anthropic API ist deaktiviert.')
       if (level !== undefined) throw Error('Denkstufe nicht unterstützt.')

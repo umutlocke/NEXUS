@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 7 · K05
+
+Stand vom 31.12.2026. Übernommen ist `codex/k05-kompatibel` (9c2d4e6), ohne neues Schema. Ergänzt sind Tests für wartende Aufträge und Folgefragen bei einem Zielwechsel. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K05.md).
+
 ## Zweite Gesamtintegration · Etappe 6 · L03 und L11
 
 Stand vom 30.12.2026. Übernommen sind `claude/l03-arbeitsoberflaeche` (aa2cb0e) und `claude/l11-bedienkomfort` (965b107), ohne neues Schema. Offen bleiben App-Icon, Bedienung auf macOS und die Prüfung mit einem Vorleseprogramm. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [L03](../uebergaben/L03.md) und [L11](../uebergaben/L11.md).

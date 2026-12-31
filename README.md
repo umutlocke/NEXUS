@@ -40,7 +40,14 @@ Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüss
 2. Unter **Agenten verwalten → Positionen & Rechte** Internetzugriff und kostenpflichtige Modelle erlauben oder auf „Vorher fragen“ stellen.
 3. Ein Profil mit der API und einem Modell anlegen, bei OpenAI auch mit Denkstufe, und im Direktauftrag auswählen.
 
-NEXUS zeigt gemeldete Token, aber keine Kosten. Ein gesetztes USD-Limit sperrt die API deshalb.
+**Kompatible API einrichten.** Für andere Dienste mit OpenAI-kompatibler Schnittstelle, ebenfalls nur für Direktaufträge.
+
+1. Unter **Verbindungen → Kompatible API** Basisadresse und Modell-ID eintragen, zum Beispiel `http://127.0.0.1:8080/v1`. Externe Dienste brauchen `https`.
+2. Verlangt ein externer Dienst einen Schlüssel, ihn kopieren und die Übernahme ankreuzen. NEXUS speichert ihn nicht.
+3. **Ziel prüfen und freigeben** wählen und Ziel und Modell im Dialog bestätigen.
+4. Ein Profil mit **Kompatible API** anlegen. Die Position braucht dieselben Rechte wie bei den anderen APIs.
+
+NEXUS zeigt gemeldete Token, aber keine Kosten. Ein gesetztes USD-Limit sperrt alle drei APIs deshalb.
 
 Unter **Daten → Verläufe löschen** das Alter wählen und die angezeigte Anzahl prüfen. NEXUS löscht nichts von selbst. Gemerktes, offene Aufgaben, Wissen und Verbrauchswerte bleiben erhalten.
 
@@ -241,7 +248,7 @@ Strg+K sucht und öffnet, Strg+Komma öffnet die Einstellungen, F1 zeigt Hilfe u
 
 Bei leerem Profil bietet NEXUS die Einrichtung auf der Startseite an, sonst über **Einrichtung** in der Seitenleiste. Acht Schritte führen durch Vorlage, Organisation, Projektordner, Anbieter, Mitarbeiter und Rechte. Jeder Schritt lässt sich überspringen und später fortsetzen. Erst die Bestätigung der Zusammenfassung legt etwas an, vorhandene Einträge bleiben unverändert.
 
-Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die OpenAI API und die Anthropic API gehören nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
+Zur Wahl stehen Leerer Arbeitsbereich, Softwareunternehmen, Startup, Forschung, Persönliche Assistenz, Projektmanagement und eigene Vorlagen. Die APIs gehören nicht zur Einrichtung, siehe **API-Schlüssel und Verläufe**. Ohne Assistent geht es so:
 
 ## Den ersten Agenten einrichten
 
