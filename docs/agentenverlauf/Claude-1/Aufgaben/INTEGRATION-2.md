@@ -3,7 +3,7 @@ titel: "Zweite Gesamtintegration"
 typ: aufgabe
 agent: Claude-1
 chat: NEXUS 1
-kennungen: [J07, K03, M07, L01, J09, J10, K04, L03, L11]
+kennungen: [J07, K03, M07, L01, J09, J10, K04, L03, L11, K05]
 status: laufend
 von: 2026-12-30
 bis: 2026-12-30
@@ -31,6 +31,8 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 5:** J10 mit Schema 8, in `main` mit [Pull Request 7](https://github.com/umutlocke/NEXUS/pull/7). Erste Etappe mit grünen Ergebnissen auf allen drei Plattformen.
 
-**Etappe 6:** L03 und L11, dazu neun wirkungslose Wartestellen in Oberflächentests korrigiert.
+**Etappe 6:** L03 und L11, dazu neun wirkungslose Wartestellen in Oberflächentests korrigiert. In `main` mit [Pull Request 8](https://github.com/umutlocke/NEXUS/pull/8).
+
+**Etappe 7:** K05 mit zusätzlichen Tests für Zielwechsel und wartende Aufträge.
 
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

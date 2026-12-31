@@ -1,5 +1,17 @@
 # Sicherheitsgrenzen
 
+## K05 · Kompatible APIs
+
+Der Kanal `compatible-session` nimmt nur Basisadresse, Modell und die Schlüsseloption an und ist während des Notstopps gesperrt. Erlaubt sind `127.0.0.1` mit Port und ohne Schlüssel oder eine externe Domain über HTTPS mit Zertifikatsprüfung. Adressen mit Zugangsdaten, Parametern oder abweichender Schreibweise weist NEXUS ab.
+
+Vor der Freigabe zeigt der Hauptprozess den vollständigen Zielpfad und das Modell. Ein optionaler Schlüssel kommt aus der Zwischenablage, gilt nur für dieses Ziel und bleibt bis zum Trennen im Arbeitsspeicher des Hauptprozesses. NEXUS speichert ihn nicht. Die Schlüssel aus K03 und K04 verwendet dieser Weg nie.
+
+Die Kennung eines Profils entsteht aus Ziel und Modell. Wartende Aufträge und Folgefragen gehen deshalb nie an ein anderes Ziel, sondern scheitern vor dem Senden. Weiterleitungen und Wiederholungen gibt es nicht.
+
+Auch ein Dienst auf dem eigenen Rechner kann Inhalte weiterleiten. Er zählt deshalb als online, braucht Online- und Kostenrecht und erhält keine Obsidian-Notizen. Chat, Board und Dateivorschläge bleiben gesperrt.
+
+Nicht geprüft: echte externe Dienste und Zertifikatsketten.
+
 ## L11 · Benachrichtigungen, Suche und letzter Stand
 
 Der Kanal `notify` nimmt nur `done`, `failed`, `decision` und `test` an. Den Text bestimmt der Hauptprozess, jeder Anlass erscheint höchstens einmal in fünf Sekunden. Titel und Inhalte gelangen nicht in die Mitteilungszentrale. Die Sperre für Berechtigungsanfragen der Seite bleibt unverändert.

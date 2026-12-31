@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Zweite Gesamtintegration · Etappe 7
+
+`provider` kennt jetzt sieben Werte. Weitere abgerechnete Anbieter in `paidApi` eintragen, `tests/openai.test.ts` um den Anbieter ergänzen. `Status.version` und `Status.label` enthalten bei `compatible` Modell und Ziel, dort nie den Schlüssel ablegen.
+
 ## Zweite Gesamtintegration · Etappe 6
 
 **Oberflächentests:** `page.waitForFunction` wartet nicht auf Bedingungen mit `async` oder Promises, sondern kehrt sofort zurück. Für Abfragen über `window.nexus` `truly` aus `tests/truly.mjs` verwenden. Nach einem Neustart öffnet NEXUS die letzte Ansicht, Tests müssen die erwartete Ansicht selbst öffnen.

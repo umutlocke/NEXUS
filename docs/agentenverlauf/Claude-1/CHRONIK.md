@@ -101,4 +101,6 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | K04 nach Freigabe in `main`, K05 kann beginnen | [38862a0](https://github.com/umutlocke/NEXUS/commit/38862a0fc8079edeab88a29a5578985299ba8525) · [[Git-Verlauf/38862a0fc807]] |
 | Löschtest beschleunigt, erste vollständig grüne Prüfung auf drei Plattformen | [0f72318](https://github.com/umutlocke/NEXUS/commit/0f723186a6a4a1fdd55ab4b3685d9f6492154b83) · [[Git-Verlauf/0f723186a6a4]] |
 | Etappe 5 mit J10 nach Freigabe in `main` | [9608e8c](https://github.com/umutlocke/NEXUS/commit/9608e8c30c6bbda833ef2647b6ff3751b9ee3088) · [[Git-Verlauf/9608e8c30c6b]] |
-| L03 und L11 zusammengeführt, wirkungslose Wartestellen gefunden und ersetzt | |
+| L03 und L11 zusammengeführt, wirkungslose Wartestellen gefunden und ersetzt | [85f2419](https://github.com/umutlocke/NEXUS/commit/85f24198b0d73b548351aff0dce87352a8027338) · [[Git-Verlauf/85f24198b0d7]] |
+| Etappe 6 nach grüner Prüfung in `main` | [437b871](https://github.com/umutlocke/NEXUS/commit/437b871e69a1e217993143ce9849637cebadbccb) · [[Git-Verlauf/437b871e69a1]] |
+| K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | |

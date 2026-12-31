@@ -16,7 +16,10 @@ import './settings.css'
 export const categories = {
   general: ['Allgemein', 'start wiederherstellen arbeitsbereich version einrichtung beta'],
   look: ['Erscheinungsbild', 'dunkel hell dark light theme schriftgröße skalierung zoom animation'],
-  models: ['KI-Anbieter und Modelle', 'verbindung schlüssel api openai anthropic claude codex ollama'],
+  models: [
+    'KI-Anbieter und Modelle',
+    'verbindung schlüssel api openai anthropic kompatibel claude codex ollama',
+  ],
   people: ['Mitarbeiter und Berechtigungen', 'agenten profile rechte positionen skills'],
   projects: ['Projekte und Dateien', 'ordner lesen schreiben git'],
   privacy: ['Datenschutz und Sicherheit', 'sicherung backup löschen verlauf notstopp'],

@@ -18,7 +18,7 @@ Begonnen am 30.12.2026 auf Stand 1b2f06a. Verantwortlich: Claude 1 im ausdrückl
 | J10, Projektmanifest | `freebuff/j10-projektmanifest` f5790f0 | Übernommen, zwei Lücken geschlossen | 5 |
 | L03, Arbeitsoberfläche | `claude/l03-arbeitsoberflaeche` aa2cb0e | Übernommen, nachträglich beauftragt | 6 |
 | L11, Bedienkomfort | `claude/l11-bedienkomfort` 965b107 | Übernommen, nachträglich beauftragt | 6 |
-| K05, Kompatible Endpunkte | `codex/k05-kompatibel` 9c2d4e6 | Bereit, Zusammenspiel mit L03 vorgeprüft | 7 |
+| K05, Kompatible Endpunkte | `codex/k05-kompatibel` 9c2d4e6 | Übernommen, Tests ergänzt | 7 |
 | M08, Dauerbetrieb | `claude/m08e-abschlussmessung` 09d2b79 | Bereit nach Angabe von Claude 2 | 8, getrennt |
 
 Die Beilagen zu J08 und J10 sind lesbar und stimmen mit den dort angegebenen Prüfsummen überein. Freebuff 2 hat die Quelldateien am 30.12.2026 nachgeliefert, bei J08 noch unvollständig.
@@ -140,9 +140,32 @@ L11 baut auf L03 auf. Beide ließen sich ohne Konflikte übernehmen, kein neues 
 
 **`npm test` lokal nicht grün:** 510 bis 514 von 518 bestanden. Vier bis acht Tests, die viele Git-Prozesse starten, überschritten ihr Zeitlimit. Direkt daneben scheiterte `main` 9608e8c auf demselben Rechner an denselben Tests, obwohl er vorher lokal und auf GitHub bestand. Der Lauf dauerte rund 90 statt 52 Sekunden. Ursache ist also der langsamere Rechner, nicht L03 oder L11. Zeitlimits blieben unverändert, maßgeblich ist die Prüfung auf GitHub.
 
-## Offen nach Etappe 6
+**GitHub:** Windows und macOS Intel bestanden sofort. Für Apple Silicon war zuerst kein Rechner frei, der Job startete nicht. Im zweiten Anlauf bestand er ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52860584936)).
 
-- **K05:** Nächste Etappe. Zu prüfen sind Zielbestätigung, Schlüsselübergabe und die Bindung von Profilen an Ziel und Modell.
-- **M08e:** Danach als eigene Etappe. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+**Übernahme:** Seit dem 31.12.2026 in `main` mit [Pull Request 8](https://github.com/umutlocke/NEXUS/pull/8), Commit 437b871. Auch `main` bestand auf allen drei Plattformen ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52864475223)).
+
+## Etappe 7 · K05
+
+Ohne Konflikte übernommen, kein neues Schema und keine neue Abhängigkeit.
+
+**Geprüft im Zusammenspiel mit L03, L11 und M07:**
+
+- **Anbieterlisten:** `compatible` steht in Verbindungen, Profilen, Auftragsauswahl und Einstellungen. Einrichtungsassistent und Leitstand zeigen wie bei K03 und K04 keine APIs.
+- **Modellzuordnung:** Ein Profil enthält einen Hash aus Ziel und Modell. Folgefragen übernehmen das ursprüngliche Profil.
+- **Berechtigungen:** Online- und Kostenrecht sind Pflicht, auch für Dienste auf dem eigenen Rechner. Die Arbeitsoberfläche bietet keinen Chat an.
+- **Warteschlange und Notstopp:** Ohne Recht oder Freigabe startet ein wartender Auftrag nicht. Der Notstopp trennt das Ziel.
+
+**Ergänzte Tests:** Entzug von Recht und Freigabe bei wartenden Aufträgen. Nach einem Zielwechsel erhält das neue Ziel weder wartende Aufträge noch Folgefragen. Ohne die Zielprüfung schlägt der Test fehl.
+
+**Tests unter Windows, lokal:** Build, 29 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**`npm test` lokal nicht grün:** In zwei Läufen bestanden 522 und 521 von 529. Sieben beziehungsweise acht Tests mit vielen Git-Prozessen überschritten ihr Zeitlimit, wie schon in Etappe 6 auch auf `main`. Claude 3 meldet dasselbe für sechs Tests, auch in einem Lauf mit nur einem Testprozess. In einem weiteren Gesamtlauf waren es elf, neu dabei je ein Test aus `clone`, `git` und `vault-export` und zwei aus `worktrees`.
+
+**Messung dazu:** Die betroffenen Tests starten je 40 bis 58 Prozesse, fast alle davon Git. Während der Messung liefen Oberflächentests, ein Aufruf dauerte dabei rund 100 ms. Schon ein einfacher Prozessstart kostet auf diesem Rechner etwa 75 ms, auch ohne Git. Git selbst ist seit Oktober unverändert. Die Summe der Aufrufe liegt damit an der Grenze von fünf Sekunden. Warum Prozessstarts hier so lange dauern, ist nicht geklärt.
+
+## Offen nach Etappe 7
+
+- **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
+- **Langsame Git-Tests:** Vorbereitung verkürzen, ohne Prüfungen oder Zeitlimits zu ändern. In `core/worktree-git.ts` außerdem prüfen, ob sich die 17 bis 24 Konfigurationsabfragen je Test gefahrlos verringern lassen.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.
