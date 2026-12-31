@@ -1,8 +1,8 @@
 # Hörtest für die Namenskandidaten
 
-Stand 31.12.2026 · Vorbereitet, **noch nicht durchgeführt** · Alle Ergebnisfelder sind leer · [Zurück zur Markenentwicklung](MARKENENTWICKLUNG.md)
+Stand 31.12.2026 · Vorbereitet, **noch nicht durchgeführt**, der Nutzer führt ihn selbst durch · Alle Ergebnisfelder sind leer · [Zurück zur Markenentwicklung](MARKENENTWICKLUNG.md)
 
-Der Test prüft, ob Menschen Quorfold, Tessivara und Koorvio nach einmaligem Hören schreiben, aussprechen und behalten können. Er dauert pro Person etwa 12 Minuten, dazu 3 Minuten am nächsten Tag.
+Der Test prüft, ob Menschen Quorfold, Tessivara und Polyweft nach einmaligem Hören schreiben, aussprechen und behalten können. Er dauert pro Person etwa 12 Minuten, dazu 3 Minuten am nächsten Tag.
 
 Zehn Personen zeigen grobe Probleme. Für einen statistischen Nachweis oder einen knappen Vergleich reicht die Zahl nicht.
 
@@ -16,7 +16,7 @@ Zehn Personen zeigen grobe Probleme. Für einen statistischen Nachweis oder eine
 |---|---|
 | Quorfold | KWOR-fold, Betonung vorn |
 | Tessivara | tes-si-WA-ra, Betonung auf der dritten Silbe |
-| Koorvio | KOOR-wi-o, langes erstes o |
+| Polyweft | PO-li-weft, Betonung vorn, w wie in „Welt“ |
 
 **Neutral bleiben:**
 
@@ -33,16 +33,16 @@ Die Reihenfolge wechselt, damit kein Name dauerhaft im Vorteil ist. Jeder Name s
 
 | Person | Zuerst | Danach | Zuletzt |
 |---|---|---|---|
-| T01 | Quorfold | Tessivara | Koorvio |
-| T02 | Tessivara | Koorvio | Quorfold |
-| T03 | Koorvio | Quorfold | Tessivara |
-| T04 | Quorfold | Koorvio | Tessivara |
-| T05 | Koorvio | Tessivara | Quorfold |
-| T06 | Tessivara | Quorfold | Koorvio |
-| T07 | Quorfold | Tessivara | Koorvio |
-| T08 | Tessivara | Koorvio | Quorfold |
-| T09 | Koorvio | Quorfold | Tessivara |
-| T10 | Quorfold | Koorvio | Tessivara |
+| T01 | Quorfold | Tessivara | Polyweft |
+| T02 | Tessivara | Polyweft | Quorfold |
+| T03 | Polyweft | Quorfold | Tessivara |
+| T04 | Quorfold | Polyweft | Tessivara |
+| T05 | Polyweft | Tessivara | Quorfold |
+| T06 | Tessivara | Quorfold | Polyweft |
+| T07 | Quorfold | Tessivara | Polyweft |
+| T08 | Tessivara | Polyweft | Quorfold |
+| T09 | Polyweft | Quorfold | Tessivara |
+| T10 | Quorfold | Polyweft | Tessivara |
 
 ## 3. Ablauf
 
@@ -60,7 +60,7 @@ Für jeden Namen in der festgelegten Reihenfolge:
 4. „Was kommt Ihnen bei diesem Namen als Erstes in den Sinn?“
 5. „Erinnert Sie der Name an ein Unternehmen oder Produkt? Wenn ja, an welches?“
 
-Keine Beispiele nennen, auch nicht Corvio oder Koorvi.
+Keine Beispiele nennen, auch nicht Quorum, Tessera oder Weft.
 
 ### Teil B · Lesen und sprechen
 
@@ -74,7 +74,7 @@ Erst nachdem alle drei Namen gehört wurden:
 Zum Abschluss nur sagen, dass am nächsten Tag eine kurze Rückfrage folgt. Den Inhalt nicht ankündigen.
 
 1. „Welche der drei Namen von gestern wissen Sie noch?“ Antworten notieren, nicht helfen.
-2. Danach diese Liste vorlesen und fragen, welche Namen gestern vorkamen: Tandiva, Koorvio, Meridara, Quorfold, Atelora, Tessivara.
+2. Danach diese Liste vorlesen und fragen, welche Namen gestern vorkamen: Tandiva, Polyweft, Meridara, Quorfold, Atelora, Tessivara.
 
 ## 4. Auswertung
 
@@ -89,7 +89,7 @@ Zum Abschluss nur sagen, dass am nächsten Tag eine kurze Rückfrage folgt. Den 
 | Frei erinnert | Der Name fällt ohne Hilfe und ist klar erkennbar |
 | Wiedererkannt | Der Name wird in der Liste richtig zugeordnet |
 
-Bewertet wird von zwei Personen unabhängig. Abweichungen gemeinsam klären und notieren. Falsche Schreibweisen wörtlich festhalten, vor allem „Corvio“ und „Korvio“.
+Bewertet wird von zwei Personen unabhängig. Abweichungen gemeinsam klären und notieren. Falsche Schreibweisen wörtlich festhalten, vor allem „Korfold“, „Tessiwara“, „Tesivara“, „Polywest“ und „Polyweb“.
 
 ### Einzelbogen
 
@@ -113,7 +113,7 @@ Person: ______ · Gruppe: ______ · Muttersprache: ______ · Datum: ______
 
 ### Summenbogen
 
-| Messwert | Quorfold | Tessivara | Koorvio | Zielwert |
+| Messwert | Quorfold | Tessivara | Polyweft | Zielwert |
 |---|---|---|---|---|
 | Schreibung richtig, von 10 | offen | offen | offen | Mindestens 8 |
 | Frei erinnert, von 10 | offen | offen | offen | Mindestens 6 |
@@ -131,4 +131,4 @@ Die Zielwerte sind vor dem Test festgelegte Vorschläge und werden danach nicht 
 - Liegen zwei Namen höchstens zwei Personen auseinander, gelten sie als gleichauf. Dann entscheiden Rechtslage und gemeinsame Vorliebe.
 - Erreicht kein Name die Zielwerte, folgt eine neue Vorauswahl.
 
-Wird Koorvio vorher gestrichen, entfällt der Name in Plan und Bogen. Quorfold steht dann sechsmal vor Tessivara. Für einen Ausgleich bei T10 die beiden Namen tauschen.
+Diese Fassung ersetzt die frühere mit Koorvio. Mit ihr wurde kein Test durchgeführt.

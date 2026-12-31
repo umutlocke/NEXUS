@@ -4,7 +4,7 @@ Stand 30.12.2026 · Vorschlag zur gemeinsamen Entscheidung · Branch `claude/mar
 
 Nichts wurde umbenannt, registriert oder angemeldet. Quellcode und Logos sind unverändert.
 
-**Stand 31.12.2026:** In der engeren Auswahl sind Quorfold, Tessivara und Koorvio. Registerprüfung, visuelle Richtungen und Empfehlung stehen in der [Markenentwicklung](MARKENENTWICKLUNG.md), der [Hörtest](MARKEN-HOERTEST.md) ist vorbereitet. Dieses Dokument zeigt den Stand der ersten Phase.
+**Stand 31.12.2026:** Finalisten sind Quorfold, Tessivara und Polyweft. Koorvio wurde wegen der Marke Koorvi und des Wettbewerbers Corvio gestrichen. Bei Polyweft zeigte die zweite Phase mehrere KI-Produkte namens „Weft“, die hier noch fehlen. Registerprüfung, visuelle Richtungen und Empfehlung stehen in der [Markenentwicklung](MARKENENTWICKLUNG.md), der [Hörtest](MARKEN-HOERTEST.md) ist vorbereitet. Dieses Dokument zeigt den Stand der ersten Phase.
 
 ## Ergebnis
 

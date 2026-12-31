@@ -11,7 +11,7 @@ tags: [nexus, agentenverlauf, claude-3]
 
 # Markenstrategie
 
-**Stand:** Zweite Phase abgeschlossen, Entscheidung offen. Die aktuelle Prüfung steht in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md), der [Hörtest](../../../planung/MARKEN-HOERTEST.md) ist vorbereitet und nicht durchgeführt. Ergebnis und Quellen stehen in der [Markenstrategie](../../../planung/MARKENSTRATEGIE.md) auf `claude/markenstrategie`.
+**Stand:** Finalisten sind Quorfold, Tessivara und Polyweft, Entscheidung offen. Die aktuelle Prüfung steht in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md), der [Hörtest](../../../planung/MARKEN-HOERTEST.md) ist vorbereitet und nicht durchgeführt. Ergebnis und Quellen stehen in der [Markenstrategie](../../../planung/MARKENSTRATEGIE.md) auf `claude/markenstrategie`.
 
 ## Verlauf
 
@@ -29,10 +29,19 @@ tags: [nexus, agentenverlauf, claude-3]
 - TMview zeigte später eine Sperrseite. Dort wurde nicht weiter gesucht.
 - Zwei visuelle Richtungen je Name mit eigens gezeichneten Schriftzügen, geprüft in vier Icon-Größen.
 
+## Wechsel zu Polyweft, 31.12.2026
+
+- Der Nutzer hat Koorvio gestrichen. Begründung in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md).
+- **Lücke der ersten Phase:** Mehrere Produkte namens „Weft“ für die Arbeit mit KI-Agenten waren nicht aufgefallen, weil nur nach „Polyweft“ gesucht wurde. Künftig auch die Wortbestandteile suchen.
+- Firmennamen in fünf amtlichen oder offiziellen Verzeichnissen geprüft, jeweils mit Gegenprobe.
+- [Markenvergleich als PDF](https://github.com/umutlocke/NEXUS/blob/claude/markenstrategie/docs/planung/MARKENVERGLEICH.pdf) mit fünf Seiten, jede Seite angesehen.
+- Ein gestrichenes P für Polyweft wurde verworfen, es glich dem Rubelzeichen.
+- Sechs Git-Tests am Zeitlimit getrennt an NEXUS 1 übergeben, hier nichts daran geändert. Einzeln ausgeführt lagen alle sechs zwischen 5,0 und 5,8 Sekunden.
+
 ## Offen
 
-- Entscheidung über Koorvio, Durchführung des Hörtests, Prüfung durch einen Fachanwalt.
-- Firmennamen, Bildzeichen und Muttersprachler sind nicht geprüft.
+- Hörtest durch den Nutzer, Prüfung durch einen Fachanwalt, Wahl des Namens.
+- Bildzeichen, Slogans und Muttersprachler sind nicht geprüft. Firmennamen fehlen für Österreich, die Schweiz und die USA.
 - `docs/README.md` verlinkt die neuen Dokumente noch nicht, das übernimmt die Integration.
 
 ## Tests der ersten Phase
@@ -44,3 +53,5 @@ Einzeln mit einem Prozess bestanden 88 von 90 Tests der betroffenen Dateien. Zwe
 ## Tests der zweiten Phase
 
 Wieder nur Dokumente und Bilder, kein Code. Ausgangspunkt ist `main` mit L03 und L11. Der Build bestand, `npm test` meldete 512 von 518 bestandenen Tests. Sechs Tests mit echten Git-Repositorys überschritten das Zeitlimit von fünf Sekunden, darunter dieselben Fälle wie in der ersten Phase.
+
+Nach dem Wechsel zu Polyweft bestand der Build erneut. `npm test` meldete 507 von 518 bestandenen Tests. Elf Tests überschritten das Zeitlimit von fünf Sekunden, darunter die sechs bekannten. Auch das ist an NEXUS 1 gemeldet. Code wurde nicht geändert.

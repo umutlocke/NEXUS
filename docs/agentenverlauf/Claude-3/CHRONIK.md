@@ -78,3 +78,6 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 
 - Der Nutzer beauftragt die Namensfindung auf `claude/markenstrategie`. [[Git-Verlauf/0e6dd98fdb99]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/0e6dd98fdb99478db0bc4694b74a4f82beadb1c5)) enthält Analyse, 30 Namen und Top 5.
 - Der Nutzer wählt Quorfold, Tessivara und Koorvio für die nächste Phase. [[Git-Verlauf/9332da2b2a6f]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/9332da2b2a6f6d550546e71a42f48328977a2715)) enthält sechs visuelle Richtungen. Registerprüfung und Hörtest folgen im nächsten Commit.
+- [[Git-Verlauf/85435db1e90b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/85435db1e90b26f25bad94e26b90d679477779c2)) enthält Registerprüfung, Koorvio-Vergleich und Hörtest.
+- Der Nutzer streicht Koorvio und nimmt Polyweft auf. Register, Domains und Firmennamen geprüft, zwei Richtungen gestaltet und alle drei Finalisten als PDF verglichen.
+- Sechs langsame Git-Tests auf Wunsch des Nutzers getrennt an NEXUS 1 übergeben.
