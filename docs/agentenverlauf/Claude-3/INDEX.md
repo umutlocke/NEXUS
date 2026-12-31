@@ -32,7 +32,7 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | [L01](Aufgaben/L01.md) | Erststart und Vorlagen | In `main` |
 | [L03](Aufgaben/L03.md) | Arbeitsoberfläche | In `main` |
 | [L11](Aufgaben/L11.md) | Bedienkomfort | In `main` |
-| Ohne Kennung · [Marke](Aufgaben/MARKE.md) | Namensfindung und Markenentwicklung | Entwurf auf `claude/markenstrategie`, Entscheidung offen |
+| Ohne Kennung · [Marke](Aufgaben/MARKE.md) | Namensfindung und Markenentwicklung | Phase abgeschlossen auf `claude/markenstrategie`, Finalisten Quorfold und Tessivara, Entscheidung offen |
 
 M04b, M05, J06 und J07 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 

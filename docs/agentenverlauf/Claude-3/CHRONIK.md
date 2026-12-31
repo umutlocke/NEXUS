@@ -81,3 +81,5 @@ Der Nutzer beauftragt die Beschleunigung. Dabei fällt eine Prüflücke bei der 
 - [[Git-Verlauf/85435db1e90b]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/85435db1e90b26f25bad94e26b90d679477779c2)) enthält Registerprüfung, Koorvio-Vergleich und Hörtest.
 - Der Nutzer streicht Koorvio und nimmt Polyweft auf. Register, Domains und Firmennamen geprüft, zwei Richtungen gestaltet und alle drei Finalisten als PDF verglichen.
 - Sechs langsame Git-Tests auf Wunsch des Nutzers getrennt an NEXUS 1 übergeben.
+- [[Git-Verlauf/a34f30cae5b1]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/a34f30cae5b1ea266c419d8b80aafefe7d53958e)) enthält Polyweft, Firmennamen und den PDF-Vergleich.
+- Der Nutzer streicht Polyweft. Finalisten sind Quorfold und Tessivara, die Markenstrategie ist für diese Phase abgeschlossen.

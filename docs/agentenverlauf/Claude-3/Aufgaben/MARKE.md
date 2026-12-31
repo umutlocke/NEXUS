@@ -11,7 +11,7 @@ tags: [nexus, agentenverlauf, claude-3]
 
 # Markenstrategie
 
-**Stand:** Finalisten sind Quorfold, Tessivara und Polyweft, Entscheidung offen. Die aktuelle Prüfung steht in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md), der [Hörtest](../../../planung/MARKEN-HOERTEST.md) ist vorbereitet und nicht durchgeführt. Ergebnis und Quellen stehen in der [Markenstrategie](../../../planung/MARKENSTRATEGIE.md) auf `claude/markenstrategie`.
+**Stand:** Phase abgeschlossen. Finalisten sind Quorfold und Tessivara, die Entscheidung fällt nach Hörtest und rechtlicher Prüfung. Die aktuelle Prüfung steht in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md), der [Hörtest](../../../planung/MARKEN-HOERTEST.md) ist vorbereitet und nicht durchgeführt. Ergebnis und Quellen stehen in der [Markenstrategie](../../../planung/MARKENSTRATEGIE.md) auf `claude/markenstrategie`.
 
 ## Verlauf
 
@@ -31,12 +31,19 @@ tags: [nexus, agentenverlauf, claude-3]
 
 ## Wechsel zu Polyweft, 31.12.2026
 
-- Der Nutzer hat Koorvio gestrichen. Begründung in der [Markenentwicklung](../../../planung/MARKENENTWICKLUNG.md).
+- Der Nutzer hat Koorvio gestrichen. Begründung im [Entscheidungsarchiv](../../../planung/MARKENARCHIV.md).
 - **Lücke der ersten Phase:** Mehrere Produkte namens „Weft“ für die Arbeit mit KI-Agenten waren nicht aufgefallen, weil nur nach „Polyweft“ gesucht wurde. Künftig auch die Wortbestandteile suchen.
 - Firmennamen in fünf amtlichen oder offiziellen Verzeichnissen geprüft, jeweils mit Gegenprobe.
 - [Markenvergleich als PDF](https://github.com/umutlocke/NEXUS/blob/claude/markenstrategie/docs/planung/MARKENVERGLEICH.pdf) mit fünf Seiten, jede Seite angesehen.
 - Ein gestrichenes P für Polyweft wurde verworfen, es glich dem Rubelzeichen.
 - Sechs Git-Tests am Zeitlimit getrennt an NEXUS 1 übergeben, hier nichts daran geändert. Einzeln ausgeführt lagen alle sechs zwischen 5,0 und 5,8 Sekunden.
+
+## Abschluss der Phase, 31.12.2026
+
+- Der Nutzer hat Polyweft wegen des Kollisionsrisikos gestrichen. Beide ausgeschiedenen Namen stehen im [Entscheidungsarchiv](../../../planung/MARKENARCHIV.md).
+- Wortbestandteile der Finalisten nachgesucht. Unter „Tessera“ und „Quorum“ gibt es Werkzeuge für Coding-Agenten. Risiko deshalb angehoben: Quorfold auf mittel, Tessivara auf mittel bis hoch.
+- **Fehlalarm bei Domains:** Eine Schnellabfrage über rdap.org meldete auch vergebene `.io`-Domains als frei. Die dokumentierten Werte stammen direkt von der Registrierungsstelle und wurden über WHOIS und das Domain Name System bestätigt.
+- Hörtest auf zwei Namen umgestellt, jeder steht fünfmal am Anfang.
 
 ## Offen
 
@@ -55,3 +62,5 @@ Einzeln mit einem Prozess bestanden 88 von 90 Tests der betroffenen Dateien. Zwe
 Wieder nur Dokumente und Bilder, kein Code. Ausgangspunkt ist `main` mit L03 und L11. Der Build bestand, `npm test` meldete 512 von 518 bestandenen Tests. Sechs Tests mit echten Git-Repositorys überschritten das Zeitlimit von fünf Sekunden, darunter dieselben Fälle wie in der ersten Phase.
 
 Nach dem Wechsel zu Polyweft bestand der Build erneut. `npm test` meldete 507 von 518 bestandenen Tests. Elf Tests überschritten das Zeitlimit von fünf Sekunden, darunter die sechs bekannten. Auch das ist an NEXUS 1 gemeldet. Code wurde nicht geändert.
+
+Zum Abschluss der Phase bestanden Build und alle 518 Tests in 45 Sekunden, auf demselben Codestand wie zuvor. Die Zeitüberschreitungen schwanken also mit dem Zustand des Rechners.
