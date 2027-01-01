@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Darstellung von Nachrichten
+
+`ui/markdown.ts` liest Markdown und liefert reine Daten, nie HTML. `ui/message.tsx` stellt sie mit `MessageText` dar und kopiert mit `CopyButton`. Neue Ansichten nutzen `MessageText`, statt Modelltext selbst aufzubereiten.
+
 ## Lokale Modelle
 
 `shared/local-models.ts` prüft Kennungen für Oberfläche und Kern mit derselben Regel. `core/local-timeouts.ts` überwacht Verbindung, ersten Text, Pausen und Gesamtdauer eines Aufrufs und meldet Überschreitungen als `LocalTimeoutError`. Nur Antworttext gilt als Fortschritt. Denktext zählt nicht, ein Modell muss also innerhalb der Grenze für den ersten Text mit der Antwort beginnen.

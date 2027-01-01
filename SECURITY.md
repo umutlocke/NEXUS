@@ -1,5 +1,11 @@
 # Sicherheitsgrenzen
 
+## L05a · Darstellung von Nachrichten
+
+Nachrichten werden als Markdown gelesen und ausschließlich als React-Elemente ausgegeben. HTML aus Nachrichten erscheint als Text. Es gibt keine anklickbaren Verweise und keine Bildelemente, deshalb lädt und öffnet eine Nachricht nichts. Nur Adressen mit `http`, `https` und `mailto` werden hervorgehoben, in der Form, in der sie tatsächlich verwendet würden.
+
+Codeblöcke machen unsichtbare Zeichen und Zeichen sichtbar, die die Leserichtung umkehren. Kopiert wird der unveränderte Originaltext, er kann solche Zeichen weiterhin enthalten. Kopieren geschieht nur nach Klick oder Tastendruck. Die Sperre der Zwischenablage-Berechtigung und die Inhaltsrichtlinie der Seite sind unverändert. Die Verschachtelung ist auf acht Ebenen begrenzt.
+
 ## M08 · Texte im Graph nachladen
 
 Der Kanal `graph-texts` nimmt 1 bis 200 Kennungen mit höchstens 160 Zeichen an und liefert nur Texte, die der Graph selbst zeigt. Ausgeblendete Nachrichten, Notizinhalte und unbekannte Kennungen fehlen in der Antwort. Der Test `tests/graph-texts.test.ts` prüft das.

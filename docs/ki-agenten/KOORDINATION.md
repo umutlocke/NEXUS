@@ -11,7 +11,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 | Freebuff 2 | eigener Branch auf Basis von `freebuff/j11c-backup` | J11d | Vollständige Sicherung der Skills. J11c ist bereit zur Prüfung, J13 bis J15 und J08 liegen auf eigenen Branches |
 | Claude 1 | `claude/…` je Etappe | Integration | Gesamtintegration und GitHub-Prüfungen, [Bericht](../reviews/INTEGRATION-2026-12-30.md) |
 | Claude 2 | `claude/beta-upgrade-abnahme` | Upgrade | Beta-Upgrade und Datenmigration. M08 ist integriert |
-| Claude 3 | `claude/l05b-nachrichtenverwaltung` | L05b | Nachrichtenverwaltung ohne neues Schema. L05a ist bereit zur Integration, der Benchmark auf `claude/local-ai-benchmark` wartet auf Freigabe |
+| Claude 3 | `claude/l05b-nachrichtenverwaltung` | L05b | Nachrichtenverwaltung ohne neues Schema. L05a ist integriert, der Benchmark auf `claude/local-ai-benchmark` wartet auf Freigabe |
 
 Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
 
@@ -47,18 +47,17 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 ## Reihenfolge der nächsten Integrationen
 
-Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen `main` ermittelt, für die Zeilen 1 bis 3 mit Pull Request 12, für die übrigen mit Pull Request 10.
+Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen `main` ermittelt, für die Zeilen 1 und 2 mit Pull Request 12, für die übrigen mit Pull Request 10.
 
 | Nr. | Etappe | Bereit | Konflikte im Code | Grund für den Platz |
 |---|---|---|---|---|
-| 1 | L05a | ja | `tests/letters-ui.mjs` | Die Scrollkorrektur ist mit M08 schon enthalten, nicht doppelt übernehmen |
-| 2 | Beta-Upgrade | ja | keine | J11c enthält einen früheren Stand, deshalb vorher einzeln |
-| 3 | K11 mit K10, J11 bis J11c | nach Entscheidung zu OB03 | `ui/board.tsx` | `freebuff/j11c-backup` enthält alles als einen Commit, auch OB03. Die Einzelbranches nicht zusätzlich übernehmen |
-| 4 | L05b | nein | noch offen | Baut auf L05a auf |
-| 5 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
-| 6 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
-| 7 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
-| 8 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
+| 1 | Beta-Upgrade | ja | keine | J11c enthält einen früheren Stand, deshalb vorher einzeln |
+| 2 | K11 mit K10, J11 bis J11c | nach Entscheidung zu OB03 | `ui/board.tsx` | `freebuff/j11c-backup` enthält alles als einen Commit, auch OB03. Die Einzelbranches nicht zusätzlich übernehmen |
+| 3 | L05b | nein | noch offen | Baut auf L05a auf |
+| 4 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
+| 5 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
+| 6 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
+| 7 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
 
 J08 wartet auf zwei fehlende Dateien. OB03 und die Markenstrategie kommen nur auf ausdrücklichen Wunsch der Entwickler nach `main`.
 
