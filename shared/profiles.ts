@@ -1,14 +1,11 @@
 import { z } from 'zod'
-import { maxProfiles, profileData, type ProfileData } from './api'
+import { maxProfiles, profileData, profileFileData, type ProfileData } from './api'
 
 export const maxProfileBytes = 768 * 1024
 const format = 'nexus-profiles-1'
 const bundle = z.strictObject({
   format: z.literal(format),
-  profiles: z
-    .array(profileData.extend({ instructions: profileData.shape.instructions.optional() }))
-    .min(1)
-    .max(maxProfiles),
+  profiles: z.array(profileFileData).min(1).max(maxProfiles),
 })
 export function profileKey(name: string) {
   return name.trim().normalize('NFC').toLowerCase()

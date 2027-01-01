@@ -41,4 +41,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 9:** K08 und K09. Nach einem Notstopp bleibt das Ausfallprofil erhalten, lokale Zeitlimits werden erkannt.
 
+**Etappe 10:** Lokale Modelle mit Herstellernamen, getrennten Zeitlimits und geprüftem Routing. Vorgängerbranches waren enthalten und wurden nicht doppelt übernommen.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

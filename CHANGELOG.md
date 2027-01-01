@@ -1,5 +1,11 @@
 # Änderungen
 
+## Lokale Modelle
+
+- **Modellnamen mit Hersteller**, zum Beispiel `qwen/qwen3-8b`, werden jetzt erkannt und lassen sich Profilen zuordnen. Das gilt auch für Varianten wie `@q4_k_m` und mehrere geladene Instanzen in LM Studio.
+- **Langsame Modelle:** NEXUS bricht nicht mehr nach drei Minuten ab, solange Text ankommt. Stattdessen gelten getrennte Grenzen: je drei Minuten bis zur Verbindung und bis zum ersten Antworttext, 90 Sekunden ohne neuen Text und höchstens 30 Minuten insgesamt.
+- Die Fehlermeldung nennt, welche Grenze erreicht war. Mit Ausfallprofil bietet NEXUS danach den Ersatz an.
+
 ## Sparsame Modellwahl und Ausfallprofil
 
 - **Automatische Modellwahl im Board:** NEXUS bezieht jetzt Titel, Kriterien und Umfang der Skills ein. Bei gleicher Eignung nimmt es zuerst lokale Profile, danach Anbieter mit Kostenmeldung.
