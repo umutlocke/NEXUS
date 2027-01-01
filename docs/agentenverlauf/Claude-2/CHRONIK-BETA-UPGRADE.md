@@ -48,3 +48,4 @@ Eigene Datei, weil die übrigen Dateien dieses Ordners bis zur Integration nur a
 
 - Empfehlung: 0.9.0-beta.8 als nächste Nummer, danach zu jeder Schemanummer eine eigene Version. Mit einem Testpaket erprobt, die zentrale Nummer ist unverändert.
 - Vorschlag für die Aufnahme von `exchange-state.json` in die Profilsicherung an Freebuff 2 übergeben.
+- Der Nutzer hat 0.9.0-beta.8 bestätigt. Claude 1 setzt die Nummer bei der Integration.

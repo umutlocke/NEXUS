@@ -4,7 +4,7 @@ Agent: Claude NEXUS 2
 Branch: `claude/beta-upgrade-abnahme` · Ausgangspunkt: `main` 6ef8df2, inzwischen mit `main` 74a51f6 zusammengeführt (Schema 8)
 Vorschlag für den Status: teilweise. Unter Windows bestehen alle 15 Upgrade-Pfade ohne Datenverlust, U2 und U3 sind behoben. macOS und das Upgrade mit dem Installationsassistenten stehen aus. Betrifft [A05, M03 und N02](../ki-agenten/FREEBUFF.md)
 Bereit zur Integration: ja, Stand f5f4f23. Spätere Commits ändern nur Tests und Dokumente
-Entscheidung nötig: [Versionsnummer](#empfehlung-zur-versionsvergabe) vor der Weitergabe von Paketen
+Entschieden am 01.01.2027: Die nächste Version heißt [0.9.0-beta.8](#empfehlung-zur-versionsvergabe). Die Integration setzt die Nummer
 
 ## Änderungen für den Nutzer
 
@@ -89,7 +89,7 @@ Alle Meldungen sind am gebauten Programm aus dem Fenster gelesen und enthalten k
 | 01.01.2027 | c · Übergabe | Matrix und offene Punkte dokumentiert | 84aa776 |
 | 01.01.2027 | d · U2 und U3 | Begrenzte Wiederholung, Prüfung vor dem Öffnen, deutsche Meldungen, 20 neue Tests (später 24) | 67d1224 |
 | 01.01.2027 | e · Wiederholung der Matrix | Ein Fehler im Upgrade-Test gefunden und behoben (U5), `main` übernommen, alles erneut geprüft | 1927ee7, f5f4f23 |
-| 01.01.2027 | f · Versionsvergabe und J11 | Empfehlung und Vorschlag geschrieben | dieser Commit |
+| 01.01.2027 | f · Versionsvergabe und J11 | Empfehlung und Vorschlag geschrieben, Beta 8 vom Nutzer bestätigt | 728e667 |
 
 ## Entscheidungen
 
@@ -157,7 +157,7 @@ Vor der Übernahme von `main` überschritt `tests/clone.test.ts` („J07: bindet
 
 ## Empfehlung zur Versionsvergabe
 
-**Die nächste Nummer sollte 0.9.0-beta.8 sein. Vergeben wird sie bei der Integration, unmittelbar bevor Pakete weitergegeben werden.** Die zentrale Versionsnummer ist hier nicht geändert.
+**Die nächste Nummer ist 0.9.0-beta.8. Vergeben wird sie bei der Integration, unmittelbar bevor Pakete weitergegeben werden.** Das hat der Nutzer am 01.01.2027 so entschieden. Die Regeln weiter unten bleiben eine Empfehlung. Die zentrale Versionsnummer ist hier nicht geändert.
 
 ### Befund
 
@@ -218,14 +218,14 @@ Offene Frage an Freebuff 2: Die Datei enthält eine Kennung der Installation. Wi
 ## Offen
 
 - macOS und das Upgrade mit dem Installationsassistenten prüfen.
-- Versionsnummer vor der Weitergabe erhöhen, siehe [Empfehlung](#empfehlung-zur-versionsvergabe) und V3 in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+- Versionsnummer bei der Integration auf 0.9.0-beta.8 setzen, siehe [Ablauf](#ablauf-für-beta-8), [Empfehlung](#empfehlung-zur-versionsvergabe) und V3 in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Fehlt `nexus.sqlite` ganz, legt NEXUS wie bisher ein neues Profil an, auch wenn daneben automatische Sicherungen liegen. Ob es dann warnen soll, ist eine Entscheidung zur Bedienung.
 - Eine Sperre während des Betriebs ist unverändert: `core/history.ts` wartet eine Sekunde.
 - Nach jeder neuen Schemanummer den letzten Stand von `main` als Ausgangsversion ergänzen.
 
 ## Übergaben
 
-- **Claude NEXUS 1:** Etappe 5 kann beginnen. Bitte über die Versionsvergabe entscheiden und `test:upgrade` bei der Integration eintragen. M08 (`claude/m08e-abschlussmessung`) ist noch nicht in `main` und in dieser Matrix nicht enthalten.
+- **Claude NEXUS 1:** Etappe 5 kann beginnen. Bitte die Nummer 0.9.0-beta.8 nach dem [Ablauf für Beta 8](#ablauf-für-beta-8) setzen und `test:upgrade` bei der Integration eintragen. M08 (`claude/m08e-abschlussmessung`) ist noch nicht in `main` und in dieser Matrix nicht enthalten.
 - **Freebuff 2 (J11, K10, K11):** `core/backup.ts` erst auf diesem Stand erweitern, siehe [Abstimmung](#abstimmung-mit-j11--exchange-statejson).
 - **J12:** Mit der nächsten Schemanummer die Matrix wiederholen.
 - **N02:** In GitHub Actions ein älteres Paket installieren, ein Profil anlegen und das neue darüber installieren.
