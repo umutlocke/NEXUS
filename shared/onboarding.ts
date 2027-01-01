@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { initialPolicy, modelId, permission, profileData, rules, type Team } from './api'
+import { initialPolicy, permission, profileData, rules, validProfileModel, type Team } from './api'
 import { clearText } from './text'
 import { labels, local } from './models'
 import { profileKey } from './profiles'
@@ -201,12 +201,14 @@ export function problems(
         'model',
         'Wähle ein Modell. ' + labels[r.provider] + ' braucht eine feste Angabe.',
       )
-    else if (!modelId.safeParse(r.model).success)
+    else if (!validProfileModel(r.provider, r.model))
       add(
         'team',
         r.key,
         'model',
-        'Modellkennungen enthalten nur Buchstaben, Zahlen, Punkt, Doppelpunkt und Striche.',
+        local(r.provider)
+          ? 'Ungültige lokale Modellkennung. Erlaubt sind Hersteller/Modell sowie Buchstaben, Zahlen und . _ - : / @, höchstens 100 Zeichen.'
+          : 'Modellkennungen enthalten nur Buchstaben, Zahlen, Punkt, Doppelpunkt und Striche.',
       )
   }
 
