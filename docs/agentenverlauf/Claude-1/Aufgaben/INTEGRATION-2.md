@@ -47,4 +47,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 12:** L05a mit lesbaren Nachrichten. Die schon in M08 enthaltene Scrollkorrektur wurde nicht doppelt übernommen.
 
+**Etappe 13:** Beta-Upgrade mit U2 und U3 und K09c. Claude 2 hatte den Absturz im Ersatzlauf gründlicher behoben, diese Fassung gilt. Schema 9 vergeben.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

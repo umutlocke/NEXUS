@@ -6,7 +6,7 @@ Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind um
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03), Anthropic API (K04) und kompatible APIs (K05) sind übernommen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09), Projektmanifest (J10), Arbeitsoberfläche (L03) und Bedienkomfort (L11) sind übernommen. Ebenso weitere Anbieter und freie Prüferwahl (K06, K07), Modellwahl mit Ausfallprofil (K08, K09), lokale Modelle mit getrennten Zeitlimits und die Langzeitstabilität (M08) und die Darstellung von Nachrichten (L05a). Als Nächstes folgt das Beta-Upgrade. J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03), Anthropic API (K04) und kompatible APIs (K05) sind übernommen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09), Projektmanifest (J10), Arbeitsoberfläche (L03) und Bedienkomfort (L11) sind übernommen. Ebenso weitere Anbieter und freie Prüferwahl (K06, K07), Modellwahl mit Ausfallprofil (K08, K09), lokale Modelle mit getrennten Zeitlimits, die Langzeitstabilität (M08), die Darstellung von Nachrichten (L05a) und das geprüfte Beta-Upgrade. Als Nächstes folgen die Skills (K10, K11) mit dem Austausch (J11). J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
 
 ## Offene Leistungsoptimierung · D4 lange Kartenverläufe
 
