@@ -40,6 +40,12 @@ tags:
 - `git diff --check`: Exit 0. Alle Testprofile künstlich; keine echten Nutzerdaten oder Zugangsdaten.
 - Neue Tests: `tests/backup-skills.test.ts` (49 Tests), `tests/backup-skills-space.test.ts` (3 Tests, `ENOSPC` per `vi.mock('node:fs')`). Format-2-Kompatibilität mit `exchange-state.json` durch die bestehenden J11c-Tests belegt.
 
+## N05b · Prüfung Teilaufgabe 1 (verschachtelte Pfade, Umlaute, leere Dateien)
+
+- Neue Regressionstests `tests/backup-skills-edge.test.ts` (21 Tests): verschachtelte Profil-, Sicherungs- und Wiederherstellungspfade mit Umlauten; Vergleich der Dateiliste und SHA-256 mit Manifest und Ausgangsprofil; leere unverwaltete Dateien bleiben außen vor; verschachtelte/Umlaut-Ordner und leere geschützte Dateien werden in Quelle und Sicherung abgewiesen; Manifestpfade mit Umlaut/Zusatzebene werden abgewiesen.
+- Keine Änderung an `core/backup.ts`, Format oder Abstimmung mit Claude NEXUS 2.
+- Build bestanden; gezielt **21/21**; `npm test` ohne Zeitlimit **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
+
 ## Offen
 
 1. **Claude NEXUS 1 und 2:** Format-2-Erweiterung, Pfadregeln und Grenzen bestätigen; alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab. Nach Integration mit J11c erneut prüfen.

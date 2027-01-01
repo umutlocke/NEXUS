@@ -12,6 +12,13 @@ Status: Teilphase 2 abgeschlossen · Umsetzung, Tests und Matrix
 4. Die Installationskennung in `exchange-state.json` und `skill-state.json` bleibt beim Wiederherstellen erhalten. Die offene Entscheidung zur Installationskennung auf einem zweiten Rechner wird **nicht** eigenmächtig geändert.
 5. Die Umsetzung ist abgeschlossen und geprüft: `core/backup.ts` sichert und wiederherstellt alle vier Bestandteile nach dem Konzept; `core/skill-library.ts` liefert die gemeinsamen Prüfungen. Build bestanden, gezielte Tests 5 Dateien mit 98 Tests bestanden, vollständiger Standardlauf `npm test` **ohne** Zeitlimit-Erhöhung: 70 Dateien, **687 bestanden, 3 übersprungen**, Exit 0. Keine fehlgeschlagenen Tests im Endstand.
 
+## N05b · Prüfung Teilaufgabe 1 (verschachtelte Pfade, Umlaute, leere Dateien)
+
+- Neue Regressionstests `tests/backup-skills-edge.test.ts` (21 Tests). Profil-, Sicherungs- und Wiederherstellungsordner liegen in verschachtelten Pfaden mit Umlauten (`über/prüfungen/profil-ä`, `sicherungen/tief/sicherung-ü`, `wiederherstellungen/tief/kopie-ö`). Gesichert und wiederhergestellt werden ein aktiver Skill mit Verlauf, ein archivierter Skill und Umlaute in Name, Beschreibung, Zweck und Inhalt. Die Dateiliste und der SHA-256 jeder verwalteten Datei werden zwischen Ausgangsprofil, Manifest, Sicherung und Wiederherstellung verglichen; leere unverwaltete Dateien und Ordner im Profilstamm bleiben außen vor.
+- Verschachtelte Ordner und Umlaut-Ordner in `skills/`, `skill-archive/` und `skill-history/` werden abgewiesen. Leere aktive/archivierte `SKILL.md`, leerer Zustand und leerer Verlauf werden weder gesichert noch wiederhergestellt. Manifestpfade mit Umlaut oder Zusatzebene werden als „Ungültiges Sicherungsmanifest.“ abgewiesen.
+- Keine Änderung an `core/backup.ts`, am Format oder an der bestehenden Abstimmung mit Claude NEXUS 2.
+- Prüfung: `npm run build` bestanden; `npx vitest run tests/backup-skills-edge.test.ts` **21/21 bestanden**; vollständiger Standardlauf `npm test` ohne Zeitlimit: **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
+
 ## Bestandsaufnahme
 
 | Bestandteil | Ort | Inhalt / Format | Abhängigkeit | Bisher gesichert |
@@ -108,7 +115,7 @@ Status: Teilphase 2 abgeschlossen · Umsetzung, Tests und Matrix
 
 Alle Testprofile sind künstlich in temporären Ordnern; keine echten Nutzerdaten, keine Zugangsdaten, keine Modellaufrufe.
 
-- **Neue Tests:** `tests/backup-skills.test.ts` (49 Tests: vollständiges Profil, Zustand-only, leere Dateiliste, Format 1, Fehlmatrix mit 16 Fällen, Zustand fehlt, Manifestmatrix mit 9 Fällen, Verlaufsanzahl und Gesamtgrenze, Quellmatrix mit 10 Fällen, Änderungsmatrix mit 3 Fällen, `backupBeforeUpgrade`, `secrets/`, Symlink-/Hardlink-Tests, Sperrtest) und `tests/backup-skills-space.test.ts` (3 Tests mit `vi.mock('node:fs')` für `ENOSPC`).
+- **Neue Tests:** `tests/backup-skills.test.ts` (49 Tests: vollständiges Profil, Zustand-only, leere Dateiliste, Format 1, Fehlmatrix mit 16 Fällen, Zustand fehlt, Manifestmatrix mit 9 Fällen, Verlaufsanzahl und Gesamtgrenze, Quellmatrix mit 10 Fällen, Änderungsmatrix mit 3 Fällen, `backupBeforeUpgrade`, `secrets/`, Symlink-/Hardlink-Tests, Sperrtest), `tests/backup-skills-space.test.ts` (3 Tests mit `vi.mock('node:fs')` für `ENOSPC`) und `tests/backup-skills-edge.test.ts` (21 Tests für N05b-Teilaufgabe 1: verschachtelte Pfade/Umlaute, Dateilisten-/SHA-256-Vergleich, leere geschützte Dateien, unzulässige Manifestpfade).
 - **Gezielter Lauf:** 5 Dateien (`backup-skills`, `backup-skills-space`, `backup`, `backup-exchange`, `skill-library`): **98 Tests bestanden**, 0 fehlgeschlagen.
 - **Build:** `npm run build` bestanden (Exit 0).
 - **Vollständiger Standardlauf:** `npm test` **ohne** `--testTimeout` oder andere Zeitlimit-Erhöhung: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, Dauer 39,22 s. Die 3 übersprungenen Tests sind die unveränderten Umgebungs-Skips aus J11c: `tests/profile.test.ts` (Windows-Dateisperre), `tests/clone.test.ts` (`taskkill`), `tests/hostile-git.test.ts` (`git.exe`). Keine fehlgeschlagenen Tests im Endstand.

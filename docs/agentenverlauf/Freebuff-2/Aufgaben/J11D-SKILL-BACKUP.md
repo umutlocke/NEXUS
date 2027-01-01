@@ -36,6 +36,13 @@ Folgebranch `freebuff/j11d-skill-backup` auf Basis von `freebuff/j11c-backup` (`
 - **Ergebnisse:** Build bestanden; gezielter Lauf 5 Dateien, **98 bestanden**; vollständiger Standardlauf `npm test` **ohne** `--testTimeout`: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, 39,22 s; `git diff --check` Exit 0. Die 3 Skips sind die unveränderten Windows-Umgebungsskips (`profile`, `clone`, `hostile-git`). Keine fehlgeschlagenen Tests im Endstand.
 - **Dokumentation:** [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) mit erweiterter Sicherungs- und Wiederherstellungsmatrix, Tests, Fehlversuchen und offenen Punkten; [[2027-01-01-j11d-skill-backup]], [[INDEX]], [[CHRONIK]], [[OFFENE-PUNKTE]], [[FEHLER-UND-LOESUNGEN]] F-14.
 
+## N05b · Prüfung Teilaufgabe 1 (verschachtelte Pfade, Umlaute, leere Dateien)
+
+- Neue Tests `tests/backup-skills-edge.test.ts` (21): Profil-, Sicherungs- und Wiederherstellungspfade verschachtelt und mit Umlauten; Vergleich der Dateiliste und SHA-256 jeder verwalteten Datei zwischen Ausgangsprofil, Manifest, Sicherung und Wiederherstellung; unverwaltete leere Dateien bleiben außen vor; verschachtelte/Umlaut-Ordner und leere geschützte Dateien werden in Quelle und Sicherung abgewiesen; unzulässige Manifestpfade mit Umlaut oder Zusatzebene abgewiesen.
+- Keine Änderung an `core/backup.ts`, am Format oder an der Abstimmung mit Claude NEXUS 2.
+- Prüfung: Build bestanden; gezielt **21/21**; vollständiger Standardlauf `npm test` ohne Zeitlimit **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
+- Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
+
 ## Grenzen
 
 - Keine Electron-Sichtprüfung, keine echten Modellaufrufe, keine echten Nutzerprofile; keine Oberfläche visuell angesehen.

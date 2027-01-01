@@ -89,6 +89,7 @@ Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinha
 - **Electron-Sichtprüfung:** Sicherung/Wiederherstellung über die Oberfläche nicht in Electron ausgeführt und Oberfläche nicht visuell angesehen; abgedeckt über `core/backup.ts` und Tests.
 - **Sehr große Profile:** Seitendaten über 32 MiB oder mehr als 100 Profil-Skills werden abgewiesen und müssen zuerst bereinigt werden.
 - **Integration:** Umsetzung, Tests und Matrix liegen auf `freebuff/j11d-skill-backup`; nach Bestätigung mit J11c zusammenführen und Format-2-Kompatibilität erneut prüfen. Kein Merge nach `main`, kein Force-Push.
+- **N05b-Teilaufgabe 1:** Abgeschlossen mit `tests/backup-skills-edge.test.ts` (21 Tests): verschachtelte Pfade/Umlaute, Dateilisten- und SHA-256-Vergleich, leere geschützte Dateien und unzulässige Manifestpfade; Build bestanden, Standardlauf 71 Dateien, 708 bestanden, 3 übersprungen. Keine neuen offenen Punkte, keine Änderung an Format oder Abstimmung mit Claude NEXUS 2.
 
 ## O13 · Offene Punkte aus J11c-Backup (01.01.2027)
 
