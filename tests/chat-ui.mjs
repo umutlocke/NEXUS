@@ -58,7 +58,7 @@ try {
   assert.equal(await page.locator('.rooms button').count(), 3)
   await page.getByLabel('Chats filtern').selectOption('group')
   await page.locator('.rooms button').filter({ hasText: 'Testteam' }).click()
-  await click('Anheften')
+  await click('Chat anheften')
   await click('Als ungelesen markieren')
   await page.reload()
   await click('Chats')

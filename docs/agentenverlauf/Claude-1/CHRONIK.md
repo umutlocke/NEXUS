@@ -120,3 +120,5 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | L05a nach M08 zusammengeführt, Darstellung ohne HTML geprüft | [f8c9218](https://github.com/umutlocke/NEXUS/commit/f8c92189b3f8890aac94c658482978186772e7f6) · [[Git-Verlauf/f8c92189b3f8]] |
 | Etappe 12 mit L05a nach grüner Prüfung in `main` | [518fab5](https://github.com/umutlocke/NEXUS/commit/518fab544b6f1e8964e7c8824567657aa5596f83) · [[Git-Verlauf/518fab544b6f]] |
 | Beta-Upgrade und K09c zusammengeführt, Schema 9 vergeben | [484c3f4](https://github.com/umutlocke/NEXUS/commit/484c3f46f237a5d0c6ac8487f0dfe5a328bbf554) · [[Git-Verlauf/484c3f46f237]] |
+| Etappe 13 mit Beta-Upgrade und K09c nach grüner Prüfung in `main` | [751d0c0](https://github.com/umutlocke/NEXUS/commit/751d0c0c8520a2156942c1b2b75a32ce8e9ea3b2) · [[Git-Verlauf/751d0c0c8520]] |
+| L05b zusammengeführt, Rechte bei Zitaten geprüft | [476b428](https://github.com/umutlocke/NEXUS/commit/476b4288c14cc604ef7d4588308c618a6635f263) · [[Git-Verlauf/476b4288c14c]] |

@@ -20,7 +20,14 @@ it('leitet eine Antwort nur an das gewählte Profil weiter und erhält den Threa
   })
   db.bus.post({ ...post, targets: [ids[0]] })
   const reply = db.bus.complete(db.bus.claim(post.id)!, db.team.list().agents[0], 'Entwurf')
-  chat.start({ ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta bitte prüfen' })
+  chat.start({
+    ...post,
+    id: randomUUID(),
+    targets: [ids[1]],
+    reply,
+    share: [ids[1]],
+    body: '@Beta bitte prüfen',
+  })
   await done
   const rows = db.bus.read(room)
   expect(rows.at(-1)?.name).toBe('Beta')
@@ -40,7 +47,14 @@ it('prüft Zielmenge und Kontaktrecht vor Weitergabe', () => {
     policy: { online: 'allow', review: 'allow', context: 'allow', contact: 'deny' },
   })
   expect(() =>
-    chat.start({ ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta' }),
+    chat.start({
+      ...post,
+      id: randomUUID(),
+      targets: [ids[1]],
+      reply,
+      share: [ids[1]],
+      body: '@Beta',
+    }),
   ).toThrow('kontaktieren')
 })
 import type { Invoke } from '../core/harness'
@@ -220,4 +234,84 @@ it('lässt offene Zustellungen beim Notstopp sichtbar und stellt nichts mehr zu'
     expect(r.error).toContain('Notstopp')
   }
   expect(calls).toHaveLength(1)
+})
+/** One question to Atlas with an answer, so its text is known to Atlas only. */
+function quotable(invoke: Invoke, approve = () => true) {
+  const all = setup(invoke, approve)
+  db.bus.post({ ...all.post, targets: [all.ids[0]] })
+  const atlas = db.team.list().agents.find((a) => a.id === all.ids[0])!
+  const reply = db.bus.complete(db.bus.claim(all.post.id)!, atlas, 'Nur für Atlas')
+  return { ...all, reply }
+}
+it('gibt ein Zitat ohne Auswahl nur an Profile, die es schon kennen', async () => {
+  const prompts: string[] = []
+  const { chat, post, done, ids, reply, room } = quotable(async (_, prompt) => {
+    prompts.push(prompt)
+    return 'ok'
+  })
+  chat.start({
+    ...post,
+    id: randomUUID(),
+    targets: ids.slice(0, 2),
+    body: '@Atlas @Beta Was meint ihr?',
+    reply,
+  })
+  await done
+  expect(prompts.map((p) => p.includes('Nur für Atlas'))).toEqual([true, false])
+  expect(prompts.every((p) => p.includes('Was meint ihr?'))).toBe(true)
+  // The reference stays visible in the chat.
+  expect(db.bus.read(room).filter((m) => m.reply === reply)).toHaveLength(1)
+})
+it('gibt ein Zitat nur an die ausgewählten Profile, auch bei einer Übergabe', async () => {
+  const prompts: string[] = []
+  const { chat, post, done, ids, reply } = quotable(async (_, prompt) => {
+    prompts.push(prompt)
+    return 'Ergebnis ' + prompts.length
+  })
+  chat.start({ ...post, id: randomUUID(), chain, reply, share: [ids[2]] })
+  await done
+  expect(prompts.map((p) => p.includes('Nur für Atlas'))).toEqual([true, false, true])
+})
+it('verlangt für ein nicht weitergegebenes Zitat kein Kontaktrecht', async () => {
+  const { chat, post, done, ids, reply, position, room } = quotable(async () => 'ok')
+  db.team.save({
+    type: 'position',
+    id: position,
+    name: 'Technik',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'deny', contact: 'deny' },
+  })
+  const next = { ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta Neu' }
+  expect(() => chat.start({ ...next, share: [ids[1]] })).toThrow('kontaktieren')
+  db.team.save({
+    type: 'position',
+    id: position,
+    name: 'Technik',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'deny', contact: 'allow' },
+  })
+  // The choice replaces neither right.
+  expect(() => chat.start({ ...next, share: [ids[1]] })).toThrow('Frühere Nachrichten')
+  chat.start(next)
+  await done
+  expect(db.bus.read(room).at(-1)?.name).toBe('Beta')
+})
+it('setzt ohne Zitat fort und nennt das in der Rückfrage', async () => {
+  const prompts: string[] = []
+  const asked: string[][] = []
+  const { chat, post, done, ids, reply } = quotable(
+    async (_, prompt) => {
+      prompts.push(prompt)
+      return 'ok'
+    },
+    ((lines: string[]) => !!asked.push(lines)) as never,
+  )
+  const id = randomUUID()
+  db.bus.post({ ...post, id, targets: [ids[1]], reply, share: [ids[1]], body: '@Beta Prüfen' })
+  db.bus.stop(id, 'Unterbrochen', 'paused')
+  chat.resume(id)
+  await done
+  expect(asked[0].join()).toContain('Ohne Zitat von Atlas an Beta')
+  expect(prompts).toHaveLength(1)
+  expect(prompts[0]).not.toContain('Nur für Atlas')
 })

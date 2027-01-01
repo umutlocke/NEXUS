@@ -75,7 +75,7 @@ import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
 import { onboardingAction } from '../shared/onboarding'
-import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
+import { chatInput, letterQuery, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
@@ -917,7 +917,10 @@ else
       return manifests.importApply(input)
     })
     let reader: Worker | undefined
-    handle('bookmark', bookmark, (input) => history.bookmark(input))
+    handle('bookmark', bookmark, (input) => {
+      history.bookmark(input)
+      notify()
+    })
     handle('assign-project', assignment, (input) => history.assignProject(input))
     handle(
       'search-results',
@@ -1043,6 +1046,25 @@ else
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
     handle('read-window', roomWindow, (input) => history.bus.window(input))
+    handle('pinned-letters', z.uuid(), (room) => history.bus.pinned(room))
+    const finders = new Map<string, Worker>()
+    handle('find-letters', letterQuery, (find) => {
+      // Refuses unknown rooms before anything is read.
+      history.bus.room(find.room)
+      void finders.get(find.room)?.terminate()
+      return new Promise((resolve, reject) => {
+        const worker = new Worker(join(__dirname, 'result-worker.js'), {
+          workerData: { path: join(base, database), find },
+        })
+        finders.set(find.room, worker)
+        worker.once('message', resolve)
+        worker.once('error', () => reject(Error('Suche im Chat fehlgeschlagen.')))
+        worker.once('exit', () => {
+          if (finders.get(find.room) === worker) finders.delete(find.room)
+          reject(Error('Suche abgebrochen.'))
+        })
+      })
+    })
     handle('manual-chat', manualInput, async (input) => {
       const id = history.bus.manual(input)
       notify()

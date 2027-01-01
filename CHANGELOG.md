@@ -1,5 +1,14 @@
 # Änderungen
 
+## Nachrichten verwalten
+
+- **Anheften:** Das Nadelsymbol heftet eine Nachricht an. Die Liste oben im Chat führt zu ihr zurück. Angeheftete Nachrichten stehen auch unter **Ergebnisse**, ihr Chat bleibt beim Aufräumen erhalten.
+- **Suche im Chat:** Über das Lupensymbol oder Strg+F. NEXUS markiert die Treffer farbig und springt auf Wunsch zur vorherigen Stelle zurück.
+- **Zitieren:** Über jeder Antwort stehen Auszug, Verfasser und Zeit des Zitats. Ein Klick führt zum Original.
+- **Zitate bleiben beim Empfänger:** Ein Zitat geht nur an Profile, die den Text schon kennen, außer du wählst weitere ausdrücklich aus.
+- **Absender und Zeit:** Nachrichten nennen Anbieter und Modell. Datumszeilen trennen die Tage.
+- **Leseposition:** Beim Wechsel von Chat, Ansicht oder Fenstergröße bleibt die Stelle erhalten, bis NEXUS beendet wird.
+
 ## Sicherer Start und Upgrade
 
 - NEXUS startet auch dann, wenn ein anderes Programm das Profil kurz sperrt. Es versucht es höchstens dreimal und bricht danach ab.

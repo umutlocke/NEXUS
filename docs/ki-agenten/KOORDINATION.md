@@ -11,7 +11,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 | Freebuff 2 | eigener Branch auf Basis von `freebuff/j11c-backup` | J11d | Vollständige Sicherung der Skills. J11c ist bereit zur Prüfung, J13 bis J15 und J08 liegen auf eigenen Branches |
 | Claude 1 | `claude/…` je Etappe | Integration | Gesamtintegration und GitHub-Prüfungen, [Bericht](../reviews/INTEGRATION-2026-12-30.md) |
 | Claude 2 | `claude/beta-upgrade-abnahme` | Upgrade | Matrix mit Schema 9 und dem aktuellen `main` wiederholen. U2, U3, K09c und M08 sind integriert |
-| Claude 3 | `claude/l05b-nachrichtenverwaltung` | L05b | Nachrichtenverwaltung ohne neues Schema. L05a ist integriert, der Benchmark auf `claude/local-ai-benchmark` wartet auf Freigabe |
+| Claude 3 | `claude/l05b-nachrichtenverwaltung` | L05 | L05a und L05b sind integriert. Der Benchmark auf `claude/local-ai-benchmark` wartet auf Freigabe |
 
 Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
 
@@ -32,7 +32,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | Stelle | Beteiligt | Regelung |
 |---|---|---|
 | `core/runner.ts`, `core/chat.ts`, `core/harness.ts`, `core/bus.ts` | M07 | M07 ist integriert. Änderungen vorher abstimmen |
-| `core/chat.ts`, `core/bus.ts` | L05b, J12 | L05b darf nur strengere Prüfungen für Zitate ergänzen. J12 kommt danach und passt sich an |
+| `core/chat.ts`, `core/bus.ts` | J12 | L05b ist integriert. `pinned`, `readers` und `find-letters` brauchen dieselbe Projektprüfung wie `window` |
 | `core/providers.ts`, `shared/capabilities.ts`, `shared/models.ts` | K03 bis K05 | K03 bis K05 sind integriert. Die Signatur von `Providers.invoke` bleibt stabil, weil M07 darauf aufbaut |
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | J09 ist integriert. J08 ändert `core/git.ts`, J10 liest das Manifest über die Projektgrenzen, nicht über Git |
@@ -47,19 +47,18 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 ## Reihenfolge der nächsten Integrationen
 
-Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen `main` ermittelt, für L05b und J11c mit dem Beta-Upgrade, für J12 bis J15 mit Pull Request 10.
+Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen `main` ermittelt, für J11c mit dem Beta-Upgrade, für J12 bis J15 mit Pull Request 10.
 
 | Nr. | Etappe | Bereit | Konflikte im Code | Grund für den Platz |
 |---|---|---|---|---|
 | 1 | Upgrade-Matrix wiederholen | nach dem Beta-Upgrade | keine | Claude 2 prüft alle Ausgangsstände mit Schema 9, M08 und L05a |
-| 2 | L05b | ja, 083512c | keine | Die Rechte bei Zitaten sind abgestimmt |
-| 3 | J11b, K10, K11, OB03 und J11c | ja, 267698a | `ui/board.tsx` | `freebuff/j11c-backup` enthält alles als zusammengehörigen Stand. Die Einzelbranches nicht zusätzlich übernehmen |
-| 4 | J11d | in Prüfung | noch offen | Skill-Sicherung, eigene Etappe mit eigener Schemanummer |
-| 5 | L07a | in Prüfung | noch offen | Terminalverwaltung |
-| 6 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
-| 7 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
-| 8 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
-| 9 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
+| 2 | J11b, K10, K11, OB03 und J11c | ja, 267698a | `ui/board.tsx` | `freebuff/j11c-backup` enthält alles als zusammengehörigen Stand. Die Einzelbranches nicht zusätzlich übernehmen |
+| 3 | J11d | in Prüfung | noch offen | Skill-Sicherung, eigene Etappe mit eigener Schemanummer |
+| 4 | L07a | in Prüfung | noch offen | Terminalverwaltung |
+| 5 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
+| 6 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
+| 7 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
+| 8 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
 
 J08 wartet auf zwei fehlende Dateien. OB03 ist seit dem 01.01.2027 zur Integration freigegeben. Die Markenstrategie kommt nur auf ausdrücklichen Wunsch der Entwickler nach `main`.
 
