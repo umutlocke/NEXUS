@@ -176,12 +176,14 @@ Zeitlimits sind unverändert, keine Prüfung ist entfallen.
 - `core/worktrees.ts` und `core/worktree-git.ts` prüften an vier Stellen zweimal direkt hintereinander dasselbe und fragten einen neuen Worktree doppelt ab. Jede Git-Aktion behält die Prüfung unmittelbar davor.
 - Tests kopieren fertige Vorlagen, lesen Commit-IDs aus Dateien und legen Worktrees in der Vorbereitung an. Drei lange Tests sind geteilt.
 
-**Ergebnis:** Sieben volle Läufe ohne Zeitüberschreitung, zwei davon im Wechsel mit dem alten Stand unter gleicher Last. Im siebten scheiterten die beiden unten genannten Prozesstests. Über drei Sekunden lagen vorher 16 und 17 Tests, danach 10 und 2. Gegenproben ohne Schreibprüfung, ohne Baumvergleich und ohne Schutz ignorierter Dateien schlagen wie erwartet fehl.
+**Ergebnis:** Sieben volle Läufe ohne Zeitüberschreitung, zwei davon im Wechsel mit dem alten Stand unter gleicher Last. Im siebten scheiterten die beiden unten genannten Prozesstests. In einem achten Lauf, schon zusammen mit M08e und während andere Sitzungen auf dem Rechner arbeiteten, brauchte ein Worktree-Test 5,2 Sekunden und scheiterte. Einzeln braucht er 1,1 bis 3,5 Sekunden. Unter starker Last bleibt das Zeitlimit also erreichbar. Über drei Sekunden lagen vorher 16 und 17 Tests, danach 10 und 2. Gegenproben ohne Schreibprüfung, ohne Baumvergleich und ohne Schutz ignorierter Dateien schlagen wie erwartet fehl.
 
 **Dabei gefunden:** Windows bricht Prozessabfragen zeitweise selbst ab, mit „Aufruf wurde abgebrochen“ oder „Kontingentverletzung“. Dann scheitern zwei Tests in `processes.test.ts`. Denselben Prüffehler zeigte der rote Lauf von `main` auf GitHub, dort ist die Ursache nicht belegt. Welches Programm den Windows-Dienst auslastet, ist offen.
 
 - **Behoben:** Ein Klon lief weiter, wenn `taskkill` scheiterte. NEXUS beendet ihn jetzt direkt. Ein Test stellt das nach.
 - **Nicht behoben:** Der Notstopp erreicht in diesem Zustand keine Unterprozesse. Die beiden Tests bleiben unverändert und können weiter scheitern.
+
+**Zweite Ursache auf GitHub:** Der [erste Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53149094962) von Pull Request 10 scheiterte unter Windows an fünf Tests, die Datenbankdateien schreiben. Die Git-Tests bestanden. Auf den Windows-Rechnern von GitHub dauert ein Speichervorgang auf Laufwerk C: im Mittel 20 bis 32 ms, in der Spitze 322 ms. Auf dem Arbeitslaufwerk D: sind es unter 1 ms, [gemessen auf vier Rechnern](https://github.com/umutlocke/NEXUS/actions/runs/53150518122). `npm test` legt seine Testdaten dort jetzt auf dem Arbeitslaufwerk ab. Die übrigen Prüfschritte nutzen weiter das Standardlaufwerk.
 
 ## Offen nach dem Zwischenschritt
 
