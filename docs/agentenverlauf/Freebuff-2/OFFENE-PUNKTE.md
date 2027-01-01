@@ -4,7 +4,7 @@ agent: Freebuff-2
 hauptchat: "[[NEXUS 1]]"
 aufgabe: "[[J08]] · [[J10]]"
 erstellt: 2026-12-29
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags:
   - nexus
   - agentenverlauf
@@ -69,3 +69,11 @@ J10 ist auf `freebuff/j10-projektmanifest` umgesetzt (Implementierung [[Git-Verl
 ## O10 · Grenzen des J10-Formats
 
 Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinhalte und keine Rechte. Fehlende oder zusätzliche Dateien werden beim Import nur angezeigt, nicht kopiert oder gelöscht. J11 baut auf dem Format auf; Erweiterungen müssen strenge Prüfung und Ausschluss von Geheimnissen, Konten, absoluten Pfaden und Rechten erhalten.
+
+## O12 · Offene Punkte aus J11b-Recovery (01.01.2027)
+
+- **Sicherung `exchange-state.json` und Skill-Dateien:** `core/backup.ts` sichert nur `nexus.sqlite` und `manifest.json`. `exchange-state.json`, `skill-state.json`, `skills/`, `skill-archive/` und `skill-history/` fehlen. Der Änderungsvorschlag steht in [[J11B-RECOVERY]] (Abschnitt Phase 4). **Abstimmung mit Claude NEXUS 1 und 2 nötig, bevor `core/backup.ts` geändert wird.** Offene Fragen: Manifest `format: 1` mit optionalem Feld `files` oder `format: 2`; Verantwortung und Zeitpunkt; Schritt 1 nur Austausch oder zusammen mit Skill-Dateien. **Nächster Schritt:** Freigabe einholen, dann Umsetzung und Tests in `tests/backup.test.ts`.
+- **Fehlende Beilage `j11a-nachweis.patch*`:** In `J11-SICHERUNG.md` genannt (SHA-256 `132e35d4…`), auf GitHub in keinem Ref vorhanden. Die Tests wurden aus der ursprünglichen Freebuff-2-Arbeitskopie wiederhergestellt und über Blob-IDs (`59f79d0e…`, `925c228b…`) belegt.
+- **K10-Katalogerwartung:** `tests/exchange-safety.test.ts` erwartet jetzt die neun gebündelten Skills. Bei neuen gebündelten Skills die Liste im Test nachziehen.
+- **Eigene Skills im Austausch:** Die J11-Verdrahtung liest den Katalog über `catalog(skillRoot)`. Eigene K10-Skills und importierte Fassungen erscheinen nicht im Austauschinventar. Bei Integration an `SkillLibrary` anbinden oder die Grenze freigeben.
+- **Oberfläche:** Branch nur gebaut und typgeprüft, nicht in Electron/visuell geprüft.

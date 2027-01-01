@@ -15,6 +15,11 @@ export const stages = [
 export const taskForm = z.strictObject({
   routing: routing.optional(),
   skillIds: z.array(skillId).max(5).optional(),
+  skillExclusions: z
+    .array(skillId)
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length, 'Doppelte Skill-Kennung.')
+    .optional(),
   suggest: z.boolean().optional(),
   title: z.string().trim().min(1).max(120),
   description: z.string().max(8000).default(''),
@@ -92,6 +97,7 @@ export function scope(t: Form) {
     t.reviewer,
     t.depends,
     t.skillIds,
+    t.skillExclusions,
     t.suggest,
     t.routing,
   ])

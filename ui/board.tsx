@@ -5,6 +5,7 @@ import type { Snapshot } from '../shared/api'
 import './board.css'
 import { Routing } from './routing'
 import { SkillChoice } from './skills'
+import { SkillSelectionPreview } from './skill-selection'
 import { plan, type Steps } from '../shared/plan'
 const columns = [
   ['Backlog', 'Geplant'],
@@ -105,7 +106,7 @@ export function Board({
     follow(false)
     choose(t?.id ?? '')
     revision(t?.version)
-    change(t ? fields(t) : { ...taskForm.parse({ title: 'Neu' }), title: '' })
+    change(t ? fields(t) : { ...taskForm.parse({ title: 'Neu' }), title: '', suggest: true })
   }
   useEffect(() => {
     if (editing && !dialog.current?.open) dialog.current?.showModal()
@@ -407,6 +408,9 @@ export function Board({
                         ? 'Die Berechnung bleibt auf diesem Rechner.'
                         : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
+                  {!reason && (
+                    <SkillSelectionPreview form={form} steps={steps} data={data} />
+                  )}
                   {form.routing?.vote && !reason && (
                     <small>
                       {steps.length} reguläre Aufrufe inklusive Review · bis zu{' '}
@@ -645,7 +649,7 @@ export function Board({
               </div>
             </details>
             <Routing data={data} form={form} change={change} />
-            <SkillChoice data={data} form={form} change={change} />
+            <SkillChoice data={data} form={form} change={change} steps={steps} />
             {input('description', 'Beschreibung', 8000, 3)}
             <div className="pair">
               {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}
