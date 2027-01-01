@@ -18,11 +18,33 @@ main {
   align-items: center;
 }
 .tools {
-  padding: 14px 18px;
-  gap: 12px;
+  padding: 10px 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 .tools .new {
-  padding: 9px 12px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tools .iconButton,
+.overviewToggle {
+  padding: 8px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tools .iconButton svg,
+.tools .new svg,
+.overviewToggle svg,
+.sessions button svg,
+.overview button svg {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 .tools select {
@@ -31,9 +53,15 @@ main {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px;
+  min-width: 0;
+  max-width: 260px;
+}
+.tools select[aria-label='Projektordner'] {
+  max-width: 320px;
 }
 .tools small {
   margin-left: auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -44,6 +72,7 @@ main {
   overflow-x: auto;
   background: var(--side);
   border-block: 1px solid var(--line);
+  min-width: 0;
 }
 .sessions > div {
   flex-shrink: 0;
@@ -53,17 +82,149 @@ main {
   height: 38px;
   border-radius: 0;
 }
+.sessions .sessionTab {
+  min-width: 0;
+}
+.sessions .sessionTab.selected {
+  background: var(--panel);
+}
+.sessions .sessionTab.ended .sessionName {
+  color: var(--muted);
+}
+.sessionName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent);
+}
+.statusDot.ended {
+  background: transparent;
+  border: 1px solid var(--muted);
+}
+.renameForm {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+}
+.renameForm input {
+  width: 170px;
+  height: 28px;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.overview {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 14px;
+  max-height: 170px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.overview header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.overview header small,
+.overviewText small {
+  color: var(--muted);
+}
+.overview ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.overview li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.overview li.focused {
+  background: var(--side);
+  border-radius: 6px;
+}
+.overview li.ended .overviewMain {
+  color: var(--muted);
+}
+.overview button {
+  height: auto;
+  padding: 6px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.overview .overviewMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.overviewText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.overviewText strong,
+.overviewText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.overviewEmpty {
+  margin: 4px 0;
+  color: var(--muted);
+}
 .console .hint,
 .shellNote {
-  padding: 10px 18px;
+  padding: 10px 14px;
   overflow-wrap: anywhere;
+}
+.terminalViews {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.terminalViews.layout-columns {
+  flex-direction: row;
+}
+.terminalViews.layout-rows {
+  flex-direction: column;
 }
 .pty {
   background: #111110;
   min-height: 0;
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 0;
   overflow: hidden;
   padding: 12px;
+}
+.terminalViews:not(.layout-single) .pty.focused {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
 }
 .pty .xterm {
   height: 100%;
@@ -72,6 +233,7 @@ main {
   text-align: center;
   color: var(--muted);
   margin: auto;
+  padding: 24px;
   line-height: 1.75;
 }
 .emptyTerm svg {

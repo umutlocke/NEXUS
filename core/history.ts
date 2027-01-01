@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import type { Cast, Request, Run, Message } from '../shared/api'
 import { contextLimit } from '../shared/api'
 import { Projects } from './projects'
+import { registerTerminalProjects } from './terminal-projects'
 import { Rights } from './rights'
 import { Roster } from './roster'
 import { MessageBus } from './bus'
@@ -64,6 +65,7 @@ export class History {
           WHERE state='running';
       `)
       this.projects = new Projects(this.db)
+      registerTerminalProjects((id) => this.projects.root(id))
       this.team = new Roster(this.db)
       this.rights = new Rights(this.db)
       this.memory = new Memory(this.db, this.team)

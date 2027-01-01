@@ -283,7 +283,12 @@ export type Snapshot = import('./skills').Runtime & {
   providers: Record<Provider, Status>
 }
 export const terminalAction = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('open'), id: z.uuid(), shell: z.string().min(1).max(40) }),
+  z.strictObject({
+    type: z.literal('open'),
+    id: z.uuid(),
+    shell: z.string().min(1).max(40),
+    project: z.uuid().optional(),
+  }),
   z.strictObject({ type: z.literal('write'), id: z.uuid(), data: z.string().min(1).max(65536) }),
   z.strictObject({
     type: z.literal('resize'),
@@ -372,7 +377,7 @@ export interface Bridge extends ProjectApi, ManifestApi {
   onboarding(
     action: import('./onboarding').OnboardingAction,
   ): Promise<import('./onboarding').Onboarding>
-  shells(): Promise<{ names: string[]; cwd: string }>
+  shells(): Promise<import('./terminal').TerminalOptions>
   terminal(action: TerminalAction): Promise<void>
   listen(fn: (event: TerminalEvent) => void): () => void
   snapshot(): Promise<Snapshot>
