@@ -233,3 +233,32 @@ it('rechnet die Zeit, in der NEXUS beendet war, nicht als Laufzeit an', async ()
   await b.run('resume')
   expect(a.calls).toEqual(['ollama', 'codex', 'codex'])
 })
+it.each([
+  ['ältere Begründung und Stufe', (s: any) => (s.route = { reason: 'Alt', level: 'high' }), true],
+  ['ein damals unbekanntes Recht', (s: any) => delete s.role.policy.knowledge, true],
+  ['ein anderes Modell', (s: any) => (s.agent.model = 'groß'), false],
+  ['ein geändertes Recht', (s: any) => (s.role.policy.online = 'ask'), false],
+  ['ein anderer Ersatz', (s: any) => (s.fallback.agent.id = s.agent.id), false],
+  ['ein anderer Schritt', (s: any) => (s.line = 'Neu'), false],
+])('vergleicht den Plan einer älteren Version nach Inhalt: %s', async (_name, change, fits) => {
+  const a = setup(['A fertig', 'hängt'], { subtasks: 'A\nB' })
+  const first = a.run('start')
+  await vi.waitFor(() => expect(a.calls).toHaveLength(2))
+  a.runner.pause()
+  await first
+  const card = a.card()
+  const steps = JSON.parse(card.checkpoint!.plan)
+  change(steps[1])
+  a.db.tasks.record(
+    { ...card, checkpoint: { plan: JSON.stringify(steps), active: false } },
+    'Plan einer älteren Version',
+  )
+  if (fits) {
+    await a.run('resume')
+    expect(a.card().outputs?.map((o) => o.line)).toEqual(['A', 'B'])
+    expect(a.calls).toHaveLength(3)
+  } else {
+    await expect(a.run('resume')).rejects.toThrow('Kein passender Checkpoint')
+    expect(a.calls).toHaveLength(2)
+  }
+})

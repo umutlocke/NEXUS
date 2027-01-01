@@ -2,8 +2,8 @@
 
 Agent: Claude NEXUS 2
 Branch: `claude/k09c-upgrade-sicherheit` · Ausgangspunkt: `main` 0e5f1da (Schema 8, K06 bis K09)
-Vorschlag für den Status: teilweise. Phase A ist abgeschlossen, Phase B und C stehen aus. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
-Bereit zur Integration: Phase A ja, einzeln auf `main` anwendbar
+Vorschlag für den Status: teilweise. Phase A ist abgeschlossen. In Phase B fehlt die Zustimmung zur Schemanummer, Phase C folgt danach. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
+Bereit zur Integration: Phase A ja, Stand 45c18f8, einzeln auf `main` anwendbar. Ab Phase B setzt der Branch `claude/beta-upgrade-abnahme` voraus
 
 ## Änderungen für den Nutzer
 
@@ -12,6 +12,8 @@ Text für das Changelog:
 - Endet NEXUS unerwartet, während ein Ausfallprofil arbeitet, bleibt der offene Schritt beim Ausfallprofil. Bisher ging er beim Fortsetzen ohne Hinweis wieder an das ausgefallene Modell.
 - Ist das Arbeitsprofil nach dem Ausfall nicht mehr erreichbar, lässt sich der Auftrag trotzdem mit dem Ausfallprofil fortsetzen. Fertige Schritte bleiben erhalten.
 - Wer nach einem Ausfall von vorn beginnt, sieht in der Freigabe, welches Profil zuletzt ausgefallen ist.
+- Eine unterbrochene Aufgabe lässt sich auch nach einem Upgrade fortsetzen. Fertige Teilergebnisse bleiben erhalten und werden nicht erneut angefragt.
+- Kann NEXUS eine einzelne Aufgabe nicht lesen, nennt die Meldung die Aufgabe und die vermutliche Ursache. Die übrigen Aufgaben bleiben nutzbar.
 - Die Zeit, in der NEXUS nach einem Absturz beendet war, zählt höchstens bis zum Zeitlimit der Aufgabe als Laufzeit.
 
 ## Phase A · Wiederaufnahme
@@ -44,11 +46,39 @@ Zehn der zwölf neuen Tests schlugen ohne Korrektur fehl.
 - Ein zweiter Aufruf desselben Schritts ist nach einem Absturz nötig, weil die Antwort fehlt. Er startet nie von selbst, und die Freigabe nennt den möglichen Verbrauch.
 - Fehlt das Ausfallprofil beim Fortsetzen, startet kein Aufruf. Der Ausfall bleibt vermerkt.
 
+## Phase B · Rückwärtskompatibilität
+
+### Befund mit den echten alten Programmen
+
+Profil mit einer Karte mit Ausfallprofil, gespeichert von `main` 0e5f1da:
+
+| Programm | Verhalten |
+|---|---|
+| Beta 5, Beta 6, Beta 7 | startet nicht. Der feste Meldungstext verweist auf Speicherplatz und Schreibrechte |
+| Schema 8 vor K09 | startet, aber die Aufgabenliste scheitert mit technischem Text. Lief der Auftrag beim Beenden noch, startet es nicht |
+| 0.8.2 | startet, die Übersicht scheitert |
+
+**Korrektur zum [Beta-Upgrade](BETA-UPGRADE.md), U4:** „Öffnet ohne Warnung, kein Verlust“ gilt nur für Profile, deren Rollen noch aus der alten Version stammen. Sobald eine Rolle in der neuen Version gespeichert wurde, scheitert die gesamte Übersicht von 0.8.2 bis Beta 7 am unbekannten Recht `delegation`. Beta 5 bis 7 können dabei weiter Aufgaben speichern. Verloren ging im Test nichts, benutzbar ist die alte Version aber nicht.
+
+Ausgelieferte Programme lassen sich nicht nachträglich ändern. **Der sichere Rückweg ist die automatische Sicherung unter `backups/vor-schema-…`**, die NEXUS vor dem Upgrade anlegt. Die Matrix prüft ihn für jede Ausgangsversion.
+
+### Lösung
+
+| Teil | Stand |
+|---|---|
+| Schemanummer 9 für das Format von K09. Ältere Versionen ab M03 lehnen das Profil dann mit deutscher Meldung ab | Zustimmung von Claude NEXUS 1 steht aus |
+| Lesbare Meldung für eine einzelne Karte (`core/tasks.ts`) | umgesetzt |
+| `tests/stored-format.test.ts` hält Felder und feste Werte von Aufgaben, Rechten, Anbietern, Warteschlange und Verbrauchsgrenzen je Schemanummer fest. Eine Änderung ohne neue Nummer schlägt fehl | umgesetzt |
+| Fortsetzen nach einem Upgrade (B1) | umgesetzt |
+
+**B1:** Eine in einer älteren Version unterbrochene Aufgabe ließ sich nach dem Upgrade nicht fortsetzen („Kein passender Checkpoint“). Der gespeicherte Plan wurde zeichengenau verglichen, neue Rechte und die Begründungstexte aus K08 reichten für eine Abweichung. `core/checkpoint.ts` vergleicht jetzt Personen, Modelle, Hinweise, Rollen, Rechte, Schritte, Skills und Ersatz. Ein geändertes Recht, Modell oder ein anderer Ersatz verlangt weiterhin eine neue Planung.
+
 ## Verlauf
 
 | Datum | Teilphase | Ergebnis | Commit |
 |---|---|---|---|
-| 01.01.2027 | A · Wiederaufnahme nach Absturz | Fünf Fehler reproduziert und behoben, 12 Tests und ein Test am laufenden Programm | dieser Commit |
+| 01.01.2027 | A · Wiederaufnahme nach Absturz | Fünf Fehler reproduziert und behoben, 12 Tests und ein Test am laufenden Programm | 45c18f8 |
+| 01.01.2027 | B · Erkennung und Fortsetzen nach dem Upgrade | Alte Programme vermessen, B1 gefunden und behoben, Schutztest ergänzt. Schemanummer noch unverändert | dieser Commit |
 
 ## Entscheidungen
 
@@ -58,20 +88,25 @@ Zehn der zwölf neuen Tests schlugen ohne Korrektur fehl.
 | A3 | `outage` auch bei nicht erreichbarem Arbeitsprofil setzen | Derselbe Vermerk steuert Anzeige, Freigabe und Fortsetzen. Kein neues Feld | Zweites Feld im Checkpoint |
 | A4 | Laufzeit nach einem Absturz höchstens bis zum Zeitlimit anrechnen | Der Zeitpunkt des Absturzes ist unbekannt, der Aufruf selbst war aber durch das Limit begrenzt | Gar nicht anrechnen, das würde das Limit umgehen |
 
+| U6, Karten mit Ausfallprofil in alten Versionen | Alte Versionen sollen das Profil ablehnen | Ein Programm, das nur einen Teil versteht und trotzdem schreibt, ist gefährlicher als eines, das nicht startet | Ausfallprofil neben `routing` ablegen. Alte Versionen überlesen und erhalten es dann, das ist gemessen. Beta 7 würde aber mit defekter Übersicht weiterarbeiten |
+| Test für das Weiterarbeiten | Programmcode der alten Pakete in einem eigenen Testprozess ausführen | Nur so stehen die Ersatzanbieter vor dem Start von NEXUS fest | Anbieter im laufenden Paket ersetzen, siehe unten |
+
 ## Fehlgeschlagene Wege
+
+- **Ungewollte echte Aufrufe:** Ein erster Entwurf von `tests/upgrade-work.mjs` ersetzte die Anbieter erst nach dem Start. NEXUS bindet die Aufruffunktion für Direktaufträge aber beim Start. Dadurch gingen drei Startversuche an das echte Codex-Programm, mit dem erfundenen Modell „mini“ und reinem Testtext. Einer wurde nachweislich wegen des unbekannten Modells abgelehnt, bei zwei weiteren auf demselben Weg wurde der Fehlertext nicht erfasst. Dieser Entwurf wurde nie committet. Jetzt stehen die Ersatzanbieter vor dem Laden von NEXUS fest, Programmstarts und Netzwerk sind gesperrt, und der Benutzerordner ist leer. Der Test prüft diese Sperren zuerst und bricht sonst ab.
 
 - Der erste Entwurf des Programmtests meldete die Modelle unter einem falschen Feldnamen. Dadurch galt das Arbeitsprofil von Anfang an als nicht erreichbar. Korrigiert im Testadapter.
 
 ## Fehler und Lösungen
 
-Siehe Befund A1 bis A5. Die Tests stehen in `tests/fallback-restart.test.ts` und `tests/fallback-restart-ui.mjs`.
+Siehe Befund A1 bis A5 und B1. Die Tests stehen in `tests/fallback-restart.test.ts`, `tests/fallback-restart-ui.mjs`, `tests/stored-format.test.ts` und `tests/upgrade-work.mjs`.
 
 ## Gemeinsame Änderungen
 
-- `core/tasks.ts`: nur die Wiederaufnahme im Konstruktor.
+- `core/tasks.ts`: die Wiederaufnahme im Konstruktor und die Meldung in der Lesefunktion.
 - `core/runner.ts`: Vergleich des Checkpoints, Hinweis beim Start von vorn, Vermerk bei nicht erreichbarem Arbeitsprofil. Signaturen unverändert. `freebuff/j11d-skill-backup` ändert dieselbe Datei an anderen Stellen.
 - Neu: `core/checkpoint.ts`.
-- Schema, IPC, Abhängigkeiten und `core/backup.ts`: in Phase A unverändert.
+- Schema, IPC, Abhängigkeiten und `core/backup.ts`: bisher unverändert.
 
 ## Sicherheit
 

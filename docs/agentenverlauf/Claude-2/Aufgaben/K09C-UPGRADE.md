@@ -15,7 +15,7 @@ tags: [nexus, agentenverlauf, claude-2, k09, beta-upgrade]
 **Anforderung.** Ein unterbrochener Ersatzlauf darf nicht unbemerkt zum ausgefallenen Modell zurückkehren. Ältere Versionen sollen neuere Datenstände erkennen. Alle Upgrade-Pfade sind mit K06 bis K09 zu wiederholen.
 
 - Phase A · Wiederaufnahme nach Absturz: abgeschlossen unter Windows
-- Phase B · Rückwärtskompatibilität: offen
+- Phase B · Rückwärtskompatibilität: weitgehend umgesetzt, Zustimmung zur Schemanummer steht aus
 - Phase C · Upgrade-Abnahme: offen
 
 Befunde, Entscheidungen und Tests stehen in der [Übergabe](../../../uebergaben/K09C-UPGRADE.md). Der Ablauf steht in der [Chronik](../CHRONIK-K09C.md).

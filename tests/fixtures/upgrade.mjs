@@ -301,7 +301,9 @@ export function assertKept(before, after) {
       const same = Object.fromEntries(Object.keys(row).map((column) => [column, now[column]]))
       let want = interrupted[table]?.(row) || row
       if (table === 'jobs' && ['läuft', 'wartet'].includes(row.state)) {
-        assert.ok(now.ended > row.created && now.reason.startsWith('NEXUS wurde'))
+        // The end is stored in full seconds.
+        assert.ok(now.ended >= Math.floor(row.created / 1000) * 1000)
+        assert.ok(now.reason.startsWith('NEXUS wurde'))
         want = { ...row, state: 'pausiert', reason: now.reason, ended: now.ended }
       }
       if (table === 'tasks') {
@@ -317,8 +319,18 @@ export function assertKept(before, after) {
             updated,
             events: next.events,
             state: 'Wartet auf Benutzer',
-            checkpoint: { plan: old.checkpoint.plan, active: false },
+            checkpoint: {
+              plan: old.checkpoint.plan,
+              active: false,
+              ...(old.checkpoint.outage && { outage: old.checkpoint.outage }),
+            },
+            // Use without a confirmed answer is unknown. The time is checked against the limit.
+            ...(old.checkpoint.inFlight && {
+              meter: { calls: old.meter.calls, ms: next.meter.ms },
+            }),
           })
+          if (old.checkpoint.inFlight)
+            assert.ok(next.meter.ms >= old.meter.ms && next.meter.ms <= old.seconds * 1000)
           want = { ...row, version, data: now.data }
         }
       }

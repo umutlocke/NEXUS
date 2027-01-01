@@ -1,11 +1,26 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
+import { ZodError } from 'zod'
 import { saveTask, decision, scope, fields } from '../shared/tasks'
 import type { Task, TaskCard, Trace } from '../shared/tasks'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
-  return { ...task, ...fields(task) }
+  try {
+    return { ...task, ...fields(task) }
+  } catch (error) {
+    if (!(error instanceof ZodError)) throw error
+    const [issue] = error.issues
+    const field = [...issue.path, ...(issue.code === 'unrecognized_keys' ? issue.keys : [])]
+    throw Error(
+      'Die Aufgabe „' +
+        String(task.title ?? '').slice(0, 120) +
+        '“ lässt sich nicht lesen (' +
+        field.join('.') +
+        '). Vermutlich stammt sie aus einer neueren NEXUS-Version. NEXUS aktualisieren. Die Aufgabe bleibt unverändert.',
+      { cause: error },
+    )
+  }
 }
 export class Tasks {
   constructor(private db: DatabaseSync) {
