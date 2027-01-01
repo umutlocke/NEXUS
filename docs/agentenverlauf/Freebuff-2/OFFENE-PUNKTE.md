@@ -2,15 +2,16 @@
 typ: offene-punkte
 agent: Freebuff-2
 hauptchat: "[[NEXUS 1]]"
-aufgabe: "[[J08]] · [[J10]]"
+aufgabe: "[[J08]] · [[J10]] · [[J11C-BACKUP]]"
 erstellt: 2026-12-29
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags:
   - nexus
   - agentenverlauf
   - freebuff-2
   - offen
   - j10
+  - j11c
 ---
 
 # Offene Punkte
@@ -69,3 +70,20 @@ J10 ist auf `freebuff/j10-projektmanifest` umgesetzt (Implementierung [[Git-Verl
 ## O10 · Grenzen des J10-Formats
 
 Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinhalte und keine Rechte. Fehlende oder zusätzliche Dateien werden beim Import nur angezeigt, nicht kopiert oder gelöscht. J11 baut auf dem Format auf; Erweiterungen müssen strenge Prüfung und Ausschluss von Geheimnissen, Konten, absoluten Pfaden und Rechten erhalten.
+
+## O12 · Offene Punkte aus J11b-Recovery (01.01.2027, mit J11c fortgeschrieben)
+
+- **Sicherung `exchange-state.json` (erledigt in J11c Schritt 1):** Branch `freebuff/j11c-backup` (Code-Tree `3b975ed3…`, Remote-Commit `35266bf…`) sichert und wiederherstellt `exchange-state.json` nach der Abstimmung in [BETA-UPGRADE.md](../../uebergaben/BETA-UPGRADE.md): Manifest Format 2 mit fester Dateiliste, Format 1 bleibt lesbar, Schema- und Schlüsselprüfung vor dem Schreiben, Schutz vor inkonsistenten Zuständen. Siehe [[J11C-BACKUP]] und [docs/uebergaben/J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md). Noch offen: Bestätigung der Kennungsentscheidung (bleibt erhalten) durch NEXUS 1/2; Eintrag in `KOORDINATION.md`; Integration nach `main`.
+- **Skill-Dateien (weiterhin offen):** `skill-state.json`, `skills/`, `skill-archive/` und `skill-history/` sind nicht Teil von J11c Schritt 1. Vorschlag: über dieselbe feste Dateiliste mit Regeln und Größenlimits in einem eigenen Schritt sichern.
+- **Fehlende Beilage `j11a-nachweis.patch*`:** In `J11-SICHERUNG.md` genannt (SHA-256 `132e35d4…`), auf GitHub in keinem Ref vorhanden. Die Tests wurden aus der ursprünglichen Freebuff-2-Arbeitskopie wiederhergestellt und über Blob-IDs (`59f79d0e…`, `925c228b…`) belegt.
+- **K10-Katalogerwartung:** `tests/exchange-safety.test.ts` erwartet jetzt die neun gebündelten Skills. Bei neuen gebündelten Skills die Liste im Test nachziehen.
+- **Eigene Skills im Austausch:** Die J11-Verdrahtung liest den Katalog über `catalog(skillRoot)`. Eigene K10-Skills und importierte Fassungen erscheinen nicht im Austauschinventar. Bei Integration an `SkillLibrary` anbinden oder die Grenze freigeben.
+- **Oberfläche:** Branch nur gebaut und typgeprüft, nicht in Electron/visuell geprüft.
+
+## O13 · Offene Punkte aus J11c-Backup (01.01.2027)
+
+- **Kennung auf zweitem Rechner:** Freebuff 2 hat entschieden, dass die Installationskennung beim Wiederherstellen erhalten bleibt (Kopie desselben Profils; Herkunft und Duplikaterkennung bleiben gültig). Bestätigung durch Claude NEXUS 1 und 2 steht aus. Falls eine neue Kennung gewünscht ist, eigener Auftrag mit Änderung an `ExchangeStore`/`restoreProfile` und neuen Tests.
+- **`KOORDINATION.md` auf `main`:** Dort fehlt der Eintrag zu `exchange-state.json`; Etappe 6 nennt noch „J11b liegt nur als Patch vor“. Gemeinsame Datei wurde nicht geändert. NEXUS 1 bitten, den Stand nachzutragen.
+- **Windows-Sperrtests:** Der Sperrtest für `exchange-state.json` nutzt auf Linux `chmod 000` (EACCES). Eine echte Windows-Dateisperre ist hier nicht prüfbar; auf Windows ausführen.
+- **Electron-Sichtprüfung:** Sicherung/Wiederherstellung über die Oberfläche wurde nicht in Electron ausgeführt; abgedeckt über `core/backup.ts` und Tests.
+- **Grenze der Prüfsumme:** Eine vollständig neu versiegelte Sicherung (Datenbank und Manifest neu berechnet) ist ohne Signatur nicht von einer gültigen Sicherung unterscheidbar.

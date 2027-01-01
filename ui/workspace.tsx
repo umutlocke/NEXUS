@@ -24,6 +24,7 @@ import type { Project, Entry, Source, ProjectRight } from '../shared/project'
 import { GitTab, changeTitle, lineClass, sideName, type GitDiffView } from './git-tab'
 import { WorktreesTab } from './worktrees'
 import { ManifestTab } from './manifest'
+import { ExchangePanel } from './exchange'
 import './workspace.css'
 const api = window.nexus
 const levels: Record<Permission, string> = {
@@ -72,7 +73,9 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
-  const [tab, setTab] = useState<'files' | 'git' | 'worktrees' | 'manifest' | 'rights'>('files')
+  const [tab, setTab] = useState<
+    'files' | 'git' | 'worktrees' | 'manifest' | 'exchange' | 'rights'
+  >('files')
   const [overrides, setOverrides] = useState<ProjectRight[]>([])
   const [cloneOpen, setCloneOpen] = useState(false)
   const [cloneSource, setCloneSource] = useState('')
@@ -121,7 +124,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     locate(where)
     rename('')
   }
-  function switchTab(next: 'files' | 'git' | 'worktrees' | 'manifest' | 'rights') {
+  function switchTab(next: 'files' | 'git' | 'worktrees' | 'manifest' | 'exchange' | 'rights') {
     if (next === tab) return
     setTab(next)
     if (next === 'rights' && id) void run(async () => setOverrides(await api.projectRights()))
@@ -363,6 +366,12 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   Manifest
                 </button>
                 <button
+                  className={tab === 'exchange' ? 'selected' : ''}
+                  onClick={() => switchTab('exchange')}
+                >
+                  Austausch
+                </button>
+                <button
                   className={tab === 'rights' ? 'selected' : ''}
                   onClick={() => switchTab('rights')}
                 >
@@ -437,6 +446,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                 </>
               ) : tab === 'manifest' ? (
                 <ManifestTab key={id} id={id} writable={project.writable} />
+              ) : tab === 'exchange' ? (
+                <ExchangePanel key={id} projectId={id} />
               ) : tab === 'git' ? (
                 <GitTab
                   key={id}

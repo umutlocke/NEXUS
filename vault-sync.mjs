@@ -116,11 +116,27 @@ export function sync(root, cache, gitPath, remote = url) {
   save(statePath, JSON.stringify({ refs, hash: state.hash, checked: new Date() }))
   return Object.keys(refs).length
 }
+/** Project memory from the same cache. It runs after the export and cannot damage it. */
+export async function remember(root, cache, gitPath) {
+  const { update } = await import('./project-memory.mjs')
+  const { skipped } = update(root, cache, gitPath)
+  return skipped.length ? ' · ' + skipped.length + ' lokal geänderte Notizen nicht ersetzt' : ''
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , root, cache, gitPath] = process.argv
   try {
     console.log(sync(root, cache, gitPath), 'Branches')
-    save(join(cache, 'status.txt'), new Date().toISOString() + ' OK')
+    let hint
+    try {
+      hint = await remember(root, cache, gitPath)
+    } catch (e) {
+      hint =
+        ' · Projektgedächtnis prüfen: ' +
+        (e.message.startsWith('Command failed') ? 'Git-Auswertung' : e.message.slice(0, 180))
+      process.exitCode = 1
+    }
+    if (hint) console.log(hint.slice(3))
+    save(join(cache, 'status.txt'), new Date().toISOString() + ' OK' + hint)
   } catch (e) {
     const msg = e.message.startsWith('Command failed')
       ? 'Abruf oder Git-Prüfung fehlgeschlagen'

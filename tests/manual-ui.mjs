@@ -56,7 +56,7 @@ for (const first of [true, false]) {
       await click(start)
       const dialog = page.getByRole('dialog')
       await dialog.getByLabel('Arbeitsziel').fill('Prüfen')
-      await dialog.getByLabel('Rolle').selectOption({ label: 'Planung' })
+      await dialog.getByRole('combobox', { name: /^Rolle/ }).selectOption({ label: 'Planung' })
       await dialog.getByLabel(/Codeprüfung/).check()
       await dialog.getByLabel(/Öffentlicher Hinweis/).check()
       await click('Vorschau')

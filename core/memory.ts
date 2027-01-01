@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { editNote, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
+import { editNote, entry, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
 import type { Roster } from './roster'
 import { clearText, plain } from '../shared/text'
 import { safeExport } from '../shared/secrets'
@@ -157,6 +157,25 @@ export class Memory {
         })
       }
       return items.length
+    })
+  }
+  /** J11: geprüfter Neueintrag mit fester Kennung, ohne Freigaben, Verweise oder Archivstatus. */
+  importExchange(id: string, form: Entry) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+      throw Error('Ungültige Kennung.')
+    const data = entry.parse(form)
+    if (
+      data.owner ||
+      data.grants.length ||
+      data.visible ||
+      data.archived ||
+      data.links.length
+    )
+      throw Error('Import nur als privater Eintrag ohne Verweise und Freigaben.')
+    return this.atomic(() => {
+      if (this.db.prepare('SELECT 1 FROM notes WHERE id=?').get(id))
+        throw Error('Eintrag ist bereits vorhanden.')
+      return this.store(id, 1, data)
     })
   }
   edit(input: unknown) {

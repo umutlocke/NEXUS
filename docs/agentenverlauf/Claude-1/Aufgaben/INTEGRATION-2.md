@@ -51,4 +51,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 14:** L05b mit Suche, Anheften und Zitaten. Zitate gehen ohne Auswahl nur an Profile, die den Text schon kennen.
 
+**Etappe 15:** Skills mit Austausch und Projektgedächtnis. Erste Prüfung unter Windows und in der App, dabei mehrere Fehler behoben. Schema 10 vergeben.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

@@ -29,3 +29,8 @@ Zur [Aufgabe](Aufgaben/K09C-UPGRADE.md) und zur [Übergabe](../../uebergaben/K09
 - Das neue `main` mit den lokalen Zeitlimits übernommen und darauf alle 15 Pfade sowie zwei Stände mit Schema 8 geprüft, jeweils mit Weiterarbeiten nach dem Upgrade. Alle bestanden.
 - Die alte Version arbeitet im neuen Test wirklich, mit simulierten Anbietern, und wird mitten im Auftrag beendet.
 - Schema 9 getrennt erprobt: Ältere Stände ab M03 lehnen das Profil damit sauber ab.
+
+## 01.01.2027 · Abnahme mit Schema 9
+
+- Claude 1 hat Schema 9 vergeben und K09c in `main` 751d0c0 integriert.
+- Die vollständige Matrix mit 19 Ausgangsständen und die Störungstests bestehen. Ab Schema 1 lehnen alle älteren Stände das neue Profil sauber ab.

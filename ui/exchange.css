@@ -1,0 +1,110 @@
+.exchangeDialog {
+  width: min(960px, 94vw);
+  max-height: 90vh;
+}
+.exchange {
+  display: grid;
+  gap: 16px;
+  padding: 12px 16px 16px;
+  overflow: auto;
+}
+.exchange section {
+  display: grid;
+  gap: 8px;
+}
+.exchange label:not(.check) {
+  display: grid;
+  gap: 4px;
+}
+.exchange textarea {
+  min-height: 110px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.exchangeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 230px;
+  overflow: auto;
+}
+.exchangeList li {
+  display: grid;
+  gap: 2px;
+}
+.exchangeCard {
+  border: 1px solid #3a3f4d;
+  border-radius: 8px;
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+}
+.exchangePreview {
+  display: grid;
+  gap: 10px;
+}
+.exchangeBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  width: fit-content;
+}
+.exchangeBadge.new {
+  color: #7ad0a0;
+}
+.exchangeBadge.duplicate {
+  color: #e0c36a;
+}
+.exchangeBadge.conflict {
+  color: #ff8a8a;
+}
+.exchangeColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.exchangeSide {
+  border: 1px solid #343846;
+  border-radius: 6px;
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.exchangeSide pre,
+.exchange > section > pre,
+.exchangeList pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+  margin: 4px 0;
+}
+.exchangeChoice {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.exchangeChoice legend {
+  font-weight: 600;
+  padding: 0;
+}
+.exchangeChoice .check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.exchange label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exchange details summary {
+  cursor: pointer;
+}
