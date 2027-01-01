@@ -36,7 +36,7 @@ jobs:
       - run: node --test tests/release-plan.mjs
       - run: node scripts/nexus-release.mjs "$TAG"
       - name: Freigabe und unverbrauchter Tag
-        if: 'probe' == 'draft'
+        if: ${{ 'probe' == 'draft' }}
         env:
           ENABLED: ${{ vars.NEXUS_SIGNING_ENABLED }}
           GH_TOKEN: ${{ github.token }}
@@ -77,12 +77,12 @@ jobs:
       - if: runner.os == 'macOS'
         run: node tests/mac-preflight.mjs
       - name: Lokaler Paketbau ohne Signierdienst
-        if: 'probe' == 'probe'
+        if: ${{ 'probe' == 'probe' }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx --no-install electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
       - name: Windows signieren
-        if: 'probe' == 'draft' && runner.os == 'Windows'
+        if: ${{ 'probe' == 'draft' && runner.os == 'Windows' }}
         env:
           NEXUS_PROFILE_OID: ${{ vars.NEXUS_PROFILE_OID }}
           NEXUS_PUBLISHER: ${{ vars.NEXUS_PUBLISHER }}
@@ -97,7 +97,7 @@ jobs:
           if (!$env:AZURE_CLIENT_ID -or !$env:AZURE_TENANT_ID -or !$env:AZURE_CLIENT_SECRET) { throw 'Azure-Zugang fehlt' }
           npx --no-install electron-builder --config scripts/nexus-signed.cjs --win nsis --x64 --publish never
       - name: Apple signieren und notarisierten Datenträger erstellen
-        if: 'probe' == 'draft' && runner.os == 'macOS'
+        if: ${{ 'probe' == 'draft' && runner.os == 'macOS' }}
         env:
           NEXUS_MAC_IDENTITY: ${{ vars.NEXUS_MAC_IDENTITY }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
