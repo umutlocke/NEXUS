@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { request as http } from 'node:http'
 import { request as https } from 'node:https'
-import { compatibleSettings, openRouterBase, routingNotice } from '../shared/compatible'
+import { runGemini, result } from './gemini'
+import { geminiBase, compatibleSettings, openRouterBase, routingNotice } from '../shared/compatible'
 import { processes } from './processes'
 import type { Usage } from '../shared/tasks'
 
@@ -9,28 +10,45 @@ export function endpoint(raw: unknown) {
   const config = compatibleSettings.parse(raw)
   if (!config) throw Error('Keine Verbindung.')
   const base = config.base.replace(/\/$/, '')
+  const gemini = base === geminiBase
+  if (gemini && (!config.key || !/^gemini-[a-zA-Z0-9._-]+$/.test(config.model)))
+    throw Error('Gemini-Modell-ID und eigener API-Schlüssel erforderlich.')
   const url = new URL(base)
   const local = url.hostname === '127.0.0.1'
   if (
-    url.href !== base ||
-    url.port === '0' ||
-    (local
-      ? config.key || !url.port
-      : url.protocol !== 'https:' ||
-        !/\.[a-z]{2,}$/.test(url.hostname) ||
-        url.hostname.endsWith('.localhost'))
+    !gemini &&
+    (url.href !== base ||
+      url.port === '0' ||
+      (local
+        ? config.key || !url.port
+        : url.protocol !== 'https:' ||
+          !/\.[a-z]{2,}$/.test(url.hostname) ||
+          url.hostname.endsWith('.localhost')))
   )
     throw Error('Lokal 127.0.0.1 mit Port ohne Schlüssel, extern HTTPS mit Domain verwenden.')
   const router = url.hostname === 'openrouter.ai'
   if (router && (base !== openRouterBase || !config.key || !config.model.includes('/')))
-    throw Error('OpenRouter benötigt https://openrouter.ai/api/v1, Anbieter/Modell und einen eigenen Schlüssel.')
+    throw Error(
+      'OpenRouter benötigt https://openrouter.ai/api/v1, Anbieter/Modell und einen eigenen Schlüssel.',
+    )
   const id =
     'compat:' +
     createHash('sha256')
       .update(JSON.stringify([base, config.model]))
       .digest('hex')
       .slice(0, 32)
-  return { ...config, base, local, id, notice: router ? routingNotice : null }
+  return {
+    ...config,
+    base,
+    local,
+    id,
+    gemini,
+    notice: gemini
+      ? 'Google Gemini API CLI 0.8.0 · Nur Text, eigener API-Schlüssel, kein CLI-Login'
+      : router
+        ? routingNotice
+        : null,
+  }
 }
 export function connection(raw: unknown, key = '') {
   const e = endpoint(raw)
@@ -39,7 +57,9 @@ export function connection(raw: unknown, key = '') {
   return {
     id: e.id,
     model: e.model,
-    label: (e.local ? 'Loopback' : 'Extern') + ' · ' + e.base,
+    label: e.gemini
+      ? 'Google · Gemini API CLI'
+      : (e.local ? 'Loopback' : 'Extern') + ' · ' + e.base,
     async invoke(
       id: string,
       prompt: string,
@@ -55,6 +75,14 @@ export function connection(raw: unknown, key = '') {
       let usage: Usage = {}
       let problem = 'Verbindung oder Antwort ungültig.'
       try {
+        if (e.gemini) {
+          problem = 'Gemini API CLI prüfen. Version 0.8.0, Modell und Schlüssel erforderlich.'
+          const answer = result(await runGemini(e.model, prompt, key, stop), key)
+          stop.throwIfAborted()
+          usage = { tokens: answer.tokens }
+          publish(answer.text)
+          return answer.text
+        }
         const data = await new Promise<string>((resolve, reject) => {
           const send = e.base.startsWith('https:') ? https : http
           const req = send(
