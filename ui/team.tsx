@@ -6,7 +6,7 @@ import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } f
 import { ProfileTransfer } from './profile-transfer'
 import {
   initialPolicy,
-  modelId,
+  validProfileModel,
   rules,
   unusedRights,
   type Agent,
@@ -114,7 +114,7 @@ export function TeamEditor({
       !!providers.compatible.models?.some((m) => m.name === agent.model)) &&
     (agent.provider !== 'anthropic' || anthropicModels.includes(agent.model)) &&
     (agent.provider !== 'openai' || !!apiModel(agent.model)) &&
-    modelId.safeParse(agent.model).success &&
+    validProfileModel(agent.provider, agent.model) &&
     (!local(agent.provider) || !!agent.model)
   useEffect(() => {
     ref.current?.showModal()
@@ -679,8 +679,12 @@ export function TeamEditor({
               </datalist>
               <small className={!valid ? 'failed' : ''}>
                 {valid
-                  ? 'Kennung oder Alias aus deiner CLI. Die Verfügbarkeit prüft der Anbieter erst beim Aufruf.'
-                  : 'Ungültige Kennung. Keine Leerzeichen oder Befehlsoptionen verwenden.'}
+                  ? local(agent.provider)
+                    ? 'Lokale Modellkennung aus der erkannten Liste oder mit Hersteller/Modell, zum Beispiel qwen/qwen3-8b.'
+                    : 'Kennung oder Alias aus deiner CLI. Die Verfügbarkeit prüft der Anbieter erst beim Aufruf.'
+                  : local(agent.provider)
+                    ? 'Ungültige lokale Kennung. Erlaubt sind Hersteller/Modell sowie . _ - : / @, höchstens 100 Zeichen.'
+                    : 'Ungültige Kennung. Keine Leerzeichen oder Befehlsoptionen verwenden.'}
               </small>
               <label>
                 Rollenhinweise
