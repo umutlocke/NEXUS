@@ -196,3 +196,19 @@ it.each(['connect', 'first-content', 'idle', 'total'])(
     expect(current().checkpoint?.outage).toBe('Zeitüberschreitung')
   },
 )
+it('wiederholt mit Ausfallprofil auch lokale Aufrufe nicht von selbst und verbucht jeden Versuch', async () => {
+  const calls: string[] = []
+  const { start, current } = setup(async (p) => {
+    calls.push(p)
+    if (p === 'ollama') throw Error('Timeout')
+    return 'OK'
+  })
+  db.queue.configure({ ...db.queue.settings(), retries: 2 })
+  await start()
+  expect(calls).toEqual(['ollama'])
+  await start('resume')
+  expect(calls).toEqual(['ollama', 'codex'])
+  const booked = db.inspect((x) => x.prepare('SELECT provider,item FROM model_calls').all())
+  expect(booked.map((r) => r.provider)).toEqual(['ollama', 'codex'])
+  expect(booked.every((r) => r.item === current().id)).toBe(true)
+})
