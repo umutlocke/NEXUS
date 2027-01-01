@@ -9,22 +9,22 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { Worker } from 'node:worker_threads'
 import { _electron } from 'playwright'
 import { oldProfile } from './fixtures/old-profile.ts'
 import { assertKept, dump, open, readSchema, refused, shape, wait } from './fixtures/upgrade.mjs'
 
 const require = createRequire(import.meta.url)
-const { backupBeforeUpgrade, verifyProfile } = require('../dist/core/backup.js')
-const { History } = require('../dist/core/history.js')
+const { verifyProfile } = require('../dist/core/backup.js')
+const { openProfile } = require('../dist/core/profile.js')
 const { schema } = require('../dist/core/schema.js')
 const self = fileURLToPath(import.meta.url)
 const name = 'nexus.sqlite'
 const last = 'vor-schema-' + schema
 
-/** The same two steps as the start in core/main.ts. */
+/** The same call as the start in core/main.ts. */
 async function start(dir) {
-  await backupBeforeUpgrade(dir, 'Test')
-  new History(join(dir, name)).close()
+  ;(await openProfile(dir, 'Test')).close()
 }
 
 /** Calls `hook` before every change to the file system or the database. */
@@ -137,6 +137,30 @@ try {
   assert.ok(Object.values(seen).every(Boolean), JSON.stringify(seen))
   console.log('Abbruch vor jedem von ' + steps + ' Schritten OK', JSON.stringify(seen))
 
+  // The same with an earlier copy in place. At every moment one complete copy exists.
+  {
+    const earlier = (dir) =>
+      fs.cpSync(join(whole, 'backups'), join(dir, 'backups'), { recursive: true })
+    const first = profile(source)
+    earlier(first)
+    const total = Number(child(first, 0).stdout)
+    assert.ok(total > steps)
+    let moved = 0
+    for (let i = 1; i <= total; i++) {
+      const dir = profile(source)
+      earlier(dir)
+      assert.equal(child(dir, i).stdout, '', 'Schritt ' + i)
+      const list = backups(dir)
+      const kept = list.includes(last) ? last : last + '.alt'
+      if (kept !== last) moved++
+      assert.equal((await verifyProfile(join(dir, 'backups', kept))).schema, 0, 'Schritt ' + i)
+      await recover(dir, 'Schritt ' + i)
+      remove(dir)
+    }
+    assert.ok(moved)
+    console.log('Abbruch mit früherer Sicherung vor jedem von ' + total + ' Schritten OK')
+  }
+
   // The packaged program is ended during the copy and during the upgrade, then started again.
   if (executable) {
     const large = join(root, 'gross.sqlite')
@@ -206,7 +230,7 @@ try {
     }
     const old = bytes(dir)
     try {
-      await assert.rejects(start(dir), /full/)
+      await assert.rejects(start(dir), /Speicherplatz/)
     } finally {
       DatabaseSync.prototype.exec = exec
     }
@@ -229,15 +253,56 @@ try {
     const old = bytes(dir)
     const other = new DatabaseSync(join(dir, name))
     lock(other)
-    await assert.rejects(start(dir), /locked|gesperrt/, label)
+    await assert.rejects(start(dir), /sperrt die Datenbank.*Versuche: 3/, label)
     if (executable) {
       const text = await refused(executable, dir)
       assert.match(text, /Speicher nicht verfügbar/, label)
+      assert.match(text, /sperrt die Datenbank/, label)
+      assert.doesNotMatch(text, /locked|not a database|readonly|malformed/, label)
       console.log('Meldung des Programms (' + label + '): ' + text.replace(/\s+/g, ' '))
     }
     other.close()
     assert.ok(bytes(dir).equals(old), label)
     await recover(dir, label)
+  }
+  // A lock that ends in time does not prevent the start.
+  const locked = [['Kern', start]]
+  if (executable)
+    locked.push([
+      'Programm',
+      async (dir) => {
+        const app = await _electron.launch({
+          executablePath: executable,
+          args: ['--smoke', '--user-data-dir=' + dir],
+        })
+        try {
+          await (await app.firstWindow()).locator('.composer textarea').waitFor()
+        } finally {
+          await app.close()
+        }
+      },
+    ])
+  for (const [label, launch] of locked) {
+    const dir = profile(source)
+    // The program needs a moment before it reaches the database.
+    const ms = label === 'Kern' ? 400 : 2500
+    const worker = new Worker(
+      `const { parentPort, workerData } = require('node:worker_threads')
+       const db = new (require('node:sqlite').DatabaseSync)(workerData.path)
+       db.exec('BEGIN EXCLUSIVE')
+       parentPort.postMessage('gesperrt')
+       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, workerData.ms)
+       db.close()`,
+      { eval: true, workerData: { path: join(dir, name), ms } },
+    )
+    const ended = once(worker, 'exit')
+    await once(worker, 'message')
+    await launch(dir)
+    await ended
+    assertKept(before, dump(join(dir, name)))
+    assert.equal(readSchema(join(dir, name)), schema)
+    assert.deepEqual(backups(dir), [last])
+    console.log('Kurze Sperre · ' + label + ' OK')
   }
   console.log('Gesperrte Datenbank OK')
 
@@ -253,13 +318,30 @@ try {
         data.fill(0xff, 8192, 40960)
         fs.writeFileSync(f, data)
       },
-      /beschädigt|Integritätsprüfung/,
+      /beschädigt/,
     ],
-    'keine Datenbank': [
-      (f) => fs.writeFileSync(f, 'kein SQLite'.repeat(500)),
-      /not a database|beschädigt/,
+    'keine Datenbank': [(f) => fs.writeFileSync(f, 'kein SQLite'.repeat(500)), /keine Datenbank/],
+    'fremde Datenbank': [
+      (f) => {
+        fs.rmSync(f)
+        open(f, (db) =>
+          db.exec(
+            'CREATE TABLE kunden(id); INSERT INTO kunden VALUES(1); PRAGMA user_version=' + schema,
+          ),
+        )
+      },
+      /Keine NEXUS-Datenbank/,
     ],
-    schreibgeschützt: [(f) => fs.chmodSync(f, 0o444), /readonly|schreibgeschützt/],
+    'beschädigt nach dem Upgrade': [
+      (f) => {
+        fs.copyFileSync(join(whole, name), f)
+        const data = fs.readFileSync(f)
+        data.fill(0xff, data.length - 200000, data.length - 100000)
+        fs.writeFileSync(f, data)
+      },
+      /beschädigt/,
+    ],
+    schreibgeschützt: [(f) => fs.chmodSync(f, 0o444), /schreibgeschützt/],
   }
   for (const [label, [apply, message]] of Object.entries(closed)) {
     const dir = profile(source)
@@ -269,6 +351,8 @@ try {
     if (executable) {
       const text = await refused(executable, dir)
       assert.match(text, /Speicher nicht verfügbar/, label)
+      assert.match(text, message, label)
+      assert.doesNotMatch(text, /locked|not a database|readonly|malformed/, label)
       console.log('Meldung des Programms (' + label + '): ' + text.replace(/\s+/g, ' '))
     }
     assert.ok(bytes(dir).equals(old), label)
