@@ -23,13 +23,22 @@ export class Tasks {
       const cp = t.checkpoint
       if (!cp?.active) continue
       if (cp.inFlight && t.meter) {
-        t.meter.ms += Math.max(0, Date.now() - cp.inFlight)
+        // The end is unknown and NEXUS may have been closed for days. The call itself was limited.
+        const left = Math.max(0, t.seconds * 1000 - t.meter.ms)
+        t.meter.ms += Math.min(left, Math.max(0, Date.now() - cp.inFlight))
         delete t.meter.usd
         delete t.meter.tokens
       }
       this.record(
-        { ...t, state: 'Wartet auf Benutzer', checkpoint: { plan: cp.plan, active: false } },
-        'Nach Neustart pausiert · ausstehende Antwort und Verbrauch prüfen.',
+        {
+          ...t,
+          state: 'Wartet auf Benutzer',
+          // Without the outage the open step would go back to the profile that failed.
+          checkpoint: { plan: cp.plan, active: false, outage: cp.outage },
+        },
+        'Nach Neustart pausiert · ' +
+          (cp.outage ? 'Ersatz bleibt vorgesehen (' + cp.outage + ') · ' : '') +
+          'ausstehende Antwort und Verbrauch prüfen.',
       )
     }
   }
