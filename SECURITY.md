@@ -1,5 +1,17 @@
 # Sicherheitsgrenzen
 
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+Die automatische Modellwahl kann keine Empfänger hinzufügen. Zulässig sind nur die auf der Karte freigegebenen Profile, der feste Verantwortliche und das Prüfprofil. Lokale Bindung, Rollenrechte und USD-Limit gelten unverändert, kostenpflichtige APIs bleiben im Board gesperrt.
+
+Das Ausfallprofil muss ebenfalls freigegeben sein, ein anderes Modell haben und darf weder Prüfer noch Verantwortlicher sein. Der Freigabedialog nennt es mit Anbieter, Modell und möglichen Kosten. NEXUS wechselt nie unbeaufsichtigt:
+
+- Ist das Arbeitsprofil schon vor dem Start nicht erreichbar, springt der Ersatz erst nach der Freigabe ein.
+- Bricht ein begonnener Aufruf ab, pausiert die Karte. Der erste Versuch kann trotzdem etwas gekostet haben.
+- Nach einem Notstopp während des Ersatzlaufs bleibt der Ersatz für den offenen Schritt vorgesehen und wird erneut abgefragt.
+
+**Grenzen:** Ob ein Kontingent erschöpft war, leitet NEXUS aus der Fehlermeldung ab. Die Zeichenzahl ist nur ein Näherungswert für den Umfang. Preise stehen vorab nicht fest. NEXUS-Versionen vor diesem Stand können Karten mit Ausfallprofil nicht lesen, obwohl die Schemanummer gleich bleibt.
+
 ## K06 und K07 · Weitere Anbieter und gemischte Reviews
 
 **OpenRouter:** Nur die Adresse `https://openrouter.ai/api/v1` mit eigenem Schlüssel und einer Modell-ID im Format Anbieter/Modell. Die Freigabe bindet OpenRouter und das Modell. Welcher Anbieter den Auftrag ausführt, entscheidet OpenRouter und kann wechseln. Für vertrauliche Inhalte ist das nicht geeignet.

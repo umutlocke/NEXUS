@@ -208,9 +208,29 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** echte Aufrufe über OpenRouter und Gemini, Abrechnung, Start der Gemini-CLI auf macOS.
 
-## Offen nach Etappe 8
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 11](https://github.com/umutlocke/NEXUS/pull/11), Commit 3b697b3. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53161912709) im ersten Anlauf bestanden.
 
-- **K08 und K09:** Nächste Etappe, auf Wunsch der Entwickler vor M08e.
+## Etappe 9 · K08 und K09
+
+`codex/k09-ersatz` enthält K08 und wurde ohne Konflikte übernommen. Kein neues Schema, keine neue Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Warteschlange | Plan und Freigabe gelten beim Start aus der Warteschlange erneut. Nach einem Ausfall pausiert die Karte |
+| Lokale Zeitlimits | K09 stufte die Meldungen des Branches `freebuff/local-model-timeouts` als Verbindungsfehler ein. Behoben |
+| Verbrauch | Jeder Versuch wird mit seinem Anbieter verbucht und zählt zum Kartenlimit. Automatische Wiederholungen sind mit Ausfallprofil aus |
+| Berechtigungen | Ersatz nur aus der Freigabeliste. Lokale Bindung, Rollenrechte, Delegation und USD-Limit gelten auch für ihn |
+| Notstopp | Nach einem Notstopp im Ersatzlauf startete die Karte wieder beim ausgefallenen Modell. Behoben |
+
+**Ergänzte Tests:** Notstopp im Ersatzlauf, vier Arten lokaler Zeitlimits, keine automatische Wiederholung samt Verbuchung. Ohne die jeweilige Korrektur oder Sperre schlagen sie fehl.
+
+**Tests unter Windows, lokal:** Build, 564 von 564 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** echte Ausfälle, echte Kontingentgrenzen und die Bedienung auf macOS.
+
+## Offen nach Etappe 9
+
+- **Zeitlimits lokaler Modelle:** Nächste Etappe, auf dem Branch bereit.
 - **M08e:** Danach. Konflikte in `tests/letters-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.

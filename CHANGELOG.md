@@ -1,5 +1,13 @@
 # Änderungen
 
+## Sparsame Modellwahl und Ausfallprofil
+
+- **Automatische Modellwahl im Board:** NEXUS bezieht jetzt Titel, Kriterien und Umfang der Skills ein. Bei gleicher Eignung nimmt es zuerst lokale Profile, danach Anbieter mit Kostenmeldung.
+- **Vorschau vor dem Speichern:** Für jeden Schritt sind Profil, Modell, Grund und die möglichen zusätzlichen Aufrufe zu sehen.
+- **Ausfallprofil:** Je Karte lässt sich ein Ersatz für nicht erreichbare Modelle festlegen. Nach einem abgebrochenen Aufruf pausiert die Karte und fragt, bevor der Ersatz weiterarbeitet.
+- Mit Ausfallprofil wiederholt NEXUS keinen Aufruf von selbst. Jeder Versuch zählt zum Limit der Karte.
+- Ältere pausierte Karten mit automatischer Modellwahl können nach dem Update eine neue Planung verlangen.
+
 ## Weitere Anbieter und freie Prüferwahl
 
 - **OpenRouter** lässt sich unter **Verbindungen → Kompatible API** als Adresse einsetzen. NEXUS verlangt dafür einen eigenen Schlüssel und weist darauf hin, dass OpenRouter Eingaben an wechselnde Anbieter weiterleitet.

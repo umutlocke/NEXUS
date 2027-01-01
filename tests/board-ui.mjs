@@ -61,13 +61,25 @@ db.tasks.save({
     subtasks: 'Entwurf\nPrüfplan',
   },
 })
-db.team.save({
+const delta = db.team.save({
   type: 'agent',
   name: 'Delta',
   position,
   model: 'plus',
   instructions: '',
   provider: 'codex',
+})
+db.tasks.save({
+  form: {
+    title: 'Ausfallprobe',
+    owner,
+    criteria: 'Einmal prüfen',
+    routing: {
+      localOnly: false,
+      fallback: delta,
+      pool: [{ id: delta, tier: 'low', effort: false }],
+    },
+  },
 })
 db.close()
 const app = await _electron.launch({
@@ -156,6 +168,10 @@ try {
   await page.getByLabel('Prüfprofil', { exact: true }).selectOption(reviewer)
   await page.getByLabel('Automatische Modellwahl').check()
   await page.getByLabel('Nur lokal').uncheck()
+  await page
+    .getByRole('region', { name: 'Vorschau der Modellwahl' })
+    .getByText(/noch kein Plan/)
+    .waitFor()
   await page.getByLabel('Abstimmung vor Erhöhung').selectOption('switch')
   for (const name of ['Atlas', 'Delta']) {
     await page
@@ -164,6 +180,16 @@ try {
       .check()
     await page.getByLabel('Leistung von ' + name).selectOption(name === 'Atlas' ? 'low' : 'high')
   }
+  const preview = page.getByRole('region', { name: 'Vorschau der Modellwahl' })
+  assert.match(await preview.innerText(), /2 reguläre Aufrufe · bis zu 2 zusätzliche/)
+  assert.match(await preview.innerText(), /Kosten unbekannt/)
+  assert.match(await preview.innerText(), /nach Zustimmung an Delta/)
+  const fallback = page.getByLabel('Ausfallprofil', { exact: true })
+  await fallback.selectOption({ index: 2 })
+  assert.match(await preview.innerText(), /Bei Ausfall · Delta/)
+  assert.doesNotMatch(await preview.innerText(), /nach Zustimmung an Delta/)
+  await fallback.selectOption('')
+  assert.match(await preview.innerText(), /nach Zustimmung an Delta/)
   await click('Aufgabe speichern')
   await page.locator('.taskCard').filter({ hasText: 'Kurztext' }).click()
   await page
@@ -177,6 +203,22 @@ try {
   )
   assert.equal(done.meter.calls, 4)
   assert.equal(done.outputs[0].name, 'Delta')
+  await page.getByTitle('Aufgabe schließen').click()
+  await page.locator('.taskCard').filter({ hasText: 'Ausfallprobe' }).click()
+  await click('Plan starten')
+  await page.getByRole('status').filter({ hasText: 'Kontingentgrenze' }).waitFor()
+  const before = await page.evaluate(async () =>
+    (await window.nexus.tasks()).find((t) => t.title === 'Ausfallprobe'),
+  )
+  assert.equal(before.meter.calls, 1)
+  await click('Mit Ausfallprofil fortsetzen')
+  await page.locator('.execution > p').filter({ hasText: 'Reserve bestätigt' }).waitFor()
+  const after = await page.evaluate(async () =>
+    (await window.nexus.tasks()).find((t) => t.title === 'Ausfallprobe'),
+  )
+  assert.equal(after.meter.calls, 2)
+  assert.equal(after.outputs[0].name, 'Delta')
+  assert.match(await app.evaluate(() => globalThis.asked.at(-1)), /Ersatz jetzt einsetzen: Delta/)
   console.log('Board UI OK')
 } finally {
   await app.close()

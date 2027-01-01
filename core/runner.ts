@@ -148,7 +148,11 @@ export class TaskRunner {
       this.notify()
       return
     }
-    const participants = steps.flatMap((s) => (s.alternative ? [s, s.alternative] : [s]))
+    const participants = steps.flatMap((s) => [
+      s,
+      ...(s.alternative ? [s.alternative] : []),
+      ...(s.fallback ? [s.fallback] : []),
+    ])
     if (task.usd && participants.some((s) => !reportsUsd(s.agent.provider)))
       throw Error('USD-Limit erfordert Kostenmeldungen von Claude für jeden Schritt.')
     const resume = action.type === 'resume'
@@ -165,8 +169,27 @@ export class TaskRunner {
         throw Error(exhausted + ' · Grenzen vor der Fortsetzung prüfen.')
     }
     const questions = new Set<string>()
-    // Nur der vorab geplante Modellwechsel gibt einen Schritt an ein anderes Profil ab.
-    const delegates = new Set(steps.filter((s) => s.alternative).map((s) => s.agent.id))
+    const reserve = steps[0]?.fallback
+    if (reserve) {
+      const a = reserve.agent
+      const outage = resume && task.checkpoint?.outage
+      questions.add(
+        (outage ? 'Erneuter Versuch nach ' + outage + ' · Verbrauch möglich. ' : '') +
+          (outage || steps.some((s) => s.offline)
+            ? 'Ersatz jetzt einsetzen: '
+            : 'Bei Ausfall zulassen: ') +
+          a.name +
+          ' · ' +
+          a.provider +
+          ' · ' +
+          (a.model || 'Standard') +
+          (local(a.provider) ? ' · lokal' : ' · online, Kosten möglich') +
+          ' · Titel, Schritt, Beschreibung, Kriterien und Skills',
+      )
+    }
+    const delegates = new Set(
+      steps.filter((s) => s.alternative || s.fallback).map((s) => s.agent.id),
+    )
     for (const { agent, role } of participants) {
       const requireRight = (key: keyof Policy) => {
         const value = this.db.rights.level(role, null, key)
@@ -194,6 +217,10 @@ export class TaskRunner {
   ): Promise<Outcome> {
     const project = this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
+    const retryBackup = resume && !!task.checkpoint?.outage
+    // Kept until the open step is done, so a stop during the replacement does not lead back to the failed profile.
+    let outage = retryBackup ? task.checkpoint!.outage : undefined
+    let awaitingResult = false
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
       const state = change.state ?? task.state
@@ -201,7 +228,7 @@ export class TaskRunner {
       const checkpoint =
         change.readyForApproval || change.question || state === 'Abgebrochen'
           ? undefined
-          : { plan: planText, active, inFlight }
+          : { plan: planText, active, inFlight, outage }
       task = this.db.tasks.record({ ...task, ...change, checkpoint }, message, trace)
       this.notify()
     }
@@ -235,15 +262,24 @@ export class TaskRunner {
         { kind: 'Benutzer' },
       )
     try {
-      for (const [
-        i,
-        { agent: primary, role: initialRole, line, review, skills, route, alternative },
-      ] of steps.entries()) {
+      for (const [i, step] of steps.entries()) {
         if (i < offset) continue
         signal.throwIfAborted()
         elapsed()
         const exhausted = limit(task, meter)
         if (exhausted) return pause(exhausted)
+        const { line, review, skills } = step
+        const backup = step.offline || (retryBackup && i === offset) ? step.fallback : undefined
+        const { agent: primary, role: initialRole } = backup ?? step
+        const route = backup
+          ? {
+              level: backup.level,
+              higher: undefined,
+              reason:
+                'Ausfallersatz · ' + (step.offline ? 'nicht erreichbar' : 'erneut freigegeben'),
+            }
+          : step.route
+        const alternative = backup ? undefined : step.alternative
         let agent = primary
         let actor = { id: agent.id, name: agent.name }
         this.working.set(task.id, agent.provider)
@@ -325,6 +361,7 @@ export class TaskRunner {
           const invoke = this.db.usage.track(
             {
               item: task.id,
+              singleAttempt: !!task.routing?.fallback,
               project,
               source: voting ? 'Abstimmung' : raised ? 'Erhöhung' : review ? 'Review' : 'Aufgabe',
               limit: () => {
@@ -332,6 +369,7 @@ export class TaskRunner {
                 return limit(task, meter)
               },
               onStart: () => {
+                awaitingResult = !!step.fallback && !raised && !voting
                 meter.calls++
                 inFlight = Date.now()
                 save(
@@ -367,6 +405,7 @@ export class TaskRunner {
             level,
           )
           signal.throwIfAborted()
+          awaitingResult = false
           if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
           if (voting) {
             const vote = decision(text)
@@ -405,6 +444,7 @@ export class TaskRunner {
           )
           return { state: 'fertig' }
         }
+        outage = undefined
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
         save(
@@ -441,6 +481,22 @@ export class TaskRunner {
           state: 'pausiert',
           reason: signal.reason === 'halt' ? 'Durch Notstopp unterbrochen.' : 'Pausiert.',
         }
+      }
+      if (awaitingResult && (!signal.aborted || signal.reason === 'zeit')) {
+        const msg = e instanceof Error ? e.message : ''
+        outage =
+          signal.reason === 'zeit' ||
+          // Time limits of local models, see LOCAL-TIMEOUTS.
+          (e instanceof Error && e.name === 'LocalTimeoutError') ||
+          /timeout|zeitlimit|timed out/i.test(msg)
+            ? 'Zeitüberschreitung'
+            : /kontingent|quota|rate limit|429/i.test(msg)
+              ? 'Kontingentgrenze'
+              : 'Verbindungs- oder Anbieterfehler'
+        return pause(
+          outage +
+            ' · Ergebnis unbestätigt, Verbrauch möglich. Ersatz erst nach erneuter Freigabe.',
+        )
       }
       if (signal.reason === 'zeit') return pause('Zeitlimit erreicht')
       save(
