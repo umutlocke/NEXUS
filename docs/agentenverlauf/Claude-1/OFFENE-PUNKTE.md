@@ -6,8 +6,8 @@ chat: NEXUS 1
 kennungen: [A02, A05, J08, J09, M07, OB02]
 status: offen
 von: 2026-12-28
-bis: 2026-12-30
-aktualisiert: 2026-12-30
+bis: 2027-01-01
+aktualisiert: 2027-01-01
 tags: [nexus, agentenverlauf, claude-1]
 ---
 
@@ -25,6 +25,7 @@ Zurück zum [Index](INDEX.md). Verbindlicher Status in der [Aufgabenliste](../..
 | Notstopp während echter Modellaufrufe | [M05](Aufgaben/M05.md) | Zusammen mit A02 |
 | Voller Datenträger, entzogene Schreibrechte, Absturz beim Schreiben (A05) | [M03](Aufgaben/M03.md) | Störfälle simulieren |
 | Push und Abruf mit einem echten Git-Server aus NEXUS | J06, J07 | Test-Repository verwenden |
+| Notstopp erreicht keine Unterprozesse, solange Windows Prozessabfragen verweigert | [M05](Aufgaben/M05.md) | Zweiten Weg ohne den Windows-Dienst bauen |
 | Schlüsselspeicher und Notstopp im gepackten Programm | M04, M05 | Paket bauen und bedienen |
 
 **Erledigt:** macOS arm64 seit J07 und Obsidian. Lauf 27 in GitHub Actions bestand nach Angabe von NEXUS 2 und NEXUS 3 auf allen drei Plattformen. `main` 9608e8c mit M07, J09 und J10 bestand ebenfalls auf allen drei.

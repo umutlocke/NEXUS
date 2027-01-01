@@ -53,12 +53,16 @@ import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
 import { plain } from '../shared/text'
+import { factIds } from '../shared/graph'
 import { redact, safeExport, slot, slots } from '../shared/secrets'
-import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { failure, openProfile } from './profile'
 import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
+import { capabilities as runCapabilities } from '../shared/capabilities'
 import { Harness } from './harness'
 import { catalog } from './skills'
+import { binary as geminiBinary } from './gemini'
 import { connection as compatibleConnection, endpoint } from './compatible'
 import { compatibleSettings } from '../shared/compatible'
 import { anthropicSession } from '../shared/anthropic'
@@ -71,7 +75,7 @@ import { terminalAction } from '../shared/api'
 import { Terminals } from './terminals'
 import { teamAction } from '../shared/api'
 import { onboardingAction } from '../shared/onboarding'
-import { chatInput, roomInput, roomWindow, manualInput } from '../shared/chat'
+import { chatInput, letterQuery, roomInput, roomWindow, manualInput } from '../shared/chat'
 import { Chat } from './chat'
 import { saveTask, decision } from '../shared/tasks'
 
@@ -89,16 +93,10 @@ else
     try {
       mkdirSync(cwd, { recursive: true })
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
-      await backupBeforeUpgrade(base, app.getVersion())
-      history = new History(join(base, database))
+      history = await openProfile(base, app.getVersion())
       history.watch(processes)
     } catch (error) {
-      dialog.showErrorBox(
-        'NEXUS · Speicher nicht verfügbar',
-        (error instanceof Error ? error.message + '\n\n' : '') +
-          'Das lokale Profil konnte nicht geöffnet werden. Prüfe freien Speicherplatz und Schreibrechte. Vor einer Reparatur den Profilordner sichern.\n' +
-          base,
-      )
+      dialog.showErrorBox('NEXUS · Speicher nicht verfügbar', failure(error, base))
       app.quit()
       return
     }
@@ -600,6 +598,7 @@ else
       if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
       if (config) {
         const target = endpoint(config)
+        if (target.gemini) await geminiBinary()
         const copied = config.key ? await clipboard.readText() : ''
         const conn = compatibleConnection(config, copied.trim())
         const choice = dialog.showMessageBoxSync(win, {
@@ -609,10 +608,12 @@ else
           detail:
             (target.local
               ? 'Lokaler Anschluss, Weiterleitung durch Dienst möglich'
-              : 'Externer HTTPS-Dienst') +
+              : (target.notice ?? 'Externer HTTPS-Dienst')) +
             '\n' +
-            target.base +
-            '/chat/completions\nModell: ' +
+            (target.gemini
+              ? 'https://generativelanguage.googleapis.com/v1beta/interactions'
+              : target.base + '/chat/completions') +
+            '\nModell: ' +
             target.model +
             '\nEingaben, Rollenhinweise und freigegebener Kontext werden übertragen. Kosten möglich. ' +
             (config.key
@@ -917,7 +918,10 @@ else
       return manifests.importApply(input)
     })
     let reader: Worker | undefined
-    handle('bookmark', bookmark, (input) => history.bookmark(input))
+    handle('bookmark', bookmark, (input) => {
+      history.bookmark(input)
+      notify()
+    })
     handle('assign-project', assignment, (input) => history.assignProject(input))
     handle(
       'search-results',
@@ -946,6 +950,7 @@ else
     handle('gemini-version', z.undefined(), () => geminiVersion())
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
+    handle('graph-texts', factIds, (ids) => history.graphTexts(ids))
     handle('task-cards', z.undefined(), () => history.tasks.cards())
     handle('read-task', z.uuid(), (id) => history.tasks.get(id))
     handle('tasks', z.undefined(), () => history.tasks.list())
@@ -983,7 +988,8 @@ else
     handle('resume-job', z.uuid(), (id) => {
       const { kind, item } = history.queue.resumable(id)
       return release(() => {
-        if (kind === 'Auftrag') harness.resume(item, (p) => providers[p].ready)
+        if (kind === 'Auftrag')
+          harness.resume(item, (p, model) => runCapabilities(p, providers[p], model).available)
         else if (kind === 'Chat') chat.resume(item)
         else return runner.resume(item)
       })
@@ -1041,6 +1047,25 @@ else
     })
     handle('read-room', z.uuid(), (id) => history.bus.read(id))
     handle('read-window', roomWindow, (input) => history.bus.window(input))
+    handle('pinned-letters', z.uuid(), (room) => history.bus.pinned(room))
+    const finders = new Map<string, Worker>()
+    handle('find-letters', letterQuery, (find) => {
+      // Refuses unknown rooms before anything is read.
+      history.bus.room(find.room)
+      void finders.get(find.room)?.terminate()
+      return new Promise((resolve, reject) => {
+        const worker = new Worker(join(__dirname, 'result-worker.js'), {
+          workerData: { path: join(base, database), find },
+        })
+        finders.set(find.room, worker)
+        worker.once('message', resolve)
+        worker.once('error', () => reject(Error('Suche im Chat fehlgeschlagen.')))
+        worker.once('exit', () => {
+          if (finders.get(find.room) === worker) finders.delete(find.room)
+          reject(Error('Suche abgebrochen.'))
+        })
+      })
+    })
     handle('manual-chat', manualInput, async (input) => {
       const id = history.bus.manual(input)
       notify()
@@ -1056,7 +1081,9 @@ else
     })
     handle('post', chatInput, (input) => release(() => chat.start(input)))
     handle('start', z.unknown(), (input) =>
-      release(() => harness.start(input, (p) => providers[p].ready)),
+      release(() =>
+        harness.start(input, (p, model) => runCapabilities(p, providers[p], model).available),
+      ),
     )
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)

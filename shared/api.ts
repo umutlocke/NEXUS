@@ -269,6 +269,13 @@ export const other = (p: Provider): Provider =>
       compatible: 'compatible',
     }) as const
   )[p]
+// An explicit second profile fixes the destination across follow-ups and restarts.
+// Legacy runs without a second profile retain their original default pair.
+export const reviewOptions = (author: Provider) =>
+  provider.options.filter((p) => p !== author && !paidApi(p) && !paidApi(author))
+export function reviewer(author: Provider, cast?: Cast) {
+  return reviewOptions(author).find((p) => cast?.[p]) ?? other(author)
+}
 export type Status = {
   effort?: boolean
   effortLevels?: Array<'low' | 'medium' | 'high'>
@@ -375,6 +382,7 @@ export interface Bridge extends ProjectApi, ManifestApi {
   geminiVersion(): Promise<string>
   dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
+  graphTexts(ids: string[]): Promise<import('./graph').Texts>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>
   runTask(action: Action): Promise<void>
@@ -385,6 +393,8 @@ export interface Bridge extends ProjectApi, ManifestApi {
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
   readWindow(input: RoomWindow): Promise<RoomPage>
+  pinnedLetters(room: string): Promise<import('./chat').Pinned[]>
+  findLetters(input: import('./chat').Lookup): Promise<import('./chat').Found>
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>

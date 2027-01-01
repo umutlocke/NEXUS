@@ -20,7 +20,7 @@ import { Setup, SetupBanner } from './onboarding'
 import type { Onboarding } from '../shared/onboarding'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
-import { other } from '../shared/api'
+import { other, reviewer, reviewOptions } from '../shared/api'
 import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -68,6 +68,7 @@ import { askText, contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
+import { CopyButton, MessageText } from './message'
 import { Workspace } from './workspace'
 import { Skills } from './skills'
 import { Board } from './board'
@@ -149,12 +150,16 @@ const Runs = memo(function Runs({
   selected: string
   open: RefObject<(id: string) => void>
 }) {
+  const [limit, more] = useState(100)
+  useEffect(() => more(100), [term])
   const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
+  // An older run opened from another view is still shown as selected.
+  const shown = Math.max(limit, history.findIndex((r) => r.id === selected) + 1)
   return (
     <>
       {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
       {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
-      {history.map((r) => {
+      {history.slice(0, shown).map((r) => {
         const Icon = indicators[r.state]
         return (
           <button
@@ -173,6 +178,9 @@ const Runs = memo(function Runs({
           </button>
         )
       })}
+      {history.length > shown && (
+        <button onClick={() => more(shown + 100)}>Ältere Aufträge anzeigen</button>
+      )}
     </>
   )
 })
@@ -211,6 +219,7 @@ function App() {
   const [data, setData] = useState<Snapshot>()
   const [id, select] = useState(place.run)
   const [messages, setMessages] = useState<Message[]>([])
+  const [judge, setJudge] = useState<Provider>()
   const [author, setAuthor] = useState<Provider>('codex')
   const [mode, setMode] = useState<Request['mode']>('review')
   const [prompt, edit] = useState(place.prompt)
@@ -340,8 +349,13 @@ function App() {
   const job = data.queue.jobs.find((j) => j.kind === 'Auftrag' && j.item === id)
   const working = job?.state === 'läuft' ? active : null
   const first = run?.author ?? author
-  const second = other(first)
   const review = (run?.mode ?? mode) === 'review'
+  const second = run
+    ? reviewer(first, run.cast)
+    : review && judge && reviewOptions(first).includes(judge)
+      ? judge
+      : other(first)
+  const mixed = review && local(first) !== local(second)
   const checking = Object.values(providers).some((s) => s.label.startsWith('Wird'))
   // Offered to empty profiles or after a pause. An existing profile only shows the entry on the left.
   const inviting =
@@ -366,6 +380,8 @@ function App() {
     if (paidApi(p)) checks.push('paidModels')
     if (review) checks.push('review')
     if (following || vault || knowledge?.length) checks.push('context')
+    if (!local(p) && (following || knowledge?.length))
+      permissions.add('Aktuelles Konto für ' + names[p] + ' bestätigen')
     if (!wanted) {
       for (const key of checks) permissions.add(askText(key, following ? '' : vault))
       if (paidApi(p)) blocked = 'API-Profil mit Modell wählen.'
@@ -409,6 +425,8 @@ function App() {
     if (paidApi(unavailable))
       return names[unavailable!] + ' unter Verbindungen für diese Sitzung aktivieren.'
     if (blocked) return blocked
+    if (mixed && !run && (!agents[first] || !agents[second]))
+      return 'Für gemischte Reviews beide Profile auswählen.'
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
       return (
@@ -986,6 +1004,7 @@ function App() {
                   value={author}
                   onChange={(e) => {
                     if (paidApi(e.target.value)) setMode('direct')
+                    setJudge(undefined)
                     setAuthor(e.target.value as Provider)
                   }}
                 >
@@ -1005,6 +1024,20 @@ function App() {
                     </option>
                   ))}
                 </select>
+                {review && (
+                  <select
+                    aria-label="Anbieter für die Prüfung"
+                    value={second}
+                    onChange={(e) => setJudge(e.target.value as Provider)}
+                  >
+                    {reviewOptions(first).map((p) => (
+                      <option key={p} value={p} disabled={!providers[p].ready}>
+                        {names[p]}
+                        {providers[p].ready ? '' : ' · nicht bereit'}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {!review && !paidApi(author) && (
                   <button onClick={() => setAuthor(second)}>
                     <ArrowLeftRight /> Anbieter wechseln
@@ -1026,7 +1059,10 @@ function App() {
                         <button
                           title="Rollen tauschen"
                           aria-label="Rollen tauschen"
-                          onClick={() => setAuthor(second)}
+                          onClick={() => {
+                            setJudge(first)
+                            setAuthor(second)
+                          }}
                         >
                           <ArrowLeftRight />
                         </button>
@@ -1064,7 +1100,8 @@ function App() {
                             : names[m.sender]}
                         </b>{' '}
                         <small>{time(m.created)}</small>
-                        <p>{m.body}</p>
+                        <CopyButton text={m.body} label="Nachricht kopieren" />
+                        <MessageText text={m.body} />
                       </div>
                     </div>
                   ))}
@@ -1076,7 +1113,7 @@ function App() {
                         <Avatar id={working} />
                         <div>
                           <b>{names[working]}</b> <small>Live-Vorschau · unvollständig</small>
-                          <p>{preview}</p>
+                          <MessageText text={preview} />
                         </div>
                       </div>
                     )}
@@ -1243,7 +1280,13 @@ function App() {
                     </div>
                   ))}
                   <div className="domain">Übertragung</div>
-                  <p>{local(first) ? 'Lokaler Dienst' : 'Online · Kontingentverbrauch möglich'}</p>
+                  <p>
+                    {mixed
+                      ? 'Lokal und online · Freigabe erforderlich'
+                      : local(first)
+                        ? 'Lokaler Dienst'
+                        : 'Online · Kontingentverbrauch möglich'}
+                  </p>
                   <p>
                     {review
                       ? 'Auftrag und Kontext gehen an beide Anbieter. ' +

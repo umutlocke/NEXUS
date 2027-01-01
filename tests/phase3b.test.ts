@@ -82,7 +82,10 @@ it('keeps task ownership and historical sender while blocking follow-up after ch
   expect(db.runs()[0].cast?.codex?.model).toBe(profile.model)
   expect(() => db.begin(follow)).toThrow(/Besetzung/)
   db.team.save({ ...profile, id })
-  expect(db.beginWithContext(follow).cast.codex?.model).toBe(profile.model)
+  expect(() => db.beginWithContext(follow)).toThrow('nicht freigegeben')
+  const consent = vi.fn(() => true)
+  expect(db.beginWithContext(follow, consent).cast.codex?.model).toBe(profile.model)
+  expect(consent).toHaveBeenCalledWith([expect.stringContaining('codex · Atlas · example-1')])
 })
 it('sperrt archivierte Profile auch für Folgefragen ohne Historienverlust', () => {
   const { id, input, profile } = setup()

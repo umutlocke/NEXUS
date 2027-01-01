@@ -1,5 +1,31 @@
 # Architekturentscheidungen
 
+## Öffnen des Profils
+
+`core/main.ts` öffnet das Profil nur über `openProfile` in `core/profile.ts`. Dort liegen Prüfung, begrenzte Wiederholung und Sicherung vor einer Umstellung. `core/sqlite.ts` übersetzt Fehler und erkennt NEXUS-Datenbanken an einem Mindestbestand von Spalten.
+
+`core/checkpoint.ts` entscheidet, ob gespeicherte Teilergebnisse noch zum aktuellen Plan gehören. `tests/stored-format.test.ts` hält das gespeicherte Format je Schemanummer fest und scheitert, wenn sich nur eines von beiden ändert.
+
+## Darstellung von Nachrichten
+
+`ui/markdown.ts` liest Markdown und liefert reine Daten, nie HTML. `ui/message.tsx` stellt sie mit `MessageText` dar und kopiert mit `CopyButton`. Neue Ansichten nutzen `MessageText`, statt Modelltext selbst aufzubereiten.
+
+## Lokale Modelle
+
+`shared/local-models.ts` prüft Kennungen für Oberfläche und Kern mit derselben Regel. `core/local-timeouts.ts` überwacht Verbindung, ersten Text, Pausen und Gesamtdauer eines Aufrufs und meldet Überschreitungen als `LocalTimeoutError`. Nur Antworttext gilt als Fortschritt. Denktext zählt nicht, ein Modell muss also innerhalb der Grenze für den ersten Text mit der Antwort beginnen.
+
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+`demand` in `shared/router.ts` schätzt den Anspruch eines Schritts, `plan` in `shared/plan.ts` wählt daraus Profil, Alternative und Ersatz. Die Alternative dient der fachlichen Hochstufung, der Ersatz nur dem Ausfall. Beide dürfen nie dasselbe Profil sein.
+
+Der Grund eines Ausfalls steht als `outage` im Checkpoint der Karte, bis der offene Schritt erledigt ist. Zeitlimits lokaler Modelle erkennt `core/runner.ts` am Fehlernamen `LocalTimeoutError`.
+
+## K06 und K07 · Gemini und Prüferwahl
+
+`core/gemini.ts` startet die geprüfte Gemini API CLI. Die Verbindung belegt denselben Platz wie eine kompatible API in `core/compatible.ts`, es ist also höchstens eine davon aktiv. Zu jeder neuen CLI-Version gehören neue Prüfsummen und eine erneute Prüfung des Antwortformats.
+
+`reviewer(author, cast)` in `shared/api.ts` bestimmt die Prüfseite aus den gespeicherten Profilen. `other()` liefert nur noch die Vorgabe für ältere Aufträge ohne zweites Profil und darf nicht mehr direkt als Empfänger dienen.
+
 ## K05 · Kompatible APIs
 
 `core/compatible.ts` prüft das Ziel und sendet an Chat Completions. Die freigegebene Verbindung liegt nur in `Providers.compatible`, immer höchstens eine. Als Modell speichert ein Profil `compat:` und einen Hash aus Basisadresse und Modell. Damit braucht K05 weder ein neues Schema noch einen eigenen Speicherort.

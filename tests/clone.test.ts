@@ -21,6 +21,7 @@ import { History } from '../core/history'
 import { Clones, bindCloneTarget, cloneSource } from '../core/clone'
 import { Git } from '../core/git'
 import { gitPushRequest } from '../shared/project'
+import { commitOf } from './commit-of'
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []
@@ -43,6 +44,9 @@ function git(cwd: string, ...args: string[]) {
       'core.autocrlf=false',
       '-c',
       'commit.gpgsign=false',
+      '-c',
+      // Git would otherwise tidy up in the background while a template is being copied.
+      'maintenance.auto=false',
       '-c',
       'protocol.file.allow=always',
       ...args,
@@ -90,6 +94,8 @@ function worktreeHashes(folder: string) {
 }
 /** Remote with one commit and two clones. Built once and copied, as every Git call starts a process. */
 let template = ''
+/** The same, but the first clone ignores lokal.txt, which the remote has meanwhile added. */
+let ignoring = ''
 beforeAll(() => {
   template = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-clone-vorlage-')))
   const remote = join(template, 'remote.git')
@@ -101,40 +107,36 @@ beforeAll(() => {
   git(first, 'commit', '-q', '-m', 'Basis')
   git(first, 'push', '-q', '-u', 'origin', 'main')
   git(template, 'clone', '-q', remote, join(template, 'zwei'))
+  ignoring = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-clone-vorlage-')))
+  const copy = copyFixture(template, ignoring)
+  writeFileSync(join(copy.first, '.gitignore'), 'lokal.txt\n')
+  git(copy.first, 'add', '.gitignore')
+  git(copy.first, 'commit', '-q', '-m', 'Ignorieren')
+  git(copy.first, 'push', '-q', 'origin', 'main')
+  git(copy.second, 'pull', '-q', '--ff-only')
+  writeFileSync(join(copy.second, 'lokal.txt'), 'vom Remote\n')
+  git(copy.second, 'add', '-f', 'lokal.txt')
+  git(copy.second, 'commit', '-q', '-m', 'Ignorierte Datei versionieren')
+  git(copy.second, 'push', '-q', 'origin', 'main')
 }, 30000)
 afterAll(() => {
-  if (template) rmSync(template, { recursive: true, force: true, maxRetries: 5 })
+  for (const folder of [template, ignoring])
+    if (folder) rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
 })
-function remoteFixture() {
-  const base = temp()
-  cpSync(template, base, { recursive: true, preserveTimestamps: true })
+const remoteFixture = (source = template) => copyFixture(source, temp())
+function copyFixture(source: string, base: string) {
+  cpSync(source, base, { recursive: true, preserveTimestamps: true })
   const [first, second] = ['eins', 'zwei'].map((name) => join(base, name))
   // Git stores the address of the remote as an absolute, escaped path.
   const escaped = (path: string) => path.replaceAll('\\', '\\\\')
   for (const folder of [first, second]) {
     const config = join(folder, '.git', 'config')
     const before = readFileSync(config, 'utf8')
-    const after = before.replace(escaped(template), escaped(base))
+    const after = before.replace(escaped(source), escaped(base))
     if (after === before) throw Error('Adresse in der Vorlage nicht gefunden.')
     writeFileSync(config, after)
   }
   return { base, remote: join(base, 'remote.git'), first, second }
-}
-/** A further clone with the current state of the remote. */
-function cloneOf(base: string, remote: string, name: string) {
-  const folder = join(base, name)
-  git(base, 'clone', '-q', remote, folder)
-  return folder
-}
-/** Reads a commit from the ref files, as every Git call starts a process. */
-function commitOf(repo: string, ref: string): string {
-  const dir = existsSync(join(repo, '.git')) ? join(repo, '.git') : repo
-  const file = join(dir, ref)
-  const text = existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
-  if (/^[0-9a-f]{40,64}$/.test(text)) return text
-  if (text.startsWith('ref: refs/heads/')) return commitOf(repo, text.slice(5))
-  // Packed refs or another storage format
-  return git(repo, 'rev-parse', '--verify', ref).trim()
 }
 /** Commit, branch, stash and changes in one call. */
 function state(repo: string) {
@@ -315,6 +317,29 @@ it('bricht einen laufenden Klon ab', async () => {
   expect(readdirSync(target)).toEqual([])
 })
 
+it.runIf(process.platform === 'win32')(
+  'bricht den Klon auch ab, wenn Windows den Aufruf von taskkill verweigert',
+  async () => {
+    const script = join(temp(), 'langsam.cjs')
+    writeFileSync(script, 'setTimeout(() => {}, 30000)\n')
+    const clones = new Clones(open(), { executable: process.execPath, prefix: [script] })
+    const pending = clones.run({
+      source: 'https://example.invalid/org/repo.git',
+      target: emptyTarget(),
+    })
+    const system = process.env.SystemRoot
+    // No taskkill.exe there, so the call fails like a refused one.
+    process.env.SystemRoot = temp()
+    try {
+      clones.cancel()
+    } finally {
+      process.env.SystemRoot = system
+    }
+    await expect(pending).rejects.toThrow(/abgebrochen/)
+    expect(clones.active).toBe(false)
+  },
+)
+
 it('beendet einen hängenden Klon nach Zeitlimit', async () => {
   const projects = open()
   const script = join(temp(), 'langsam.cjs')
@@ -390,9 +415,11 @@ it('R3: beachtet LF, CRLF und .gitattributes beim Klon und bei echten Änderunge
   expect(readFileSync(join(target, 'unix.lf')).equals(Buffer.from('a\nb\n'))).toBe(true)
   expect(readFileSync(join(target, 'roh.raw')).equals(Buffer.from('a\r\nb\r\n'))).toBe(true)
   expect(readFileSync(join(target, 'offen.txt')).equals(Buffer.from('a\nb\n'))).toBe(true)
-  expect(readFileSync(join(target, '.gitattributes')).equals(Buffer.from(
-    '*.crlf text eol=crlf\n*.lf text eol=lf\n*.raw -text\n',
-  ))).toBe(true)
+  expect(
+    readFileSync(join(target, '.gitattributes')).equals(
+      Buffer.from('*.crlf text eol=crlf\n*.lf text eol=lf\n*.raw -text\n'),
+    ),
+  ).toBe(true)
   const gitModule = new Git(projects)
   const id = list[0].id
   expect(await gitModule.status(id)).toMatchObject({ branch: 'main', changes: [] })
@@ -420,9 +447,9 @@ it('R5: bindet das Klonziel an die Auswahl und prüft Identität und Leerstand e
   const other = emptyTarget()
   const bound = bindCloneTarget(target)
   expect(bound.path).toBe(realpathSync(target))
-  await expect(
-    new Clones(projects).run({ source, target: other }, bound),
-  ).rejects.toThrow(/ausgewechselt|Auswahl|Zielordner/)
+  await expect(new Clones(projects).run({ source, target: other }, bound)).rejects.toThrow(
+    /ausgewechselt|Auswahl|Zielordner/,
+  )
   expect(readdirSync(other)).toEqual([])
   expect(projects.list()).toEqual([])
   renameSync(target, target + '-alt')
@@ -489,7 +516,7 @@ it('J06: zeigt Abweichungen erst nach dem Abrufen und übernimmt sie nicht', asy
   expect(fetched.info.behind).toBe(1)
   expect(fetched.info.ahead).toBe(0)
   expect(fetched.info.fastForward).toBe(true)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
+  expect(commitOf(first, 'HEAD')).toBe(head)
   expect(existsSync(join(first, 'neu.txt'))).toBe(false)
   expect((await module.syncInfo(id)).behind).toBe(1)
 })
@@ -552,11 +579,11 @@ it('J06: stoppt bei divergierten Branches ohne Verlust', async () => {
   writeFileSync(join(first, 'lokal.txt'), 'lokal\n')
   git(first, 'add', '-A')
   git(first, 'commit', '-q', '-m', 'Lokal')
-  const localHead = state(first).head
+  const localHead = commitOf(first)
   writeFileSync(join(second, 'basis.txt'), 'Remote\n')
   git(second, 'commit', '-q', '-am', 'Remote')
   git(second, 'push', '-q', 'origin', 'main')
-  const remoteHead = state(second).head
+  const remoteHead = commitOf(second)
   const fetched = await module.fetch(id)
   expect(fetched.status.ahead).toBe(1)
   expect(fetched.status.behind).toBe(1)
@@ -574,7 +601,7 @@ it('J06: stoppt bei divergierten Branches ohne Verlust', async () => {
   expect(existsSync(join(first, '.git', 'rebase-merge'))).toBe(false)
   expect(existsSync(join(first, '.git', 'rebase-apply'))).toBe(false)
   expect(git(first, 'rev-list', '--count', 'HEAD').trim()).toBe('2')
-  expect(state(second).head).toBe(remoteHead)
+  expect(commitOf(second)).toBe(remoteHead)
   expect((await module.syncInfo(id)).behind).toBe(1)
 })
 
@@ -587,7 +614,7 @@ it('J06: blockiert Fast-forward bei ungesicherten Änderungen ohne Verlust', asy
   git(second, 'add', '-A')
   git(second, 'commit', '-q', '-m', 'Remote-Änderung')
   git(second, 'push', '-q', 'origin', 'main')
-  const head = git(first, 'rev-parse', 'HEAD').trim()
+  const head = commitOf(first, 'HEAD')
   writeFileSync(join(first, 'basis.txt'), 'Entwurf\n')
   writeFileSync(join(first, 'lokal-neu.txt'), 'neu\n')
   const fetched = await module.fetch(id)
@@ -595,7 +622,7 @@ it('J06: blockiert Fast-forward bei ungesicherten Änderungen ohne Verlust', asy
   expect(fetched.info.fastForward).toBe(false)
   expect(fetched.status.changes).toHaveLength(2)
   await expect(module.pull(id)).rejects.toThrow(/Ungesicherte Änderungen/)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
+  expect(commitOf(first, 'HEAD')).toBe(head)
   expect(readFileSync(join(first, 'basis.txt'), 'utf8')).toBe('Entwurf\n')
   expect(readFileSync(join(first, 'lokal-neu.txt'), 'utf8')).toBe('neu\n')
   expect(existsSync(join(first, 'neu.txt'))).toBe(false)
@@ -605,26 +632,17 @@ it('J06: blockiert Fast-forward bei ungesicherten Änderungen ohne Verlust', asy
 
 it('J06: überschreibt ignorierte lokale Dateien beim Fast-forward nicht', async () => {
   const projects = open()
-  const { base, remote, first } = remoteFixture()
-  writeFileSync(join(first, '.gitignore'), 'lokal.txt\n')
-  git(first, 'add', '.gitignore')
-  git(first, 'commit', '-q', '-m', 'Ignorieren')
-  git(first, 'push', '-q', 'origin', 'main')
-  const second = cloneOf(base, remote, 'zweit')
-  writeFileSync(join(second, 'lokal.txt'), 'vom Remote\n')
-  git(second, 'add', '-f', 'lokal.txt')
-  git(second, 'commit', '-q', '-m', 'Ignorierte Datei versionieren')
-  git(second, 'push', '-q', 'origin', 'main')
+  const { first } = remoteFixture(ignoring)
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   writeFileSync(join(first, 'lokal.txt'), 'lokal\n')
-  const head = git(first, 'rev-parse', 'HEAD').trim()
+  const head = commitOf(first, 'HEAD')
   const fetched = await module.fetch(id)
   expect(fetched.status.behind).toBe(1)
   expect(fetched.info.clean).toBe(true)
   expect(fetched.info.fastForward).toBe(true)
   await expect(module.pull(id)).rejects.toThrow(/überschreiben|Fast-forward/)
-  expect(git(first, 'rev-parse', 'HEAD').trim()).toBe(head)
+  expect(commitOf(first, 'HEAD')).toBe(head)
   expect(readFileSync(join(first, 'lokal.txt'), 'utf8')).toBe('lokal\n')
   expect(state(first)).toMatchObject({ stash: 0, changes: [] })
 })
@@ -646,9 +664,7 @@ it('J06: verweigert Pull ohne Upstream', async () => {
   const fetched = await module.fetch(id)
   expect(fetched.info.branch).toBe('nebenzweig')
   expect(fetched.info.hasUpstream).toBe(false)
-  expect(git(first, 'rev-parse', 'refs/remotes/origin/main').trim()).toBe(
-    git(remote, 'rev-parse', 'refs/heads/main').trim(),
-  )
+  expect(commitOf(first, 'refs/remotes/origin/main')).toBe(commitOf(remote, 'refs/heads/main'))
 })
 
 it('J06: verweigert Pull im losgelösten Stand', async () => {
@@ -849,13 +865,9 @@ it('J07: bindet die Push-Bestätigung an HEAD', async () => {
   const id = projects.add(first)[0].id
   const module = new Git(projects)
   const baseHead = commitOf(remote, 'refs/heads/main')
-  writeFileSync(join(first, 'eins.txt'), 'Eins\n')
-  git(first, 'add', '-A')
-  git(first, 'commit', '-q', '-m', 'Eins')
+  git(first, 'commit', '-q', '--allow-empty', '-m', 'Eins')
   const { reference } = await module.previewPush(id)
-  writeFileSync(join(first, 'zwei.txt'), 'Zwei\n')
-  git(first, 'add', '-A')
-  git(first, 'commit', '-q', '-m', 'Zwei')
+  git(first, 'commit', '-q', '--allow-empty', '-m', 'Zwei')
   const head = commitOf(first, 'HEAD')
   await expect(module.push({ id, reference })).rejects.toThrow(/HEAD hat sich geändert/)
   expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
@@ -928,7 +940,7 @@ it('J07: verweigert Push im losgelösten Stand, ohne Remote und bei ungültiger 
   const { base, remote, first } = remoteFixture()
   const id = projects.add(first)[0].id
   const module = new Git(projects)
-  const baseHead = git(remote, 'rev-parse', 'refs/heads/main').trim()
+  const baseHead = commitOf(remote, 'refs/heads/main')
   git(first, 'remote', 'set-url', 'origin', 'https://nutzer:geheim@example.invalid/repo.git')
   let message = ''
   try {
@@ -958,7 +970,7 @@ it('J07: verweigert Push im losgelösten Stand, ohne Remote und bei ungültiger 
   git(empty, 'init', '-q', '-b', 'main')
   const emptyId = projects.add(empty)[0].id
   await expect(module.previewPush(emptyId)).rejects.toThrow(/Zuerst einen Commit/)
-  expect(git(remote, 'rev-parse', 'refs/heads/main').trim()).toBe(baseHead)
+  expect(commitOf(remote, 'refs/heads/main')).toBe(baseHead)
 })
 
 it('J07: prüft die Push-Anfrage streng', () => {

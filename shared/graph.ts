@@ -1,3 +1,4 @@
+import { z } from 'zod'
 export const palette = {
   Benutzer: '#b59868',
   Agent: '#448dc5',
@@ -21,12 +22,17 @@ export type Fact = {
   from: Point
   to: Point
   relation: string
+  /** Only the beginning, if cut is set. The rest is loaded with the id. */
   text: string
+  cut?: true
   channel?: string
   project?: string
   message?: string
   status?: string
 }
+export const preview = 80
+export const factIds = z.array(z.string().max(160)).min(1).max(200)
+export type Texts = Record<string, string>
 export type Atlas = { points: Point[]; links: Fact[]; facts: Fact[] }
 export function point(kind: Kind, key: string, name: string): Point {
   return { kind, id: kind + ':' + key, name }

@@ -18,7 +18,8 @@ export function setupProcesses(db: DatabaseSync) {
   CREATE TABLE IF NOT EXISTS emergency(
     id INTEGER PRIMARY KEY CHECK(id=1), since INTEGER NOT NULL, items TEXT NOT NULL);`)
 }
-function endTree(pid: number, fallback: () => void) {
+/** Windows can refuse `taskkill` for minutes. `fallback` then ends at least the process itself. */
+export function endTree(pid: number, fallback: () => void) {
   if (win)
     execFile(
       join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'taskkill.exe'),

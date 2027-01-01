@@ -103,4 +103,22 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 5 mit J10 nach Freigabe in `main` | [9608e8c](https://github.com/umutlocke/NEXUS/commit/9608e8c30c6bbda833ef2647b6ff3751b9ee3088) · [[Git-Verlauf/9608e8c30c6b]] |
 | L03 und L11 zusammengeführt, wirkungslose Wartestellen gefunden und ersetzt | [85f2419](https://github.com/umutlocke/NEXUS/commit/85f24198b0d73b548351aff0dce87352a8027338) · [[Git-Verlauf/85f24198b0d7]] |
 | Etappe 6 nach grüner Prüfung in `main` | [437b871](https://github.com/umutlocke/NEXUS/commit/437b871e69a1e217993143ce9849637cebadbccb) · [[Git-Verlauf/437b871e69a1]] |
-| K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | |
+| K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | [14e700e](https://github.com/umutlocke/NEXUS/commit/14e700ecc56c984f2ffc717c55d5cd3c16e3baa1) · [[Git-Verlauf/14e700ecc56c]] |
+| Etappe 7 im zweiten Anlauf auf drei Plattformen grün in `main` | [6ef8df2](https://github.com/umutlocke/NEXUS/commit/6ef8df2984c9831c04b130f779a2e6e998a07d55) · [[Git-Verlauf/6ef8df2984c9]] |
+| Tests an der Zeitgrenze beschleunigt, Abbruch eines Klons bei Windows-Störung behoben | [bdb5490](https://github.com/umutlocke/NEXUS/commit/bdb54909767b6332c83e31ca201a1ee5e38b36d9) · [[Git-Verlauf/bdb54909767b]] |
+| Testdaten auf GitHub auf das schnelle Laufwerk gelegt, Reihenfolge der offenen Branches festgelegt | [7a0d6a8](https://github.com/umutlocke/NEXUS/commit/7a0d6a8941fdfebc0699f094475c4a8c24b90fed) · [[Git-Verlauf/7a0d6a8941fd]] |
+| Aufräumen von Git im Hintergrund als Fehlerquelle gefunden und in Tests abgeschaltet | [34c59d8](https://github.com/umutlocke/NEXUS/commit/34c59d8f3cd495cde011eeffbcfa8c102b07c8b4) · [[Git-Verlauf/34c59d8f3cd4]] |
+| Schnellere Tests nach grüner Prüfung in `main` | [74a51f6](https://github.com/umutlocke/NEXUS/commit/74a51f6d1aa3aa0365713f795b19a98fa7593e9d) · [[Git-Verlauf/74a51f6d1aa3]] |
+| K06 und K07 zusammengeführt, Notstopp und Obsidian-Notizen bei gemischten Reviews geprüft | [5e41572](https://github.com/umutlocke/NEXUS/commit/5e415729a4f16af91f3f3b3fee1c74758cbd8fe7) · [[Git-Verlauf/5e415729a4f1]] |
+| Etappe 8 mit K06 und K07 nach grüner Prüfung in `main` | [3b697b3](https://github.com/umutlocke/NEXUS/commit/3b697b379ad7914dd912fcb14966c77c8ebb86a9) · [[Git-Verlauf/3b697b379ad7]] |
+| K08 und K09 zusammengeführt, zwei Lücken beim Ausfallprofil behoben | [c0561f0](https://github.com/umutlocke/NEXUS/commit/c0561f06d750bc2ac28186f1f2eef6e28a4374f4) · [[Git-Verlauf/c0561f06d750]] |
+| Etappe 9 mit K08 und K09 nach grüner Prüfung in `main` | [0e5f1da](https://github.com/umutlocke/NEXUS/commit/0e5f1da3d9dbd0e4c0a6f2dea5249c2218216bc0) · [[Git-Verlauf/0e5f1da3d9db]] |
+| Lokales Routing mit Modellkennungen und Zeitlimits zusammengeführt | [6c13633](https://github.com/umutlocke/NEXUS/commit/6c13633df4468d7e062fcc4ac59668addfc3326e) · [[Git-Verlauf/6c13633df446]] |
+| Etappe 10 mit lokalen Modellen nach grüner Prüfung in `main` | [d9fe926](https://github.com/umutlocke/NEXUS/commit/d9fe926a45c055a83db05bf24bd9d5f34b640526) · [[Git-Verlauf/d9fe926a45c0]] |
+| M08 mit K07 im Graph zusammengeführt | [9dec3ab](https://github.com/umutlocke/NEXUS/commit/9dec3ab6068c340eabc0227fa2ac469a0e59bc2f) · [[Git-Verlauf/9dec3ab6068c]] |
+| Etappe 11 mit M08 nach grüner Prüfung in `main` | [34a7ed8](https://github.com/umutlocke/NEXUS/commit/34a7ed8a988f22c2e047249cba229fa846f1e519) · [[Git-Verlauf/34a7ed8a988f]] |
+| L05a nach M08 zusammengeführt, Darstellung ohne HTML geprüft | [f8c9218](https://github.com/umutlocke/NEXUS/commit/f8c92189b3f8890aac94c658482978186772e7f6) · [[Git-Verlauf/f8c92189b3f8]] |
+| Etappe 12 mit L05a nach grüner Prüfung in `main` | [518fab5](https://github.com/umutlocke/NEXUS/commit/518fab544b6f1e8964e7c8824567657aa5596f83) · [[Git-Verlauf/518fab544b6f]] |
+| Beta-Upgrade und K09c zusammengeführt, Schema 9 vergeben | [484c3f4](https://github.com/umutlocke/NEXUS/commit/484c3f46f237a5d0c6ac8487f0dfe5a328bbf554) · [[Git-Verlauf/484c3f46f237]] |
+| Etappe 13 mit Beta-Upgrade und K09c nach grüner Prüfung in `main` | [751d0c0](https://github.com/umutlocke/NEXUS/commit/751d0c0c8520a2156942c1b2b75a32ce8e9ea3b2) · [[Git-Verlauf/751d0c0c8520]] |
+| L05b zusammengeführt, Rechte bei Zitaten geprüft | [476b428](https://github.com/umutlocke/NEXUS/commit/476b4288c14cc604ef7d4588308c618a6635f263) · [[Git-Verlauf/476b4288c14c]] |
