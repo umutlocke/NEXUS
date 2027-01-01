@@ -57,6 +57,7 @@ import { redact, safeExport, slot, slots } from '../shared/secrets'
 import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
 import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
+import { capabilities as runCapabilities } from '../shared/capabilities'
 import { Harness } from './harness'
 import { catalog } from './skills'
 import { connection as compatibleConnection, endpoint } from './compatible'
@@ -983,7 +984,8 @@ else
     handle('resume-job', z.uuid(), (id) => {
       const { kind, item } = history.queue.resumable(id)
       return release(() => {
-        if (kind === 'Auftrag') harness.resume(item, (p) => providers[p].ready)
+        if (kind === 'Auftrag')
+          harness.resume(item, (p, model) => runCapabilities(p, providers[p], model).available)
         else if (kind === 'Chat') chat.resume(item)
         else return runner.resume(item)
       })
@@ -1056,7 +1058,9 @@ else
     })
     handle('post', chatInput, (input) => release(() => chat.start(input)))
     handle('start', z.unknown(), (input) =>
-      release(() => harness.start(input, (p) => providers[p].ready)),
+      release(() =>
+        harness.start(input, (p, model) => runCapabilities(p, providers[p], model).available),
+      ),
     )
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
