@@ -2,12 +2,16 @@ name: N05b J08 Upload
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - freebuff/j08-konflikte
 
 permissions:
   contents: write
 
 jobs:
   upload:
+    if: github.event.head_commit.message != 'N05b: J08-Upload anwenden'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,5 +37,5 @@ jobs:
           TREE=$(git write-tree)
           echo "Tree: $TREE"
           test "$TREE" = "5d5432a1096b612a6017c7dc3f85ceee76b6987f"
-          git commit -m "J08: Konflikte auf main-Stand 1b2f06a übertragen" -m "Führt den J08-Konfliktzweig mit main 1b2f06a zusammen, ergänzt die vollständigen J08-Quelldateien und einen Abbruchtest. Temporäre Workflow-Datei nicht im Zielbaum." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m "N05b: J08-Upload anwenden" -m "Führt den J08-Konfliktzweig mit main 1b2f06a zusammen, ergänzt die vollständigen J08-Quelldateien und einen Abbruchtest. Temporäre Workflow-Datei nicht im Zielbaum." -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freebuff.com>"
           git push origin HEAD:freebuff/j08-konflikte
