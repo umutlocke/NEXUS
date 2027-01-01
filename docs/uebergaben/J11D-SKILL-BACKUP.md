@@ -1,7 +1,7 @@
 # J11D-SKILL-BACKUP · Vollständige Skill-Sicherung und Wiederherstellung
 
 Branch: `freebuff/j11d-skill-backup` · Basis: `freebuff/j11c-backup` (`267698a…`, Tree `b90d48ee…`)
-Status: Teilphase 1 · Bestandsaufnahme, Abstimmung und Sicherungskonzept
+Status: Teilphase 2 abgeschlossen · Umsetzung, Tests und Matrix
 Übergabe an: Claude NEXUS 1 · Abstimmung mit: Claude NEXUS 1 und Claude NEXUS 2 · Kein Merge nach `main`
 
 ## Ergebnis in Kürze (Teilphase 1)
@@ -10,6 +10,7 @@ Status: Teilphase 1 · Bestandsaufnahme, Abstimmung und Sicherungskonzept
 2. Die bestehende Abstimmung ist geprüft: [BETA-UPGRADE.md](BETA-UPGRADE.md#abstimmung-mit-j11--exchange-statejson) sieht Skill-Dateien, Verlauf und `skill-state.json` ausdrücklich über dieselbe feste `files`-Liste mit Regeln und Größenlimits vor; [J11C-BACKUP.md](J11C-BACKUP.md) hält diese Erweiterung als nächsten Schritt fest. Die konkrete Ausgestaltung wird hier festgehalten; es ist keine Zustimmung zu einer neuen Formatnummer nötig, weil Format 2 dafür vorgesehen ist.
 3. Das Sicherungskonzept erweitert **Format 2** um eine feste Pfadliste mit Regeln, Einzel- und Gesamtlimits. **Format 1 bleibt unverändert lesbar** (nur Datenbank). Alte Format-2-Sicherungen mit nur `exchange-state.json` oder leerer Liste bleiben lesbar. Ältere J11c-Programme lehnen erweiterte Format-2-Sicherungen mit Skill-Dateien als ungültiges Manifest ab, statt Dateien still zu übergehen.
 4. Die Installationskennung in `exchange-state.json` und `skill-state.json` bleibt beim Wiederherstellen erhalten. Die offene Entscheidung zur Installationskennung auf einem zweiten Rechner wird **nicht** eigenmächtig geändert.
+5. Die Umsetzung ist abgeschlossen und geprüft: `core/backup.ts` sichert und wiederherstellt alle vier Bestandteile nach dem Konzept; `core/skill-library.ts` liefert die gemeinsamen Prüfungen. Build bestanden, gezielte Tests 5 Dateien mit 98 Tests bestanden, vollständiger Standardlauf `npm test` **ohne** Zeitlimit-Erhöhung: 70 Dateien, **687 bestanden, 3 übersprungen**, Exit 0. Keine fehlgeschlagenen Tests im Endstand.
 
 ## Bestandsaufnahme
 
@@ -77,32 +78,42 @@ Status: Teilphase 1 · Bestandsaufnahme, Abstimmung und Sicherungskonzept
 - Symbolische Links und Junctions werden auf Linux mit `symlinkSync` geprüft; echte Windows-Junctions und Windows-Dateisperren sind in dieser Linux-Cloud nicht prüfbar und bleiben als Plattformprüfung offen.
 - Speichermangel (`ENOSPC`) wird im Test über einen kontrollierten Schreibfehler auf Dateiebene nachgestellt; ein wirklich voller Datenträger wird nicht verwendet.
 
-## Wiederherstellungsmatrix (Entwurf, Tests folgen in Teilphase 2)
+## Erweiterte Sicherungs- und Wiederherstellungsmatrix (durch Tests belegt)
 
-| Fall | Erwartetes Verhalten |
-|---|---|
-| Vollständiges Profil mit aktivem, deaktiviertem, archiviertem, importiertem und selbst erstelltem Skill, Verlauf, Zustand und Austauschdaten | Alle Dateien bytegleich wiederhergestellt; Status, Versionen, Verlauf, Herkunft, Rechtehinweise und `disabled`-Liste erhalten; Rechte `0600`; aktives Profil unverändert |
-| Profil nur mit deaktivierten mitgelieferten Skills (`skill-state.json` ohne eigene Ordner) | Zustand gesichert und wiederhergestellt; deaktivierte mitgelieferte Skills bleiben deaktiviert |
-| Profil ohne Skill-Dateien | Manifest mit leerer Liste (oder nur Austauschdatei); Wiederherstellung legt keine Skill-Ordner an |
-| Ältere Format-1-Sicherung | Nur Datenbank wiederhergestellt; beiseitegelegte Seitendateien werden nicht übernommen |
-| Ältere Format-2-Sicherung mit nur `exchange-state.json` | Weiterhin lesbar und wiederherstellbar (bestehende J11c-Tests) |
-| Fehlende gelistete Datei | „Sicherung unvollständig.“; kein Zielordner |
-| Nicht gelistete Datei im verwalteten Bereich | „Sicherung enthält eine nicht aufgeführte Datei.“; kein Zielordner |
-| Nachträglich veränderte oder veraltete Datei | „Prüfsumme der Sicherung stimmt nicht.“ |
-| Beschädigter Zustand, ungültiges Skill-Format, falsche Kennung, beschädigter Verlauf (jeweils mit passendem Manifest) | Abweisung als beschädigt/ungültig |
-| Schlüssel in einer Skill-Datei, im Zustand oder Verlauf | Abweisung mit „Zugangsschlüssel“ |
-| Datei über Einzelgrenze, zu viele Dateien, Gesamtgrenze überschritten | Abweisung als ungültiges Manifest bzw. „zu groß“ |
-| Pfadausbruch (`..`, absolut, Backslash, unbekannte Endung, doppelte Namen) im Manifest | „Ungültiges Sicherungsmanifest.“; kein Zugriff außerhalb |
-| Symbolische Links/Junctions an Wurzel, Unterordner oder Datei | Abweisung; keine Verfolgung nach außen; kein Zielordner |
-| Gesperrte Skill- oder Zustandsdatei (`chmod 000`) | Klare Meldung mit „Kein Zugriff“; kein halber Ordner; nach Freigabe erfolgreich |
-| Änderung eines Skill-Bestandteils während der Sicherung | Abbruch „während der Sicherung geändert“; kein Zielordner; Profil unverändert |
-| Abbruch/Fehler während Sicherung oder Wiederherstellung (auch `ENOSPC`) | Neuer Ordner wird vollständig entfernt; alte Sicherung und aktives Profil unverändert |
-| Schlüssel in `secrets/` | Nicht kopiert, nicht wiederhergestellt |
-| Wiederherstellung | Keine Skill-Ausführung, keine automatische Aktivierung, keine zusätzlichen Rechte |
+| Fall | Erwartetes Verhalten | Beleg |
+|---|---|---|
+| Vollständiges Profil mit aktivem, deaktiviertem, archiviertem, importiertem und selbst erstelltem Skill, Verlauf, Zustand und Austauschdaten | Alle Dateien bytegleich wiederhergestellt; Status, Versionen, Verlauf, Herkunft, Rechtehinweise und `disabled`-Liste erhalten; Rechte `0600`; aktives Profil unverändert; frühere Fassung aus dem Verlauf wiederherstellbar | `backup-skills.test.ts` · vollständiges Profil |
+| Profil nur mit deaktivierten mitgelieferten Skills (`skill-state.json` ohne eigene Ordner) | Zustand gesichert und wiederhergestellt; deaktivierte mitgelieferte Skills bleiben deaktiviert | `backup-skills.test.ts` · nur Zustand |
+| Profil ohne Skill-Dateien | Manifest mit leerer Liste; Wiederherstellung legt keine Skill-Ordner an | `backup-skills.test.ts` · leere Dateiliste |
+| Ältere Format-1-Sicherung | Nur Datenbank wiederhergestellt; beiseitegelegte Seitendateien werden nicht übernommen | `backup-skills.test.ts` · Format 1 |
+| Ältere Format-2-Sicherung mit nur `exchange-state.json` | Weiterhin lesbar und wiederherstellbar | bestehende J11c-Tests `tests/backup-exchange.test.ts` (17 Tests) |
+| Fehlende gelistete Datei (`SKILL.md`, Archiv, Verlauf, Zustand) | „Sicherung unvollständig.“; kein Zielordner; aktives Profil unverändert | `backup-skills.test.ts` · Fehlmatrix |
+| Skill-Einträge ohne `skill-state.json` (auch wenn Manifest und Datei nachträglich angepasst wurden) | „unvollständig“; kein Zielordner | `backup-skills.test.ts` · Zustand fehlt |
+| Nicht gelistete Datei, nicht gelisteter Skill-Ordner oder nicht gelistete Verlaufsdatei | „Sicherung enthält eine nicht aufgeführte Datei.“; kein Zielordner | `backup-skills.test.ts` · Fehlmatrix |
+| Nachträglich veränderte oder veraltete Datei | „Prüfsumme der Sicherung stimmt nicht.“ | `backup-skills.test.ts` · Fehlmatrix |
+| Beschädigter Zustand (JSON, doppelte Kennung), ungültiges Skill-Format, falsche Kennung, beschädigter Verlauf (jeweils mit passendem Manifest und passender Prüfsumme) | Abweisung als beschädigt/ungültig | `backup-skills.test.ts` · Fehlmatrix |
+| Schlüssel in einer Skill-Datei oder im Zustand (mit passendem Manifest); Schlüssel in der Quelle | Abweisung mit „Zugangsschlüssel“ bzw. „vermutlich einen Zugangsschlüssel“ | `backup-skills.test.ts` · Fehlmatrix und Quellmatrix |
+| Quellfehler: beschädigte Skill-/Verlaufsdatei, fremde Datei, fremder Verlaufsname, falscher Eintrag, zu große Skill-Datei, fehlender Zustand, doppelte Kennung in Skill und Archiv | Abbruch der Sicherung; kein Zielordner; Datenbank unverändert | `backup-skills.test.ts` · Quellmatrix |
+| Datei über Einzelgrenze, mehr als 20 Verlaufsdateien je Skill, mehr als 100 Skills, Gesamtgrenze 32 MiB überschritten | Abweisung als ungültiges Manifest bzw. „zu groß“ | `backup-skills.test.ts` · Manifestmatrix und Gesamtgrenze |
+| Pfadausbruch (`..`, absolut, Backslash, unbekannte Endung, doppelte Namen) im Manifest | „Ungültiges Sicherungsmanifest.“; kein Zugriff außerhalb; keine Datei außerhalb angelegt | `backup-skills.test.ts` · Manifestmatrix |
+| Symbolische Links an Datei oder Ordner in der Quelle; verknüpfte Datei oder verknüpfter Eintrag in der Sicherung; mehrfach verlinkte Datei | Abweisung; keine Verfolgung nach außen; kein Zielordner | `backup-skills.test.ts` · Symlink-/Hardlink-Tests (Linux, `skipIf win32`) |
+| Gesperrte Zustands- oder Skill-Datei (`chmod 000`) | Klare Meldung mit „Kein Zugriff“; kein halber Ordner; nach Freigabe erfolgreich | `backup-skills.test.ts` · Sperrtest (`skipIf win32` und Root) |
+| Änderung von Skill-Datei, Zustand oder Verlauf während der Sicherung | Abbruch „während der Sicherung geändert“; kein Zielordner; Datenbank unverändert | `backup-skills.test.ts` · Änderungsmatrix |
+| Fehlgeschlagene Sicherung vor dem Upgrade | Vorige Sicherung bleibt unverändert; kein `.neu`-Rest | `backup-skills.test.ts` · `backupBeforeUpgrade` |
+| Schlüssel in `secrets/` | Nicht kopiert, nicht in Manifest/Datenbank, nicht wiederhergestellt; aktives Profil unverändert | `backup-skills.test.ts` · `secrets/` |
+| Speichermangel (`ENOSPC`) beim Schreiben von `SKILL.md` oder `manifest.json` (Sicherung) bzw. `SKILL.md` (Wiederherstellung) | Meldung mit „Speicherplatz“; neuer Ordner vollständig entfernt; aktives Profil unverändert; danach erfolgreich | `backup-skills-space.test.ts` (3 Tests, `vi.mock('node:fs')`) |
+| Wiederherstellung | Keine Skill-Ausführung, keine automatische Aktivierung, keine zusätzlichen Rechte; deaktivierte und archivierte Skills bleiben außen vor; Notiz-Freigaben bleiben leer | `backup-skills.test.ts` · vollständiges Profil |
 
 ## Tests
 
-Teilphase 2: Build, gezielte Tests und vollständiger Standardlauf `npm test` **ohne** `--testTimeout`; Ergebnisse werden hier eingetragen. Neue künstliche Testprofile in `tests/backup-skills.test.ts` und ein separater Speichermangel-Test (`vi.mock` auf `node:fs` für `ENOSPC`). Keine echten Nutzerdaten, keine Modellaufrufe.
+Alle Testprofile sind künstlich in temporären Ordnern; keine echten Nutzerdaten, keine Zugangsdaten, keine Modellaufrufe.
+
+- **Neue Tests:** `tests/backup-skills.test.ts` (49 Tests: vollständiges Profil, Zustand-only, leere Dateiliste, Format 1, Fehlmatrix mit 16 Fällen, Zustand fehlt, Manifestmatrix mit 9 Fällen, Verlaufsanzahl und Gesamtgrenze, Quellmatrix mit 10 Fällen, Änderungsmatrix mit 3 Fällen, `backupBeforeUpgrade`, `secrets/`, Symlink-/Hardlink-Tests, Sperrtest) und `tests/backup-skills-space.test.ts` (3 Tests mit `vi.mock('node:fs')` für `ENOSPC`).
+- **Gezielter Lauf:** 5 Dateien (`backup-skills`, `backup-skills-space`, `backup`, `backup-exchange`, `skill-library`): **98 Tests bestanden**, 0 fehlgeschlagen.
+- **Build:** `npm run build` bestanden (Exit 0).
+- **Vollständiger Standardlauf:** `npm test` **ohne** `--testTimeout` oder andere Zeitlimit-Erhöhung: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, Dauer 39,22 s. Die 3 übersprungenen Tests sind die unveränderten Umgebungs-Skips aus J11c: `tests/profile.test.ts` (Windows-Dateisperre), `tests/clone.test.ts` (`taskkill`), `tests/hostile-git.test.ts` (`git.exe`). Keine fehlgeschlagenen Tests im Endstand.
+- **Diff-Prüfung:** `git diff --check` ohne Beanstandung (Exit 0).
+- **Fehlversuche im Entwicklungsgang:** siehe [[FEHLER-UND-LOESUNGEN]] F-14 (fehlender `renameSync`-Import im ersten Build; zwei Testaufbaufehler in der ersten Testrunde, keine gelockerte Prüfung).
 
 ## Fehlgeschlagene Wege und Entscheidungen
 
@@ -116,22 +127,24 @@ Teilphase 2: Build, gezielte Tests und vollständiger Standardlauf `npm test` **
 | Format der Verlaufsprüfung | `decodeSkillState`/`decodeSkillHistory` aus `core/skill-library.ts` exportiert und mitgenutzt | Ein gemeinsames Schema für App und Sicherung statt doppelter Prüfung; Verhalten von `SkillLibrary` bleibt gleich. |
 | Gesamtgrenze | 32 MiB, höchstens 2102 Seitendateien, 100 Skills, 20 Verlaufsdateien je Skill | Entspricht den `SkillLibrary`-Grenzen und begrenzt Laufzeit/Speicher; die App erzeugt regulär deutlich kleinere Bestände. |
 | Kennung | bleibt erhalten | Offene Entscheidung aus J11c wird nicht geändert; Kopie desselben Profils. |
+| Erster Build | Fehlender Import `renameSync` in `core/backup.ts` ergänzt | Bestehender Code rief `renameSync` bereits auf; der Neuschrieb hatte den Import vergessen. Behoben, Build bestanden. |
+| Erste Testrunde | Zwei Testaufbaufehler korrigiert: alte Testdatenbank vor `oldProfile` entfernt; fehlenden Ordner vor Kopie angelegt und Symlink vor Zweitprüfung durch echte Datei ersetzt | Die Produktprüfung war korrekt; die Tests bereiteten den Zustand nicht sauber vor. Keine Assertion gelockert. |
 
 ## Offen
 
 - **Bestätigung NEXUS 1/2:** Erweiterung von Format 2, die oben genannten Grenzen und Pfadregeln; altes J11c lehnt Skill-Sicherungen als ungültiges Manifest ab.
-- **Format-2-Kompatibilität:** Bestehende Format-2-Sicherungen mit nur `exchange-state.json` bleiben lesbar; nach Integration mit J11c testen.
+- **Format-2-Kompatibilität:** Bestehende Format-2-Sicherungen mit nur `exchange-state.json` bleiben lesbar; durch die bestehenden J11c-Tests in diesem Lauf belegt. Nach Integration mit J11c erneut prüfen.
 - **Windows-Junctions und Windows-Dateisperre:** hier nur Linux-Symlink und `chmod 000` prüfbar; auf Windows nachholen.
-- **Electron-Sichtprüfung:** Sicherung/Wiederherstellung über die Oberfläche nicht in Electron geprüft; abgedeckt über `core/backup.ts` und Tests.
+- **Electron-Sichtprüfung:** Sicherung/Wiederherstellung über die Oberfläche nicht in Electron geprüft; abgedeckt über `core/backup.ts` und Tests. Die Oberfläche wurde nicht visuell angesehen.
 - **Sehr große Bestände:** Profile über 32 MiB Seitendaten oder über 100 Profil-Skills werden abgewiesen; ein solches Profil müsste zuerst bereinigt werden (Grenze dokumentiert).
 - **`KOORDINATION.md`, `core/main.ts`, `shared/api.ts`:** nicht geändert (gemeinsame Dateien bzw. kein Bedarf); `core/main.ts` nutzt unverändert `saveProfile`/`verifyProfile`/`restoreProfile`.
 
 ## Übergaben
 
-- **Claude NEXUS 1:** Branch `freebuff/j11d-skill-backup` auf Basis `freebuff/j11c-backup` (`267698a…`). Bitte Format-2-Erweiterung und Grenzen bestätigen und nach J11c integrieren. `main` bleibt unverändert; kein Force-Push.
+- **Claude NEXUS 1:** Branch `freebuff/j11d-skill-backup` auf Basis `freebuff/j11c-backup` (`267698a…`), Stand mit Umsetzung, Tests und Matrix. Bitte Format-2-Erweiterung und Grenzen bestätigen und nach J11c integrieren. `main` bleibt unverändert; kein Force-Push.
 - **Claude NEXUS 2:** Die in [BETA-UPGRADE.md](BETA-UPGRADE.md) zugesagte Aufnahme der Skill-Dateien ist umgesetzt; keine Änderung an `core/main.ts`, Datenbankschema oder Schlüsselspeicher. Bitte Grenzen prüfen.
 - **Kennungsfrage:** unverändert offen; Entscheidung „bleibt erhalten“ wird nicht eigenmächtig geändert.
 
 ## Nachweise und Reproduktion
 
-Basis: lokaler Branch `freebuff/j11d-skill-backup` von `origin/freebuff/j11c-backup` `267698a09e4256bc215a453fbf6ddd3f745c6ef1` (Tree `b90d48eea9826c25dccd148489c9f46f4303c158`). Worktree `j11d-skill-backup`, `node_modules` als Symlink (nicht versioniert). Zwischenstände werden auf den eigenen Branch gepusht; Remote-Prüfung mit `git ls-remote` und `git fetch` folgt je Teilphase.
+Basis: lokaler Branch `freebuff/j11d-skill-backup` von `origin/freebuff/j11c-backup` `267698a09e4256bc215a453fbf6ddd3f745c6ef1` (Tree `b90d48eea9826c25dccd148489c9f46f4303c158`). Worktree `j11d-skill-backup`, `node_modules` als Symlink (nicht versioniert). Teilphase 1 wurde als Remote-Commit `90194383c851ebfe081e87fda28b620c9a12d6ea` (Tree `c6b765b1a9c33a2a54f7a5ec7da7fdb037045da6`) gepusht und per `git fetch`/`git diff` geprüft. Der Endstand mit Code, Tests und Doku wird auf denselben Branch gepusht; Remote-Commit und Tree-Prüfung werden nach dem Push in [[CHRONIK]] und in der Übergabe ergänzt. `main` und `freebuff/j11c-backup` bleiben unverändert.

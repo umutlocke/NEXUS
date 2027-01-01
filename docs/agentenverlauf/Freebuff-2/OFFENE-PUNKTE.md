@@ -2,7 +2,7 @@
 typ: offene-punkte
 agent: Freebuff-2
 hauptchat: "[[NEXUS 1]]"
-aufgabe: "[[J08]] · [[J10]] · [[J11C-BACKUP]]"
+aufgabe: "[[J08]] · [[J10]] · [[J11C-BACKUP]] · [[J11D-SKILL-BACKUP]]"
 erstellt: 2026-12-29
 aktualisiert: 2027-01-01
 tags:
@@ -12,6 +12,7 @@ tags:
   - offen
   - j10
   - j11c
+  - j11d
 ---
 
 # Offene Punkte
@@ -74,11 +75,20 @@ Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinha
 ## O12 · Offene Punkte aus J11b-Recovery (01.01.2027, mit J11c fortgeschrieben)
 
 - **Sicherung `exchange-state.json` (erledigt in J11c Schritt 1):** Branch `freebuff/j11c-backup` (Code-Tree `3b975ed3…`, Remote-Commit `35266bf…`) sichert und wiederherstellt `exchange-state.json` nach der Abstimmung in [BETA-UPGRADE.md](../../uebergaben/BETA-UPGRADE.md): Manifest Format 2 mit fester Dateiliste, Format 1 bleibt lesbar, Schema- und Schlüsselprüfung vor dem Schreiben, Schutz vor inkonsistenten Zuständen. Siehe [[J11C-BACKUP]] und [docs/uebergaben/J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md). Noch offen: Bestätigung der Kennungsentscheidung (bleibt erhalten) durch NEXUS 1/2; Eintrag in `KOORDINATION.md`; Integration nach `main`.
-- **Skill-Dateien (weiterhin offen):** `skill-state.json`, `skills/`, `skill-archive/` und `skill-history/` sind nicht Teil von J11c Schritt 1. Vorschlag: über dieselbe feste Dateiliste mit Regeln und Größenlimits in einem eigenen Schritt sichern.
+- **Skill-Dateien (J11d umgesetzt auf `freebuff/j11d-skill-backup`):** `skill-state.json`, `skills/`, `skill-archive/` und `skill-history/` werden mit der erweiterten Format-2-Liste gesichert und wiederhergestellt; Format 1 bleibt lesbar. Build bestanden; Standardlauf `npm test` ohne Zeitlimit-Erhöhung 70 Dateien, 687 bestanden, 3 übersprungen. Bestätigung der Grenzen und Integration nach J11c stehen aus. Siehe [[J11D-SKILL-BACKUP]], [docs/uebergaben/J11D-SKILL-BACKUP.md](../../uebergaben/J11D-SKILL-BACKUP.md).
 - **Fehlende Beilage `j11a-nachweis.patch*`:** In `J11-SICHERUNG.md` genannt (SHA-256 `132e35d4…`), auf GitHub in keinem Ref vorhanden. Die Tests wurden aus der ursprünglichen Freebuff-2-Arbeitskopie wiederhergestellt und über Blob-IDs (`59f79d0e…`, `925c228b…`) belegt.
 - **K10-Katalogerwartung:** `tests/exchange-safety.test.ts` erwartet jetzt die neun gebündelten Skills. Bei neuen gebündelten Skills die Liste im Test nachziehen.
 - **Eigene Skills im Austausch:** Die J11-Verdrahtung liest den Katalog über `catalog(skillRoot)`. Eigene K10-Skills und importierte Fassungen erscheinen nicht im Austauschinventar. Bei Integration an `SkillLibrary` anbinden oder die Grenze freigeben.
 - **Oberfläche:** Branch nur gebaut und typgeprüft, nicht in Electron/visuell geprüft.
+
+## O14 · Offene Punkte aus J11d-Skill-Backup (01.01.2027, Umsetzung abgeschlossen)
+
+- **Bestätigung NEXUS 1 und 2:** Format-2-Erweiterung um Skill-Dateien über dieselbe feste `files`-Liste, Pfadregeln und Grenzen (5 MiB Austausch, 64 KiB Zustand, 8192 B Skill, 16 KiB Verlauf, 100 Profil-Skills, 20 Verlauf je Skill, 2102 Dateien, 32 MiB gesamt). Alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab. Gemeinsame Dateien wurden nicht geändert.
+- **Kennung auf zweitem Rechner:** Entscheidung aus J11c (bleibt erhalten) wird unverändert übernommen und nicht eigenmächtig geändert; Bestätigung durch NEXUS 1/2 bleibt offen.
+- **Windows-Junctions und Windows-Dateisperre:** in der Linux-Cloud nicht prüfbar; auf Windows nachholen; geprüft wurden Linux-Symlinks, Hardlinks und `chmod 000`.
+- **Electron-Sichtprüfung:** Sicherung/Wiederherstellung über die Oberfläche nicht in Electron ausgeführt und Oberfläche nicht visuell angesehen; abgedeckt über `core/backup.ts` und Tests.
+- **Sehr große Profile:** Seitendaten über 32 MiB oder mehr als 100 Profil-Skills werden abgewiesen und müssen zuerst bereinigt werden.
+- **Integration:** Umsetzung, Tests und Matrix liegen auf `freebuff/j11d-skill-backup`; nach Bestätigung mit J11c zusammenführen und Format-2-Kompatibilität erneut prüfen. Kein Merge nach `main`, kein Force-Push.
 
 ## O13 · Offene Punkte aus J11c-Backup (01.01.2027)
 

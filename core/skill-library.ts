@@ -49,11 +49,11 @@ import {
   type SkillStatusRequest,
 } from '../shared/skill-editor'
 
-const maxStateBytes = 64 * 1024
-const maxHistoryBytes = 16 * 1024
+export const skillStateMaxBytes = 64 * 1024
+export const skillHistoryMaxBytes = 16 * 1024
 const maxImportChars = 2 * skillMaxPackageBytes
 const historyName = /^\d{14}-[a-f0-9]{12}(?:-\d+)?\.json$/
-const maxInventory = 100
+export const skillMaxInventory = 100
 
 const stateSchema = z
   .strictObject({
@@ -221,6 +221,28 @@ function writeAtomic(path: string, text: string) {
   }
 }
 
+/** Shared strict schema for the skill state file (app and backup). */
+export function decodeSkillState(raw: string): State {
+  let value: unknown
+  try {
+    value = JSON.parse(raw)
+  } catch {
+    throw Error('Skill-Zustand ist beschädigt.')
+  }
+  const parsed = stateSchema.safeParse(value)
+  if (!parsed.success) throw Error('Skill-Zustand hat ungültige Felder.')
+  return parsed.data
+}
+
+/** Shared strict schema and checksum for one saved skill version. */
+export function decodeSkillHistory(raw: string, id: string) {
+  const parsed = historySchema.parse(JSON.parse(raw))
+  if (parsed.id !== id) throw Error('Skill-Verlauf passt nicht zum Skill.')
+  if (sha256(parsed.text) !== parsed.revision) throw Error('Prüfsumme im Skill-Verlauf stimmt nicht.')
+  if (parseSkillText(parsed.text).meta.id !== id) throw Error('Skill-Verlauf passt nicht zum Skill.')
+  return parsed
+}
+
 function entryFrom(
   parsed: ReturnType<typeof parseSkillText>,
   revision: string,
@@ -270,7 +292,7 @@ export class SkillLibrary {
   }
 
   private loadState(): State {
-    const raw = readTextFile(this.statePath, maxStateBytes)
+    const raw = readTextFile(this.statePath, skillStateMaxBytes)
     if (raw === null) {
       const state: State = {
         format: skillStateFormat,
@@ -281,15 +303,7 @@ export class SkillLibrary {
       this.saveState(state)
       return state
     }
-    let value: unknown
-    try {
-      value = JSON.parse(raw)
-    } catch {
-      throw Error('Skill-Zustand ist beschädigt.')
-    }
-    const parsed = stateSchema.safeParse(value)
-    if (!parsed.success) throw Error('Skill-Zustand hat ungültige Felder.')
-    return parsed.data
+    return decodeSkillState(raw)
   }
 
   private saveState(state: State) {
@@ -441,7 +455,7 @@ export class SkillLibrary {
       const { skills, state } = this.all()
       if (skills.some((skill) => skill.id === draft.id))
         throw Error('Kennung ist bereits vergeben: ' + draft.id)
-      if (skills.length >= maxInventory) throw Error('Maximal 100 Skills im Profil.')
+      if (skills.length >= skillMaxInventory) throw Error('Maximal 100 Skills im Profil.')
       if (existsSync(join(this.archiveRoot, draft.id)) || existsSync(join(this.ownRoot, draft.id)))
         throw Error('Kennung ist bereits vergeben: ' + draft.id)
       this.writeNewOwn(draft)
@@ -472,7 +486,7 @@ export class SkillLibrary {
     const { skills } = this.all()
     if (skills.some((skill) => skill.id === input.newId))
       throw Error('Kennung ist bereits vergeben: ' + input.newId)
-    if (skills.length >= maxInventory) throw Error('Maximal 100 Skills im Profil.')
+    if (skills.length >= skillMaxInventory) throw Error('Maximal 100 Skills im Profil.')
     if (existsSync(join(this.ownRoot, input.newId)) || existsSync(join(this.archiveRoot, input.newId)))
       throw Error('Kennung ist bereits vergeben: ' + input.newId)
     const copy: SkillData = validateSkill({
@@ -566,13 +580,9 @@ export class SkillLibrary {
       for (const name of readdirSync(dir).sort()) {
         if (!historyName.test(name)) continue
         try {
-          const raw = readTextFile(join(dir, name), maxHistoryBytes)
+          const raw = readTextFile(join(dir, name), skillHistoryMaxBytes)
           if (raw === null) continue
-          const parsed = historySchema.parse(JSON.parse(raw))
-          if (parsed.id !== id) continue
-          if (sha256(parsed.text) !== parsed.revision) continue
-          const skill = parseSkillText(parsed.text)
-          if (skill.meta.id !== id) continue
+          const parsed = decodeSkillHistory(raw, id)
           entries.push({
             revision: parsed.revision,
             version: parsed.version,
@@ -950,7 +960,7 @@ export class SkillLibrary {
     const newImports = pending.items.filter(
       (item) => item.status === 'new' && decisions.get(item.id)?.action === 'import',
     ).length
-    if (skills.length + newImports > maxInventory)
+    if (skills.length + newImports > skillMaxInventory)
       throw Error('Maximal 100 Skills im Profil.')
     for (const item of pending.items) {
       const decision = decisions.get(item.id)

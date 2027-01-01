@@ -15,29 +15,41 @@ tags:
   - j11d
 ---
 
-# Übergabe · 01.01.2027 · J11d-Skill-Backup (Zwischenstand Teilphase 1)
+# Übergabe · 01.01.2027 · J11d-Skill-Backup
 
 ## Stand
 
 - Branch `freebuff/j11d-skill-backup` von `freebuff/j11c-backup` (`267698a09e4256bc215a453fbf6ddd3f745c6ef1`, Tree `b90d48ee…`) angelegt; Worktree `j11d-skill-backup`.
-- Teilphase 1: Bestandsaufnahme, Abstimmung und Sicherungskonzept in [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) und [[J11D-SKILL-BACKUP]] festgehalten.
-- Kein Code geändert, kein Merge nach `main`, kein Force-Push, keine Originalbranches gelöscht, keine echten Nutzerprofile verändert.
+- Teilphase 1: Bestandsaufnahme, Abstimmung und Sicherungskonzept; Remote-Commit `90194383c851ebfe081e87fda28b620c9a12d6ea` (Tree `c6b765b1a9c33a2a54f7a5ec7da7fdb037045da6`), per `git fetch`/`git diff` geprüft.
+- Teilphase 2: Umsetzung in `core/backup.ts` und `core/skill-library.ts`, neue Tests, vollständiger Standardlauf, Matrix und Doku in [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) und [[J11D-SKILL-BACKUP]].
+- Kein Merge nach `main`, kein Force-Push, keine Originalbranches gelöscht oder geändert, keine echten Nutzerprofile verändert. `core/main.ts` und Datenbankschema unverändert.
 
-## Konzept in Kürze
+## Umsetzung in Kürze
 
-- Format 2 erweitert; Format 1 bleibt lesbar. Feste Pfadliste: `exchange-state.json`, `skill-state.json`, `skills/<id>/SKILL.md`, `skill-archive/<id>/SKILL.md`, `skill-history/<id>/<zeit>-<rev>[-n].json`.
-- Regeln und Grenzen: Einzelgrenzen wie `SkillLibrary` (5 MiB, 64 KiB, 8192 B, 16 KiB), höchstens 100 Profil-Skills, 20 Verlaufsdateien je Skill, 2102 Seitendateien, 32 MiB gesamt; Manifest höchstens 1 MiB.
-- Prüfung vor/nach Datenbank-Backup, Abweisung von Symlinks/Junctions/Sonderdateien/Mehrfachverlinkungen, beschädigten, fehlenden, ungelisteten und Schlüssel enthaltenden Dateien; Pfadausbruch unmöglich; atomare Wiederherstellung in neuen Ordner mit `0600`/`0700`.
-- Keine Skill-Ausführung, keine automatische Aktivierung, keine Rechteänderung; `secrets/` nicht kopiert; Installationskennung bleibt erhalten (offene Entscheidung nicht geändert).
+- **Format 2 erweitert; Format 1 bleibt lesbar.** Feste Pfadliste: `exchange-state.json`, `skill-state.json`, `skills/<id>/SKILL.md`, `skill-archive/<id>/SKILL.md`, `skill-history/<id>/<zeit>-<rev>[-n].json`; Manifest höchstens 1 MiB, Seitendateien höchstens 2102 und 32 MiB gesamt.
+- **Sichern:** Snapshot vor und nach dem Datenbank-Backup; Abbruch bei Änderung; Symlinks/Junctions/Sonderdateien/Mehrfachverlinkungen, beschädigte, fehlende, ungelistete, zu große und Schlüssel enthaltende Dateien werden abgewiesen; Manifest zuletzt; bei jedem Fehler wird der neue Ordner entfernt; `secrets/` bleibt außen vor.
+- **Wiederherstellen:** Manifest, Pfade, Verknüpfungen, Größen, SHA-256, UTF-8/JSON/Skill-/Verlaufsschema, Kennungen und Schlüsselmuster werden geprüft; nur Bytes werden in einen neuen Ordner mit `0600`/`0700` geschrieben; aktives Profil nie Ziel. Keine Skill-Ausführung, keine automatische Aktivierung, keine Rechteänderung; `disabled`-Liste, Verlauf, Herkunft und Metadaten bleiben erhalten.
+- **Gemeinsame Prüfung:** `decodeSkillState`, `decodeSkillHistory` und Grenzkonstanten aus `core/skill-library.ts` exportiert und von `SkillLibrary` weiterverwendet.
+
+## Tests und Prüfungen
+
+- Build `npm run build`: bestanden (Exit 0).
+- Gezielter Lauf: 5 Dateien, **98 Tests bestanden**, 0 fehlgeschlagen.
+- Vollständiger Standardlauf `npm test` **ohne** `--testTimeout`: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, 39,22 s.
+- 3 übersprungen: unveränderte Umgebungs-Skips `tests/profile.test.ts` (Windows-Dateisperre), `tests/clone.test.ts` (`taskkill`), `tests/hostile-git.test.ts` (`git.exe`). Keine fehlgeschlagenen Tests im Endstand.
+- `git diff --check`: Exit 0. Alle Testprofile künstlich; keine echten Nutzerdaten oder Zugangsdaten.
+- Neue Tests: `tests/backup-skills.test.ts` (49 Tests), `tests/backup-skills-space.test.ts` (3 Tests, `ENOSPC` per `vi.mock('node:fs')`). Format-2-Kompatibilität mit `exchange-state.json` durch die bestehenden J11c-Tests belegt.
 
 ## Offen
 
-1. **Claude NEXUS 1 und 2:** Format-2-Erweiterung, Pfadregeln und Grenzen bestätigen; alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab.
-2. **Kennungsfrage:** unverändert offen (Entscheidung „bleibt erhalten“).
-3. **Umsetzung und Tests:** Teilphase 2 folgt; Build, vollständiger Standardlauf ohne Zeitlimit-Erhöhung und Wiederherstellungsmatrix werden dann ergänzt.
-4. **Plattform:** Windows-Junctions/Dateisperre und Electron-Sichtprüfung bleiben offen.
+1. **Claude NEXUS 1 und 2:** Format-2-Erweiterung, Pfadregeln und Grenzen bestätigen; alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab. Nach Integration mit J11c erneut prüfen.
+2. **Kennungsfrage:** unverändert offen (Entscheidung „bleibt erhalten“ wird nicht eigenmächtig geändert).
+3. **Plattform:** Windows-Junctions und Windows-Dateisperre sind in der Linux-Cloud nicht prüfbar; auf Windows nachholen.
+4. **Electron-Sichtprüfung:** Sicherung/Wiederherstellung nicht in Electron ausgeführt und Oberfläche nicht visuell angesehen; abgedeckt über `core/backup.ts` und Tests.
+5. **Sehr große Profile:** Seitendaten über 32 MiB oder mehr als 100 Profil-Skills werden abgewiesen und müssen zuerst bereinigt werden.
+6. **Gemeinsame Dateien:** `KOORDINATION.md`, `core/main.ts`, `shared/api.ts` nicht geändert.
 
 ## Grenzen
 
 - Keine Modellaufrufe, keine Electron-Sichtprüfung, keine echten Nutzerprofile.
-- Dieser Commit enthält nur Dokumentation.
+- Remote-Commit und Tree-Prüfung dieses Endstands werden nach dem Push in [[CHRONIK]] und in [J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) ergänzt; `main` und `freebuff/j11c-backup` bleiben unverändert.

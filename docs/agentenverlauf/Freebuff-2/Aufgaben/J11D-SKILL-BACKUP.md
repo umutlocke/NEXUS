@@ -25,16 +25,20 @@ Folgebranch `freebuff/j11d-skill-backup` auf Basis von `freebuff/j11c-backup` (`
 - Bestandteile und Abhängigkeiten erfasst: `skill-state.json` (Zustand, `disabled`-Liste, Skill-Installationskennung), `skills/<id>/SKILL.md` (eigene/importierte Skills), `skill-archive/<id>/SKILL.md` (archiviert), `skill-history/<id>/…json` (bis 20 Fassungen je Skill), dazu als Abhängigkeiten `exchange-state.json` (importierte Fassungen/Herkunft) und `nexus.sqlite` (Projekte, Rechte, Notizen). Mitgelieferte Skills liegen im Programmordner.
 - Abstimmung geprüft: [BETA-UPGRADE.md](../../../uebergaben/BETA-UPGRADE.md#abstimmung-mit-j11--exchange-statejson) sieht Skill-Dateien über dieselbe feste `files`-Liste vor; [J11C-BACKUP.md](../../../uebergaben/J11C-BACKUP.md) nennt die Erweiterung als nächsten Schritt.
 - Konzept: Format 2 wird um feste Pfadliste erweitert (Format 1 bleibt lesbar). Regeln: nur `SKILL.md` in `skills`/`skill-archive`, Verlaufsdateinamen mit Zeit/Revision, nur `skillId`-Kennungen; Einzelgrenzen 5 MiB (Austausch), 64 KiB (Zustand), 8192 B (Skill), 16 KiB (Verlauf); höchstens 100 Profil-Skills, 20 Verlaufsdateien je Skill, 2102 Seitendateien, 32 MiB gesamt; Manifest höchstens 1 MiB. Pfade werden aus dem Manifest nie direkt als Pfad verwendet.
-- Prüfungen und Verhalten: Snapshot vor/nach Datenbank-Backup mit Abbruch bei Änderung; Symlinks/Junctions/Sonderdateien/Mehrfachverlinkungen werden abgewiesen; beschädigte Dateien, ungelistete Dateien, fehlende Dateien, Pfadausbruch und Schlüsselmuster werden abgewiesen; atomare Wiederherstellung in neuen Ordner; `ENOSPC`-Test über kontrollierten Schreibfehler; Wiederherstellung führt nichts aus und ändert keine Rechte.
 - Offene Entscheidung zur Installationskennung auf einem zweiten Rechner bleibt unverändert (Kennung bleibt erhalten; keine eigenmächtige Änderung).
 - Dokumente: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[INDEX]], [[CHRONIK]], [[OFFENE-PUNKTE]].
 
 ## Teilphase 2 · Umsetzung und Tests
 
-Folgt: `core/backup.ts`, Exporte in `core/skill-library.ts` für gemeinsame Schema-Prüfung, `tests/backup-skills.test.ts`, `tests/backup-skills-space.test.ts`, Build, vollständiger Standardlauf `npm test` ohne Zeitlimit-Erhöhung, Matrix und Übergabe.
+- **`core/backup.ts`:** Format 2 um feste Pfadliste erweitert (`sideSpec`, `scanProfile`, `checkSkillBytes`, `validateManifest`, `checkUnlisted`, `readBackupSkill`, `writeSideFiles`); `saveProfile`/`backupBeforeUpgrade` prüfen vor und nach dem Datenbank-Backup, schreiben Seitendateien mit `0600`/`0700` und Manifest zuletzt; `verifyProfile`/`restoreProfile` prüfen Manifest, Symbole Links/Junctions, Dateien, Größen, SHA-256, UTF-8/JSON/Schema/Kennung und Schlüsselmuster und schreiben nur Bytes in einen neuen Ordner. Jeder Fehler entfernt den neuen Ordner; `ENOSPC` wird über `explain` als „Speicherplatz“ gemeldet. `secrets/` bleibt außen vor.
+- **`core/skill-library.ts`:** `skillStateMaxBytes`, `skillHistoryMaxBytes`, `skillMaxInventory`, `decodeSkillState`, `decodeSkillHistory` exportiert; `SkillLibrary` nutzt dieselben Prüfungen. `core/main.ts` und Datenbankschema unverändert.
+- **Tests:** `tests/backup-skills.test.ts` (49 Tests, künstliche Profile, Wiederherstellungs-/Manifest-/Quell-/Änderungsmatrix, Symlink-/Hardlink- und Sperrtests) und `tests/backup-skills-space.test.ts` (3 Tests, `ENOSPC` per `vi.mock('node:fs')`). Format-1- und Format-2-Kompatibilität geprüft.
+- **Ergebnisse:** Build bestanden; gezielter Lauf 5 Dateien, **98 bestanden**; vollständiger Standardlauf `npm test` **ohne** `--testTimeout`: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, 39,22 s; `git diff --check` Exit 0. Die 3 Skips sind die unveränderten Windows-Umgebungsskips (`profile`, `clone`, `hostile-git`). Keine fehlgeschlagenen Tests im Endstand.
+- **Dokumentation:** [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) mit erweiterter Sicherungs- und Wiederherstellungsmatrix, Tests, Fehlversuchen und offenen Punkten; [[2027-01-01-j11d-skill-backup]], [[INDEX]], [[CHRONIK]], [[OFFENE-PUNKTE]], [[FEHLER-UND-LOESUNGEN]] F-14.
 
 ## Grenzen
 
-- Keine Electron-Sichtprüfung, keine echten Modellaufrufe, keine echten Nutzerprofile.
-- Windows-Junctions und Windows-Dateisperren sind in der Linux-Cloud nicht prüfbar.
+- Keine Electron-Sichtprüfung, keine echten Modellaufrufe, keine echten Nutzerprofile; keine Oberfläche visuell angesehen.
+- Windows-Junctions und Windows-Dateisperren sind in der Linux-Cloud nicht prüfbar; auf Windows nachholen.
+- Profile über 32 MiB Seitendaten oder über 100 Profil-Skills werden abgewiesen.
 - Kein Merge nach `main`, kein Force-Push; Zwischenstände werden über die GitHub-Integration auf dem eigenen Branch gepusht.
