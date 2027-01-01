@@ -82,3 +82,10 @@ tags:
 - **Ursache:** Terminalausgabe hatte wegen fehlendem Zeilenumbruch am Dateiende den nächsten Kopf direkt angehängt; CDN-Cache der Branch-Raw-URL.
 - **Lösung:** Normalisierten Inhalt vergleichen, betroffenen Chunk neu hochladen, Dateien am Ende aus dem Temp-Branch zusammensetzen und jede der 37 Dateien per Hash gegen den lokalen Stand prüfen; Verifikation über Commit-SHA-URLs.
 - **Künftige Prüfung:** Jeden hochgeladenen Blob-Hash mit dem erwarteten lokalen Git-Hash vergleichen.
+
+## F-11 · Exchange-Sicherheitstest scheiterte an K10-Skills (J11b-Recovery)
+
+- **Symptom:** `tests/exchange-safety.test.ts` erwartete im Laufzeitkatalog `['math', 'review', 'summary']`, erhielt aber neun Skill-IDs.
+- **Ursache:** Der J11a-Test entstand ohne K10. K10 bringt sechs weitere gebündelte Skills mit (`code-review`, `fehleranalyse`, `projektdokumentation`, `projektplanung`, `qualitaetskontrolle`, `uebersetzung`).
+- **Lösung:** Erwartung auf die neun gebündelten IDs vor und nach dem Import gesetzt; die Sicherheitsaussage bleibt gleich. Neuer Blob `925c228b…`.
+- **Künftige Prüfung:** Bei neuen gebündelten Skills die Liste in diesem Test und in den `catalog('skills')`-Tests gemeinsam pflegen.
