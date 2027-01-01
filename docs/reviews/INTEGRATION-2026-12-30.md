@@ -428,13 +428,17 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 | Release-Workflow | Probelauf nur mit Leserechten. Entwurf ohne `NEXUS_SIGNING_ENABLED` gesperrt, die Variable ist nicht gesetzt |
 | K12a | Zwei lesende Werkzeuge, nirgends angeschlossen. Kein Prozess und kein Netzwerk |
 
-**Tests unter Windows, lokal:** Build, 943 Tests (mit vier Testprozessen), 37 Oberflächentests, darunter neu `landing-ui` und `update-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. Paket, Neustart und Upgrade prüft die folgende Upgrade-Matrix am gebauten Programm.
+**Tests unter Windows, lokal:** Build, 943 Tests (mit vier Testprozessen), 37 Oberflächentests, darunter neu `landing-ui` und `update-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. Paket, Neustart und Upgrade prüfte die Upgrade-Matrix am gebauten Programm.
 
 **Nicht geprüft:** Update zwischen zwei echt signierten Versionen, Notarisierung, Bedienung der Startseite auf einem Mac.
 
+**Übernahme:** Pull Request [22](https://github.com/umutlocke/NEXUS/pull/22), `main` aef8322. Alle drei Plattformen grün, vor und nach der Übernahme.
+
+**Upgrade-Matrix mit Schema 10:** 20 von 20 Ausgangsständen bestanden, Einzelheiten im [Bereitschaftsbericht](BETA8-BEREITSCHAFT.md#upgrade-matrix-mit-schema-10).
+
 ## Offen nach Etappe 19
 
-- **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
+- **Upgrade-Matrix:** Mit Schema 10 bestanden. Nach dem Setzen der Versionsnummer in Auszügen wiederholen, nach jedem neuen Schema vollständig.
 - **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.
 - **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
 - **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.

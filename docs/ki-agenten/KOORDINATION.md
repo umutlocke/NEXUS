@@ -8,7 +8,7 @@ Sieben Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zus
 |---|---|---|---|
 | Claude 1 | `claude/…` je Etappe | Integration | Gesamtintegration, GitHub-Prüfungen und Bericht zur Beta 8, [Stand](../reviews/INTEGRATION-2026-12-30.md) |
 | Claude 1.1 | `claude/n03-n05-release-integration` | N03a, N04a, N05a bis N05c | Startseite, Windows-Update, Signierung und Release-Ablauf auf Basis von `codex/n05-startseite` |
-| Claude 2 | `claude/m05b-prozesssicherheit` | M05 | Prozessbäume, Notstopp und verwaiste Prozesse. Davor die Upgrade-Matrix |
+| Claude 2 | `claude/m05b-prozesssicherheit` | M05 | Prozessbäume, Notstopp und verwaiste Prozesse. Integriert, offen ist die Grenze P5 |
 | Claude 3 | `claude/local-ai-benchmark`, `claude/lokale-ki-fehler` | lokale KI | Benchmark mit LM Studio und Ollama, nur mit Freigabe. Dazu Wiederholung nach Zeitüberschreitung (Z2) und irreführende Meldungen (Z3) |
 | Freebuff 1 | `freebuff/l07a-terminal` | L07 | Fensterlose Hintergrundaufgaben. L07a ist integriert, Vollbild ist offen |
 | Freebuff 2 | `freebuff/j08-konflikte` | J08 | Konfliktverwaltung. J11d ist integriert |
@@ -52,7 +52,7 @@ Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Lokale KI, M05b, N03 bis N0
 
 | Nr. | Etappe | Branch | Konflikte im Code | Hinweis |
 |---|---|---|---|---|
-| 1 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
+| 1 | Entscheidungen zur Beta 8 | – | – | Die Upgrade-Matrix mit Schema 10 ist bestanden. Offen sind Umfang und Versionsnummer, siehe [Bereitschaftsbericht](../reviews/BETA8-BEREITSCHAFT.md) |
 | 2 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
 | 3 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
 | 4 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |

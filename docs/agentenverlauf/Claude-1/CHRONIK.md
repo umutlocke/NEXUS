@@ -129,3 +129,8 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 16 mit J11d nach grüner Prüfung in `main` | [8b316c2](https://github.com/umutlocke/NEXUS/commit/8b316c2475333f0bc50c779234fbd583e6994a80) · [[Git-Verlauf/8b316c247533]] |
 | L07a zusammengeführt, Terminalansicht in der App korrigiert | [2df82e3](https://github.com/umutlocke/NEXUS/commit/2df82e339d0491956be6d7018fa7214512fd7950) · [[Git-Verlauf/2df82e339d04]] |
 | Rückfragen der Oberflächentests bleiben unsichtbar | [d31b92a](https://github.com/umutlocke/NEXUS/commit/d31b92af5fc8b47a04984012dc8004b3d4bea7b6) · [[Git-Verlauf/d31b92af5fc8]] |
+| Etappe 17 mit L07a nach grüner Prüfung in `main` | [ea19156](https://github.com/umutlocke/NEXUS/commit/ea19156a4896ff053bb3ff8deb297a8f3ae2cc51) · [[Git-Verlauf/ea19156a4896]] |
+| Lokale KI und M05b zusammengeführt, offene Fehlerantwort behoben | [9b55e41](https://github.com/umutlocke/NEXUS/commit/9b55e41dd7d3b3f804e501cd5078e66b6db01797) · [[Git-Verlauf/9b55e41dd7d3]] |
+| Etappe 18 mit lokaler KI und M05b nach grüner Prüfung in `main` | [9d1b1fd](https://github.com/umutlocke/NEXUS/commit/9d1b1fd82cadd0e16e38be4133b09f2bf888583d) · [[Git-Verlauf/9d1b1fd82cad]] |
+| N03 bis N05 und K12a zusammengeführt | [32fa15f](https://github.com/umutlocke/NEXUS/commit/32fa15fd6bfeb9731b32ffaf34f7e47b8d755d7d) · [[Git-Verlauf/32fa15fd6bfe]] |
+| Etappe 19 mit N03 bis N05 und K12a nach grüner Prüfung in `main` | [aef8322](https://github.com/umutlocke/NEXUS/commit/aef83228a40d5d94da8a5c1c503d5410cd6f26c9) · [[Git-Verlauf/aef83228a40d]] |

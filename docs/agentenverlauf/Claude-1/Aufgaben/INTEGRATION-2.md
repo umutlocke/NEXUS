@@ -59,10 +59,8 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Nicht integriert:** J08. Die zuerst fehlenden Quelldateien sind nachgereicht, die Prüfung steht aus.
 
-## Wiedereinstieg · Stand 01.01.2027 abends
+## Wiedereinstieg · Stand 02.01.2027
 
-1. **L07a:** Pull Request für `claude/l07a-integration` öffnen, drei Plattformen abwarten, übernehmen.
-2. **Lokale KI und M05:** Auf `claude/prozesse-lokale-ki` zusammengeführt. Es fehlen die zentrale Dokumentation (Texte in `LOKALE-KI-FEHLER.md` und `M05B.md`), der vollständige lokale Lauf und der Pull Request.
-3. **N03 bis N05:** `claude/n03-n05-release-integration`, ein Konflikt in `core/main.ts`. `processes.busy` vor einem Update prüfen, Oberflächentests mit `enterComposer` abgleichen.
-4. **K12a:** `codex/k12-werkzeuge`, keine Textkonflikte.
-5. **Danach:** Upgrade-Matrix mit Schema 10 durch Claude 2, Versionsnummer, Bereitschaftsbericht. Die Grenze P5 aus M05 entscheidet der Projektinhaber.
+Etappen 17 bis 19 (L07a, lokale KI mit M05b, N03 bis N05 mit K12a) sind in `main`, zuletzt aef8322. Die Upgrade-Matrix mit Schema 10 ist bestanden.
+
+Als Nächstes entscheiden die Entwickler über die drei Fragen im [Bereitschaftsbericht](../../../reviews/BETA8-BEREITSCHAFT.md). Danach Versionsnummer, Paketlauf und Anleitung zu Beta 8. Nicht integriert sind J08 und J12 bis J15.
