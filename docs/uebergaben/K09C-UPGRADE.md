@@ -2,8 +2,8 @@
 
 Agent: Claude NEXUS 2
 Branch: `claude/k09c-upgrade-sicherheit` · Ausgangspunkt: `main` 0e5f1da (Schema 8, K06 bis K09), inzwischen mit `main` d9fe926 zusammengeführt
-Vorschlag für den Status: teilweise. Unter Windows sind Phase A und C abgeschlossen. In Phase B fehlt die Zustimmung zur Schemanummer 9, macOS ist nicht geprüft. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
-Bereit zur Integration: Phase A ja, Stand 45c18f8, einzeln auf `main` anwendbar. Der ganze Branch enthält `claude/beta-upgrade-abnahme` und ist mit Schema 8 geprüft. Offen ist nur die Schemanummer
+Vorschlag für den Status: fertig (Windows). Alle Phasen sind abgeschlossen und mit Schema 9 in `main` 751d0c0 integriert. Die Upgrade-Matrix ist unter macOS nicht gelaufen. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
+Bereit zur Integration: ja. Der Code ist seit 751d0c0 in `main`, neu ist nur dieses Protokoll der Abnahme
 
 ## Änderungen für den Nutzer
 
@@ -107,13 +107,29 @@ Frühere Versionen kennen die jeweilige Funktion noch nicht. Der Test gibt für 
 
 Die Installer von Beta 6 und Beta 7 haben danach dieselbe Prüfsumme wie zuvor.
 
+## Abnahme mit Schema 9
+
+Ziel ist das gebaute Programm zu `main` 751d0c0 mit Schema 9, M08 und L05a. Windows x64, temporäre Profile, simulierte Anbieter.
+
+| Prüfung | Ausgangsstände | Ergebnis |
+|---|---|---|
+| `tests/beta-upgrade.mjs` | 0.8.2, Beta 1 bis 7, Schema 1 bis 7 | 15 von 15 bestanden |
+| `tests/beta-upgrade.mjs` ab Schema 8 | 6ef8df2, 0e5f1da (mit Ausfallprofil), d9fe926, 34a7ed8 | 4 von 4 bestanden |
+| `tests/upgrade-work.mjs` | alle 19 | 19 von 19 bestanden |
+| `tests/upgrade-faults.mjs` | gebautes Programm | bestanden |
+
+**Rückweg:** Alle Stände mit Schema 1 bis 8 lehnen das neue Profil mit der deutschen Meldung ab. U6 ist damit für diese Stände gelöst. 0.8.2 und Beta 1 bis 7 prüfen die Nummer nicht und öffnen das Profil weiterhin ohne Warnung. Für sie bleibt die automatische Sicherung der sichere Rückweg.
+
+Es gab keinen Fehlschlag. Die Installer von Beta 6 und Beta 7 sind unverändert. Im Prüfzeitraum hat NEXUS keine Codex-Sitzung angelegt. J11d und J12 ändern das Schema erneut, danach ist die Matrix zu wiederholen.
+
 ## Verlauf
 
 | Datum | Teilphase | Ergebnis | Commit |
 |---|---|---|---|
 | 01.01.2027 | A · Wiederaufnahme nach Absturz | Fünf Fehler reproduziert und behoben, 12 Tests und ein Test am laufenden Programm | 45c18f8 |
 | 01.01.2027 | B · Erkennung und Fortsetzen nach dem Upgrade | Alte Programme vermessen, B1 gefunden und behoben, Schutztest ergänzt. Schemanummer noch unverändert | 4da8ea1 |
-| 01.01.2027 | C · Upgrade-Abnahme | 17 Ausgangsstände in zwei Prüfungen und Störungstests bestanden, Schema 9 getrennt erprobt | dieser Commit |
+| 01.01.2027 | C · Upgrade-Abnahme | 17 Ausgangsstände in zwei Prüfungen und Störungstests bestanden, Schema 9 getrennt erprobt | e05bf6e |
+| 01.01.2027 | Abnahme mit Schema 9 | `main` 751d0c0 übernommen, 19 Ausgangsstände und Störungstests bestanden | dieser Commit |
 
 ## Entscheidungen
 
@@ -167,7 +183,6 @@ Nicht geprüft: macOS, Stromausfall während eines Schreibvorgangs.
 
 ## Offen
 
-- Schemanummer 9 nach Zustimmung von Claude NEXUS 1 setzen. Danach die Matrix mit dem endgültigen Stand wiederholen.
 - macOS und das Upgrade mit dem Installationsassistenten.
 - Nach einem Absturz ist das Zeitlimit der Karte meist ausgeschöpft und muss vor dem Fortsetzen erhöht werden. Liegt es bereits bei einer Stunde, bleibt nur der Start von vorn.
 - Bei automatischer Modellwahl kann nach dem Ausfall ein anderes Profil an die Stelle des Arbeitsprofils treten. NEXUS verlangt dann weiterhin eine neue Planung und startet nichts von selbst.

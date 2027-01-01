@@ -1,5 +1,15 @@
 # Änderungen
 
+## Eigene Skills und Austausch
+
+- **Skill-Bibliothek:** Unter **Skills → Verwalten** eigene Skills anlegen, bearbeiten, duplizieren, deaktivieren und archivieren. Der Versionsverlauf behält bis zu 20 frühere Fassungen und stellt sie auf Wunsch wieder her.
+- **Skill-Auswahl:** NEXUS wählt passende Skills lokal nach Aufgabenart, Rolle, Rechten und Umfang, ohne Modellaufruf. Die Vorschau nennt Gründe, Version und den gesendeten Text. Einzelne Vorschläge lassen sich ausschließen.
+- Ändert sich ein Skill, muss die Vorschau neu geprüft werden.
+- **Austausch:** Ausgewählte Wissenseinträge und Skills als Paket exportieren und mit Vorschau importieren. Bei Konflikten entscheidest du. Importierte Skills sind zuerst deaktiviert.
+- **Sicherung:** Der Austauschbestand gehört jetzt zur Profilsicherung. Ältere Sicherungen bleiben lesbar. Eigene Skill-Dateien sind noch nicht enthalten.
+- **Projektgedächtnis:** `vault-sync.mjs` kann aus den Dokumenten auf GitHub eine Übersicht im Vault erzeugen. Bestehende Einrichtungen ändern sich dadurch nicht.
+- Das Profil verwendet Schema 10. Ältere Zwischenstände ab Schema 1 lehnen es ab.
+
 ## Nachrichten verwalten
 
 - **Anheften:** Das Nadelsymbol heftet eine Nachricht an. Die Liste oben im Chat führt zu ihr zurück. Angeheftete Nachrichten stehen auch unter **Ergebnisse**, ihr Chat bleibt beim Aufräumen erhalten.
