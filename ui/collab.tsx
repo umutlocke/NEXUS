@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Users, RefreshCw, X, Plus } from 'lucide-react'
-import { kinds, type Space, type Entry, type Draft, type Command } from '../shared/collab'
+import {
+  kinds,
+  landed,
+  unconfirmed,
+  type Space,
+  type Entry,
+  type Draft,
+  type Command,
+} from '../shared/collab'
 import './collab.css'
 import { saveMarkdown } from './beta-download'
 const fresh = (): Draft => ({
@@ -30,6 +38,10 @@ export function Collab({
   const ref = useRef<HTMLDialogElement>(null)
   const pending = useRef(0)
   const sequence = useRef(0)
+  // The last change without an answer. The server may have stored it.
+  const open = useRef<Exclude<Command, { action: 'read' }> | null>(null)
+  // Repeating the same message keeps its id, so it cannot appear twice.
+  const post = useRef({ id: '', text: '' })
   const [space, set] = useState<Space | null>(null)
   const [origin, url] = useState(localStorage.getItem('team-origin') || '')
   const [token, key] = useState('')
@@ -66,6 +78,35 @@ export function Collab({
   function exit() {
     if (!busy && leave()) close()
   }
+  // The draft may have changed while the answer was missing. Those edits stay.
+  const latest = useRef({ draft, message })
+  latest.current = { draft, message }
+  function finish(next: Space, request: Exclude<Command, { action: 'read' }>) {
+    const { draft, message } = latest.current
+    if (request.action === 'post') {
+      if (message === request.text) compose('')
+      post.current = { id: '', text: '' }
+    } else if (request.action === 'remove') {
+      if (draft.id !== request.id) return
+      edit(fresh())
+      mark(false)
+    } else {
+      const saved = next.items.find((i) => i.id === request.item.id)
+      if (!saved || draft.id !== saved.id) return
+      if (JSON.stringify(draft) !== JSON.stringify(request.item)) {
+        edit({ ...draft, version: saved.version })
+        return
+      }
+      edit(fields(saved))
+      mark(false)
+      filter('')
+      kind('')
+    }
+  }
+  function talkToTeam() {
+    if (post.current.text !== message) post.current = { id: crypto.randomUUID(), text: message }
+    void sync({ action: 'post', ...post.current })
+  }
   async function sync(request: Command | 'connect' | 'disconnect', background = false) {
     if (pending.current && background) return
     const requestId = (pending.current = ++sequence.current)
@@ -97,28 +138,24 @@ export function Collab({
       warn('')
       last(new Date().toLocaleTimeString('de-DE'))
       if (next && typeof request === 'object') {
-        if (request.action === 'post') compose('')
-        if (request.action === 'remove') {
-          edit(fresh())
-          mark(false)
-        }
-        if (request.action === 'write') {
-          const saved = next.items.find((i) => i.id === request.item.id)
-          if (saved) {
-            edit(fields(saved))
-            mark(false)
-            filter('')
-            kind('')
-          }
-        }
+        if (request.action !== 'read') finish(next, request)
+        const earlier = open.current
+        open.current = null
+        if (earlier && landed(next, earlier)) finish(next, earlier)
       }
     } catch (e) {
-      if (requestId === pending.current)
-        warn(String(e).split('Error: ').pop() || 'Synchronisierung fehlgeschlagen.')
+      if (requestId === pending.current) {
+        const text = String(e).split('Error: ').pop() || 'Synchronisierung fehlgeschlagen.'
+        if (text === unconfirmed && typeof request === 'object' && request.action !== 'read')
+          open.current = request
+        // The hint about the open change is more useful than another connection error.
+        if (!background || !open.current) warn(text)
+      }
     } finally {
       if (requestId === pending.current) {
         pending.current = 0
         lock(false)
+        if (open.current && !background) setTimeout(() => void sync({ action: 'read' }, true), 1000)
       }
     }
   }
@@ -273,9 +310,7 @@ export function Collab({
                     <button
                       className="primary"
                       disabled={busy || !message.trim()}
-                      onClick={() =>
-                        void sync({ action: 'post', id: crypto.randomUUID(), text: message })
-                      }
+                      onClick={talkToTeam}
                     >
                       An Team senden
                     </button>

@@ -349,6 +349,7 @@ export interface Bridge extends ProjectApi, ManifestApi {
   geminiVersion(): Promise<string>
   dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
+  graphTexts(ids: string[]): Promise<import('./graph').Texts>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>
   runTask(action: Action): Promise<void>

@@ -10,7 +10,7 @@ import { Roster } from './roster'
 import { MessageBus } from './bus'
 import { Tasks } from './tasks'
 
-import { collect } from './graph'
+import { collect, texts } from './graph'
 import { dashboard } from './dashboard'
 import { Memory } from './memory'
 import { UsageLog } from './usage'
@@ -230,6 +230,9 @@ export class History {
   }
   graph() {
     return collect(this.db, this)
+  }
+  graphTexts(ids: string[]) {
+    return texts(this.db, ids)
   }
   close() {
     if (this.db.isOpen) this.db.close()
