@@ -28,7 +28,16 @@ export class Tasks {
         delete t.meter.tokens
       }
       this.record(
-        { ...t, state: 'Wartet auf Benutzer', checkpoint: { plan: cp.plan, active: false } },
+        {
+          ...t,
+          state: 'Wartet auf Benutzer',
+          // A crash during the replacement must not lead back to the failed profile.
+          checkpoint: {
+            plan: cp.plan,
+            active: false,
+            ...(cp.outage && { outage: cp.outage }),
+          },
+        },
         'Nach Neustart pausiert · ausstehende Antwort und Verbrauch prüfen.',
       )
     }
