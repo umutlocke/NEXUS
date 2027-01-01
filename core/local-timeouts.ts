@@ -59,7 +59,9 @@ function timeoutMessage(stage: LocalTimeoutStage, ms: number) {
     case 'discovery':
       return 'Der lokale Modellkatalog hat nicht innerhalb von ' + value + ' geantwortet.'
     case 'connect':
-      return 'Verbindungsaufbau zum lokalen Modell-Dienst: Zeitlimit von ' + value + ' überschritten.'
+      return (
+        'Verbindungsaufbau zum lokalen Modell-Dienst: Zeitlimit von ' + value + ' überschritten.'
+      )
     case 'first-content':
       return 'Keine erste inhaltliche Antwort vom lokalen Modell innerhalb von ' + value + '.'
     case 'idle':
@@ -118,7 +120,8 @@ export function localAbortError(signal: AbortSignal): Error {
   if (reason === 'pause') return Error('Beim Beenden von NEXUS angehalten.')
   if (reason === 'zeit') return Error('Zeitlimit des Auftrags erreicht.')
   if (reason instanceof Error) {
-    if (reason.name === 'TimeoutError') return Error('Zeitlimit des lokalen Modellaufrufs erreicht.')
+    if (reason.name === 'TimeoutError')
+      return Error('Zeitlimit des lokalen Modellaufrufs erreicht.')
     if (reason.name === 'AbortError') return Error('Lokaler Modellaufruf abgebrochen.')
     return reason
   }
@@ -142,7 +145,10 @@ export class LocalTimeoutWatchdog {
 
   constructor(
     private readonly outer: AbortSignal,
-    private readonly limits: Pick<LocalTimeoutConfig, 'connectMs' | 'firstContentMs' | 'idleMs' | 'totalMs'>,
+    private readonly limits: Pick<
+      LocalTimeoutConfig,
+      'connectMs' | 'firstContentMs' | 'idleMs' | 'totalMs'
+    >,
   ) {
     this.signal = AbortSignal.any([outer, this.controller.signal])
     this.onOuterAbort = () => this.clearTimers()

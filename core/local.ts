@@ -76,7 +76,9 @@ export async function discover(
   const active = signal ?? own!.signal
   try {
     if (active.aborted) throw localAbortError(active)
-    const json = await limited(await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', active))
+    const json = await limited(
+      await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', active),
+    )
     const models: Model[] = []
     for (const m of json.models.slice(0, 100)) {
       if (p === 'studio') {
@@ -141,8 +143,7 @@ export async function localChat(
     } catch {
       throw Error('Ungültige Antwort vom lokalen Dienst.')
     }
-    if (!event || typeof event !== 'object')
-      throw Error('Ungültige Antwort vom lokalen Dienst.')
+    if (!event || typeof event !== 'object') throw Error('Ungültige Antwort vom lokalen Dienst.')
     if (event.error || event.done_reason === 'length')
       throw Error('Lokale Antwort fehlgeschlagen oder gekürzt.')
     const part = ollama ? event.message?.content : event.choices?.[0]?.delta?.content
@@ -179,10 +180,10 @@ export async function localChat(
       messages: [{ role: 'user', content: prompt }],
       ...(ollama ? { think: level } : { stream_options: { include_usage: true } }),
     })
-    watchdog.connected()
-    watchdog.throwIfStopped()
     reader = r.body!.getReader()
     streamStarted = true
+    watchdog.connected()
+    watchdog.throwIfStopped()
     while (!done) {
       let chunk: ReadableStreamReadResult<Uint8Array>
       try {
