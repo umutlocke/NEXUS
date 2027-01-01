@@ -171,3 +171,27 @@ it('ordnet die neuen Meldungen beim Ausfallprofil ein wie bisher', async () => {
     closeBeds()
   }
 })
+it.each(['studio', 'ollama'] as const)(
+  'wartet bei einem Fehler von %s nicht auf das Ende der Verbindung',
+  async (provider) => {
+    let canceled = 0
+    const open = (text: string) => () =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(text))
+          },
+          cancel() {
+            canceled++
+          },
+        }),
+        { status: 500 },
+      )
+    const memory = await ask(provider, open('{"error":"out of memory"}'))
+    expect(memory.result).toBeInstanceOf(LocalMemoryError)
+    expect(memory.asked).toBe(1)
+    const unclear = await ask(provider, open('Fehler'), 0)
+    expect(unclear.result.message).toContain('nicht verfügbar')
+    expect(canceled).toBe(2)
+  },
+)
