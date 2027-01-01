@@ -126,6 +126,7 @@ it('schickt nur die gewählte Kurzfassung und schreibt sie nicht in die Frage', 
       return 'Antwort'
     },
     () => {},
+    (details) => details.some((x) => x.includes('Ausgewähltes Wissen')),
   )
   const id = h.start(req, () => true)
   await Promise.resolve()
@@ -136,9 +137,9 @@ it('schickt nur die gewählte Kurzfassung und schreibt sie nicht in die Frage', 
 it('verhindert Weitergabe an Standardprofile und nicht freigegebene Reviewer', () => {
   const { req, a, b } = setup()
   expect(() => db.begin({ ...req, agents: undefined })).toThrow(/Profil/)
-  expect(() => db.begin({ ...req, mode: 'review', agents: { codex: a, claude: b } })).toThrow(
-    /freigegeben/,
-  )
+  expect(() =>
+    db.begin({ ...req, mode: 'review', agents: { codex: a, claude: b } }, () => true),
+  ).toThrow(/freigegeben/)
   expect(db.runs()).toEqual([])
 })
 it('prüft Kontextverbote auch für neue Aufträge', () => {
@@ -149,7 +150,8 @@ it('behält Wissen beim Modellwechsel und sperrt veraltete Folgefragen nach Wide
   const { req, a, n } = setup()
   const agent = db.team.list().agents.find((v) => v.id === a)!
   db.team.save({ ...agent, type: 'agent', model: 'new' })
-  const source = db.begin(req)
+  expect(() => db.begin(req)).toThrow('nicht freigegeben')
+  const source = db.begin(req, () => true)
   db.add(source, 'codex', 'Antwort')
   db.finish(source, 'done')
   db.memory.edit({
@@ -158,12 +160,15 @@ it('behält Wissen beim Modellwechsel und sperrt veraltete Folgefragen nach Wide
     form: { ...fields(n), grants: [] },
   })
   expect(() =>
-    db.begin({
-      ...req,
-      knowledge: undefined,
-      agents: undefined,
-      context: { source, senders: ['codex'] },
-    }),
+    db.begin(
+      {
+        ...req,
+        knowledge: undefined,
+        agents: undefined,
+        context: { source, senders: ['codex'] },
+      },
+      () => true,
+    ),
   ).toThrow(/freigegeben/)
   expect(db.runs()).toHaveLength(1)
 })

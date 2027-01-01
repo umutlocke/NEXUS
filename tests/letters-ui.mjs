@@ -1,11 +1,12 @@
 // Long chats keep every function while only a part of the letters is loaded. Offline host.
-import { _electron } from 'playwright'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
+import { truly } from './truly.mjs'
+import { launch } from './stress/window.mjs'
 const profile = await mkdtemp(join(tmpdir(), 'nexus-letters-'))
 const db = new History(join(profile, 'nexus.sqlite'))
 const position = db.team.save({
@@ -35,20 +36,9 @@ for (let i = 0; i < 300; i++) {
   ids.push(id, db.bus.complete(db.bus.claim(id), members[i % 2], 'Antwort ' + i))
 }
 db.close()
-const app = await _electron.launch({
-  args: [
-    'tests/stress/host.cjs',
-    '--smoke',
-    '--user-data-dir=' + profile,
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-  ],
-})
+// Beside the screen the window draws at the usual rate. A hidden one draws once per second.
+const { app, page, errors } = await launch(profile)
 try {
-  const page = await app.firstWindow()
-  page.setDefaultTimeout(15000)
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const shown = () =>
     page.locator('.letter').evaluateAll((rows) => rows.map((r) => r.id.slice('letter-'.length)))
@@ -81,15 +71,15 @@ try {
   )
 
   // Scroll like a person. Each step must keep the letters in place and never skip one.
-  const scroll = (down) =>
+  const scroll = (down, part, pause) =>
     page.evaluate(
-      async ([down, last]) => {
+      async ([down, last, part, pause]) => {
         const box = document.querySelector('.letters')
         const seen = new Set()
-        const wait = () => new Promise((r) => setTimeout(r, 25))
+        const wait = () => new Promise((r) => setTimeout(r, pause))
         let most = 0
         let worst = 0
-        for (let i = 0; i < 2000; i++) {
+        for (let i = 0; i < 20000; i++) {
           const top = box.getBoundingClientRect().top
           const rows = Array.from(document.querySelectorAll('.letter'))
           most = Math.max(most, rows.length)
@@ -101,7 +91,7 @@ try {
           if (seen.has(last)) return { seen: Array.from(seen), most, worst }
           const mark = visible[0]
           const before = mark.getBoundingClientRect().top
-          const step = (down ? 1 : -1) * Math.round(box.clientHeight * 0.6)
+          const step = (down ? 1 : -1) * Math.round(box.clientHeight * part)
           const room = down ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop
           const moved = Math.min(Math.abs(step), room) * Math.sign(step)
           box.scrollTop += step
@@ -112,11 +102,18 @@ try {
         }
         throw Error('Ende des Verlaufs nicht erreicht')
       },
-      [down, down ? ids.at(-1) : ids[0]],
+      [down, down ? ids.at(-1) : ids[0], part, pause],
     )
   const order = new Map(ids.map((id, i) => [id, i]))
-  for (const down of [false, true]) {
-    const { seen, most, worst } = await scroll(down)
+  // The quick pass scrolls again before the browser reports the last step. Letters that arrive
+  // in between must not undo it.
+  for (const [down, part, pause] of [
+    [false, 0.6, 25],
+    [true, 0.6, 25],
+    [false, 0.1, 0],
+    [true, 0.1, 0],
+  ]) {
+    const { seen, most, worst } = await scroll(down, part, pause)
     assert.equal(seen.length, ids.length, 'übersprungene Nachrichten')
     assert.ok(most <= 121, 'zu viele Nachrichten geladen: ' + most)
     assert.ok(worst < 2, 'Position springt um ' + worst + ' px')
@@ -137,7 +134,7 @@ try {
       window.nexus.post({ room, id, targets, body: 'Spät', priority: 'normal' }),
     [room, late, members.map((m) => m.id)],
   )
-  await page.waitForFunction(() => window.nexus.snapshot().then((s) => !s.active))
+  await truly(page, () => window.nexus.snapshot().then((s) => !s.active))
   await new Promise((r) => setTimeout(r, 300))
   assert.equal(await box.evaluate((el) => el.scrollTop), at)
   await click('Zu den neuesten Nachrichten')

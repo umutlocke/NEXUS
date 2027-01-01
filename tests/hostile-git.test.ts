@@ -1,10 +1,11 @@
 // Project folders from others, for example an unpacked archive with its own .git folder.
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -29,6 +30,8 @@ const raw = (cwd: string, ...args: string[]) =>
         'user.name=Test',
         'user.email=test@example.invalid',
         'protocol.file.allow=always',
+        // Git would otherwise tidy up in the background while the template is being copied.
+        'maintenance.auto=false',
       ].flatMap((c) => ['-c', c]),
       ...args,
     ],
@@ -41,16 +44,24 @@ const config = (text: string, dir = root) => appendFileSync(join(dir, '.git', 'c
 const quoted = (text: string) => '"' + text.replaceAll('"', '\\"') + '"'
 // Some environments switch the Windows search in the current folder off. Users have it on.
 delete process.env.NoDefaultCurrentDirectoryInExePath
+// Built once and copied, as every Git call starts a process.
+let template = ''
+beforeAll(() => {
+  template = mkdtempSync(join(tmpdir(), 'nexus-hostile-vorlage-'))
+  raw(template, 'init', '-q', '-b', 'main')
+  writeFileSync(join(template, 'a.txt'), 'eins\n')
+  raw(template, 'add', '.')
+  raw(template, 'commit', '-q', '-m', 'Eins')
+  raw(template, 'branch', 'zwei')
+}, 30000)
+afterAll(() => {
+  if (template) rmSync(template, { recursive: true, force: true, maxRetries: 5 })
+})
 beforeEach(() => {
   base = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-hostile-')))
   root = join(base, 'projekt')
   marker = join(base, 'ausgefuehrt')
-  mkdirSync(root)
-  raw(root, 'init', '-q', '-b', 'main')
-  writeFileSync(join(root, 'a.txt'), 'eins\n')
-  raw(root, 'add', '.')
-  raw(root, 'commit', '-q', '-m', 'Eins')
-  raw(root, 'branch', 'zwei')
+  cpSync(template, root, { recursive: true, preserveTimestamps: true })
   db = new DatabaseSync(':memory:')
   projects = new Projects(db)
   id = projects.add(root)[0].id
@@ -214,23 +225,36 @@ it('führt beim Push kein Empfangsprogramm aus der Projektkonfiguration aus', as
   expect(error).toContain('eigene Programme')
   expect(raw(remote, 'rev-parse', 'main')).toBe(before)
 })
-it('zeigt vor dem Push das tatsächliche Ziel und bindet die Bestätigung daran', async () => {
+it('verwirft die Bestätigung, wenn sich das Push-Ziel danach ändert', async () => {
   const remote = outgoing('ziel.git')
   const other = join(base, 'fremd.git')
-  raw(base, 'clone', '-q', '--bare', remote, other)
+  cpSync(remote, other, { recursive: true })
   const before = raw(remote, 'rev-parse', 'main')
   remoteConfig(remote)
-  const plainPreview = await git.previewPush(id)
-  expect(plainPreview.url).toBe(posix(remote))
+  const { url, reference } = await git.previewPush(id)
+  expect(url).toBe(posix(remote))
   config(`[remote "origin"]\n\tpushurl = ${posix(other)}\n`)
-  await expect(git.push({ id, reference: plainPreview.reference })).rejects.toThrow('geändert')
+  await expect(git.push({ id, reference })).rejects.toThrow('geändert')
   expect(raw(other, 'rev-parse', 'main')).toBe(before)
-  const preview = await git.previewPush(id)
-  expect(preview.url).toBe(posix(other))
-  const { commit } = await git.push({ id, reference: preview.reference })
+  expect(raw(remote, 'rev-parse', 'main')).toBe(before)
+})
+it('zeigt vor dem Push das tatsächliche Ziel und pusht nur dorthin', async () => {
+  const remote = outgoing('ziel.git')
+  const other = join(base, 'fremd.git')
+  cpSync(remote, other, { recursive: true })
+  const before = raw(remote, 'rev-parse', 'main')
+  remoteConfig(remote, `\tpushurl = ${posix(other)}\n`)
+  const { url, reference } = await git.previewPush(id)
+  expect(url).toBe(posix(other))
+  const { commit } = await git.push({ id, reference })
+  expect(commit).not.toBe(before)
   expect(raw(other, 'rev-parse', 'main')).toBe(commit)
   expect(raw(remote, 'rev-parse', 'main')).toBe(before)
-  config(`[remote "origin"]\n\tpushurl = ${posix(remote)}\n`)
+})
+it('verweigert den Push bei mehreren Zielen', async () => {
+  const remote = outgoing('ziel.git')
+  const targets = [posix(join(base, 'fremd.git')), posix(remote)]
+  remoteConfig(remote, targets.map((url) => `\tpushurl = ${url}\n`).join(''))
   await expect(git.previewPush(id)).rejects.toThrow('mehrere')
 })
 it('erzwingt keinen Push durch mirror in der Projektkonfiguration', async () => {

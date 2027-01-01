@@ -1,6 +1,6 @@
 # N01 · Freigabematrix für Version 1.0
 
-Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I). Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
+Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I), einzelne Punkte zu K03, L03 und M07 am 30.12.2026, Upgrade und Störfälle am 01.01.2027. Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
 
 ## Ergebnis
 
@@ -48,16 +48,16 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 1 | Start auf Windows und macOS | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `package.mjs` startet das Paket zweimal | macOS arm64 ab T1, frische Systeme, Upgrade und Deinstallation (N02) |
 | 2 | Beliebige Positionen | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `positions`, `roster`, `phase3b`, `profiles-ui` | Persönliche Abnahme A01 |
 | 3 | Zwei echte KI-Agenten | **Teilweise** · L1, L2 | **Nachweis fehlt** | `harness` und `local` mit simulierten Anbietern | Live-Lauf auf aktuellem Stand (A02), Ollama und LM Studio (A03) |
-| 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | Kein Test für „Nebeneinander“ | Beide laufen nacheinander, nie parallel. Geteilte Panels L03 offen |
+| 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | `desk-ui` seit 30.12.2026 | Bis zu vier Aufträge gleichzeitig seit M07, mit echten Modellen ungeprüft. Zwei Mitarbeiter und Chat nebeneinander seit L03, unter Windows mit Testanbietern geprüft |
 | 5 | Automatische Kommunikation beider Agenten | **Teilweise** · W simuliert, L1, L2 | **Nachweis fehlt** · C nur simuliert | `chat`, `bus`, `harness`, `runner` | Live-Lauf auf aktuellem Stand (A02) |
-| 6 | Eingriff über gemeinsamen Chat | **Teilweise** · W | **Nachweis fehlt** | `chat`, `chat-ui` | Nachricht in einen laufenden Ablauf. `chat-ui` lief nie dokumentiert auf macOS |
+| 6 | Eingriff über gemeinsamen Chat | **Teilweise** · W | **Nachweis fehlt** | `chat`, `chat-ui` | Neue Nachrichten warten seit M07 in der Warteschlange. Eingriff in den laufenden Ablauf fehlt. `chat-ui` lief nie dokumentiert auf macOS |
 | 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
-| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt** · I nur x64, C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
-| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Erkennung nach Absturz auf macOS x64 bestätigt (I). Offen: macOS arm64, Bedienung des Notstopps auf macOS, Stopp echter Modellaufrufe. Pause nur auf dem Board |
+| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt** · I nur x64, C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Abbruch, Sperre, Schäden und voller Datenträger seit 01.01.2027 unter Windows simuliert (`upgrade-faults`). Offen: macOS und persönliche Abnahme A05 |
+| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Erkennung nach Absturz auf macOS x64 bestätigt (I). Offen: macOS arm64, Bedienung des Notstopps auf macOS, Stopp echter Modellaufrufe. Fortsetzen seit M07 auch für Direktaufträge und Chats (`queue-ui`) |
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui`, `hostile`, `hostile-git`, `hostile-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
-| 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
+| 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board seit 30.12.2026 (M07), unter Windows geprüft (`queue`, `queue-work`, `queue-ui`). Offen: macOS |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
 
@@ -69,11 +69,11 @@ Namen ohne Endung stehen für `tests/<Name>.test.ts`. Namen mit `-ui` oder `-run
 
 **3 · Anbieter.** Anbindungen bestehen für Codex, Claude Code, Ollama und LM Studio. Auf 7736f94 fand die installierte App Codex nur über den Suchpfad oder `NEXUS_CODEX` und meldete auf dem Prüfrechner sonst „CLI fehlt“. Seit der Nacharbeit vom 28.12.2026 findet sie unter Windows auch die Codex-App aus dem Microsoft Store (`cli-location`).
 
-**4 · Sichtbarkeit.** Beide Anbieterkarten sind gleichzeitig sichtbar, Reviewergebnisse lassen sich nebeneinander stellen ([ui/app.tsx](../../ui/app.tsx)). Ob das Kriterium auch gleichzeitiges Arbeiten verlangt, müssen die Verantwortlichen festlegen. Derzeit läuft anwendungsweit höchstens ein Anbieter.
+**4 · Sichtbarkeit.** Beide Anbieterkarten sind gleichzeitig sichtbar, Reviewergebnisse lassen sich nebeneinander stellen ([ui/app.tsx](../../ui/app.tsx)). Ob das Kriterium auch gleichzeitiges Arbeiten verlangt, müssen die Verantwortlichen festlegen. Bis 29.12.2026 lief anwendungsweit höchstens ein Anbieter. Seit M07 sind bis zu vier Aufträge gleichzeitig einstellbar, voreingestellt ist einer.
 
-**6 · Eingriff.** Während ein Auftrag läuft, ist das Senden gesperrt ([ui/chats.tsx](../../ui/chats.tsx)). Der Benutzer kann stoppen und danach schreiben.
+**6 · Eingriff.** Seit M07 reiht NEXUS Nachrichten ein, während ein Auftrag läuft ([ui/chats.tsx](../../ui/chats.tsx)). In den laufenden Ablauf greifen sie nicht ein. Dafür kann der Benutzer stoppen und danach schreiben.
 
-**11 · Pause und Stopp.** Der Stopp erfasst Direktaufträge, Chats, Board und Dateivorschläge. Klonvorgänge haben einen eigenen Abbruch, Benutzerterminals laufen getrennt. Fortsetzen gibt es nur bei Board-Aufgaben.
+**11 · Pause und Stopp.** Der Stopp erfasst Direktaufträge, Chats, Board und Dateivorschläge. Klonvorgänge haben einen eigenen Abbruch, Benutzerterminals laufen getrennt. Seit M07 lassen sich auch Direktaufträge und Chats fortsetzen, außer mit Obsidian-Notiz.
 
 **13 · Grenzen.**
 
@@ -138,14 +138,14 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
 | P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
 | P0 | Notstopp auf macOS und mit echten Modellaufrufen prüfen | 11 | Beide | M05, A02 |
-| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Adaptern nachweisen | 12 | Beide | M04, K03, K04 |
+| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Aufrufen nachweisen. K03 bis K05 sind mit Testadapter geprüft | 12 | Beide | M04, K03, K04 |
 | P0 | Manipulierte Inhalte auf macOS prüfen | 12 | Beide | M06, A05 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
-| P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht testen | 4 | Beide | L03 |
+| P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht mit echten Modellen testen | 4 | Beide | L03 |
 | P1 | Eingriff in einen laufenden Chat | 6 | Beide | Neu |
-| P1 | Gemeinsame Grenzen für Chat und Board | 13 | Beide | M07 |
+| P1 | Gemeinsame Grenzen für Chat und Board auf macOS prüfen | 13 | macOS | M07 |
 | P1 | Lokale Modelle und durchgängiger Praxistest | 3, 9 | Beide | A03, O05 |
 | P1 | Beta-8-Version, Anleitung, Handbuch und dauerhafte Releases | 15 | Beide | Q5, N04, N06 |
 | P2 | Abhängigkeiten festschreiben | 15 | Beide | Q6 |
@@ -161,7 +161,7 @@ Im Repository liegt kein ausgefüllter Bericht. Alle Punkte stehen in der [Arbei
 | A02 Echte CLI-Kette | Teilweise, L1 und L2 vom 25.12.2026 | Fehlt | Auf aktuellem Stand wiederholen |
 | A03 Lokale Modelle | Fehlt | Fehlt | `local.test.ts` mit simulierten Diensten |
 | A04 Abstimmung und Datei | Fehlt | Fehlt | `runner`, `rights` und `project-ui` mit Testdaten |
-| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows, persönliche Abnahme fehlt |
+| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows. 17 Ausgangsstände am 01.01.2027 mit Schema 8 geprüft, Wiederholung mit Schema 9 und persönliche Abnahme fehlen |
 | O05 Durchgängiger Praxistest | Fehlt | Fehlt | Planung und Zusammenfassung (O01, O02) offen |
 
 ## Berücksichtigte Vorarbeiten

@@ -7,7 +7,9 @@ hauptchat: "[[NEXUS 1]]"
 chat_id: b22af1c7f767c93d84e44e96
 zeitraum: 2026-12-29
 arbeitsbranch: freebuff/j08-konflikte
-hauptaufgabe: "[[J08]]"
+branch_j10: freebuff/j10-projektmanifest
+hauptaufgabe: "[[J08]] · [[J10]]"
+j10_commit: "[[Git-Verlauf/b486487]]"
 status: Rekonstruktion, kein Rohprotokoll
 erstellt: 2026-12-29
 tags:
@@ -16,6 +18,7 @@ tags:
   - freebuff-2
   - chatverlauf
   - j08
+  - j10
 ---
 
 # NEXUS-2 · Chronologische Rekonstruktion des sichtbaren Verlaufs
@@ -112,3 +115,28 @@ Um 21:43:03 UTC folgte der Auftrag, den Fork-Verlauf zu dokumentieren, möglichs
 - Tests: `npm run build` bestanden; `tests/git.test.ts` 45/45 inklusive drei J08-Tests; Gesamtlauf mit 30 s Limit 383 bestanden, 1 übersprungen in 49 Dateien; Standardlauf mit 5 s hatte zwei umgebungsbedingte Zeitüberschreitungen (`context`, `retention`).
 - Oberflächentests weiterhin nicht ausführbar (keine Electron-Systembibliotheken, kein Display).
 - Übergabe: [docs/uebergaben/J08.md](../../uebergaben/J08.md) und [[Uebergaben/2026-12-29-j08-main]]; zweite Patchbeilage gegen [[Git-Verlauf/1b2f06a08466]] unter [[Anhang/README]].
+
+## Abschluss Phase 1 (29.12.2026, ca. 22:44–22:48 UTC)
+
+- Die noch fehlenden Dokumente und Patchteile wurden über die GitHub-Integration auf `freebuff/j08-konflikte` hochgeladen; der Branchstand war `d297d62de04e`. Die Blob-IDs der hochgeladenen Dateien stimmten mit den lokalen Dateien überein.
+- Die drei Patchteile wurden von GitHub geladen, zusammengesetzt und entpackt: `j08-main.patch` SHA-256 `f9d42467cc1182036d96917dfe1cbc9f274c4dee60f6c1b8a2b25f73c574ad50` wie erwartet. `main` blieb auf [[Git-Verlauf/1b2f06a08466]].
+- Ein direkter `git push` blieb mangels Zugangsdaten blockiert; die Sicherung erfolgte über die GitHub-Integration.
+
+## Nachtrag 29.12.2026 · Phase 2: J10 Projektmanifest
+
+- Branch `freebuff/j10-projektmanifest` von `origin/main` [[Git-Verlauf/1b2f06a08466]] angelegt. Auftrag, Koordination, Branch-Strategie und relevante Dateien gelesen; J09-Branch stand noch auf `1b2f06a08466`.
+- **J10a Format:** `shared/manifest.ts` mit strengem Schema (`format`, `version`, `id`, `name`, `paths`), Größenlimit 64 KiB, Pfad- und Namensprüfung, Abweisung unbekannter Felder und neuerer Versionen. `core/projects.ts` um Spalte `manifest`, Unique-Index, Migration und Methoden `stable`, `stableOwner`, `bindStable` erweitert; `core/schema.ts` auf Version 5.
+- **J10b Export:** `core/manifest.ts` mit `status`, `exportPreview`, `exportApply`; vollständige Vorschau, einmalige Referenz, Schreiben nur mit `Projects.requireWrite` und Bestätigung, atomare Datei, erneute Prüfung von Projektinhalt und Dateizustand. Keine Inhalte, Geheimnisse, Rechte oder absoluten Pfade im Export.
+- **J10c Import:** `importPreview`, `importApply`; Datei im Projektordner oder eingefügter Text, Vergleich (fehlend, zusätzlich, gemeinsam), Konflikt- und Duplikatwarnung; Übernahme bindet nur die Kennung nach Bestätigung und schreibt keine Dateien.
+- **Oberfläche und IPC:** `ui/manifest.tsx` als eigener Reiter **Manifest**, in `ui/workspace.tsx` nur eingebunden. Kanäle `manifest-status`, `manifest-export-preview`, `manifest-export`, `manifest-import-preview`, `manifest-import`; `shared/api.ts` erweitert `ManifestApi`, `shared/project.ts` und `core/git*.ts` unverändert.
+- **Tests:** `npm run build` bestanden; `tests/manifest.test.ts` 5/5; `npx vitest run --testTimeout=30000` 50 Dateien, 385 bestanden, 1 übersprungen; `node --check tests/manifest-ui.mjs` und `git diff --check` bestanden. Oberflächentests `project-ui`, `hostile-ui`, `manifest-ui` nicht ausführbar (keine Electron-Systembibliotheken, kein Display).
+- **Commit:** [[Git-Verlauf/b486487]] (Implementierung); Dokumentationscommit auf demselben Branch. Übergabe: [docs/uebergaben/J10.md](../../uebergaben/J10.md), [[Uebergaben/2026-12-29-j10]], [[Aufgaben/J10]].
+- **GitHub:** `freebuff/j10-projektmanifest` trägt Patchbeilagen (`j10-code…`, `j10-doku…`) und `J10-SICHERUNG.md`; der vollständige Baum bleibt lokal in den beiden Commits, weil direkter `git push` ohne Zugangsdaten blockiert bleibt und der vollständige Upload die Nutzlastgrenze der Integration überschreitet.
+- **Abgrenzung:** Kein Push auf `main`, kein Force-Push, keine Integration; J08-Branch und fremde Branches unberührt.
+
+## Nachtrag 30.12.2026 · GitHub-Bereitstellung der Quelldateien
+
+- Die Patchbeilagen wurden erneut geladen und geprüft: `j08-main.patch` SHA-256 `f9d42467…` ergibt auf `1b2f06a08466` den Quellbaum `859af091f5ab5132c615ddc85e9148b4bf16370e`; `j10-code.patch` SHA-256 `24b47506…` ergibt `6586e1fa…`.
+- **J10 vollständig:** Alle 11 Quelldateien wurden als GitHub-Blobs angelegt, per Blob-ID gegen `eada749` geprüft und auf `freebuff/j10-projektmanifest` gebracht: Tree `2cf2f2fc0d93e9b466d2c223b41327ba444ad321`, Commit `25ee865a2e44a2c7d1bc46a25f97a2138371dbca`, Fast-forward von `15f96e7b23f76efbd72f124bb8626d7816fbc336`. Patchbeilagen bleiben erhalten.
+- **J08 teilweise:** 8 der 10 Quelldateien wurden als Blobs angelegt und auf `freebuff/j08-konflikte` gebracht: Tree `94d933f62f1ea491235ef037b6db9a28e327a822`, Commit `cf03828e5dd3e5d5c1e4f7be56a2df7099700518` (Parent `d297d62de04e`). `core/git.ts` (66.233 B) und `tests/git.test.ts` (71.017 B) wurden wegen der Nutzlastgrenze der GitHub-Integration nicht als einzelne Blobs angenommen; sie bleiben vollständig in `j08-main.patch` und sind in [[Anhang/README]] mit Basiscommit, Prüfsummen und Ziel-Baum dokumentiert.
+- Build (30.12.2026) bestanden; Tests mit 30 s Limit: 50 Dateien, 385 bestanden, 1 übersprungen. Kein Push auf `main`, kein Force-Push.

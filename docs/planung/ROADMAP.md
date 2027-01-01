@@ -2,11 +2,22 @@
 
 ## Obsidian als Projektgedächtnis
 
-Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
+Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch, auf Wunsch mit einem privaten Chatarchiv (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
 
 ## Parallele Entwicklung ab 29.12.2026
 
-Als Nächstes laufen K03, J09, J10, M07, M08 und L01 gleichzeitig auf getrennten Branches. Zuständigkeiten, Abhängigkeiten und die Reihenfolge der Integration stehen in der [Koordination](../ki-agenten/KOORDINATION.md). J08 bleibt offen und ist keinem Agenten zugewiesen.
+Die zweite Gesamtintegration übernimmt die Arbeiten in Etappen. OpenAI API (K03), Anthropic API (K04) und kompatible APIs (K05) sind übernommen. Chatarchiv, Warteschlange (M07), Einrichtung (L01), Worktrees (J09), Projektmanifest (J10), Arbeitsoberfläche (L03) und Bedienkomfort (L11) sind übernommen. Ebenso weitere Anbieter und freie Prüferwahl (K06, K07), Modellwahl mit Ausfallprofil (K08, K09), lokale Modelle mit getrennten Zeitlimits, die Langzeitstabilität (M08), die Darstellung von Nachrichten (L05a), das geprüfte Beta-Upgrade und die Nachrichtenverwaltung (L05b). Als Nächstes folgen die Skills (K10, K11) mit dem Austausch (J11). J08 folgt, sobald alle Quelldateien vorliegen, der Stand steht im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). Zuständigkeiten stehen in der [Koordination](../ki-agenten/KOORDINATION.md).
+
+## Offene Leistungsoptimierung · D4 lange Kartenverläufe
+
+Der Nutzer hat D4 am 30.12.2026 zurückgestellt. NEXUS speichert bei jeder Änderung einer Aufgabe die ganze Karte samt Verlauf. Das dauert mit 250 Beiträgen rund 6 ms und mit 1.000 Beiträgen (3,9 MiB) 23 bis 27 ms. Übliche Karten sind nicht betroffen.
+
+- **Ziel:** Der Verlauf liegt in einer eigenen Tabelle. Die Speicherzeit hängt nicht mehr von seiner Länge ab.
+- **Voraussetzung:** Freigabe für eine Migration. Die Schemanummer vergibt die Integration.
+- **Betroffen:** Aufgaben, Graph, Ergebnissuche und Board, dazu Sicherung und Wiederherstellung.
+- **Wieder aufnehmen,** sobald Karten mit mehreren Hundert Beiträgen vorkommen.
+
+D4 gehört zu M08. Messwerte stehen im [Stabilitätsbericht](../reviews/M08-STABILITAET.md#auffälligkeiten).
 
 ## K15a · Modellwechsel im bestehenden Profil
 

@@ -1,6 +1,12 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webFrame } from 'electron'
 import type { Bridge, TerminalEvent } from '../shared/api'
 const api: Bridge = {
+  notify: (kind) => ipcRenderer.invoke('notify', kind),
+  // Stays in the page and needs no channel. Electron remembers the factor.
+  scale(factor) {
+    if (typeof factor === 'number' && factor >= 0.8 && factor <= 1.5) webFrame.setZoomFactor(factor)
+    return webFrame.getZoomFactor()
+  },
   teamConnect: (login) => ipcRenderer.invoke('team-connect', login),
   teamExchange: (command) => ipcRenderer.invoke('team-exchange', command),
   teamDisconnect: () => ipcRenderer.invoke('team-disconnect'),
@@ -10,6 +16,9 @@ const api: Bridge = {
   endLeftovers: () => ipcRenderer.invoke('processes-end'),
   previewRemoval: (days) => ipcRenderer.invoke('history-preview', days),
   removeHistory: (days) => ipcRenderer.invoke('history-remove', days),
+  setCompatible: (config) => ipcRenderer.invoke('compatible-session', config),
+  setAnthropic: (enabled) => ipcRenderer.invoke('anthropic-session', enabled),
+  setOpenAI: (enabled) => ipcRenderer.invoke('openai-session', enabled),
   secretStates: () => ipcRenderer.invoke('secret-states'),
   saveSecret: (slot) => ipcRenderer.invoke('secret-save', slot),
   removeSecret: (slot) => ipcRenderer.invoke('secret-remove', slot),
@@ -33,6 +42,12 @@ const api: Bridge = {
   gitResolve: (input) => ipcRenderer.invoke('git-resolve', input),
   gitPushPreview: (id) => ipcRenderer.invoke('git-push-preview', id),
   gitPush: (input) => ipcRenderer.invoke('git-push', input),
+  worktreeList: (project) => ipcRenderer.invoke('worktree-list', project),
+  worktreeCreate: (input) => ipcRenderer.invoke('worktree-create', input),
+  worktreeCompare: (input) => ipcRenderer.invoke('worktree-compare', input),
+  worktreeAdopt: (input) => ipcRenderer.invoke('worktree-adopt', input),
+  worktreeRemovePreview: (input) => ipcRenderer.invoke('worktree-remove-preview', input),
+  worktreeRemove: (input) => ipcRenderer.invoke('worktree-remove', input),
   projectRights: () => ipcRenderer.invoke('project-rights'),
   saveProjectRight: (input) => ipcRenderer.invoke('save-project-right', input),
   proposeFile: (input) => ipcRenderer.invoke('propose-file', input),
@@ -44,6 +59,11 @@ const api: Bridge = {
   forgetProject: (id) => ipcRenderer.invoke('forget-project', id),
   entries: (ref) => ipcRenderer.invoke('entries', ref),
   source: (ref) => ipcRenderer.invoke('source', ref),
+  manifestStatus: (id) => ipcRenderer.invoke('manifest-status', id),
+  manifestExportPreview: (input) => ipcRenderer.invoke('manifest-export-preview', input),
+  manifestExport: (input) => ipcRenderer.invoke('manifest-export', input),
+  manifestImportPreview: (input) => ipcRenderer.invoke('manifest-import-preview', input),
+  manifestImport: (input) => ipcRenderer.invoke('manifest-import', input),
   importNotes: (text) => ipcRenderer.invoke('import-notes', text),
   exportNotes: (refs) => ipcRenderer.invoke('export-notes', refs),
   notes: (input) => ipcRenderer.invoke('notes', input),
@@ -58,6 +78,9 @@ const api: Bridge = {
   geminiVersion: () => ipcRenderer.invoke('gemini-version'),
   dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),
+  graphTexts: (ids) => ipcRenderer.invoke('graph-texts', ids),
+  queueAction: (action) => ipcRenderer.invoke('queue-action', action),
+  resumeJob: (id) => ipcRenderer.invoke('resume-job', id),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),
   decide: (data) => ipcRenderer.invoke('decision', data),
   runTask: (action) => ipcRenderer.invoke('run-task', action),
@@ -68,9 +91,12 @@ const api: Bridge = {
   createRoom: (input) => ipcRenderer.invoke('create-room', input),
   readRoom: (id) => ipcRenderer.invoke('read-room', id),
   readWindow: (input) => ipcRenderer.invoke('read-window', input),
+  pinnedLetters: (room) => ipcRenderer.invoke('pinned-letters', room),
+  findLetters: (input) => ipcRenderer.invoke('find-letters', input),
   manualChat: (input) => ipcRenderer.invoke('manual-chat', input),
   post: (input) => ipcRenderer.invoke('post', input),
   saveTeam: (action) => ipcRenderer.invoke('save-team', action),
+  onboarding: (action) => ipcRenderer.invoke('onboarding', action),
   shells: () => ipcRenderer.invoke('shells'),
   terminal: (action) => ipcRenderer.invoke('terminal', action),
   listen(fn) {

@@ -8,6 +8,10 @@ Providers.prototype.invoke = async function (provider, prompt, signal, publish, 
       ? 'Kurzfassung erfolgreich'
       : 'Falsche Auswahl'
   const { schritt, beitraege } = JSON.parse(prompt)
+  if (JSON.parse(prompt).auftrag === 'Ausfallprobe') {
+    if (model === 'plus') return 'Reserve bestätigt'
+    throw Error('429 quota')
+  }
   if (JSON.parse(prompt).auftrag === 'Kurztext') {
     if (JSON.parse(prompt).antrag) return '{"nexus":"approve","reason":"Fachfrage"}'
     if (beitraege) return 'Wechsel geprüft'

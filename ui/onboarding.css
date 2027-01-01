@@ -1,0 +1,351 @@
+.setupBanner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: none;
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--steel);
+}
+.setupBanner > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.setupBanner small {
+  display: block;
+  margin-top: 3px;
+}
+.setup {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.setupHead,
+.setupFoot,
+.setupRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.setupHead,
+.setupFoot {
+  flex: none;
+  padding: 10px 20px;
+  background: var(--panel);
+}
+.setupHead {
+  border-bottom: 1px solid var(--line);
+}
+.setupHead > div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.setupHead progress {
+  width: min(240px, 40%);
+  height: 6px;
+  accent-color: var(--steel);
+}
+.setupFoot {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.setupFoot .hint {
+  flex: 1 0 100%;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.setupRow {
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.setupMain {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+}
+.setupSteps {
+  list-style: none;
+  margin: 0;
+  padding: 14px 10px;
+  overflow: auto;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+}
+.setupSteps button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--muted);
+}
+.setupSteps button.selected {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--ink);
+}
+.setupSteps button > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.setupBody {
+  min-width: 0;
+  overflow: auto;
+  padding: 22px clamp(18px, 4cqi, 48px) 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.setupBody > * {
+  flex: none;
+  max-width: 820px;
+}
+.setupBody
+  > :is(
+    .setupCards,
+    .setupPair,
+    .setupUnit,
+    .setupRole,
+    .setupField,
+    .setupSummary,
+    .setupFolders,
+    .setupNote
+  ) {
+  width: 100%;
+}
+.setupBody h1 {
+  margin: 0;
+  outline: none;
+}
+.setupBody h2 {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.setupBody p,
+.setupList {
+  line-height: 1.6;
+}
+.setupList {
+  margin: 0;
+  padding-left: 20px;
+}
+.setupList li {
+  margin-block: 6px;
+}
+.setupNote {
+  padding: 11px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.setupNote .setupRow {
+  margin-top: 10px;
+}
+.shell .setupPlain {
+  border: 1px solid var(--line);
+}
+.setupList .setupPlain {
+  display: inline-flex;
+  padding: 3px 8px;
+}
+.setupCards {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+}
+.setupCards > :is(label, div) {
+  padding: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.setupCards > .chosen {
+  border-color: var(--steel);
+  box-shadow: inset 0 0 0 1px var(--steel);
+}
+.setupCards label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.setupCards label span {
+  min-width: 0;
+}
+.setupCards label small {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.setupCards div > :last-child {
+  margin-top: 10px;
+}
+.setupCards input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+}
+.setupPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.setupUnit {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+.setupUnit > button {
+  margin-top: 23px;
+  height: 37px;
+}
+.setupField {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+}
+.setupField :is(input, select, textarea),
+.setupRow select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.setupRow select {
+  width: auto;
+}
+.setupField [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.setupRole {
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.setupRole summary {
+  padding: 11px 13px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.setupRole summary small {
+  margin-left: 10px;
+}
+.setupRole > :not(summary) {
+  margin: 0 13px 13px;
+}
+.setupRole > .setupField:has(> select) {
+  grid-template-columns: 1fr 170px;
+  align-items: center;
+}
+.setupRole > .setupField > select {
+  grid-area: 1 / 2 / span 2;
+}
+.shell summary:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 1px;
+}
+.setupFolders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.setupFolders li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.setupFolders svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.setupFolders span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setupSummary {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.setupSummary > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 11px 13px;
+}
+.setupSummary > div + div {
+  border-top: 1px solid var(--line);
+}
+.setupSummary dt {
+  font-weight: 600;
+}
+.setupSummary dd {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.setupHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container (max-width: 640px) {
+  .setupMain {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .setupSteps {
+    display: flex;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 6px;
+  }
+  .setupSteps button {
+    white-space: nowrap;
+  }
+  .setupSummary > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .setupSummary dd {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+}
+.workspaceName {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,8 +1,18 @@
+import { local, paidApi } from './models'
+import { validLocalModelId } from './local-models'
 import { z } from 'zod'
 import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
-export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
+export const provider = z.enum([
+  'codex',
+  'claude',
+  'ollama',
+  'studio',
+  'openai',
+  'anthropic',
+  'compatible',
+])
 export type Provider = z.infer<typeof provider>
 const label = z
   .string()
@@ -16,6 +26,19 @@ export const modelId = z
   .trim()
   .max(100)
   .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\[1m\])?)?$/)
+export const profileModelId = z.string().trim().max(100)
+/** Local providers accept their documented identifier formats; other providers keep modelId. */
+export function validProfileModel(provider: Provider, model: string) {
+  return local(provider)
+    ? model === '' || validLocalModelId(provider, model)
+    : modelId.safeParse(model).success
+}
+/** Validates and trims a model value for one provider outside the Zod profile schema. */
+export function parseProfileModel(provider: Provider, model = '') {
+  const value = profileModelId.parse(model)
+  if (!validProfileModel(provider, value)) throw Error('Ungültige Modellkennung.')
+  return value
+}
 export const permission = z.enum(['allow', 'ask', 'deny'])
 export type Permission = z.infer<typeof permission>
 export const rightKeys = [
@@ -98,7 +121,6 @@ export const unusedRights: readonly Right[] = [
   'git',
   'installation',
   'knowledge',
-  'paidModels',
 ]
 /** Abweichungen je Projekt gelten nur für Dateivorschläge. Chats und Aufgaben haben kein Projekt. */
 export const proposalRights: readonly Right[] = ['online', 'context', 'filesRead', 'filesEdit']
@@ -112,7 +134,7 @@ export type Position = {
   policy: Policy
   brief?: string
 }
-export const profileData = z.strictObject({
+const profileBase = z.strictObject({
   name: label,
   provider,
   instructions: z
@@ -120,8 +142,20 @@ export const profileData = z.strictObject({
     .trim()
     .max(2000)
     .refine((value) => !value.includes('\0') && !steeringCount(value)),
-  model: modelId,
+  model: profileModelId,
 })
+const checkProfileModel = (
+  profile: { provider: Provider; model: string },
+  ctx: z.RefinementCtx,
+) => {
+  if (!validProfileModel(profile.provider, profile.model))
+    ctx.addIssue({ code: 'custom', path: ['model'], message: 'Ungültige Modellkennung.' })
+}
+export const profileData = profileBase.superRefine(checkProfileModel)
+/** Profile file entries may omit instructions; the provider rule stays identical. */
+export const profileFileData = z
+  .strictObject({ ...profileBase.shape, instructions: profileBase.shape.instructions.optional() })
+  .superRefine(checkProfileModel)
 export type ProfileData = z.infer<typeof profileData>
 export const maxProfiles = 50
 export const profileImport = z.strictObject({
@@ -151,7 +185,7 @@ export const teamAction = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('state'), id: z.uuid(), state: lifecycle }),
   z.strictObject({ type: z.literal('duplicate'), id: z.uuid(), name: label }),
-  profileData.extend({
+  profileData.safeExtend({
     type: z.literal('agent'),
     id: z.uuid().optional(),
     position: z.uuid().nullable(),
@@ -169,7 +203,16 @@ export type Agent = {
 }
 export type Team = { units: Unit[]; positions: Position[]; agents: Agent[] }
 export type Cast = Partial<Record<Provider, Agent & { role: string }>>
-const sender = z.enum(['user', 'codex', 'claude', 'ollama', 'studio'])
+const sender = z.enum([
+  'user',
+  'codex',
+  'claude',
+  'ollama',
+  'studio',
+  'openai',
+  'anthropic',
+  'compatible',
+])
 export const contextLimit = 48000
 const selection = z.strictObject({
   source: z.uuid(),
@@ -180,35 +223,59 @@ const selection = z.strictObject({
     .refine((items) => new Set(items).size === items.length),
 })
 import { contextNotes } from './memory'
-export const request = z.strictObject({
-  prompt: z.string().trim().min(1).max(12000),
-  author: provider,
-  mode: z.enum(['direct', 'review']),
-  context: selection.optional(),
-  knowledge: contextNotes.optional(),
-  vault: z
-    .string()
-    .trim()
-    .min(1)
-    .max(24000)
-    // Only what the picker can show may be sent.
-    .refine(clearText)
-    .optional(),
-  agents: z
-    .strictObject({
-      codex: z.uuid().optional(),
-      claude: z.uuid().optional(),
-      ollama: z.uuid().optional(),
-      studio: z.uuid().optional(),
-    })
-    .optional(),
-})
+export const request = z
+  .strictObject({
+    prompt: z.string().trim().min(1).max(12000),
+    author: provider,
+    mode: z.enum(['direct', 'review']),
+    context: selection.optional(),
+    knowledge: contextNotes.optional(),
+    vault: z
+      .string()
+      .trim()
+      .min(1)
+      .max(24000)
+      // Only what the picker can show may be sent.
+      .refine(clearText)
+      .optional(),
+    agents: z
+      .strictObject({
+        codex: z.uuid().optional(),
+        claude: z.uuid().optional(),
+        ollama: z.uuid().optional(),
+        studio: z.uuid().optional(),
+        openai: z.uuid().optional(),
+        anthropic: z.uuid().optional(),
+        compatible: z.uuid().optional(),
+      })
+      .optional(),
+  })
+  .refine((r) => !paidApi(r.author) || r.mode === 'direct', {
+    message: 'API nur im Direktauftrag.',
+  })
 export type Request = z.infer<typeof request>
 /** The same right covers earlier messages and notes. The question names what is sent. */
 export const askText = (check: keyof Policy, vault?: string) =>
   check === 'context' && vault ? 'Obsidian-Notiz an lokales Modell übertragen' : rules[check]
 export const other = (p: Provider): Provider =>
-  (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
+  (
+    ({
+      codex: 'claude',
+      claude: 'codex',
+      ollama: 'studio',
+      studio: 'ollama',
+      openai: 'openai',
+      anthropic: 'anthropic',
+      compatible: 'compatible',
+    }) as const
+  )[p]
+// An explicit second profile fixes the destination across follow-ups and restarts.
+// Legacy runs without a second profile retain their original default pair.
+export const reviewOptions = (author: Provider) =>
+  provider.options.filter((p) => p !== author && !paidApi(p) && !paidApi(author))
+export function reviewer(author: Provider, cast?: Cast) {
+  return reviewOptions(author).find((p) => cast?.[p]) ?? other(author)
+}
 export type Status = {
   effort?: boolean
   effortLevels?: Array<'low' | 'medium' | 'high'>
@@ -236,6 +303,7 @@ export type Snapshot = import('./skills').Runtime & {
   runs: Run[]
   activeTask?: string
   emergency: import('./emergency').Emergency
+  queue: import('./queue').QueueView
   active: Provider | null
   preview: string
   providers: Record<Provider, Status>
@@ -257,16 +325,42 @@ import type { Task, Save } from './tasks'
 import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 import type { ProjectApi } from './project'
-export interface Bridge extends ProjectApi {
+import type { ManifestApi } from './manifest'
+export interface Bridge extends ProjectApi, ManifestApi {
+  worktreeList(project: string): Promise<import('./worktrees').Worktree[]>
+  worktreeCreate(
+    input: import('./worktrees').WorktreeCreateRequest,
+  ): Promise<import('./worktrees').Worktree[]>
+  worktreeCompare(
+    input: import('./worktrees').WorktreeCompareRequest,
+  ): Promise<import('./worktrees').WorktreeCompare>
+  worktreeAdopt(
+    input: import('./worktrees').WorktreeAdoptRequest,
+  ): Promise<import('./worktrees').WorktreeAdoptResult>
+  worktreeRemovePreview(
+    input: import('./worktrees').WorktreeRemovePreviewRequest,
+  ): Promise<import('./worktrees').WorktreeRemovePreview>
+  worktreeRemove(
+    input: import('./worktrees').WorktreeRemoveRequest,
+  ): Promise<import('./worktrees').WorktreeRemoveResult>
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
+  queueAction(action: import('./queue').QueueAction): Promise<void>
+  /** False if nothing was shown, because the window is in front or the system has no alerts. */
+  notify(kind: import('./alerts').AlertKind): Promise<boolean>
+  /** Zoom of the whole window. Without a value it only reads. */
+  scale(factor?: number): number
+  resumeJob(id: string): Promise<void>
   halt(): Promise<void>
   releaseHalt(): Promise<void>
   inspectProcesses(): Promise<void>
   endLeftovers(): Promise<void>
   previewRemoval(days: import('./retention').Age): Promise<import('./retention').Removal>
   removeHistory(days: import('./retention').Age): Promise<import('./retention').Removal | null>
+  setCompatible(config: import('./compatible').CompatibleSettings): Promise<void>
+  setAnthropic(enabled: boolean): Promise<void>
+  setOpenAI(enabled: boolean): Promise<void>
   secretStates(): Promise<import('./secrets').SecretState[]>
   saveSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>
   removeSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>
@@ -288,6 +382,7 @@ export interface Bridge extends ProjectApi {
   geminiVersion(): Promise<string>
   dashboard(): Promise<import('./dashboard').Dashboard>
   graph(): Promise<import('./graph').Atlas>
+  graphTexts(ids: string[]): Promise<import('./graph').Texts>
   pauseTask(id: string): Promise<void>
   decide(input: import('./tasks').Decision): Promise<Task>
   runTask(action: Action): Promise<void>
@@ -298,9 +393,14 @@ export interface Bridge extends ProjectApi {
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
   readWindow(input: RoomWindow): Promise<RoomPage>
+  pinnedLetters(room: string): Promise<import('./chat').Pinned[]>
+  findLetters(input: import('./chat').Lookup): Promise<import('./chat').Found>
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>
+  onboarding(
+    action: import('./onboarding').OnboardingAction,
+  ): Promise<import('./onboarding').Onboarding>
   shells(): Promise<{ names: string[]; cwd: string }>
   terminal(action: TerminalAction): Promise<void>
   listen(fn: (event: TerminalEvent) => void): () => void

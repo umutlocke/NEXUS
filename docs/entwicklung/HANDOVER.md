@@ -1,5 +1,57 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Git-Tests ohne Zeitnot
+
+Entscheidend ist die Zahl der gestarteten Prozesse, auf langsamen Rechnern kostet jeder rund 100 ms. Ein Test sollte unter 40 bleiben. Vorlagen in `beforeAll` mit `maintenance.auto=false` bauen und kopieren, sonst stört das Aufräumen von Git im Hintergrund, Commit-IDs mit `tests/commit-of.ts` lesen. `projectStatus(root, 'writes')` prüft Konfiguration und Status in einem Schritt, davor ist kein `checkpoint` nötig.
+
+## Zweite Gesamtintegration · Etappe 7
+
+`provider` kennt jetzt sieben Werte. Weitere abgerechnete Anbieter in `paidApi` eintragen, `tests/openai.test.ts` um den Anbieter ergänzen. `Status.version` und `Status.label` enthalten bei `compatible` Modell und Ziel, dort nie den Schlüssel ablegen.
+
+## Zweite Gesamtintegration · Etappe 6
+
+**Oberflächentests:** `page.waitForFunction` wartet nicht auf Bedingungen mit `async` oder Promises, sondern kehrt sofort zurück. Für Abfragen über `window.nexus` `truly` aus `tests/truly.mjs` verwenden. Nach einem Neustart öffnet NEXUS die letzte Ansicht, Tests müssen die erwartete Ansicht selbst öffnen.
+
+**Für K05:** Die Arbeitsoberfläche bietet für alle Anbieter in `paidApi` keinen Chat an. K05 trägt `compatible` dort ein.
+
+**Für J13:** Strg+S, Strg+F und Strg+Tab sind in `ui/shortcuts.ts` für den Editor reserviert.
+
+## Zweite Gesamtintegration · Etappe 5
+
+**Projektmanifest:** Der Branch von Freebuff 2 enthielt seit f5790f0 alle Quelldateien. Schema 8, die nächste freie Nummer ist 9. Das betrifft J12 und M08.
+
+**Offen:** Das Manifest lehnt Projekte mit mehr als 2000 Dateien ab, weil es auch von Git ignorierte Ordner zählt. J08 ist nicht integriert. Auf seinem Branch fehlen `core/git.ts` und `tests/git.test.ts`, beide stehen nur in der geprüften Patchbeilage.
+
+## Zweite Gesamtintegration · K04
+
+**Für Codex:** K05 kann auf dem neuen `main` beginnen. Neue extern berechnete Anbieter in `paidApi` aufnehmen, sonst greifen die Sperren für Chat, Board und Dateivorschläge nicht. `provider` kennt jetzt sechs Werte.
+
+**Für L03:** Die vorbereitete Oberfläche baut mit K04 ohne Änderung. Bei der Anbindung die Anbieterauswahl in `ui/app.tsx` und `ui/team.tsx` erhalten.
+
+## Zweite Gesamtintegration · Etappe 4
+
+**Worktrees:** `new Worktrees` erwartet als vierten Wert die Sperre `git.locked`. Schema 7.
+
+**Offen:** Agentenaufträge laufen noch nicht in Worktrees.
+
+## Zweite Gesamtintegration · Etappe 3
+
+**Warteschlange:** `start`, `post` und `run-task` weisen bei laufendem Auftrag nicht mehr ab, sondern reihen ein. Ein wartender Direktauftrag hat ebenfalls den Zustand `running`. Den Fortschritt nur zeigen, wenn sein Eintrag in `queue.jobs` läuft.
+
+**Kosten:** Chat, Board und Dateivorschläge lehnen die OpenAI API weiter ab. Die Sperre `unpaid` in `core/main.ts` bleibt, bis `prepare` in `core/chat.ts` und `shared/plan.ts` das Recht `paidModels` prüfen. Das gilt auch für K04.
+
+**Schema:** Die nächste freie Nummer ist 7. M08 muss seinen Branch vor der Integration auf `main` bringen, weil M07 und L01 dieselben Dateien ändern.
+
+## Zweite Gesamtintegration · Etappe 2
+
+**Chatarchiv:** Wer es schon eingerichtet hat, kopiert `chat-archive.mjs` nach dem Update von Hand in den Installationsordner. Der ältere Stand hat die Sperre für Vaults im Git-Ordner nicht. Ändern sich die Sitzungsformate von Codex oder Claude Code, den Parser anhand von `tests/chat-archive.test.ts` prüfen.
+
+## Zweite Gesamtintegration · Etappe 1
+
+K03 ist übernommen. **Für Codex:** K04 kann auf dem neuen `main` beginnen. Vorlage sind `core/openai.ts`, `openai-session` in `core/main.ts` und `tests/openai.test.ts`. Den Anbieter in `provider`, `sender`, `other` und `agents` in `shared/api.ts` sowie in `shared/models.ts` und `shared/capabilities.ts` ergänzen. `paidModels` und die Sperre für Chat, Board und Dateivorschläge müssen auch für Anthropic gelten.
+
+**Für alle:** `provider` kennt jetzt fünf Werte. Neue Git-Tests nach dem Muster in [J07](../uebergaben/J07.md) aufbauen.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

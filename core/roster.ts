@@ -1,5 +1,6 @@
+import { paidApi } from '../shared/models'
 import { local } from '../shared/models'
-import { other } from '../shared/api'
+import { reviewer, reviewOptions } from '../shared/api'
 import { Rights } from './rights'
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -11,7 +12,7 @@ import {
   policy,
   askText,
   rules,
-  modelId,
+  parseProfileModel,
   type Team,
   type TeamAction,
   type Request,
@@ -180,7 +181,7 @@ export class Roster {
           action.provider,
           action.position,
           action.instructions,
-          modelId.parse(action.model ?? ''),
+          parseProfileModel(action.provider, action.model ?? ''),
         )
     }
     return id
@@ -195,7 +196,15 @@ export class Roster {
       if (row) cast = JSON.parse(String(row.profiles))
     } else if (input.agents) {
       const team = this.list()
-      for (const provider of ['codex', 'claude', 'ollama', 'studio'] as const) {
+      for (const provider of [
+        'codex',
+        'claude',
+        'ollama',
+        'studio',
+        'openai',
+        'anthropic',
+        'compatible',
+      ] as const) {
         const agentId = input.agents[provider]
         if (!agentId) continue
         const agent = team.agents.find((a) => a.id === agentId)
@@ -205,27 +214,51 @@ export class Roster {
           !position ||
           agent.provider !== provider ||
           (provider !== input.author &&
-            (input.mode === 'direct' || provider !== other(input.author)))
+            (input.mode === 'direct' || !reviewOptions(input.author).includes(provider)))
         )
           throw Error('Profil und Anbieter passen nicht zum Auftrag.')
         cast[provider] = { ...agent, role: position.name }
       }
     }
+    this.authorize(input, cast, approve)
+    if (Object.keys(cast).length)
+      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
+    return cast
+  }
+  /** Checks profiles and rights as they are now. Also used right before a waiting run starts. */
+  authorize(input: Request, cast: Cast, approve?: (details: string[]) => boolean) {
     const team = this.list()
+    const second = reviewer(input.author, cast)
+    const recipients = input.mode === 'review' ? [input.author, second] : [input.author]
     if (
-      local(input.author) &&
-      (!cast[input.author]?.model || (input.mode === 'review' && !cast[other(input.author)]?.model))
+      Object.keys(cast).some((p) => !recipients.includes(p as Provider)) ||
+      (input.mode === 'review' && !reviewOptions(input.author).includes(second))
     )
+      throw Error('Unzulässige Review-Besetzung.')
+    if (recipients.some((p) => local(p) && !cast[p]?.model))
       throw Error('Lokales Profil mit Modellkennung erforderlich.')
+    const mixed = input.mode === 'review' && local(input.author) !== local(second)
+    if (mixed && recipients.some((p) => !cast[p]))
+      throw Error('Gemischte Reviews erfordern zwei Profile.')
+    if (paidApi(input.author) && !cast[input.author]?.model)
+      throw Error('API erfordert ein Profil mit Modell.')
     const asks: string[] = []
+    if (mixed)
+      asks.push(
+        'Gemischtes Review · Auftrag und Kontext an beide. Entwurf an die Prüfung. Online-Konto prüfen: ' +
+          recipients
+            .map((p) => p + ' · ' + cast[p]!.name + ' · ' + (cast[p]!.model || 'Standard'))
+            .join(' → '),
+      )
     const required = (provider: Provider) => {
       const checks: (keyof Policy)[] = local(provider) ? [] : ['online']
+      if (paidApi(provider)) checks.push('paidModels')
       if (input.mode === 'review') checks.push('review')
       if (input.context || input.vault || input.knowledge?.length) checks.push('context')
       return checks
     }
     // Ohne Profil gibt es keine Position mit Rechten. Jede Aktion braucht dann eine Rückfrage.
-    for (const p of input.mode === 'review' ? [input.author, other(input.author)] : [input.author])
+    for (const p of recipients)
       if (!cast[p]) {
         if (input.knowledge?.length) throw Error('Für alle Empfänger ein Profil auswählen.')
         for (const check of required(p))
@@ -259,9 +292,25 @@ export class Roster {
           )
       }
     }
+    if (input.context || input.knowledge?.length) {
+      for (const p of recipients) {
+        if (local(p)) continue
+        const agent = cast[p]
+        const scope = input.context
+          ? 'Auswahl: ' + input.context.senders.join(', ')
+          : 'Ausgewähltes Wissen'
+        asks.push(
+          scope +
+            ' → ' +
+            p +
+            ' · ' +
+            (agent?.name ?? 'Ohne Profil') +
+            ' · ' +
+            (agent?.model || 'Standard') +
+            ' — Aktuelles Konto prüfen. Identität nicht bestätigt.',
+        )
+      }
+    }
     if (asks.length && !approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
-    if (Object.keys(cast).length)
-      this.db.prepare('INSERT INTO run_agents VALUES(?,?)').run(id, JSON.stringify(cast))
-    return cast
   }
 }

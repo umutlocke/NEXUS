@@ -1,6 +1,6 @@
 import { UsagePanel } from './usage'
 import { labels } from '../shared/models'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
   MessageSquare,
@@ -143,26 +143,26 @@ export function Dashboard({ data, visit, manage }: Props) {
   const [count, more] = useState(6)
   const [retry, refresh] = useState(0)
   const [failed, fail] = useState(false)
+  // One message causes several changes. The pause grows with the time one reading takes.
+  const due = useRef(0)
   useEffect(() => {
     const timer = window.setInterval(() => refresh((n) => n + 1), 60000)
     return () => window.clearInterval(timer)
   }, [])
   useEffect(() => {
-    let valid = true
-    window.nexus
-      .dashboard()
-      .then((result) => {
-        if (valid) {
-          set(result)
-          fail(false)
-        }
-      })
-      .catch(() => {
-        if (valid) fail(true)
-      })
-    return () => {
-      valid = false
+    const load = async () => {
+      const start = performance.now()
+      try {
+        set(await window.nexus.dashboard())
+        fail(false)
+      } catch {
+        fail(true)
+      }
+      const end = performance.now()
+      due.current = end + 4 * (end - start)
     }
+    const timer = setTimeout(load, Math.max(0, due.current - performance.now()))
+    return () => clearTimeout(timer)
   }, [data, retry])
   if (failed)
     return (

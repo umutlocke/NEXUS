@@ -1,4 +1,5 @@
 import { UsagePause } from './usage'
+import { LocalTimeoutError } from './local-timeouts'
 import { reportsUsd } from '../shared/capabilities'
 import { calculation, decision, proposal } from '../shared/router'
 import { local } from '../shared/models'
@@ -11,11 +12,18 @@ import { plan, type Action, type Steps } from '../shared/plan'
 import type { Task } from '../shared/tasks'
 
 import { empty, charge, limit } from './meter'
+import { continues, failed, unreachable } from './checkpoint'
+import type { Outcome, StopReason } from './queue'
 import type { Usage, Trace } from '../shared/tasks'
 export class TaskRunner {
-  active: Provider | null = null
-  id = ''
-  private controller?: AbortController
+  private working = new Map<string, Provider>()
+  get active(): Provider | null {
+    return this.working.values().next().value ?? null
+  }
+  /** First running task. */
+  get id() {
+    return this.working.keys().next().value ?? ''
+  }
   constructor(
     private db: History,
     private invoke: Invoke,
@@ -24,19 +32,96 @@ export class TaskRunner {
     private ready: (p: Provider) => boolean,
     private runtime: Runtime = {},
   ) {}
-  pause(reason: 'pause' | 'halt' = 'pause') {
-    this.controller?.abort(reason)
+  pause(reason: StopReason = 'pause', id?: string) {
+    this.db.queue.abort('Aufgabe', reason, id)
   }
   stop() {
-    this.controller?.abort()
+    this.db.queue.abort('Aufgabe')
   }
+  /** Resolves when the task has ended or left the queue. */
   async start(action: Action) {
-    if (this.active) throw Error('Auftrag läuft.')
+    const { queue, usage } = this.db
+    queue.admit('Aufgabe', action.id)
+    let granted: string[] = []
+    const prepared = this.prepare(action, (items) => {
+      granted = items
+      return this.approve([...items, ...(action.type === 'resume' ? usage.warning(action.id) : [])])
+    })
+    if (!prepared) return
+    const { task } = prepared
+    const { done } = queue.add(
+      {
+        kind: 'Aufgabe',
+        item: task.id,
+        project: usage.project('Aufgabe', task.id),
+        seconds: task.seconds - (action.type === 'resume' ? (task.meter?.ms ?? 0) / 1000 : 0),
+      },
+      {
+        ready: () => this.dependency(this.db.tasks.get(task.id)),
+        run: async (signal) => {
+          let current: ReturnType<TaskRunner['prepare']>
+          try {
+            // Card, plan and rights may have changed while waiting.
+            current = this.prepare(action, (items) => items.every((x) => granted.includes(x)))
+          } catch (e) {
+            return {
+              state: 'pausiert',
+              reason: 'Freigabe nicht mehr gültig. ' + (e instanceof Error ? e.message : ''),
+            }
+          }
+          if (!current) return { state: 'fertig' }
+          this.working.set(task.id, current.steps[0].agent.provider)
+          try {
+            return await this.execute(current.task, current.steps, signal, action.type === 'resume')
+          } finally {
+            this.working.delete(task.id)
+          }
+        },
+        settled: this.notify,
+      },
+    )
+    await done
+  }
+  /** Takes up a task from its checkpoint, or starts it if it was still waiting. */
+  resume(id: string) {
+    const task = this.db.tasks.get(id)
+    if (!task.checkpoint && task.meter)
+      throw Error('Kein Checkpoint. Die Aufgabe im Board neu starten.')
+    return this.start({
+      id,
+      version: task.version,
+      type: task.checkpoint ? 'resume' : 'start',
+      plan: JSON.stringify(plan(task, this.db.team.list(), this.ready, this.runtime)),
+    })
+  }
+  /** What the task waits for. Throws if that can never happen. */
+  private dependency(task: Task) {
+    try {
+      this.db.tasks.check(task)
+      return ''
+    } catch (error) {
+      this.db.tasks.check(task, false)
+      const open = task.depends
+        .map((id) => this.db.tasks.get(id))
+        .filter((t) => t.state !== 'Abgeschlossen')
+      const pending = open.map((t) =>
+        this.db.queue.open('Aufgabe', t.id)
+          ? 'Wartet auf Aufgabe · ' + t.title
+          : t.state === 'Wartet auf Benutzer' && t.readyForApproval
+            ? 'Wartet auf Abnahme · ' + t.title
+            : '',
+      )
+      if (!pending.length || pending.includes('')) throw error
+      return pending[0]
+    }
+  }
+  /** Checks card, plan, limits and rights as they are now. Nothing is returned for local sums. */
+  private prepare(action: Action, approve: (items: string[]) => boolean) {
     const task = this.db.tasks.get(action.id)
     if (task.version !== action.version || ['Abgeschlossen', 'Abgebrochen'].includes(task.state))
       throw Error('Karte erneut öffnen oder neu planen.')
     if (!task.criteria.trim()) throw Error('Vor dem Start Akzeptanzkriterien festlegen.')
-    this.db.tasks.check(task)
+    this.dependency(task)
     const steps = plan(task, this.db.team.list(), this.ready, this.runtime)
     if (JSON.stringify(steps) !== action.plan) throw Error('Besetzung geändert. Bitte neu prüfen.')
     const answer = calculation(task, this.runtime)
@@ -65,7 +150,11 @@ export class TaskRunner {
       this.notify()
       return
     }
-    const participants = steps.flatMap((s) => (s.alternative ? [s, s.alternative] : [s]))
+    const participants = steps.flatMap((s) => [
+      s,
+      ...(s.alternative ? [s.alternative] : []),
+      ...(s.fallback ? [s.fallback] : []),
+    ])
     if (task.usd && participants.some((s) => !reportsUsd(s.agent.provider)))
       throw Error('USD-Limit erfordert Kostenmeldungen von Claude für jeden Schritt.')
     const resume = action.type === 'resume'
@@ -74,7 +163,7 @@ export class TaskRunner {
         !task.checkpoint ||
         task.checkpoint.active ||
         !task.meter ||
-        task.checkpoint.plan !== action.plan
+        !continues(task.checkpoint, action.plan)
       )
         throw Error('Kein passender Checkpoint. Bitte neu planen.')
       const exhausted = limit(task, task.meter)
@@ -82,8 +171,36 @@ export class TaskRunner {
         throw Error(exhausted + ' · Grenzen vor der Fortsetzung prüfen.')
     }
     const questions = new Set<string>()
-    // Nur der vorab geplante Modellwechsel gibt einen Schritt an ein anderes Profil ab.
-    const delegates = new Set(steps.filter((s) => s.alternative).map((s) => s.agent.id))
+    const broken = resume ? undefined : failed(task)
+    if (broken && steps.some((s) => !s.offline && s.agent.id === broken.id))
+      questions.add(
+        'Von vorn beginnen: ' +
+          broken.name +
+          ' ist zuletzt ausgefallen (' +
+          task.checkpoint!.outage +
+          ') und wird wieder angefragt · Verbrauch möglich',
+      )
+    const reserve = steps[0]?.fallback
+    if (reserve) {
+      const a = reserve.agent
+      const outage = resume && task.checkpoint?.outage
+      questions.add(
+        (outage ? 'Erneuter Versuch nach ' + outage + ' · Verbrauch möglich. ' : '') +
+          (outage || steps.some((s) => s.offline)
+            ? 'Ersatz jetzt einsetzen: '
+            : 'Bei Ausfall zulassen: ') +
+          a.name +
+          ' · ' +
+          a.provider +
+          ' · ' +
+          (a.model || 'Standard') +
+          (local(a.provider) ? ' · lokal' : ' · online, Kosten möglich') +
+          ' · Titel, Schritt, Beschreibung, Kriterien und Skills',
+      )
+    }
+    const delegates = new Set(
+      steps.filter((s) => s.alternative || s.fallback).map((s) => s.agent.id),
+    )
     for (const { agent, role } of participants) {
       const requireRight = (key: keyof Policy) => {
         const value = this.db.rights.level(role, null, key)
@@ -98,22 +215,23 @@ export class TaskRunner {
         requireRight('context')
       }
     }
-    if (questions.size && !this.approve([...questions])) throw Error('Freigabe abgelehnt.')
-    this.id = task.id
-    this.controller = new AbortController()
-    this.active = steps[0].agent.provider
-    try {
-      await this.execute(task, steps, this.controller.signal, resume)
-    } finally {
-      this.controller = undefined
-      this.active = null
-      this.id = ''
-      this.notify()
-    }
+    const uncertain = resume && this.db.usage.uncertain(task.id)
+    if ((questions.size || uncertain) && !approve([...questions]))
+      throw Error('Freigabe abgelehnt.')
+    return { task, steps }
   }
-  private async execute(task: Task, steps: Steps, signal: AbortSignal, resume: boolean) {
+  private async execute(
+    task: Task,
+    steps: Steps,
+    signal: AbortSignal,
+    resume: boolean,
+  ): Promise<Outcome> {
     const project = this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
+    const retryBackup = resume && !!task.checkpoint?.outage
+    // Kept until the open step is done, so a stop during the replacement does not lead back to the failed profile.
+    let outage = retryBackup ? task.checkpoint!.outage : undefined
+    let awaitingResult = false
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
       const state = change.state ?? task.state
@@ -121,7 +239,7 @@ export class TaskRunner {
       const checkpoint =
         change.readyForApproval || change.question || state === 'Abgebrochen'
           ? undefined
-          : { plan: planText, active, inFlight }
+          : { plan: planText, active, inFlight, outage }
       task = this.db.tasks.record({ ...task, ...change, checkpoint }, message, trace)
       this.notify()
     }
@@ -130,8 +248,10 @@ export class TaskRunner {
     const used = meter.ms
     const begin = performance.now()
     const elapsed = () => (meter.ms = used + Math.ceil(performance.now() - begin))
-    const timeout = AbortSignal.timeout(Math.max(0, task.seconds * 1000 - used))
-    const bounded = AbortSignal.any([signal, timeout])
+    const pause = (reason: string): Outcome => {
+      save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + reason)
+      return { state: 'pausiert', reason }
+    }
     if (resume)
       save({ state: 'In Bearbeitung', meter }, 'Fortgesetzt · ' + offset + ' Schritte erledigt')
     else
@@ -153,21 +273,29 @@ export class TaskRunner {
         { kind: 'Benutzer' },
       )
     try {
-      for (const [
-        i,
-        { agent: primary, role: initialRole, line, review, skills, route, alternative },
-      ] of steps.entries()) {
+      for (const [i, step] of steps.entries()) {
         if (i < offset) continue
         signal.throwIfAborted()
         elapsed()
         const exhausted = limit(task, meter)
-        if (exhausted) {
-          save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + exhausted)
-          return
-        }
+        if (exhausted) return pause(exhausted)
+        const { line, review, skills } = step
+        const backup = step.offline || (retryBackup && i === offset) ? step.fallback : undefined
+        // Kept like any other outage. The profile may be back before the replacement has answered.
+        if (backup) outage ??= unreachable
+        const { agent: primary, role: initialRole } = backup ?? step
+        const route = backup
+          ? {
+              level: backup.level,
+              higher: undefined,
+              reason:
+                'Ausfallersatz · ' + (step.offline ? 'nicht erreichbar' : 'erneut freigegeben'),
+            }
+          : step.route
+        const alternative = backup ? undefined : step.alternative
         let agent = primary
         let actor = { id: agent.id, name: agent.name }
-        this.active = agent.provider
+        this.working.set(task.id, agent.provider)
         save(
           { state: review ? 'Im Review' : 'Wartet auf Agent' },
           'Schritt ' +
@@ -198,7 +326,7 @@ export class TaskRunner {
           agent = current?.agent ?? primary
           const role = current?.role ?? initialRole
           actor = { id: agent.id, name: agent.name }
-          this.active = agent.provider
+          this.working.set(task.id, agent.provider)
           const level = voting
             ? judge!.route?.level
             : replacement
@@ -243,13 +371,18 @@ export class TaskRunner {
                 eskalation:
                   'Bei fehlenden Entscheidungen oder Widersprüchen beginne deine Antwort mit KLÄRUNG: und stelle eine konkrete Rückfrage.',
               })
-          let u: Usage = {}
           const invoke = this.db.usage.track(
             {
               item: task.id,
+              singleAttempt: !!task.routing?.fallback,
               project,
               source: voting ? 'Abstimmung' : raised ? 'Erhöhung' : review ? 'Review' : 'Aufgabe',
+              limit: () => {
+                elapsed()
+                return limit(task, meter)
+              },
               onStart: () => {
+                awaitingResult = !!step.fallback && !raised && !voting
                 meter.calls++
                 inFlight = Date.now()
                 save(
@@ -267,27 +400,25 @@ export class TaskRunner {
                     (route ? ' · Stufe ' + (level ?? 'Standard') : ''),
                 )
               },
+              onEnd: (used: Usage) => {
+                if (inFlight !== undefined) charge(meter, used)
+                inFlight = undefined
+                elapsed()
+              },
             },
             this.invoke,
           )
-          try {
-            text = await invoke(
-              agent.provider,
-              prompt,
-              bounded,
-              () => {},
-              agent.model,
-              (data) => {
-                u = data
-              },
-              level,
-            )
-          } finally {
-            if (inFlight !== undefined) charge(meter, u)
-            inFlight = undefined
-            elapsed()
-          }
-          bounded.throwIfAborted()
+          text = await invoke(
+            agent.provider,
+            prompt,
+            signal,
+            () => {},
+            agent.model,
+            undefined,
+            level,
+          )
+          signal.throwIfAborted()
+          awaitingResult = false
           if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
           if (voting) {
             const vote = decision(text)
@@ -315,11 +446,8 @@ export class TaskRunner {
             )
           }
           const stop = limit(task, meter)
-          if (stop) {
-            save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + stop)
-            return
-          }
-          bounded.throwIfAborted()
+          if (stop) return pause(stop)
+          signal.throwIfAborted()
         }
         if (/^KLÄRUNG\s*:/iu.test(text.trim())) {
           save(
@@ -327,8 +455,9 @@ export class TaskRunner {
             agent.name + ' bittet um Klärung.',
             { kind: 'Rückfrage', actor, body: text },
           )
-          return
+          return { state: 'fertig' }
         }
+        outage = undefined
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
         save(
@@ -351,28 +480,44 @@ export class TaskRunner {
         { state: 'Wartet auf Benutzer', readyForApproval: true },
         'Ergebnis zur Abnahme bereit.' + (warning ? ' · ' + warning : ''),
       )
+      return { state: 'fertig' }
     } catch (e) {
       elapsed()
-      if (e instanceof UsagePause) {
-        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · ' + e.message)
-        return
-      }
+      if (e instanceof UsagePause) return pause(e.message)
       if (signal.reason === 'pause' || signal.reason === 'halt') {
         save(
           { state: 'Wartet auf Benutzer' },
           (signal.reason === 'halt' ? 'Notstopp' : 'Pausiert') +
             ' · unvollständiger Schritt wird beim Fortsetzen neu angefragt.',
         )
-        return
+        return {
+          state: 'pausiert',
+          reason: signal.reason === 'halt' ? 'Durch Notstopp unterbrochen.' : 'Pausiert.',
+        }
       }
-      if (timeout.aborted && !signal.aborted) {
-        save({ state: 'Wartet auf Benutzer' }, 'Pausiert · Zeitlimit erreicht')
-        return
+      if (awaitingResult && (!signal.aborted || signal.reason === 'zeit')) {
+        const msg = e instanceof Error ? e.message : ''
+        outage =
+          signal.reason === 'zeit' ||
+          e instanceof LocalTimeoutError ||
+          /timeout|zeitlimit|timed out/i.test(msg)
+            ? 'Zeitüberschreitung'
+            : /kontingent|quota|rate limit|429/i.test(msg)
+              ? 'Kontingentgrenze'
+              : 'Verbindungs- oder Anbieterfehler'
+        return pause(
+          outage +
+            ' · Ergebnis unbestätigt, Verbrauch möglich. Ersatz erst nach erneuter Freigabe.',
+        )
       }
+      if (signal.reason === 'zeit') return pause('Zeitlimit erreicht')
       save(
         { state: signal.aborted ? 'Abgebrochen' : 'Blockiert' },
         signal.aborted ? 'Gestoppt' : e instanceof Error ? e.message.slice(0, 300) : 'Fehler',
       )
+      return signal.aborted
+        ? { state: 'abgebrochen', reason: 'Gestoppt.' }
+        : { state: 'Fehler', reason: 'Schritt fehlgeschlagen. Einzelheiten auf der Karte.' }
     }
   }
 }

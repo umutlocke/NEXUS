@@ -1,5 +1,145 @@
 # Sicherheitsgrenzen
 
+## L05b · Suche im Chat und Zitate
+
+Die Suche liest nur Nachrichten des gewählten Chats, im geöffneten Thread nur dessen Nachrichten. NEXUS lehnt einen unbekannten Chat ab, bevor es liest. Der Worker öffnet die Datenbank nur lesend und liefert höchstens 1.000 Treffer. Suchtexte werden nicht gespeichert.
+
+Ein Zitat erreicht ohne ausdrückliche Auswahl nur den Verfasser und die ursprünglichen Empfänger der zitierten Nachricht. Die Auswahl ersetzt keine Rechte:
+
+- Wer das Zitat erhält, braucht **Kontext**. Stammt es von einem anderen Profil, prüft NEXUS **Kontext** und **Kontakt** bei Verfasser und Empfänger.
+- In einer Übergabekette gelten beide Rechte für alle Beteiligten.
+- Für ein zurückgehaltenes Zitat verlangt NEXUS diese Rechte nicht mehr, weil es nichts überträgt. Vorher waren sie bei jedem Zitat nötig. Die Änderung ist also nicht in jedem Punkt strenger.
+- NEXUS speichert die Auswahl nicht. Nach einer Unterbrechung geht das Zitat nicht an zusätzliche Profile.
+
+**Grenze:** In einer Übergabekette erhält das nächste Profil die vorige Antwort. Sie kann Inhalte eines Zitats wiedergeben, das diesem Profil nicht direkt übergeben wurde.
+
+## Öffnen des Profils
+
+NEXUS prüft vor jedem Öffnen, ob die Datenbank zu NEXUS gehört, ihre Schemanummer bekannt ist und ihre Seiten unbeschädigt sind. Schlägt die Prüfung fehl, startet NEXUS nicht. Es löscht, ersetzt oder repariert dabei nichts. Eine leere Datei neben früheren Sicherungen gilt als Schaden und nicht als neues Profil.
+
+Bei einer Sperre versucht NEXUS es höchstens dreimal. Nach dem Wechsel auf diesen Stand das Profil nicht mehr mit Beta 7 oder älter öffnen. Diese Versionen prüfen die Schemanummer nicht und starten nicht oder zeigen nur einen Teil der Daten. Der sichere Rückweg ist die automatische Sicherung unter `backups`.
+
+## L05a · Darstellung von Nachrichten
+
+Nachrichten werden als Markdown gelesen und ausschließlich als React-Elemente ausgegeben. HTML aus Nachrichten erscheint als Text. Es gibt keine anklickbaren Verweise und keine Bildelemente, deshalb lädt und öffnet eine Nachricht nichts. Nur Adressen mit `http`, `https` und `mailto` werden hervorgehoben, in der Form, in der sie tatsächlich verwendet würden.
+
+Codeblöcke machen unsichtbare Zeichen und Zeichen sichtbar, die die Leserichtung umkehren. Kopiert wird der unveränderte Originaltext, er kann solche Zeichen weiterhin enthalten. Kopieren geschieht nur nach Klick oder Tastendruck. Die Sperre der Zwischenablage-Berechtigung und die Inhaltsrichtlinie der Seite sind unverändert. Die Verschachtelung ist auf acht Ebenen begrenzt.
+
+## M08 · Texte im Graph nachladen
+
+Der Kanal `graph-texts` nimmt 1 bis 200 Kennungen mit höchstens 160 Zeichen an und liefert nur Texte, die der Graph selbst zeigt. Ausgeblendete Nachrichten, Notizinhalte und unbekannte Kennungen fehlen in der Antwort. Der Test `tests/graph-texts.test.ts` prüft das.
+
+## Lokale Modelle · Kennungen und Zeitlimits
+
+Kennungen mit Schrägstrich sind nur für Ollama und LM Studio zulässig und folgen einem festen Muster mit höchstens 100 Zeichen. NEXUS sendet sie nur als Datenfeld an die festen lokalen Adressen, nie als Teil einer Adresse oder eines Befehls. Cloud-Modelle, entfernte Modelle und Umleitungen bleiben gesperrt, auch für einzelne geladene Instanzen in LM Studio.
+
+Ein lokaler Aufruf kann jetzt bis zu 30 Minuten statt drei Minuten laufen, solange Text ankommt. Kontrollzeichen ohne Text verlängern ihn nicht. Notstopp, Abbrechen und das Zeitlimit der Warteschlange beenden ihn weiterhin sofort. Die Grenzen lassen sich über Umgebungsvariablen nur innerhalb fester Höchstwerte ändern, keine Phase wird unbegrenzt.
+
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+Die automatische Modellwahl kann keine Empfänger hinzufügen. Zulässig sind nur die auf der Karte freigegebenen Profile, der feste Verantwortliche und das Prüfprofil. Lokale Bindung, Rollenrechte und USD-Limit gelten unverändert, kostenpflichtige APIs bleiben im Board gesperrt.
+
+Das Ausfallprofil muss ebenfalls freigegeben sein, ein anderes Modell haben und darf weder Prüfer noch Verantwortlicher sein. Der Freigabedialog nennt es mit Anbieter, Modell und möglichen Kosten. NEXUS wechselt nie unbeaufsichtigt:
+
+- Ist das Arbeitsprofil schon vor dem Start nicht erreichbar, springt der Ersatz erst nach der Freigabe ein.
+- Bricht ein begonnener Aufruf ab, pausiert die Karte. Der erste Versuch kann trotzdem etwas gekostet haben.
+- Nach einem Notstopp, einem Absturz oder normalen Beenden während des Ersatzlaufs bleibt der Ersatz für den offenen Schritt vorgesehen und wird erneut abgefragt.
+
+**Grenzen:** Ob ein Kontingent erschöpft war, leitet NEXUS aus der Fehlermeldung ab. Die Zeichenzahl ist nur ein Näherungswert für den Umfang. Preise stehen vorab nicht fest. NEXUS-Versionen vor K09 können Karten mit Ausfallprofil nicht lesen. Seit Schema 9 lehnen Zwischenstände ab Schema 1 ein solches Profil deshalb ganz ab.
+
+## K06 und K07 · Weitere Anbieter und gemischte Reviews
+
+**OpenRouter:** Nur die Adresse `https://openrouter.ai/api/v1` mit eigenem Schlüssel und einer Modell-ID im Format Anbieter/Modell. Die Freigabe bindet OpenRouter und das Modell. Welcher Anbieter den Auftrag ausführt, entscheidet OpenRouter und kann wechseln. Für vertrauliche Inhalte ist das nicht geeignet.
+
+**Gemini API CLI:**
+
+- Die Datei liegt unter `~/.nexus/bin` und wird vom Nutzer abgelegt. NEXUS lädt nichts herunter und startet nur Version 0.8.0 mit bekannter Prüfsumme, jeweils als Kopie in einem leeren Ordner.
+- Der Prozess erhält den Auftrag über die Standardeingabe und den Schlüssel über seine Umgebung. Suchpfad, Google-Anmeldungen und Proxy-Angaben des Systems erreichen ihn nicht.
+- NEXUS startet nur die Textausgabe ohne Werkzeuge. Antworten mit Werkzeugaufrufen oder mit dem Schlüssel im Text werden verworfen.
+- Der Prozess gehört zu den verwalteten Prozessen und endet beim Notstopp. Eine Betriebssystem-Sandbox gibt es nicht. Stürzt NEXUS während eines Aufrufs ab, kann die Programmkopie im temporären Ordner zurückbleiben. Sie enthält keinen Schlüssel.
+
+**Reviews:** Die gespeicherten Profile legen die Prüfseite fest, auch bei Folgefragen und nach einem Neustart. Kostenpflichtige APIs sind von Reviews ausgeschlossen. Rechte und Verfügbarkeit prüft NEXUS vor dem Start, beim Start aus der Warteschlange und noch einmal, bevor der Entwurf weitergeht. Nach einem Notstopp geht der Entwurf nicht weiter. Obsidian-Notizen bleiben auf lokale Direktaufträge beschränkt.
+
+**Grenze:** NEXUS kennt das angemeldete Konto einer CLI nicht und kann einen Kontowechsel nicht erkennen. Vor der Übertragung früherer Inhalte bestätigt der Nutzer das Konto selbst.
+
+## Grenze · Windows verweigert Prozessabfragen
+
+Windows kann Abfragen nach laufenden Prozessen minutenlang abbrechen, wenn andere Programme denselben Dienst auslasten. Davon sind auch `taskkill` und die Suche nach übrig gebliebenen Prozessen betroffen.
+
+Notstopp und Abbruch beenden dann nur den direkt gestarteten Prozess. Dessen Unterprozesse können weiterlaufen. Übrig gebliebene Prozesse findet NEXUS in dieser Zeit nicht, beendet nichts auf Verdacht und meldet, dass die Prüfung nicht möglich war. Ein zweiter Weg ohne diesen Windows-Dienst fehlt noch.
+
+## K05 · Kompatible APIs
+
+Der Kanal `compatible-session` nimmt nur Basisadresse, Modell und die Schlüsseloption an und ist während des Notstopps gesperrt. Erlaubt sind `127.0.0.1` mit Port und ohne Schlüssel oder eine externe Domain über HTTPS mit Zertifikatsprüfung. Adressen mit Zugangsdaten, Parametern oder abweichender Schreibweise weist NEXUS ab.
+
+Vor der Freigabe zeigt der Hauptprozess den vollständigen Zielpfad und das Modell. Ein optionaler Schlüssel kommt aus der Zwischenablage, gilt nur für dieses Ziel und bleibt bis zum Trennen im Arbeitsspeicher des Hauptprozesses. NEXUS speichert ihn nicht. Die Schlüssel aus K03 und K04 verwendet dieser Weg nie.
+
+Die Kennung eines Profils entsteht aus Ziel und Modell. Wartende Aufträge und Folgefragen gehen deshalb nie an ein anderes Ziel, sondern scheitern vor dem Senden. Weiterleitungen und Wiederholungen gibt es nicht.
+
+Auch ein Dienst auf dem eigenen Rechner kann Inhalte weiterleiten. Er zählt deshalb als online, braucht Online- und Kostenrecht und erhält keine Obsidian-Notizen. Chat, Board und Dateivorschläge bleiben gesperrt.
+
+Nicht geprüft: echte externe Dienste und Zertifikatsketten.
+
+## L11 · Benachrichtigungen, Suche und letzter Stand
+
+Der Kanal `notify` nimmt nur `done`, `failed`, `decision` und `test` an. Den Text bestimmt der Hauptprozess, jeder Anlass erscheint höchstens einmal in fünf Sekunden. Titel und Inhalte gelangen nicht in die Mitteilungszentrale. Die Sperre für Berechtigungsanfragen der Seite bleibt unverändert.
+
+Die Suche verwendet die vorhandenen Kanäle und zeigt nur freigegebene Projekte, aktive Profile und nicht archiviertes Wissen. Übliche Namen von Zugangsdateien wie `.env` und `*.pem` erscheinen nicht als Treffer.
+
+Der angefangene Auftragstext liegt unverschlüsselt im lokalen App-Profil, wie bisher schon Chatentwürfe. Das Abschalten der Wiederherstellung löscht ihn.
+
+## J10 · Projektmanifest
+
+`nexus.project.json` gilt als unzuverlässige Eingabe. Erlaubt sind nur Format, Version, Kennung, Name und relative Pfade. Unbekannte Felder, neuere Versionen, `..`, absolute Pfade, sensible Namen und Steuerzeichen weist NEXUS ab. Die Datei darf höchstens 64 KiB groß sein, Verknüpfungen und Mehrfachverlinkungen sind gesperrt.
+
+Der Export liest keine Dateiinhalte. Verborgene und sensible Namen lässt er aus, von `.gitignore` erfasste Namen dagegen nicht. Die Vorschau zeigt deshalb die vollständige Datei. Schreiben verlangt die Schreibfreigabe des Projekts und wartet auf laufende Git-Aktionen.
+
+Der Import ändert keine Projektdateien. Er übernimmt nach Bestätigung nur die Kennung ins lokale Profil. Doppelte Kennungen weist er ab, auch bei anderer Groß- und Kleinschreibung.
+
+## K04 · Anthropic API
+
+Für `anthropic-session` gelten dieselben Regeln wie für `openai-session` in K03: hinterlegter Schlüssel, Bestätigung im Hauptprozess, gültig bis zum Beenden, Notstopp oder Schlüsselwechsel. Beide Freigaben sind unabhängig voneinander.
+
+Aufträge gehen ausschließlich per HTTPS an die feste Adresse der Messages-Schnittstelle, ohne Weiterleitungen, ohne Werkzeuge und ohne automatische Wiederholung. Nur eine Antwort mit regulärem Ende zählt als Erfolg. `paidApi` sperrt beide APIs in Chat, Board, Prüfungen und Dateivorschlägen. Verliert ein wartender Auftrag das Kostenrecht oder die Freigabe, startet er nicht.
+
+Nicht geprüft: echte Aufrufe, Kontoberechtigung und Preise.
+
+## J09 · Worktrees
+
+NEXUS legt Worktrees nur im Nachbarordner `<Projektordner>-nexus-worktrees` an. `core/git.ts` öffnet weiterhin keine fremden Worktrees. Eigene laufen über `core/worktree-git.ts`, und nur mit einer gespeicherten Verknüpfung, die vor jeder Aktion in beide Richtungen geprüft wird. Bei jeder Abweichung sperrt NEXUS den Worktree und löscht nichts.
+
+Hooks, Filterprogramme und Netzwerkprotokolle sind bei diesen Aufrufen abgeschaltet. Anlegen, Übernehmen und Entfernen brauchen Schreibfreigabe für das Projekt, sind während des Notstopps gesperrt und warten auf andere Git-Aktionen desselben Projekts. Übernahme und Entfernen sind an die gezeigte Vorschau gebunden und verfallen bei jeder Änderung.
+
+Git betrachtet einen Ordner mit ignorierten Dateien als sauber und löscht sie beim Entfernen mit. Die Vorschau nennt sie deshalb. Branches bleiben erhalten. Fremde Worktrees werden weder angezeigt noch gelöscht.
+
+## L01 · Einrichtung
+
+Der Kanal `onboarding` speichert den Entwurf der Einrichtung und legt nach Bestätigung Abteilungen, Positionen, Profile und Projekte an. Projektpfade stammen ausschließlich aus dem nativen Auswahldialog und durchlaufen dieselbe Prüfung wie unter „Projekte“. Ordner werden nur zum Lesen geöffnet. Neue Positionen beginnen mit den vorsichtigen Standardrechten. Kostenpflichtige Modelle lassen sich über diesen Kanal nicht erlauben.
+
+## M07 · Warteschlange
+
+Die Warteschlange speichert keine Anfragen, Antworten oder Notizen. Nach Neustart, Absturz oder Notstopp startet kein Auftrag von selbst. `queue-action` und `resume-job` prüfen ihre Eingaben. `resume-job` ist während des Notstopps gesperrt, `queue-action` startet dann nichts. Vor dem Start eines wartenden Auftrags prüft NEXUS Rechte, Profile und Verbindung erneut. Ein fortgesetzter Auftrag braucht eine neue Prüfung. War ein Aufruf beim Abbruch offen, warnt die Rückfrage vor doppeltem Verbrauch. Der Text einer Obsidian-Notiz bleibt im Arbeitsspeicher. Solche Aufträge gelten nach einer Unterbrechung als abgebrochen.
+
+Der Notstopp beendet laufende Aufträge und pausiert alle wartenden. Das Aufheben startet nichts. Wird die OpenAI API abgeschaltet oder das Recht für kostenpflichtige Modelle entzogen, während ein API-Auftrag wartet, startet er nicht.
+
+## Privates Chatarchiv
+
+`chat-archive.mjs` liest Sitzungsdateien von Codex und Claude Code unter dem eigenen Benutzerkonto und schreibt nur in den lokalen Vault. Es überträgt nichts, meldet sich nirgends an und gehört nicht zur App. Um NEXUS-Sitzungen zu erkennen, öffnet es auch die Dateien anderer Claude-Projekte und sucht dort nach dem Titel. Übernommen werden daraus nur Sitzungen mit NEXUS im Titel.
+
+Übernommen wird sichtbarer Text. Denkschritte, Werkzeugausgaben und Systemereignisse entfallen. Bekannte Schlüsselformate werden ersetzt, das erkennt nicht jedes Geheimnis. Geänderte Dateien im Archiv werden nicht überschrieben. Liegt der Vault in einem Git-Ordner, bricht das Archiv ab, damit private Chats nicht in einen Commit gelangen.
+
+Das Archiv bleibt bestehen, wenn die ursprüngliche Sitzung gelöscht wird. Kein Modell erhält Zugriff darauf.
+
+## K03 · OpenAI API
+
+Der Kanal `openai-session` nimmt nur einen Wahrheitswert an und ist während des Notstopps gesperrt. Das Einschalten verlangt einen hinterlegten Schlüssel und eine Bestätigung im Hauptprozess. Es gilt bis zum Beenden, bis zum Notstopp oder bis der Schlüssel geändert oder entfernt wird.
+
+Aufträge gehen ausschließlich per HTTPS an die feste Adresse der Responses-Schnittstelle, ohne Weiterleitungen und mit `store: false`. Der Schlüssel verlässt den Hauptprozess nicht. Antworten sind in Zeit und Größe begrenzt. Nur ein vollständiges Abschlussereignis zählt als Erfolg. Fehlertexte des Anbieters erscheinen nicht, eine automatische Wiederholung gibt es nicht.
+
+Ein Direktauftrag braucht ein Profil mit API-Modell sowie die Rechte `online` und `paidModels`. Chat, Board, Prüfungen und Dateivorschläge weisen die API im Hauptprozess ab. Obsidian-Notizen und Folgefragen darauf bleiben lokalen Modellen vorbehalten. Kosten meldet die Schnittstelle nicht, deshalb sperrt ein USD-Limit den Start.
+
+Nicht geprüft: echte Aufrufe, Kontoberechtigung und Preise.
+
 ## Vault-Abgleich
 
 Die Windows-Aufgabe nutzt eine geprüfte lokale Skriptkopie ohne automatische Codeupdates. Alle GitHub-Branches des Projekts werden mit vorhandener Git-Anmeldung gelesen. Kein Checkout oder Push. Der Zwischenspeicher enthält die Git-Historie. Vault und Cache vertraulich behandeln. Markdown aus fremden Branches als ungeprüft behandeln, keine externen Inhalte oder ausführenden Plugins automatisch zulassen.

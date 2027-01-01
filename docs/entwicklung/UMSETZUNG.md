@@ -1,5 +1,71 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 14 · L05b Nachrichtenverwaltung
+
+Stand vom 01.01.2027. Übernommen ist `claude/l05b-nachrichtenverwaltung` (41b3a45). Schema 9 bleibt. Neu sind zwei lesende IPC-Kanäle, `pinned-letters` und `find-letters`. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/L05.md).
+
+## Zweite Gesamtintegration · Etappe 13 · Beta-Upgrade
+
+Stand vom 01.01.2027. Übernommen ist `claude/k09c-upgrade-sicherheit` (e05bf6e), darin enthalten `claude/beta-upgrade-abnahme` (e064266) mit U2 und U3. Das Profil verwendet **Schema 9**, die nächste freie Nummer ist 10. Das Format der Sicherung bleibt. Neu sind `npm run test:upgrade` und `npm run test:fallback`. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Beta-Upgrade](../uebergaben/BETA-UPGRADE.md) und [K09c](../uebergaben/K09C-UPGRADE.md).
+
+## Zweite Gesamtintegration · Etappe 12 · L05a
+
+Stand vom 01.01.2027. Übernommen ist `claude/l05a-nachrichten` (ba5a929). Kein neues Schema, kein neuer Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/L05.md).
+
+## Zweite Gesamtintegration · Etappe 11 · M08
+
+Stand vom 01.01.2027. Übernommen ist `claude/m08e-abschlussmessung` (09d2b79) mit allen Teilphasen von M08. Kein neues Schema, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Messwerte im [Stabilitätsbericht](../reviews/M08-STABILITAET.md), Einzelheiten in der [Übergabe](../uebergaben/M08.md).
+
+## Zweite Gesamtintegration · Etappe 10 · Lokale Modelle
+
+Stand vom 01.01.2027. Übernommen ist `freebuff/local-routing-integration` (92a83fe). Der Branch enthält bereits `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` sowie K08 und K09, die deshalb nicht einzeln übernommen werden. Kein neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Zeitlimits](../uebergaben/LOCAL-TIMEOUTS.md), [Modellkennungen](../uebergaben/LOCAL-MODELS.md) und [Routing](../uebergaben/LOCAL-ROUTING.md).
+
+## Zweite Gesamtintegration · Etappe 9 · K08 und K09
+
+Stand vom 01.01.2027. Übernommen ist `codex/k09-ersatz` (7a71984) einschließlich `codex/k08-modellwahl` (194244d), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K08](../uebergaben/K08.md) und [K09](../uebergaben/K09.md).
+
+## Zweite Gesamtintegration · Etappe 8 · K06 und K07
+
+Stand vom 01.01.2027. Übernommen sind `codex/k06-anbieter` (88d3dd2) und `codex/k07-sitzungen` (819a41a), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K06](../uebergaben/K06.md) und [K07](../uebergaben/K07.md).
+
+## Tests an der Zeitgrenze
+
+Stand vom 01.01.2027. Langsame Git-Tests haben jetzt Abstand zum Zeitlimit. Zeitlimits und Prüfungen sind unverändert. Messwerte und die gefundene Windows-Störung stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
+## Zweite Gesamtintegration · Etappe 7 · K05
+
+Stand vom 31.12.2026. Übernommen ist `codex/k05-kompatibel` (9c2d4e6), ohne neues Schema. Ergänzt sind Tests für wartende Aufträge und Folgefragen bei einem Zielwechsel. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K05.md).
+
+## Zweite Gesamtintegration · Etappe 6 · L03 und L11
+
+Stand vom 30.12.2026. Übernommen sind `claude/l03-arbeitsoberflaeche` (aa2cb0e) und `claude/l11-bedienkomfort` (965b107), ohne neues Schema. Offen bleiben App-Icon, Bedienung auf macOS und die Prüfung mit einem Vorleseprogramm. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [L03](../uebergaben/L03.md) und [L11](../uebergaben/L11.md).
+
+## Zweite Gesamtintegration · Etappe 5 · J10
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j10-projektmanifest` (f5790f0) mit Schema 8. Bei der Integration kamen die einheitliche Schreibweise der Kennung, die Sperre gegen gleichzeitige Git-Aktionen und der Umbruch der Reiter hinzu. `manifest-ui` lief erstmals und bestand unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J10.md).
+
+## Zweite Gesamtintegration · K04
+
+Stand vom 30.12.2026. Übernommen ist `codex/k04-anthropic` (9d7f4e4). Warteschlange, Notstopp und Kostenrecht aus M07 gelten auch für die Anthropic API, `openai` prüft wartende Aufträge für beide Anbieter. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K04.md).
+
+## Zweite Gesamtintegration · Etappe 4 · J09
+
+Stand vom 30.12.2026. Übernommen ist `freebuff/j09-worktrees` (f0252af). Bei der Integration kamen die gemeinsame Sperre, der Hinweis auf ignorierte Dateien und die Tabelle in der abgesicherten Schemaaktualisierung hinzu. `worktrees` und `worktrees-ui` prüfen den Ablauf jetzt auch unter Windows. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/J09.md).
+
+## Zweite Gesamtintegration · Etappe 3 · M07 und L01
+
+Stand vom 30.12.2026. Übernommen sind `claude/m07-ressourcen` (66fd74a) und `claude/l01-oberflaeche` (644f819). Die Schemanummer ist 6. Die Oberfläche sperrt neue Direktaufträge, Folgefragen und Chatnachrichten nicht mehr, während etwas läuft, und kennzeichnet wartende Aufträge. `queue-ui` prüft das, `openai` prüft wartende API-Aufträge. Prüfergebnisse und Grenzen stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben zu [M07](../uebergaben/M07.md) und [L01](../uebergaben/L01.md).
+
+## Zweite Gesamtintegration · Etappe 2 · Chatarchiv und Agentenverläufe
+
+Stand vom 30.12.2026. Übernommen sind `codex/obsidian-chats` (6d0fdfb), `freebuff/agentenverlauf` (0268ad4) und `claude/nexus-1-verlauf` (8b9c791). Beim Chatarchiv kam die Sperre für einen Vault im Git-Ordner mit eigenem Test hinzu. Seine gleichlautenden Abschnitte in sieben Dokumenten sind durch je einen passenden Text ersetzt. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
+## Zweite Gesamtintegration · Etappe 1 · J07-Tests und K03
+
+Stand vom 30.12.2026 auf `integration/2026-12-30`, Ausgangspunkt 1b2f06a. Übernommen sind `claude/j07-testlaufzeit` (12d6bb7) und `codex/k03-api` (64348e2). Einzelheiten stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), in [K03](../uebergaben/K03.md) und in [J07](../uebergaben/J07.md).
+
+Unter Windows bestanden Build, 401 Tests in 50 Dateien und sieben Oberflächentests. Echte API-Aufrufe sind nicht geprüft. Nächster Schritt: Chatarchiv und Agentenverläufe, danach M07 und L01.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

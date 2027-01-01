@@ -10,6 +10,7 @@ import {
   type Receipt,
   type Letter,
   type LetterRow,
+  type Pinned,
   type RoomPage,
   type RoomWindow,
   windowSide,
@@ -79,6 +80,30 @@ export class MessageBus {
     return this.db
       .prepare('SELECT sender,name,body FROM letters WHERE room=? AND id=?')
       .get(room, id) as Pick<Letter, 'sender' | 'name' | 'body'> | undefined
+  }
+  /** Profiles that wrote the letter or received it from the user or an approved handover. */
+  readers(room: string, id: string) {
+    return new Set(
+      this.db
+        .prepare(
+          `SELECT sender id FROM letters WHERE room=:room AND id=:id AND sender<>'user'
+           UNION SELECT d.target FROM deliveries d JOIN letters l ON l.id=d.message
+            WHERE l.room=:room AND l.id=:id`,
+        )
+        .all({ ':room': room, ':id': id })
+        .map((row) => String(row.id)),
+    )
+  }
+  /** Last pinned first. The text is an excerpt. */
+  pinned(room: string): Pinned[] {
+    this.room(room)
+    return this.db
+      .prepare(
+        `SELECT l.id,l.name,l.sender,l.created,substr(l.body,1,400) body
+         FROM result_bookmarks b JOIN letters l ON l.id=b.item
+         WHERE b.kind='Chat' AND l.room=? ORDER BY b.rowid DESC LIMIT 200`,
+      )
+      .all(room) as Pinned[]
   }
   has(id: string) {
     return !!this.db.prepare('SELECT 1 FROM letters WHERE id=?').get(id)
@@ -195,6 +220,48 @@ export class MessageBus {
       return id
     })
   }
+  /** Rebuilds an interrupted order. Answered recipients are not asked again. */
+  reopen(task: string) {
+    const root = this.db
+      .prepare(
+        `SELECT l.room,l.body,l.reply,l.priority,p.plan FROM letters l
+         LEFT JOIN chat_plans p ON p.task=l.id WHERE l.id=? AND l.kind='message'`,
+      )
+      .get(task)
+    if (!root) throw Error('Nachricht nicht gefunden.')
+    const receipts = this.db
+      .prepare(
+        'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.task=? ORDER BY d.rowid',
+      )
+      .all(task) as unknown as Receipt[]
+    const plan = root.plan ? JSON.parse(String(root.plan)) : undefined
+    const input = chatInput.parse({
+      id: task,
+      room: root.room,
+      body: root.body,
+      priority: root.priority,
+      reply: root.reply ?? undefined,
+      targets: plan?.targets ?? receipts.map((r) => r.target),
+      chain: plan && { maxCalls: plan.maxCalls, seconds: plan.seconds },
+    })
+    const answers = this.db
+      .prepare('SELECT name,body FROM letters WHERE task=? AND id<>? ORDER BY rowid')
+      .all(task, task) as Pick<Letter, 'name' | 'body'>[]
+    return {
+      input,
+      done: receipts.filter((r) => r.state === 'done').map((r) => r.target),
+      open: receipts.filter((r) => r.state !== 'done').length,
+      answers,
+    }
+  }
+  requeue(task: string) {
+    this.db
+      .prepare(
+        `UPDATE deliveries SET state='queued',error='' WHERE state IN ('paused','failed','stopped')
+         AND message IN (SELECT id FROM letters WHERE task=?)`,
+      )
+      .run(task)
+  }
   fail(job: Receipt, error: string) {
     this.db
       .prepare(
@@ -254,7 +321,8 @@ export class MessageBus {
     const select = (range: string, limit: number) =>
       this.db
         .prepare(
-          `SELECT l.*,p.plan,substr(q.body,1,90) quote,
+          `SELECT l.*,p.plan,substr(q.body,1,300) quote,q.name quoteName,q.created quoteTime,
+            EXISTS(SELECT 1 FROM result_bookmarks WHERE kind='Chat' AND item=l.id) pinned,
             EXISTS(SELECT 1 FROM letters x WHERE x.reply=l.id AND x.kind='external') answered
           FROM letters l LEFT JOIN chat_plans p ON p.task=l.id LEFT JOIN letters q ON q.id=l.reply
           WHERE ${scope} ${range} LIMIT ${limit}`,
@@ -289,6 +357,7 @@ export class MessageBus {
       plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
       attachments: JSON.parse(String(row.attachments)),
       answered: !!row.answered,
+      pinned: !!row.pinned,
       receipts: receipts.get(String(row.id)) ?? [],
     })) as unknown as LetterRow[]
     return { room, letters, older, newer }

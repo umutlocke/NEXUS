@@ -12,6 +12,8 @@ export const chatInput = z.strictObject({
   body: z.string().trim().min(1).max(12000),
   targets: members,
   reply: z.uuid().optional(),
+  /** Profiles that may read the quoted letter although they neither wrote nor received it. */
+  share: members.optional(),
   priority: z.enum(['normal', 'high']),
   chain: z
     .strictObject({ maxCalls: z.int().min(2).max(8), seconds: z.int().min(30).max(900) })
@@ -37,6 +39,16 @@ export const roomWindow = z.strictObject({
   anchor: z.union([z.uuid(), z.literal('start')]).optional(),
 })
 export type RoomWindow = z.infer<typeof roomWindow>
+/** Search inside one room or thread. */
+export const letterQuery = z.strictObject({
+  room: z.uuid(),
+  thread: z.uuid().optional(),
+  query: z.string().trim().min(2).max(200),
+})
+export type Lookup = z.infer<typeof letterQuery>
+export const findLimit = 1000
+/** Letters that contain the text, newest first. */
+export type Found = { ids: string[]; more: boolean }
 /** Letters read on each side of the anchor. */
 export const windowSide = 60
 export type ManualInput = z.infer<typeof manualInput>
@@ -73,5 +85,13 @@ export type Letter = {
   receipts: Receipt[]
 }
 /** A letter with everything its row needs, so the rest of the room can stay in the database. */
-export type LetterRow = Letter & { quote: string | null; answered: boolean }
+export type LetterRow = Letter & {
+  quote: string | null
+  quoteName: string | null
+  quoteTime: number | null
+  answered: boolean
+  pinned: boolean
+}
+/** Pinned letters are the saved ones of the results view. Both show the same mark. */
+export type Pinned = Pick<Letter, 'id' | 'name' | 'sender' | 'created' | 'body'>
 export type RoomPage = { room: string; letters: LetterRow[]; older: boolean; newer: boolean }

@@ -1,5 +1,77 @@
 # Architekturentscheidungen
 
+## Öffnen des Profils
+
+`core/main.ts` öffnet das Profil nur über `openProfile` in `core/profile.ts`. Dort liegen Prüfung, begrenzte Wiederholung und Sicherung vor einer Umstellung. `core/sqlite.ts` übersetzt Fehler und erkennt NEXUS-Datenbanken an einem Mindestbestand von Spalten.
+
+`core/checkpoint.ts` entscheidet, ob gespeicherte Teilergebnisse noch zum aktuellen Plan gehören. `tests/stored-format.test.ts` hält das gespeicherte Format je Schemanummer fest und scheitert, wenn sich nur eines von beiden ändert.
+
+## Darstellung von Nachrichten
+
+`ui/markdown.ts` liest Markdown und liefert reine Daten, nie HTML. `ui/message.tsx` stellt sie mit `MessageText` dar und kopiert mit `CopyButton`. Neue Ansichten nutzen `MessageText`, statt Modelltext selbst aufzubereiten.
+
+## Lokale Modelle
+
+`shared/local-models.ts` prüft Kennungen für Oberfläche und Kern mit derselben Regel. `core/local-timeouts.ts` überwacht Verbindung, ersten Text, Pausen und Gesamtdauer eines Aufrufs und meldet Überschreitungen als `LocalTimeoutError`. Nur Antworttext gilt als Fortschritt. Denktext zählt nicht, ein Modell muss also innerhalb der Grenze für den ersten Text mit der Antwort beginnen.
+
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+`demand` in `shared/router.ts` schätzt den Anspruch eines Schritts, `plan` in `shared/plan.ts` wählt daraus Profil, Alternative und Ersatz. Die Alternative dient der fachlichen Hochstufung, der Ersatz nur dem Ausfall. Beide dürfen nie dasselbe Profil sein.
+
+Der Grund eines Ausfalls steht als `outage` im Checkpoint der Karte, bis der offene Schritt erledigt ist. Zeitlimits lokaler Modelle erkennt `core/runner.ts` am Fehlernamen `LocalTimeoutError`.
+
+## K06 und K07 · Gemini und Prüferwahl
+
+`core/gemini.ts` startet die geprüfte Gemini API CLI. Die Verbindung belegt denselben Platz wie eine kompatible API in `core/compatible.ts`, es ist also höchstens eine davon aktiv. Zu jeder neuen CLI-Version gehören neue Prüfsummen und eine erneute Prüfung des Antwortformats.
+
+`reviewer(author, cast)` in `shared/api.ts` bestimmt die Prüfseite aus den gespeicherten Profilen. `other()` liefert nur noch die Vorgabe für ältere Aufträge ohne zweites Profil und darf nicht mehr direkt als Empfänger dienen.
+
+## K05 · Kompatible APIs
+
+`core/compatible.ts` prüft das Ziel und sendet an Chat Completions. Die freigegebene Verbindung liegt nur in `Providers.compatible`, immer höchstens eine. Als Modell speichert ein Profil `compat:` und einen Hash aus Basisadresse und Modell. Damit braucht K05 weder ein neues Schema noch einen eigenen Speicherort.
+
+## L03 und L11 · Arbeitsoberfläche
+
+`ui/desk.tsx` bettet vorhandene Ansichten in Tabs ein und baut sie nicht nach. `ui/desk-layout.ts` hält die Anordnung als flache Liste von Rechtecken, dadurch bleiben Entwürfe beim Verschieben erhalten. Es gibt ein Terminal für die ganze App, das zwischen den Ansichten umgehängt wird.
+
+Neue Tastenkürzel gehören in `ui/shortcuts.ts`, neue Einstellungen in `ui/settings.tsx`. `vite.config.mjs` macht Schriftgrößen in Pixeln beim Bauen skalierbar. Die Datei lädt auch Vitest, dort keine Testeinstellungen eintragen.
+
+Welche Anbieter in Tabs chatten dürfen, entscheidet `paidApi` in `shared/models.ts`. Neue abgerechnete Anbieter dort eintragen.
+
+## J10 · Projektmanifest
+
+`shared/manifest.ts` enthält Format und Prüfung, `core/manifest.ts` Vorschau, Export und Import, `ui/manifest.tsx` den Reiter. Die gemeinsame Kennung steht in `projects.manifest` und ist je Profil eindeutig. Die lokale `projects.id` bleibt davon getrennt, daran hängen weiterhin Rechte, Aufgaben und Verlauf.
+
+Jede Vorschau liefert eine einmalige Referenz. Hat sich Datei oder Projekt seitdem geändert, verfällt sie. J11 erweitert dieses Format und braucht dafür eine neue Version.
+
+## K04 · Anthropic API
+
+`core/anthropic.ts` ist ein eigener Adapter neben der Claude-Code-CLI, `Providers.invoke` wählt ihn aus. `paidApi` in `shared/models.ts` fasst alle getrennt berechneten Anbieter zusammen und ist die einzige Stelle, die K05 für die Sperren erweitern muss.
+
+Der Adapter nimmt nur Textblöcke an. Neuere Claude-Modelle senden zusätzlich Denkblöcke. Vor ihrer Aufnahme in `shared/anthropic.ts` muss er diese überspringen.
+
+## J09 · Worktrees
+
+`core/worktrees.ts` verwaltet Besitz, Aufgabe, Branch, Pfad und Zustand in der Tabelle `worktrees` (Schema 7). `core/worktree-git.ts` führt die zugehörigen Git-Befehle aus. Beide teilen sich die Sperre je Projekt mit `core/git.ts`, damit Commit, Branchwechsel und Übernahme nicht gleichzeitig laufen.
+
+Worktrees sind keine Projekte und erscheinen nicht in der Projektliste. Die Konfliktprüfung läuft nur im Objektspeicher. Konflikte löst J09 nicht, das gehört zu J08. Aufträge der Warteschlange arbeiten noch nicht in Worktrees. Dafür ist je Worktree ein eigenes `lane` vorgesehen.
+
+## M07 und L01 · Warteschlange und Einrichtung
+
+`core/queue.ts` verwaltet Reihenfolge, Zeitlimit und Zustand aller Aufträge. `core/usage.ts` prüft Grenzen und Wiederholungen vor jedem Aufruf. Direktauftrag, Chat und Board reichen ihre Arbeit nur noch ein. Direkt vor dem Start prüft jeder Auftrag Rechte, Profile und Verbindung erneut. Die Tabelle `jobs` enthält weder Anfragen noch Antworten.
+
+Neue Modellaufrufe gehören in einen Eintrag der Warteschlange und laufen über `usage.track`. Automatisch ausgelöste Aufträge brauchen `parent`, sonst greifen Schleifenerkennung und Rundenlimit nicht. Aufträge mit nicht gespeichertem Inhalt brauchen `secret: true`.
+
+`core/onboarding.ts` hält den Entwurf der Einrichtung in der Datenbank und übernimmt ihn in einer Transaktion. Ordnerpfade kommen nur aus dem nativen Auswahldialog. Vorlagen kennen weder Rechte noch Anbieter noch Modelle.
+
+**Schema 6** fasst beide Erweiterungen zusammen. Auf den Branches hatten M07 und L01 jeweils die Nummer 5 mit unterschiedlichen Tabellen. Die 5 wird deshalb nicht verwendet, damit auch Testprofile dieser Branches vor der Aktualisierung gesichert werden.
+
+## K03 · API neben CLI-Anbietern
+
+`openai` ist ein eigener Anbieter hinter `Providers.invoke`. `core/openai.ts` enthält Anfrage und Streaming, `core/main.ts` die Freigabe je Sitzung. Verbrauch und Grenzen laufen wie bei allen Anbietern über `usage.track`. Die API ersetzt keine CLI-Anmeldung, und NEXUS wechselt nie von selbst zwischen Abo und API.
+
+Die Modelle stehen fest in `shared/models.ts`. Eine Abfrage des Kontos entfällt, weil sie den Schlüssel ohne Auftrag verwenden würde. `paidModels` prüft bisher nur der Direktauftrag. Deshalb erhalten Chat, Board und Dateivorschläge in `core/main.ts` einen Aufruf, der die API ablehnt. Wer das ändert, muss vorher das Kostenrecht in diesen Wegen prüfen.
+
 ## M05 · Prozesse und Notstopp
 
 core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.

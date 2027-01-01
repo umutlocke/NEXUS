@@ -23,6 +23,8 @@ import { labels, local } from '../shared/models'
 import type { Project, Entry, Source, ProjectRight } from '../shared/project'
 import { GitTab, changeTitle, lineClass, sideName, type GitDiffView } from './git-tab'
 import { ConflictView } from './conflict'
+import { WorktreesTab } from './worktrees'
+import { ManifestTab } from './manifest'
 import './workspace.css'
 const api = window.nexus
 const levels: Record<Permission, string> = {
@@ -71,7 +73,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   const [instruction, instruct] = useState('')
   const [agent, pick] = useState('')
   const [proposing, send] = useState(false)
-  const [tab, setTab] = useState<'files' | 'git' | 'rights'>('files')
+  const [tab, setTab] = useState<'files' | 'git' | 'worktrees' | 'manifest' | 'rights'>('files')
   const [overrides, setOverrides] = useState<ProjectRight[]>([])
   const [cloneOpen, setCloneOpen] = useState(false)
   const [cloneSource, setCloneSource] = useState('')
@@ -124,7 +126,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
     locate(where)
     rename('')
   }
-  function switchTab(next: 'files' | 'git' | 'rights') {
+  function switchTab(next: 'files' | 'git' | 'worktrees' | 'manifest' | 'rights') {
     if (next === tab) return
     setTab(next)
     if (next !== 'git') {
@@ -360,6 +362,18 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                   Git
                 </button>
                 <button
+                  className={tab === 'worktrees' ? 'selected' : ''}
+                  onClick={() => switchTab('worktrees')}
+                >
+                  Worktrees
+                </button>
+                <button
+                  className={tab === 'manifest' ? 'selected' : ''}
+                  onClick={() => switchTab('manifest')}
+                >
+                  Manifest
+                </button>
+                <button
                   className={tab === 'rights' ? 'selected' : ''}
                   onClick={() => switchTab('rights')}
                 >
@@ -432,6 +446,8 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     {!rows.length && <small>Keine sichtbaren Einträge</small>}
                   </div>
                 </>
+              ) : tab === 'manifest' ? (
+                <ManifestTab key={id} id={id} writable={project.writable} />
               ) : tab === 'git' ? (
                 <GitTab
                   key={id}
@@ -456,6 +472,15 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
                     open('')
                     await browse('', id)
                   }}
+                />
+              ) : tab === 'worktrees' ? (
+                <WorktreesTab
+                  key={id}
+                  id={id}
+                  writable={project.writable}
+                  agents={data.team.agents
+                    .filter((a) => a.state === 'active')
+                    .map((a) => ({ id: a.id, name: a.name }))}
                 />
               ) : (
                 <div className="rights">

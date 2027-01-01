@@ -117,12 +117,9 @@ Die Patchbeilagen bleiben als Sicherung erhalten.
 `shared/project.ts`, `tests/project-ui.mjs`, `ui/conflict.tsx`, `ui/git-tab.tsx`,
 `ui/workspace.css`, `ui/workspace.tsx`. Die beiden großen Dateien `core/git.ts` (66.233 Byte) und
 `tests/git.test.ts` (71.017 Byte) konnten wegen der Nutzlastgrenze der GitHub-Integration nicht als
-einzelne Blobs hochgeladen werden (31,5 KB gingen durch; 66–71 KB wurden abgewiesen). Unter
-diesen beiden Pfaden stehen auf dem Branch noch die **alten Fassungen** aus `d297d62`
-(`core/git.ts` Blob `b2af8b26b4f5f759c1f611a15c4139de5ee49c6b`, `tests/git.test.ts` Blob
-`a8e1066a74a958e53d7fea287f059bd337de4676`); sie müssen vor Build/Integration durch die
-Patch-Fassungen ersetzt werden. Die vollständigen J08-Fassungen liegen prüfsummenverifiziert in
-`j08-main.patch`.
+einzelne Blobs hochgeladen werden (31,5 KB gingen durch; 66–71 KB wurden abgewiesen). Sie liegen
+vollständig und prüfsummenverifiziert in `j08-main.patch`. Inzwischen sind beide Dateien vollständig
+und direkt auf dem Branch `freebuff/j08-konflikte` vorhanden (Stand 01.01.2027).
 
 ### Wiederherstellung der fehlenden zwei J08-Dateien
 
@@ -164,7 +161,7 @@ Der Branch `freebuff/j08-konflikte` trägt den vollständigen Merge-Stand als Co
 `71d5f9466d996f3c8fd802a7585edaa3ded9d27b` und
 `1b2f06a08466865d04d24885e10e315c9e15215f`). Alle 10 J08-Quelldateien liegen als
 reguläre Dateien im Baum; `core/git.ts` hat Blob
-`0aa9d3f29117f4ee5c41649dcc77cfe4e4a12713` (49.129 B), `tests/git.test.ts` Blob
+`0aa9d3f29117f4ee5c41649dcc77cfe4e4a12713` (66.233 B), `tests/git.test.ts` Blob
 `b68cefa7b0fe821b9458dcaaaec846d4dc95cd58` (71.952 B, inklusive Abbruchtest nach
 `merge --abort`). Die temporäre Workflow-Datei wurde im Zielbaum entfernt; die
 vorbereitenden Workflow-Commits `52fc417`, `6441f04` und `71d5f94` bleiben in der

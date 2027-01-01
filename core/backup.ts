@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { History } from './history'
 import { checkSchema, readSchema, schema } from './schema'
+import { explain, requireNexus, timeout } from './sqlite'
 
 export const database = 'nexus.sqlite'
 const manifestFile = 'manifest.json'
@@ -36,25 +37,16 @@ async function checksum(file: string) {
   for await (const part of createReadStream(file)) hash.update(part)
   return hash.digest('hex')
 }
-const readable = (error: unknown) =>
-  (error as { code?: string }).code === 'ERR_SQLITE_ERROR'
-    ? Error('Die Datenbank ist beschädigt oder nicht lesbar.', { cause: error })
-    : error
 /** Returns the stored schema of a sound NEXUS database. */
 function inspect(file: string) {
-  const db = new DatabaseSync(file, { readOnly: true })
+  const db = new DatabaseSync(file, { readOnly: true, timeout })
   try {
     if (db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok')
       throw Error('SQLite-Integritätsprüfung fehlgeschlagen.')
-    const tables = db
-      .prepare(
-        "SELECT count(*) n FROM sqlite_schema WHERE type='table' AND name IN ('runs','messages')",
-      )
-      .get()
-    if (tables?.n !== 2) throw Error('Keine NEXUS-Datenbank.')
+    requireNexus(db)
     return checkSchema(db)
   } catch (error) {
-    throw readable(error)
+    throw explain(error)
   } finally {
     db.close()
   }
@@ -69,6 +61,8 @@ function requireKnownTriggers(file: string) {
   const read = (db: DatabaseSync) => {
     try {
       return list(db)
+    } catch (error) {
+      throw explain(error)
     } finally {
       db.close()
     }
@@ -76,7 +70,7 @@ function requireKnownTriggers(file: string) {
   const own = new History(':memory:')
   const known = new Set(own.inspect(list))
   own.close()
-  if (read(new DatabaseSync(file, { readOnly: true })).some((entry) => !known.has(entry)))
+  if (read(new DatabaseSync(file, { readOnly: true, timeout })).some((entry) => !known.has(entry)))
     throw Error('Die Sicherung enthält unbekannte Auslöser oder Sichten.')
 }
 function regular(file: string) {
@@ -99,11 +93,11 @@ async function inNewFolder<T>(destination: string, work: () => Promise<T>) {
 export function saveProfile(file: string, destination: string, app: string) {
   return inNewFolder(destination, async () => {
     const target = join(destination, database)
-    const db = new DatabaseSync(file, { readOnly: true })
+    const db = new DatabaseSync(file, { readOnly: true, timeout })
     try {
       await backup(db, target)
     } catch (error) {
-      throw readable(error)
+      throw explain(error)
     } finally {
       db.close()
     }
@@ -152,7 +146,7 @@ export async function restoreProfile(dir: string, destination: string) {
     try {
       new History(target).close()
     } catch (error) {
-      throw Error('Die Sicherung lässt sich nicht öffnen. ' + (error as Error).message)
+      throw Error('Die Sicherung lässt sich nicht öffnen. ' + explain(error).message)
     }
     return data
   })
@@ -162,7 +156,7 @@ export async function backupBeforeUpgrade(base: string, app: string) {
   const file = join(base, database)
   if (!existsSync(file)) return
   // Opened for writing so that SQLite can finish a rollback after a crash.
-  const db = new DatabaseSync(file)
+  const db = new DatabaseSync(file, { timeout })
   try {
     const empty = db.prepare('SELECT count(*) n FROM sqlite_schema').get()?.n === 0
     if (empty || readSchema(db) >= schema) return
@@ -173,7 +167,10 @@ export async function backupBeforeUpgrade(base: string, app: string) {
   mkdirSync(join(base, 'backups'), { recursive: true, mode: 0o700 })
   rmSync(target + '.neu', { recursive: true, force: true })
   await saveProfile(file, target + '.neu', app)
-  rmSync(target, { recursive: true, force: true })
+  // Moving fails as a whole if a program still has the older copy open. Deleting would stop halfway.
+  rmSync(target + '.alt', { recursive: true, force: true })
+  if (existsSync(target)) renameSync(target, target + '.alt')
   renameSync(target + '.neu', target)
+  rmSync(target + '.alt', { recursive: true, force: true })
   return target
 }

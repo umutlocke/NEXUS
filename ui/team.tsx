@@ -1,11 +1,12 @@
 import { capabilities } from '../shared/capabilities'
-import { local, labels } from '../shared/models'
+import { anthropicModels } from '../shared/anthropic'
+import { apiModels, apiModel, apiLevels, local, labels } from '../shared/models'
 import { useEffect, useRef, useState } from 'react'
 import { X, Plus, Users, Copy, Archive, Network, ShieldCheck, ArrowLeftRight } from 'lucide-react'
 import { ProfileTransfer } from './profile-transfer'
 import {
   initialPolicy,
-  modelId,
+  validProfileModel,
   rules,
   unusedRights,
   type Agent,
@@ -108,7 +109,13 @@ export function TeamEditor({
       agent.position !== prior.position ||
       agent.provider !== prior.provider ||
       agent.model !== prior.model)
-  const valid = modelId.safeParse(agent.model).success && (!local(agent.provider) || !!agent.model)
+  const valid =
+    (agent.provider !== 'compatible' ||
+      !!providers.compatible.models?.some((m) => m.name === agent.model)) &&
+    (agent.provider !== 'anthropic' || anthropicModels.includes(agent.model)) &&
+    (agent.provider !== 'openai' || !!apiModel(agent.model)) &&
+    validProfileModel(agent.provider, agent.model) &&
+    (!local(agent.provider) || !!agent.model)
   useEffect(() => {
     ref.current?.showModal()
   }, [])
@@ -542,20 +549,87 @@ export function TeamEditor({
                     <option value="claude">Claude Code</option>
                     <option value="ollama">Ollama · lokal</option>
                     <option value="studio">LM Studio · lokal</option>
+                    <option value="compatible">Kompatible API</option>
+                    <option value="anthropic">Anthropic API · separat berechnet</option>
+                    <option value="openai">OpenAI API · separat berechnet</option>
                   </select>
                 </label>
               </div>
               <label>
-                Modellkennung
-                <input
-                  list="models"
-                  maxLength={100}
-                  value={agent.model}
-                  placeholder={
-                    local(agent.provider) ? 'Lokale Modellkennung wählen' : 'Leer für CLI-Standard'
-                  }
-                  onChange={(e) => edit({ ...agent, model: e.target.value })}
-                />
+                {agent.provider === 'compatible' ? (
+                  <>
+                    Kompatibles Modell
+                    <select
+                      aria-label="Kompatibles Modell"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Ziel unter Verbindungen freigeben</option>
+                      {providers.compatible.models?.map((m) => (
+                        <option key={m.name} value={m.name}>
+                          {providers.compatible.version} · {providers.compatible.label}
+                        </option>
+                      ))}
+                    </select>
+                    <small>Nur Direktaufträge mit Online- und Kostenrecht.</small>
+                  </>
+                ) : agent.provider === 'anthropic' ? (
+                  <>
+                    Anthropic-Modell
+                    <select
+                      aria-label="Anthropic-Modell"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Modell auswählen</option>
+                      {anthropicModels.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                    <small>
+                      Nur Direktaufträge mit Online- und Kostenfreigabe. Bis zu 4.096 Ausgabetoken.
+                    </small>
+                  </>
+                ) : agent.provider === 'openai' ? (
+                  <>
+                    API-Modell und Denkstufe
+                    <select
+                      aria-label="API-Modell und Denkstufe"
+                      value={agent.model}
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    >
+                      <option value="">Modell auswählen</option>
+                      {apiModels.flatMap((m) =>
+                        ['', ...apiLevels].map((l) => (
+                          <option key={m + l} value={l ? m + ':' + l : m}>
+                            {m} · {l || 'Standard'}
+                          </option>
+                        )),
+                      )}
+                    </select>
+                    <small>
+                      Nur Direktaufträge. Die Position braucht Online-Zugriff und die Erlaubnis für
+                      kostenpflichtige Modelle.
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    Modellkennung
+                    <input
+                      list="models"
+                      maxLength={100}
+                      value={agent.model}
+                      placeholder={
+                        local(agent.provider)
+                          ? 'Lokale Modellkennung wählen'
+                          : 'Leer für CLI-Standard'
+                      }
+                      onChange={(e) => edit({ ...agent, model: e.target.value })}
+                    />
+                  </>
+                )}
               </label>
               {switching && prior && (
                 <div className="roleReview">
@@ -605,8 +679,12 @@ export function TeamEditor({
               </datalist>
               <small className={!valid ? 'failed' : ''}>
                 {valid
-                  ? 'Kennung oder Alias aus deiner CLI. Die Verfügbarkeit prüft der Anbieter erst beim Aufruf.'
-                  : 'Ungültige Kennung. Keine Leerzeichen oder Befehlsoptionen verwenden.'}
+                  ? local(agent.provider)
+                    ? 'Lokale Modellkennung aus der erkannten Liste oder mit Hersteller/Modell, zum Beispiel qwen/qwen3-8b.'
+                    : 'Kennung oder Alias aus deiner CLI. Die Verfügbarkeit prüft der Anbieter erst beim Aufruf.'
+                  : local(agent.provider)
+                    ? 'Ungültige lokale Kennung. Erlaubt sind Hersteller/Modell sowie . _ - : / @, höchstens 100 Zeichen.'
+                    : 'Ungültige Kennung. Keine Leerzeichen oder Befehlsoptionen verwenden.'}
               </small>
               <label>
                 Rollenhinweise

@@ -207,7 +207,7 @@ async function team() {
     const send = (command) => exchange({ origin, token: key, command })
     const ids = []
     let lost = 0
-    let conflicts = 0
+    let recognized = 0
     let unreachable = 0
     for (let restart = 0; restart < 15; restart++) {
       await assert.rejects(send({ action: 'read' }), /nicht erreichbar/)
@@ -226,12 +226,14 @@ async function team() {
         }
         drop = i % 3 === 2
         if (drop) {
-          await assert.rejects(send({ action: 'write', item }), /nicht erreichbar/)
+          await assert.rejects(send({ action: 'write', item }), /möglicherweise schon gespeichert/)
           lost++
           drop = false
           // The client cannot know whether the write arrived. Repeating it must not add a copy.
-          await assert.rejects(send({ action: 'write', item }), /Versionskonflikt/)
-          conflicts++
+          const state = await send({ action: 'write', item })
+          assert.equal(state.items.filter((x) => x.id === item.id).length, 1)
+          assert.equal(state.items.find((x) => x.id === item.id).version, 1)
+          recognized++
         } else await send({ action: 'write', item })
         ids.push(item.id)
       }
@@ -245,7 +247,7 @@ async function team() {
       neustarts: 15,
       eintraege: ids.length,
       verloreneAntworten: lost,
-      konflikteBeiWiederholung: conflicts,
+      erkannteWiederholungen: recognized,
       nichtErreichbar: unreachable,
     }
   } finally {

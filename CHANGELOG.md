@@ -1,5 +1,128 @@
 # Änderungen
 
+## Nachrichten verwalten
+
+- **Anheften:** Das Nadelsymbol heftet eine Nachricht an. Die Liste oben im Chat führt zu ihr zurück. Angeheftete Nachrichten stehen auch unter **Ergebnisse**, ihr Chat bleibt beim Aufräumen erhalten.
+- **Suche im Chat:** Über das Lupensymbol oder Strg+F. NEXUS markiert die Treffer farbig und springt auf Wunsch zur vorherigen Stelle zurück.
+- **Zitieren:** Über jeder Antwort stehen Auszug, Verfasser und Zeit des Zitats. Ein Klick führt zum Original.
+- **Zitate bleiben beim Empfänger:** Ein Zitat geht nur an Profile, die den Text schon kennen, außer du wählst weitere ausdrücklich aus.
+- **Absender und Zeit:** Nachrichten nennen Anbieter und Modell. Datumszeilen trennen die Tage.
+- **Leseposition:** Beim Wechsel von Chat, Ansicht oder Fenstergröße bleibt die Stelle erhalten, bis NEXUS beendet wird.
+
+## Sicherer Start und Upgrade
+
+- NEXUS startet auch dann, wenn ein anderes Programm das Profil kurz sperrt. Es versucht es höchstens dreimal und bricht danach ab.
+- Lässt sich das Profil nicht öffnen, nennt die Meldung den Grund auf Deutsch: gesperrt, schreibgeschützt, beschädigt, keine NEXUS-Datenbank, neuere Version oder kein Speicherplatz.
+- NEXUS öffnet keine fremden oder beschädigten Datenbanken mehr. Bisher fiel das nicht auf, wenn die Datei schon die aktuelle Schemanummer trug.
+- Die automatische Sicherung vor einer Umstellung wird nur noch als Ganzes ersetzt.
+- **Aufgaben fortsetzen:** Endet NEXUS unerwartet, während ein Ausfallprofil arbeitet, bleibt der offene Schritt beim Ausfallprofil. Das gelingt auch, wenn das Arbeitsprofil nicht mehr erreichbar ist.
+- Unterbrochene Aufgaben lassen sich auch nach einem Upgrade fortsetzen. Fertige Teilergebnisse werden nicht erneut angefragt.
+- Wer nach einem Ausfall von vorn beginnt, sieht in der Freigabe, welches Profil ausgefallen ist.
+- Kann NEXUS eine einzelne Aufgabe nicht lesen, nennt die Meldung die Aufgabe und die vermutliche Ursache.
+- Die Zeit nach einem Absturz zählt höchstens bis zum Zeitlimit der Aufgabe als Laufzeit.
+- Das Profil verwendet Schema 9. Ältere Zwischenstände ab Schema 1 lehnen es ab. NEXUS legt vor der Umstellung eine Sicherung an.
+
+## Lesbare Nachrichten
+
+- Chats, Direktaufträge und der Teamchat zeigen Überschriften, Listen, Tabellen, Zitate und Hervorhebungen statt roher Zeichen. Das gilt auch für die Live-Vorschau.
+- Codeblöcke nennen die Sprache, lassen sich kopieren und seitlich scrollen.
+- **Kopieren** an jeder Nachricht übernimmt den vollständigen Originaltext.
+- Adressen erscheinen vollständig. Ein Klick kopiert sie, NEXUS öffnet sie nicht. Bilder werden nicht geladen.
+- Ergebnisse im Aufgabenboard und in der Arbeitsoberfläche bleiben vorerst reiner Text.
+
+## Flüssiger bei großen Beständen
+
+- **Leitstand und Graph** bremsen NEXUS bei vielen Daten deutlich weniger. Lange Texte im Graph erscheinen gekürzt und werden geladen, sobald sie sichtbar sind. Der Export der Zeitleiste enthält weiterhin alle Texte.
+- **Wissen und Seitenleiste** zeigen große Bestände in Schritten: 200 Einträge beim Wissen, 100 Aufträge in der Seitenleiste. Weitere folgen auf Klick, die Suche findet weiterhin alle.
+- **Lange Chats** springen beim Nachladen nicht mehr zurück.
+- **Terminals** geben unter Windows nach dem Schließen alle Ressourcen frei.
+- **Teambereich:** Geht die Antwort des Servers verloren, erkennt NEXUS die eigene Änderung wieder. Es entsteht kein falscher Konflikt und keine doppelte Nachricht.
+
+## Lokale Modelle
+
+- **Modellnamen mit Hersteller**, zum Beispiel `qwen/qwen3-8b`, werden jetzt erkannt und lassen sich Profilen zuordnen. Das gilt auch für Varianten wie `@q4_k_m` und mehrere geladene Instanzen in LM Studio.
+- **Langsame Modelle:** NEXUS bricht nicht mehr nach drei Minuten ab, solange Text ankommt. Stattdessen gelten getrennte Grenzen: je drei Minuten bis zur Verbindung und bis zum ersten Antworttext, 90 Sekunden ohne neuen Text und höchstens 30 Minuten insgesamt.
+- Die Fehlermeldung nennt, welche Grenze erreicht war. Mit Ausfallprofil bietet NEXUS danach den Ersatz an.
+
+## Sparsame Modellwahl und Ausfallprofil
+
+- **Automatische Modellwahl im Board:** NEXUS bezieht jetzt Titel, Kriterien und Umfang der Skills ein. Bei gleicher Eignung nimmt es zuerst lokale Profile, danach Anbieter mit Kostenmeldung.
+- **Vorschau vor dem Speichern:** Für jeden Schritt sind Profil, Modell, Grund und die möglichen zusätzlichen Aufrufe zu sehen.
+- **Ausfallprofil:** Je Karte lässt sich ein Ersatz für nicht erreichbare Modelle festlegen. Nach einem abgebrochenen Aufruf pausiert die Karte und fragt, bevor der Ersatz weiterarbeitet.
+- Mit Ausfallprofil wiederholt NEXUS keinen Aufruf von selbst. Jeder Versuch zählt zum Limit der Karte.
+- Ältere pausierte Karten mit automatischer Modellwahl können nach dem Update eine neue Planung verlangen.
+
+## Weitere Anbieter und freie Prüferwahl
+
+- **OpenRouter** lässt sich unter **Verbindungen → Kompatible API** als Adresse einsetzen. NEXUS verlangt dafür einen eigenen Schlüssel und weist darauf hin, dass OpenRouter Eingaben an wechselnde Anbieter weiterleitet.
+- **Gemini** funktioniert experimentell über die Gemini API CLI 0.8.0 mit eigenem Google-Schlüssel. Nur Text, nur Direktaufträge. Mit gesetztem USD-Limit ist Gemini gesperrt, weil die CLI keine Kosten meldet.
+- **Reviews:** Codex, Claude Code, Ollama und LM Studio lassen sich frei als Entwurf und Prüfung kombinieren. Mischt ein Review lokal und online, sind zwei Profile und eine Bestätigung nötig.
+- **Frühere Inhalte:** Gehen Nachrichten oder Wissen an einen Online-Anbieter, fragt NEXUS jetzt immer nach, auch bei dauerhaft erlaubter Rolle.
+
+## Schnellere Worktrees und Tests
+
+- Das Anlegen, Vergleichen und Übernehmen von Worktrees startet weniger Git-Prozesse. Die Sicherheitsprüfungen vor jeder Aktion bleiben.
+- Ein Klon lässt sich auch dann abbrechen, wenn Windows den Aufruf von `taskkill` verweigert. Bisher lief er in diesem Fall weiter.
+
+## Kompatible APIs für Direktaufträge
+
+- Unter **Verbindungen → Kompatible API** lässt sich ein Dienst mit OpenAI-kompatibler Schnittstelle freigeben, lokal auf dem eigenen Rechner oder extern über HTTPS.
+- Vor der Freigabe zeigt ein Dialog Ziel und Modell. Sie gilt bis zum Trennen, bis zum Notstopp oder bis zum Beenden von NEXUS.
+- Ein Profil ist fest an Ziel und Modell gebunden. Nach einem Wechsel muss es neu zugeordnet werden.
+- Nur Direktaufträge, ohne Live-Vorschau und ohne Kostenangabe.
+
+## Arbeitsoberfläche und Bedienkomfort
+
+- **Arbeitsoberfläche:** Mitarbeiter, Chats, Projekte, Aufgaben und weitere Ansichten öffnen sich als Tabs in bis zu sechs Bereichen. Rechts stehen offene Entscheidungen, unten Terminal, Fehler, Prozesse und Ereignisse. Die Anordnung bleibt nach einem Neustart erhalten.
+- **Einstellungen und Suche:** Strg+Komma öffnet alle Einstellungen, Strg+K sucht in jeder Ansicht und lässt sich auf ein Projekt begrenzen. F1 erklärt die geöffnete Ansicht.
+- **Darstellung:** Farben nach dem System, Schriftgröße, Skalierung und Animationen sind einstellbar.
+- **Neustart:** NEXUS öffnet die letzte Ansicht und den angefangenen Auftrag. Das lässt sich abschalten.
+- **Benachrichtigungen** des Betriebssystems sind anfangs aus und enthalten keine Titel oder Inhalte.
+- Neun Wartestellen in fünf Oberflächentests warten jetzt wirklich auf das Ergebnis der App.
+
+## Gemeinsames Projektmanifest
+
+- Der Projektbereich hat einen Reiter **Manifest**. `nexus.project.json` enthält Kennung, Name und relative Dateipfade, aber keine Inhalte, Rechte oder Zugangsdaten.
+- Export und Import zeigen immer zuerst eine Vorschau. Geschrieben oder übernommen wird erst nach Bestätigung.
+- Projekte mit mehr als 2000 Dateien werden noch abgelehnt. Das betrifft auch Ordner wie `node_modules`.
+- Die Reiter im Projektbereich brechen um, statt aus der Seitenleiste zu ragen.
+- Das Profil verwendet Schema 8.
+
+## Anthropic API für Direktaufträge
+
+- Direktaufträge können Claude Haiku 4.5 und Claude Sonnet 4.6 über die Anthropic API verwenden. Sie wird getrennt vom Claude-Abo berechnet und ist je Sitzung einzeln freizugeben.
+- Die Verbrauchsanzeige führt Claude Code und Anthropic API getrennt. Gelesene und angelegte Cache-Token zählen mit, Kosten bleiben unbekannt.
+- Die Anmeldung von Claude Code bleibt unverändert.
+
+## Worktrees für parallele Agentenarbeit
+
+- Der Projektbereich hat einen Reiter **Worktrees**. Jeder freigegebene Auftrag kann einen eigenen Branch und Arbeitsordner erhalten.
+- Unterschiede werden vor der Übernahme geprüft. Übernommen wird nur ein sauberer Stand ohne Konflikte.
+- Vor dem Entfernen nennt NEXUS ignorierte Dateien, die dabei verloren gehen.
+- Das Profil verwendet Schema 7.
+
+## Warteschlange und Einrichtung
+
+- Direktaufträge, Chats und Aufgaben laufen über eine gemeinsame Warteschlange. Neue Aufträge und Nachrichten lassen sich absenden, während ein anderer Auftrag läuft.
+- Unterbrochene Aufträge lassen sich nach Absturz, Neustart oder Notstopp fortsetzen. Nichts startet von selbst.
+- Ein Assistent richtet Organisation, Projekte, Anbieter, Mitarbeiter und Rechte ein, mit sechs Vorlagen und eigenen Vorlagen.
+- Das Profil verwendet Schema 6. Vor der Aktualisierung legt NEXUS eine Sicherung an. Ältere Versionen öffnen das Profil danach nicht mehr.
+
+## Obsidian · Privates Chatarchiv
+
+- `install-chat-archive.ps1` richtet unter Windows ein freiwilliges, rein lokales Archiv der NEXUS-Chats im Obsidian-Vault ein.
+- Liegt der Vault in einem Git-Ordner, bricht das Archiv ab.
+- Die Arbeitsverläufe von Claude 1 und Freebuff 1 liegen unter `docs/agentenverlauf`.
+
+## K03 · OpenAI API für Direktaufträge
+
+- Direktaufträge können die OpenAI API verwenden. Sie ist getrennt vom ChatGPT-Abo und wird separat berechnet.
+- Die API ist ausgeschaltet, bis du sie unter **Verbindungen** für die laufende Sitzung freigibst. Notstopp, Schlüsselwechsel und Neustart schalten sie wieder aus.
+- Nötig sind ein Profil mit API-Modell und eine Position, die Internetzugriff und kostenpflichtige Modelle erlaubt oder nachfragt.
+- Das Recht „Kostenpflichtige Modelle“ wirkt jetzt. Der Standard bleibt „verboten“.
+- Chats, Aufgaben, Prüfungen und Dateivorschläge verwenden die API nicht.
+- Die Push-Tests aus J07 sind kürzer und prüfen die Bindung an Branch und Commit einzeln.
+
 ## Obsidian · Automatischer GitHub-Abgleich
 
 Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.

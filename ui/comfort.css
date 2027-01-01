@@ -1,0 +1,46 @@
+/* Loaded last. Rules that hold in every view, whatever the view brings along. */
+:where(.shell) :is(a, summary, [tabindex], [role='tab'], [role='option']):focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+:root[data-motion='less'] *,
+:root[data-motion='less'] *::before,
+:root[data-motion='less'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.elapsed {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Larger letters need a wider sidebar, but not at the cost of the page. */
+.shell > aside {
+  width: calc(clamp(190px, 17vw, 226px) + (var(--text, 1) - 1) * 150px);
+  overflow-x: hidden;
+}
+.shell.loading {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+/* Measured in letters, so large text switches to the short form earlier. */
+.shell header {
+  container-type: inline-size;
+}
+@container (max-width: 48em) {
+  .shell header .wide {
+    display: none;
+  }
+}

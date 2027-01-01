@@ -4,8 +4,11 @@ agent: Freebuff-2
 plattform: Freebuff
 hauptchat: "[[NEXUS 1]]"
 arbeitsbranch: freebuff/j08-konflikte
+branch_j08: freebuff/j08-konflikte
+branch_j10: freebuff/j10-projektmanifest
 basis_commit: "[[Git-Verlauf/a18dc69f91e5]]"
 j08_commit: "[[Git-Verlauf/ee4e4b1be2a4]]"
+j10_commit: "[[Git-Verlauf/b486487]]"
 erstellt: 2026-12-29
 tags:
   - nexus
@@ -38,6 +41,12 @@ Alle Zeitangaben in UTC, soweit aus Zeitstempeln und Protokollen ablesbar. Rundu
 | 29.12.2026, ca. 22:25–22:33 | Übertragung auf main | `origin/main` in `freebuff/j08-konflikte` gemergt. 13 Dateien mit Konflikt (Text, Oberfläche, Tests, zentrale Dokumente); zentrale Dokumente auf `main` belassen, Git-Oberfläche in `ui/git-tab.tsx` belassen, Konfliktansicht in `ui/conflict.tsx` ausgelagert. Merge-Commit [[Git-Verlauf/3685adebc3a3]]. | [[ENTSCHEIDUNGEN]] E9–E11; [[FEHLER-UND-LOESUNGEN]] F9–F11 |
 | 29.12.2026, ca. 22:26–22:37 | Build und Tests | `npm ci --ignore-scripts` (node-gyp-Fehler umgangen); `npm run build` bestanden; `npm test`: 381 bestanden, 1 übersprungen, 2 Zeitüberschreitungen (`context`, `retention`, 5-s-Limit der langsamen Umgebung); beide mit 30 s Limit 10/10 bestanden; `tests/git.test.ts` 45/45 inklusive 3 J08-Tests; Gesamtlauf mit 30 s Limit: 383 bestanden, 1 übersprungen in 49 Dateien; `node --check tests/project-ui.mjs` bestanden. | Testprotokolle in der Arbeitsumgebung |
 | 29.12.2026, ca. 22:35–22:45 | Übergabe und Sicherung | Übergabedatei `docs/uebergaben/J08.md` und Agentenverlauf ergänzt; Patchbeilage gegen `1b2f06a08466` auf den Branch hochgeladen; GitHub-Branchstand geprüft. | [[Uebergaben/2026-12-29-j08-main]], [J08-Übergabe](../../uebergaben/J08.md) |
+| 29.12.2026, ca. 22:44–22:48 | Phase 1 abgeschlossen | Restliche Dokumente und Patchteile auf `freebuff/j08-konflikte` hochgeladen (Stand `d297d62de04e`); Blob-Prüfsummen stimmten mit dem lokalen Stand überein. Die drei Patchteile von GitHub zusammengesetzt; `j08-main.patch` SHA-256 `f9d42467…` wie erwartet. `main` unverändert `1b2f06a08466`. | GitHub-Uploads, `sha256sum`, `git ls-remote` |
+| 29.12.2026, ca. 22:48–22:50 | Start Phase 2 | `git fetch origin`, Branch `freebuff/j10-projektmanifest` von `origin/main` (`1b2f06a08466`) angelegt. Auftragsdatei, Koordination, Branch-Strategie und relevante Schnittstellen gelesen. J09-Branch stand noch auf `1b2f06a08466`. | `git switch`, `git ls-remote` |
+| 29.12.2026, ca. 22:50–23:00 | J10a–c Umsetzung | Format und Parser in `shared/manifest.ts`, `Manifests` in `core/manifest.ts`, stabile Kennung in `core/projects.ts` (Spalte `manifest`, Schemaversion 5), IPC-Kanäle und Preload, Oberfläche `ui/manifest.tsx` mit Reiter **Manifest**, Unit- und Oberflächentest. `shared/project.ts` und `core/git*.ts` unberührt. | [[Aufgaben/J10]], [[ENTSCHEIDUNGEN]] E13–E19 |
+| 29.12.2026, ca. 23:00–23:08 | J10 Prüfung und Commit | `npm run build` bestanden; `tests/manifest.test.ts` 5/5; Gesamtlauf `npx vitest run --testTimeout=30000`: 50 Dateien, 385 bestanden, 1 übersprungen; `node --check tests/manifest-ui.mjs` und `git diff --check` bestanden. Oberflächentests nicht ausführbar. Commit [[Git-Verlauf/b486487]]. | Testprotokolle `/tmp/j10-build.log`, `/tmp/j10-test.log` |
+| 29.12.2026, ab 23:09 | J10 Übergabe und Doku | `docs/uebergaben/J10.md`, [[Aufgaben/J10]], [[Uebergaben/2026-12-29-j10]] und Agentenverlauf ergänzt; Dokumentationscommit. Sicherung auf `freebuff/j10-projektmanifest` als Patchbeilagen (`j10-code…`, `j10-doku…`) mit `J10-SICHERUNG.md`, da direkter `git push` ohne Zugangsdaten blockiert bleibt und der vollständige Baum die Nutzlastgrenze der Integration überschreitet. | GitHub-Branch, Tests; [[Anhang/README]] |
+| 30.12.2026, ca. 17:30–18:15 | GitHub-Bereitstellung J08/J10 | Patchbeilagen und Prüfsummen erneut geprüft; Patchanwendung gegen `1b2f06a08466` bestätigt (`j08-main.patch` → Quellbaum `859af091f5ab…`; `j10-code.patch` → `6586e1fa…`). Alle 11 J10-Quelldateien und 8 von 10 J08-Quelldateien als GitHub-Blobs angelegt und per Blob-ID verifiziert. J10: Tree `2cf2f2fc…`, Commit `25ee865a2e44a`, Branch per Fast-forward aktualisiert. J08: Tree `94d933f6…`, Commit `cf03828e5dd3`; `core/git.ts` und `tests/git.test.ts` (66–71 KB) wurden von der Integration abgewiesen und bleiben in der Patchbeilage. Build bestanden; Tests 30.12.2026: 50 Dateien, 385 bestanden, 1 übersprungen. | GitHub-Commits, `/tmp/j10-test-3.log`; [[Anhang/README]] |
 | 01.01.2027 | N05b · J08 abgeschlossen | Merge mit `1b2f06a08466` auf `freebuff/j08-konflikte` nachgezogen, alle 10 J08-Quelldateien direkt bereitgestellt und den Abbruchtest nach `merge --abort` ergänzt. Commit `8d9ee40a3737`, Baum `5d5432a1096b`; temporärer Workflow-Helfer im Zielbaum entfernt. Build bestanden; `tests/git.test.ts` 46/46; `npm test` ohne Zeitlimit-Erhöhung 49 Dateien, 384 bestanden, 1 übersprungen. | [[Uebergaben/2027-01-01-j08-n05b]], [J08-Übergabe](../../uebergaben/J08.md) |
 
 ## Commit- und Baumkette
@@ -53,7 +62,6 @@ a18dc69f91e5  K15a · Modellwechsel im bestehenden Profil (Basis, origin/main zu
 Der Merge- und der Einzelcommit-Strang haben denselben Baum. Für die Sicherung wurde der Einzelcommit auf der Basis `a18dc69f91e5` gewählt, damit der Branch ohne Merge-Verlauf direkt an den freigegebenen Stand anschließt.
 
 GitHub-Stand 01.01.2027: `8d9ee40a3737` auf `freebuff/j08-konflikte` (Merge von `1b2f06a08466` mit dem Branchstand `71d5f9466d99`, Baum `5d5432a1096b`); alle 10 J08-Quelldateien sind direkt im Baum.
-
 ## Verweise
 
 - Hauptchat: [[NEXUS 1]]
