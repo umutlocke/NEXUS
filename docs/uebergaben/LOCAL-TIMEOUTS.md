@@ -1,8 +1,8 @@
 # LOCAL-TIMEOUTS · Zeitlimit- und Abbruchlogik für lokale KI-Modelle
 
 Branch: `freebuff/local-model-timeouts` · Ausgangspunkt: `main` (`6ef8df2984c9831c04b130f779a2e6e998a07d55`)
-Vorschlag für den Status: teilweise. Teilphasen 1 und 2 (Analyse, zentrales Modul, Anbindung, Tests) sind umgesetzt; die Abschlussprüfung folgt.
-Bereit zur Integration: nein
+Vorschlag für den Status: fertig. Zentrale Logik, Anbindung, Tests und Dokumentation sind auf dem Branch abgeschlossen; echte Modelle, Windows, macOS und Electron-Oberfläche wurden nicht geprüft.
+Bereit zur Integration: ja, Stand des letzten Commits auf `freebuff/local-model-timeouts`
 
 ## Änderungen für den Nutzer
 
@@ -66,7 +66,7 @@ Jede Phase hat einen eigenen `LocalTimeoutError` mit `stage` und `limitMs`:
 - **Ablauf:** `localChat` erzeugt den Watchdog mit dem äußeren Signal. Modellkatalog und Modellprüfung laufen unter der Startphase. Vor dem Chat-Aufruf wird das Startbudget für die HTTP-Verbindung frisch gesetzt; nach den Antwortheadern beginnt die Wartezeit auf die erste inhaltliche Antwort. Ab der ersten nicht-leeren Textausgabe läuft der Inaktivitätszähler und wird bei jedem weiteren nicht-leeren Textstück zurückgesetzt. Die Gesamtlaufzeit läuft ab Aufrufbeginn durchgehend weiter.
 - **Bedeutsamer Fortschritt:** `watchdog.progress()` wird nur bei `content`-Text aufgerufen, der nach `trim()` nicht leer ist. Leere Deltas, Rollen-/Nutzungsereignisse, SSE-Kommentare (`: ping`), leere Ollama-Zeilen, reine Leerzeichen und interne `thinking`-Daten setzen den Zähler nicht zurück. Leerzeichen werden weiterhin an die Ausgabe angehängt, damit Wortabstände erhalten bleiben.
 - **Fehler:** Verbindungsfehler vor den Headern („… ist nicht erreichbar. Verbindung zum lokalen Dienst fehlgeschlagen.“), Abbruch während der Antwort („… hat die Verbindung während der Antwort unterbrochen.“) und vorzeitiges Schließen („… hat die Verbindung vor dem Ende der Antwort geschlossen.“) sind von den Zeitlimitfehlern unterscheidbar. Ungültige JSON-Antworten werden als „Ungültige Antwort vom lokalen Dienst.“ gemeldet. HTTP-Fehler, Antwortgröße, Ausgabelänge, Denkstufen- und Modellprüfung bleiben unverändert.
-- **Aufräumen:** `finally` ruft zuerst `watchdog.dispose()` (Timer und äußerer Abbruch-Listener), danach `reader.cancel()`, `reader.releaseLock()` und die bisherige Verbrauchsmeldung. `api` sendet `Connection: close`, damit lokale HTTP-Verbindungen nach Erfolg, Zeitlimit oder Abbruch nicht im Verbindungspool offen bleiben. `discover` räumt seinen eigenen 6-s-Timer ebenfalls in `finally` auf.
+- **Aufräumen:** `finally` ruft zuerst `watchdog.dispose()` (Timer und äußerer Abbruch-Listener), danach `reader.cancel()`, `reader.releaseLock()` und die bisherige Verbrauchsmeldung. `api` sendet `Connection: close`, damit lokale HTTP-Verbindungen nach Erfolg, Zeitlimit oder Abbruch nicht im Verbindungspool offen bleiben. `discover` räumt seinen eigenen 6-s-Timer ebenfalls in `finally` auf. Der Reader wird unmittelbar nach den Antwortheadern erzeugt, bevor der Abbruchstatus geprüft wird; so wird auch bei einem Abbruch direkt nach den Headern der Response-Stream freigegeben.
 - **Äußere Signale:** Ein bereits abgebrochenes Signal beendet den Aufruf vor jedem `fetch`. Während des Laufs bleibt `AbortSignal.any([outer, watchdog])` aktiv; der ursprüngliche Grund (`halt`, `pause`, `zeit` oder manueller Abbruch) bleibt am äußeren Signal erhalten.
 - **API-Verträglichkeit:** Die öffentlichen Signaturen bleiben erhalten; `discover` und `localChat` nehmen optional `timeouts` als letzten Parameter für Aufrufer und Tests an. `core/providers.ts`, `core/queue.ts`, `core/chat.ts`, `core/harness.ts`, `core/main.ts` und andere Anbieter sind unverändert.
 
@@ -75,7 +75,8 @@ Jede Phase hat einen eigenen `LocalTimeoutError` mit `stage` und `limitMs`:
 | Datum | Teilphase | Ergebnis | Commit |
 |---|---|---|---|
 | 01.01.2027 | Teilphase 1 | Analyse, zentrales Modul `core/local-timeouts.ts`, 7 Unit-Tests für Konfiguration und Watchdog | `40e320c` (Code), `1ce2f08` (Dokumentation) |
-| 01.01.2027 | Teilphase 2 | Anbindung in `core/local.ts`, 10 Phasentests mit simuliertem Server und kontrollierter Zeit, 2 Tests mit echtem lokalen HTTP-Server | `1f96fce` (local.ts, Socket-Tests), `23d70b2` (Phasentests), Dokumentations-Commit auf demselben Branch |
+| 01.01.2027 | Teilphase 2 | Anbindung in `core/local.ts`, 10 Phasentests mit simuliertem Server und kontrollierter Zeit, 2 Tests mit echtem lokalen HTTP-Server | `1f96fce`, `23d70b2`, `fa03439` (Dokumentation) |
+| 01.01.2027 | Teilphase 3 | Randfall Streamfreigabe direkt nach Headern, Prettier-Formatierung, vollständige Abschlussprüfung, Abschlussdokumentation | `07ece85` (Code), `ea522e7` (Tests), `c937094` (Randfalltest/Format), Dokumentations-Commit auf demselben Branch |
 
 ## Entscheidungen
 
@@ -85,15 +86,18 @@ Jede Phase hat einen eigenen `LocalTimeoutError` mit `stage` und `limitMs`:
 - **Gesamtlaufzeit 30 min:** Kontinuierliche Ausgabe darf länger als 180 s laufen, bleibt aber absolut begrenzt und unter dem Standard-Auftragslimit von 60 min. Verworfen: unbegrenzt oder über dem Warteschlangenlimit.
 - **Eigene Timer statt `AbortSignal.timeout`:** Timer werden in `dispose()` explizit freigegeben und lassen sich mit kontrollierter Zeit testen. Verworfen: nicht abbrechbare `AbortSignal.timeout`-Signale.
 - **`Connection: close` für lokale Aufrufe:** Die lokalen Dienste liegen auf Loopback; der Verzicht auf Pooling kostet wenig und macht die Freigabe von Verbindungen nach Abbruch, Zeitlimit und Erfolg nachweisbar. Verworfen: offene Keep-alive-Sockets im globalen Fetch-Pool.
+- **Reader vor der Abbruchprüfung erzeugen:** Damit wird auch bei einem Abbruch unmittelbar nach den Antwortheadern die Response-Body-Quelle zuverlässig storniert und der Lock freigegeben. Verworfen: Reader erst nach `connected()`/`throwIfStopped()` zu holen.
 - **Keine Änderung an der Warteschlange:** Das Auftragslimit bleibt die oberste Grenze und wird weiterhin über den Abbruchgrund `zeit` gemeldet. Ein lokales Gesamtlimit von 30 min lässt Raum für das Standard-Auftragslimit von 60 min und Wiederholungen.
 
 ## Fehlgeschlagene Wege
 
-- Keine.
+- **Testannahme bei Abbruch direkt nach den Headern:** Zuerst wurde erwartet, dass der simulierte Stream `cancel()` zählt. Der Simulationsserver beendet den Stream beim Abbruch jedoch selbst per Fehler; `cancel()` wird dann nicht aufgerufen. Der Test prüft jetzt die tatsächlich entscheidende Freigabe: kein Text veröffentlicht, Stream entsperrt, keine Timer übrig.
 
 ## Fehler und Lösungen
 
 - **Vorzeitiges Schließen war bisher nicht von einem Transportabbruch unterscheidbar:** Ein sauberes Stream-Ende ohne `done`/`[DONE]` und ein Fehler beim Lesen erhalten jetzt eigene Meldungen; die vorhandene Prüfung auf vollständige Antwort bleibt zusätzlich erhalten.
+- **Abbruch direkt nach Antwortheadern:** Der Reader wird nun vor der Abbruchprüfung erstellt; `finally` storniert und entsperrt ihn auch dann. Test: `gibt den Stream frei, wenn direkt nach den Antwortheadern abgebrochen wird`.
+- **Prettier-Abweichungen:** Die fünf neuen/geänderten Code- und Testdateien wurden mit der Projektkonfiguration formatiert; `npx prettier --check` ist grün.
 - **GitHub-Upload:** Der Terminal-Push ist ohne Zugangsdaten nicht möglich (`could not read Username`). Die Zwischenstände werden wie bei J15 über die GitHub-Integration als reguläre Commits auf `freebuff/local-model-timeouts` gesichert und anschließend per `git fetch` und Blob-Abgleich verifiziert.
 
 ## Gemeinsame Änderungen
@@ -111,21 +115,24 @@ Keine. Kein Schema, kein IPC-Kanal, keine Oberfläche, keine Abhängigkeit, kein
 ## Tests
 
 - `npx vitest run tests/local-timeouts.test.ts`: 7 Tests bestanden (Konfiguration, Umgebungsvariablen, Grenzen, Watchdog-Phasen, Aufräumen, Abbruchgründe).
-- `npx vitest run tests/local-phases.test.ts`: 10 Tests bestanden mit simuliertem Ollama-/LM-Studio-Server und `vi.useFakeTimers()`: Modellkatalog-Timeout, langsamer Verbindungsaufbau, langsame erste Antwort mit SSE-Keep-alives, längere Pause mit leeren/Denk-/Leerzeichen-Daten (Inaktivitätszeitlimit), kontinuierliche Ausgabe über 180 s, absolutes Gesamtlimit trotz fortlaufender Ausgabe, Verbindungsfehler/Abbruch/vorzeitiges Ende, manueller Abbruch und Auftragslimit, globaler Notstopp über `Queue.halt()`, parallele Aufträge mit unabhängigen Timern; jeweils Prüfung auf freigegebene Streams und `vi.getTimerCount() === 0`.
+- `npx vitest run tests/local-phases.test.ts`: 11 Tests bestanden mit simuliertem Ollama-/LM-Studio-Server und `vi.useFakeTimers()`: Modellkatalog-Timeout, langsamer Verbindungsaufbau, langsame erste Antwort mit SSE-Keep-alives, längere Pause mit leeren/Denk-/Leerzeichen-Daten (Inaktivitätszeitlimit), kontinuierliche Ausgabe über 180 s, absolutes Gesamtlimit trotz fortlaufender Ausgabe, Verbindungsfehler/Abbruch/vorzeitiges Ende, Abbruch direkt nach den Antwortheadern, manueller Abbruch und Auftragslimit, globaler Notstopp über `Queue.halt()`, parallele Aufträge mit unabhängigen Timern; jeweils Prüfung auf freigegebene Streams und `vi.getTimerCount() === 0`.
 - `npx vitest run tests/local-socket.test.ts`: 2 Tests bestanden mit echtem lokalen `node:http`-Server auf einem freien Port (kein Port 11434/1234, kein echtes Modell): Freigabe von Stream und Verbindung nach Erfolg, Inaktivitätszeitlimit trotz Keep-alive-Zeilen, manuellem Abbruch und Socket-Abbruch; parallele echte Aufrufe mit Erfolg und Inaktivitätszeitlimit; offene Verbindungen jeweils 0.
-- `npx vitest run tests/local.test.ts`: 5 bestehende Tests bestanden.
+- `npx vitest run tests/local-timeouts.test.ts tests/local-phases.test.ts tests/local-socket.test.ts tests/local.test.ts`: 25 Tests bestanden, davon 5 bestehende in `tests/local.test.ts`.
 - `npm run build`: bestanden (Exit 0); `npx tsc -p tsconfig.json --noEmit`: bestanden (Exit 0).
-- `TMPDIR=/dev/shm npx vitest run`: **63 Dateien, 547 Tests bestanden, 1 übersprungen, 0 fehlgeschlagen** (548 gesamt), 60,5 s auf Linux. Neu gegenüber `main`: 19 Tests in 3 Dateien.
+- `node --test tests/ram-checks.mjs`: 12 Tests bestanden (bestehender lokaler Stream-/Diensttest).
+- `TMPDIR=/dev/shm npx vitest run`: **63 Dateien, 548 Tests bestanden, 1 übersprungen, 0 fehlgeschlagen** (549 gesamt), 62,0 s auf Linux. Neu gegenüber `main`: 20 Tests in 3 Dateien.
+- `npx prettier --check` auf den fünf Code-/Testdateien: bestanden. `git diff --check`: sauber.
+- Nicht geprüft: echte Ollama-/LM-Studio-Modelle, Windows, macOS, Electron-Oberfläche, langsame Datenträger und Kaltstart großer Modelle.
 
 ## Offen
 
-- Abschlussprüfung mit erneutem vollständigem Build und vollständigen Tests (Teilphase 3).
 - Nicht geprüft: echte Ollama-/LM-Studio-Modelle, Windows, macOS, Electron-Oberfläche, langsame Datenträger und Kaltstart großer Modelle.
 - Die 180-s-Limits anderer Anbieter (`core/openai.ts`, `core/anthropic.ts`, `core/compatible.ts`, CLI in `core/providers.ts`) bleiben außerhalb dieses Auftrags unverändert.
+- Das lokale Gesamtlimit von 30 min ist eine neue Obergrenze; bei Bedarf kann der Integrationsverantwortliche die Standardwerte oder die Betriebsdokumentation anpassen.
 
 ## Übergaben
 
-- **Integrationsverantwortlicher:** Nach Abschluss Branch prüfen, Umgebungsvariablen in der Betriebsdokumentation ergänzen (README/SECURITY) und die verbleibenden 180-s-Limits der anderen Anbieter getrennt bewerten.
+- **Integrationsverantwortlicher:** Branch übernehmen, Pull Request öffnen, Umgebungsvariablen in der Betriebsdokumentation ergänzen (README/SECURITY) und die verbleibenden 180-s-Limits der anderen Anbieter getrennt bewerten.
 - **Claude NEXUS 3 (Benchmark):** Die Standardwerte und Grenzen stehen in `core/local-timeouts.ts`; ein unabhängiger Benchmark kann die Werte über die genannten Umgebungsvariablen setzen, ohne Code zu ändern.
 - **M07/M08:** Die Warteschlange und ihre Zeitgrenzen sind unverändert; der lokale Aufruf liefert bei einem eigenen Zeitlimit eine unterscheidbare Fehlermeldung, der Auftrag bleibt wie bisher `pausiert`/`Fehler` je nach aufrufender Schicht.
 
