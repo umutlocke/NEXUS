@@ -1,5 +1,21 @@
 # Sicherheitsgrenzen
 
+## Öffnen des Profils
+
+NEXUS prüft vor jedem Öffnen, ob die Datenbank zu NEXUS gehört, ihre Schemanummer bekannt ist und ihre Seiten unbeschädigt sind. Schlägt die Prüfung fehl, startet NEXUS nicht. Es löscht, ersetzt oder repariert dabei nichts. Eine leere Datei neben früheren Sicherungen gilt als Schaden und nicht als neues Profil.
+
+Bei einer Sperre versucht NEXUS es höchstens dreimal. Nach dem Wechsel auf diesen Stand das Profil nicht mehr mit Beta 7 oder älter öffnen. Diese Versionen prüfen die Schemanummer nicht und starten nicht oder zeigen nur einen Teil der Daten. Der sichere Rückweg ist die automatische Sicherung unter `backups`.
+
+## L05a · Darstellung von Nachrichten
+
+Nachrichten werden als Markdown gelesen und ausschließlich als React-Elemente ausgegeben. HTML aus Nachrichten erscheint als Text. Es gibt keine anklickbaren Verweise und keine Bildelemente, deshalb lädt und öffnet eine Nachricht nichts. Nur Adressen mit `http`, `https` und `mailto` werden hervorgehoben, in der Form, in der sie tatsächlich verwendet würden.
+
+Codeblöcke machen unsichtbare Zeichen und Zeichen sichtbar, die die Leserichtung umkehren. Kopiert wird der unveränderte Originaltext, er kann solche Zeichen weiterhin enthalten. Kopieren geschieht nur nach Klick oder Tastendruck. Die Sperre der Zwischenablage-Berechtigung und die Inhaltsrichtlinie der Seite sind unverändert. Die Verschachtelung ist auf acht Ebenen begrenzt.
+
+## M08 · Texte im Graph nachladen
+
+Der Kanal `graph-texts` nimmt 1 bis 200 Kennungen mit höchstens 160 Zeichen an und liefert nur Texte, die der Graph selbst zeigt. Ausgeblendete Nachrichten, Notizinhalte und unbekannte Kennungen fehlen in der Antwort. Der Test `tests/graph-texts.test.ts` prüft das.
+
 ## Lokale Modelle · Kennungen und Zeitlimits
 
 Kennungen mit Schrägstrich sind nur für Ollama und LM Studio zulässig und folgen einem festen Muster mit höchstens 100 Zeichen. NEXUS sendet sie nur als Datenfeld an die festen lokalen Adressen, nie als Teil einer Adresse oder eines Befehls. Cloud-Modelle, entfernte Modelle und Umleitungen bleiben gesperrt, auch für einzelne geladene Instanzen in LM Studio.
@@ -14,9 +30,9 @@ Das Ausfallprofil muss ebenfalls freigegeben sein, ein anderes Modell haben und 
 
 - Ist das Arbeitsprofil schon vor dem Start nicht erreichbar, springt der Ersatz erst nach der Freigabe ein.
 - Bricht ein begonnener Aufruf ab, pausiert die Karte. Der erste Versuch kann trotzdem etwas gekostet haben.
-- Nach einem Notstopp während des Ersatzlaufs bleibt der Ersatz für den offenen Schritt vorgesehen und wird erneut abgefragt.
+- Nach einem Notstopp, einem Absturz oder normalen Beenden während des Ersatzlaufs bleibt der Ersatz für den offenen Schritt vorgesehen und wird erneut abgefragt.
 
-**Grenzen:** Ob ein Kontingent erschöpft war, leitet NEXUS aus der Fehlermeldung ab. Die Zeichenzahl ist nur ein Näherungswert für den Umfang. Preise stehen vorab nicht fest. NEXUS-Versionen vor diesem Stand können Karten mit Ausfallprofil nicht lesen, obwohl die Schemanummer gleich bleibt.
+**Grenzen:** Ob ein Kontingent erschöpft war, leitet NEXUS aus der Fehlermeldung ab. Die Zeichenzahl ist nur ein Näherungswert für den Umfang. Preise stehen vorab nicht fest. NEXUS-Versionen vor K09 können Karten mit Ausfallprofil nicht lesen. Seit Schema 9 lehnen Zwischenstände ab Schema 1 ein solches Profil deshalb ganz ab.
 
 ## K06 und K07 · Weitere Anbieter und gemischte Reviews
 

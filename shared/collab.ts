@@ -56,3 +56,23 @@ export type Access = z.infer<typeof access>
 export const connection = z.strictObject({ origin, token })
 export type Login = z.infer<typeof connection>
 export type Command = z.infer<typeof command>
+export const unconfirmed =
+  'Keine Antwort vom Teamserver. Die Änderung ist möglicherweise schon gespeichert. NEXUS prüft das beim nächsten Abgleich.'
+/** Whether the server already holds this change of the signed-in member, for example after a lost answer. */
+export function landed(space: Space, input: Command) {
+  if (input.action === 'post')
+    return space.messages.some(
+      (m) => m.id === input.id && m.author === space.me.name && m.text === input.text.trim(),
+    )
+  if (input.action === 'remove') return !space.items.some((i) => i.id === input.id)
+  if (input.action !== 'write') return false
+  const parsed = draft.safeParse(input.item)
+  const saved = space.items.find((i) => i.id === input.item.id)
+  if (!parsed.success || !saved) return false
+  const { version, ...wanted } = parsed.data
+  return (
+    saved.version === version + 1 &&
+    saved.editor === space.me.name &&
+    Object.entries(wanted).every(([key, value]) => saved[key as keyof Entry] === value)
+  )
+}

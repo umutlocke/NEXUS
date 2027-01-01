@@ -246,10 +246,62 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** echte Aufrufe an Ollama und LM Studio.
 
-## Offen nach Etappe 10
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 13](https://github.com/umutlocke/NEXUS/pull/13), Commit d9fe926. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53173724336) bestanden.
 
-- **M08e:** Nächste Etappe, danach L05a. Konflikte in `tests/letters-ui.mjs`, `tests/memory-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
-- **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10 und K11 deshalb nicht zusätzlich übernehmen. OB03 braucht eine ausdrückliche Zustimmung der Entwickler oder muss vorher aus dem Branch heraus.
+## Etappe 11 · M08 Langzeitstabilität
+
+`claude/m08e-abschlussmessung` (09d2b79) enthält `claude/m08-performance` vollständig. Kein neues Schema.
+
+**Konflikte**
+
+- `core/graph.ts`: M08 lädt Texte nach, K07 bestimmt den Prüfer aus dem gespeicherten Profil. Beides gilt jetzt zusammen.
+- `tests/letters-ui.mjs` und `tests/memory-ui.mjs`: Die Prüfungen beider Seiten bleiben erhalten.
+
+**Bestätigte gemeinsame Dateien:** `core/history.ts`, `shared/graph.ts`, `shared/collab.ts`, `ui/timeline.tsx` und `ui/fact-texts.ts`, wie in der [Übergabe](../uebergaben/M08.md) beschrieben.
+
+**Tests unter Windows, lokal:** Build, 628 von 628 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest, 12 RAM-Prüfungen und der Warteschlangentest `tests/stress/queue.mjs` bestanden. Mit vier gleichzeitigen Aufträgen blockiert das Fenster nicht, der Hauptprozess höchstens 118 ms.
+
+**Nicht geprüft:** Messungen auf macOS. Der mehrstündige Dauerlauf stammt vom Branch und wurde mit dem zusammengeführten Stand nicht wiederholt.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 14](https://github.com/umutlocke/NEXUS/pull/14), Commit 34a7ed8. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53177928018) bestanden.
+
+## Etappe 12 · L05a Darstellung von Nachrichten
+
+`claude/l05a-nachrichten` (ba5a929) wurde nach M08 ohne Konflikte übernommen. Die Scrollkorrektur in `ui/letters.tsx` stand wortgleich auf beiden Branches und ist nur einmal enthalten.
+
+**Geprüft im Code:** Der Parser liefert nur Daten, und die Oberfläche setzt an keiner Stelle HTML oder anklickbare Verweise ein.
+
+**Tests unter Windows, lokal:** Build, 636 von 636 Tests, 31 Oberflächentests, darunter neu `message-ui`, dazu `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** macOS, gepacktes Programm, Vorleseprogramme, echte Modellantworten und das Schreiben in die echte Zwischenablage.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 15](https://github.com/umutlocke/NEXUS/pull/15), Commit 518fab5. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53179409533) vor der Übernahme bestanden.
+
+## Etappe 13 · Beta-Upgrade
+
+| Branch | Stand | Übernahme |
+|---|---|---|
+| `claude/k09c-upgrade-sicherheit` | e05bf6e | direkt |
+| `claude/beta-upgrade-abnahme` | e064266 | darin enthalten |
+
+**Doppelte Arbeit vermieden:** Die Integration und Claude 2 hatten beide behoben, dass NEXUS das Ausfallprofil nach einem Absturz vergisst. Übernommen ist die umfassendere Fassung von Claude 2, der Test der Integration bleibt zusätzlich.
+
+**Schema 9:** Die Integration hat der neuen Nummer zugestimmt. Seit K09 speichern Karten ein Feld, an dem ältere Stände scheitern. Mit der neuen Nummer lehnen Stände ab Schema 1 das Profil mit klarer Meldung ab. Tabellen ändern sich nicht.
+
+**Tests unter Windows, lokal:** Build, 682 Tests, 32 Oberflächentests, Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen mit Schema 9 bestanden. `upgrade-faults` bestand mit Abbrüchen vor jedem von 57 und 58 Schritten, vollem Datenträger, Sperren und nicht zu öffnenden Profilen.
+
+**Upgrade-Matrix von Claude 2:** 17 Ausgangsstände mit K06 bis K09 und lokalen Zeitlimits bestanden, geprüft mit Schema 8. Schema 9 wurde dort mit sechs Ausgangsständen getrennt erprobt.
+
+**Nicht geprüft:** die vollständige Matrix mit Schema 9, M08 und L05a, dazu macOS und das Upgrade mit dem Installationsassistenten.
+
+## Offen nach Etappe 13
+
+- **Upgrade-Matrix:** Mit Schema 9, M08 und L05a vollständig wiederholen, zuständig ist Claude 2.
+- **Schema für J11d:** Der Branch ergänzt `skillExclusions` in gespeicherten Aufgaben und braucht bei der Integration eine eigene Nummer. J12 erhält die danach freie.
+- **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
+- **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
+- **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10, K11 und OB03 deshalb nicht zusätzlich übernehmen. Die Integration von OB03 ist seit dem 01.01.2027 freigegeben.
+- **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

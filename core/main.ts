@@ -53,8 +53,10 @@ import { Worker } from 'node:worker_threads'
 import { lookupResults, assignment, bookmark } from '../shared/results'
 import { History } from './history'
 import { plain } from '../shared/text'
+import { factIds } from '../shared/graph'
 import { redact, safeExport, slot, slots } from '../shared/secrets'
-import { backupBeforeUpgrade, database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { database, restoreProfile, saveProfile, verifyProfile } from './backup'
+import { failure, openProfile } from './profile'
 import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { capabilities as runCapabilities } from '../shared/capabilities'
@@ -91,16 +93,10 @@ else
     try {
       mkdirSync(cwd, { recursive: true })
       if (app.isPackaged) mkdirSync(shellDirectory, { recursive: true })
-      await backupBeforeUpgrade(base, app.getVersion())
-      history = new History(join(base, database))
+      history = await openProfile(base, app.getVersion())
       history.watch(processes)
     } catch (error) {
-      dialog.showErrorBox(
-        'NEXUS · Speicher nicht verfügbar',
-        (error instanceof Error ? error.message + '\n\n' : '') +
-          'Das lokale Profil konnte nicht geöffnet werden. Prüfe freien Speicherplatz und Schreibrechte. Vor einer Reparatur den Profilordner sichern.\n' +
-          base,
-      )
+      dialog.showErrorBox('NEXUS · Speicher nicht verfügbar', failure(error, base))
       app.quit()
       return
     }
@@ -954,6 +950,7 @@ else
     handle('gemini-version', z.undefined(), () => geminiVersion())
     handle('dashboard', z.undefined(), () => history.dashboard())
     handle('graph', z.undefined(), () => history.graph())
+    handle('graph-texts', factIds, (ids) => history.graphTexts(ids))
     handle('task-cards', z.undefined(), () => history.tasks.cards())
     handle('read-task', z.uuid(), (id) => history.tasks.get(id))
     handle('tasks', z.undefined(), () => history.tasks.list())

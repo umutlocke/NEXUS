@@ -1,6 +1,6 @@
 # N01 · Freigabematrix für Version 1.0
 
-Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I), einzelne Punkte zu K03, L03 und M07 am 30.12.2026. Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
+Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I), einzelne Punkte zu K03, L03 und M07 am 30.12.2026, Upgrade und Störfälle am 01.01.2027. Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
 
 ## Ergebnis
 
@@ -54,7 +54,7 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 | 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
 | 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
-| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt** · I nur x64, C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
+| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt** · I nur x64, C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Abbruch, Sperre, Schäden und voller Datenträger seit 01.01.2027 unter Windows simuliert (`upgrade-faults`). Offen: macOS und persönliche Abnahme A05 |
 | 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Erkennung nach Absturz auf macOS x64 bestätigt (I). Offen: macOS arm64, Bedienung des Notstopps auf macOS, Stopp echter Modellaufrufe. Fortsetzen seit M07 auch für Direktaufträge und Chats (`queue-ui`) |
 | 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui`, `hostile`, `hostile-git`, `hostile-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
 | 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board seit 30.12.2026 (M07), unter Windows geprüft (`queue`, `queue-work`, `queue-ui`). Offen: macOS |
@@ -161,7 +161,7 @@ Im Repository liegt kein ausgefüllter Bericht. Alle Punkte stehen in der [Arbei
 | A02 Echte CLI-Kette | Teilweise, L1 und L2 vom 25.12.2026 | Fehlt | Auf aktuellem Stand wiederholen |
 | A03 Lokale Modelle | Fehlt | Fehlt | `local.test.ts` mit simulierten Diensten |
 | A04 Abstimmung und Datei | Fehlt | Fehlt | `runner`, `rights` und `project-ui` mit Testdaten |
-| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows, persönliche Abnahme fehlt |
+| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows. 17 Ausgangsstände am 01.01.2027 mit Schema 8 geprüft, Wiederholung mit Schema 9 und persönliche Abnahme fehlen |
 | O05 Durchgängiger Praxistest | Fehlt | Fehlt | Planung und Zusammenfassung (O01, O02) offen |
 
 ## Berücksichtigte Vorarbeiten

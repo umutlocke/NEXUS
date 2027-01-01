@@ -97,6 +97,21 @@ try {
     assert.match(text, /Aktuelles Konto prüfen/)
     assert.doesNotMatch(text, /Langtext|Kurztest/)
   }
+  // Large libraries are drawn in steps. Count and search still cover every entry.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 230; i++)
+      await window.nexus.editNote({ type: 'save', form: { title: 'Menge ' + i, body: 'Text' } })
+  })
+  await click('Wissen')
+  const search = page.getByLabel('Wissen suchen')
+  await search.fill('Menge')
+  await page.getByText('230 Einträge · Lokal gespeichert').waitFor()
+  assert.equal(await page.locator('.book').count(), 200)
+  await click('Weitere Einträge')
+  assert.equal(await page.locator('.book').count(), 230)
+  assert.equal(await page.getByRole('button', { name: 'Weitere Einträge' }).count(), 0)
+  await search.fill('Menge 0')
+  await page.locator('.book').filter({ hasText: 'Menge 0' }).waitFor()
   assert.deepEqual(errors, [])
   console.log('Memory UI OK')
 } finally {

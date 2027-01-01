@@ -1,7 +1,10 @@
 import { it, expect, afterEach, vi } from 'vitest'
+import { DatabaseSync } from 'node:sqlite'
 import { History } from '../core/history'
 import { TaskRunner } from '../core/runner'
+import { Tasks } from '../core/tasks'
 import { plan } from '../shared/plan'
+import type { Task } from '../shared/tasks'
 import type { Invoke } from '../core/harness'
 
 let db: History
@@ -209,4 +212,30 @@ it('wiederholt mit Ausfallprofil auch lokale Aufrufe nicht von selbst und verbuc
   const booked = db.inspect((x) => x.prepare('SELECT provider,item FROM model_calls').all())
   expect(booked.map((r) => r.provider)).toEqual(['ollama', 'codex'])
   expect(booked.every((r) => r.item === current().id)).toBe(true)
+})
+it('behält das Ausfallprofil, wenn NEXUS im Ersatzlauf unerwartet endet', async () => {
+  const calls: string[] = []
+  let crashed: Task | undefined
+  const { start, current, approve, task } = setup(async (p) => {
+    calls.push(p)
+    if (calls.length === 1) throw Error('Timeout')
+    crashed ??= db.tasks.get(task.id)
+    return 'OK'
+  })
+  await start()
+  await start('resume')
+  expect(crashed?.checkpoint).toMatchObject({ active: true, outage: 'Zeitüberschreitung' })
+  // What the next start finds after a crash: the row as it was during the call.
+  const file = new DatabaseSync(':memory:')
+  file.exec('CREATE TABLE tasks(id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL)')
+  file
+    .prepare('INSERT INTO tasks VALUES(?,?,?)')
+    .run(task.id, crashed!.version, JSON.stringify(crashed))
+  const found = new Tasks(file).get(task.id)
+  expect(found.state).toBe('Wartet auf Benutzer')
+  expect(found.checkpoint).toMatchObject({ active: false, outage: 'Zeitüberschreitung' })
+  expect(found.checkpoint?.inFlight).toBeUndefined()
+  file.close()
+  expect(approve).toHaveBeenCalled()
+  expect(current().checkpoint?.outage).toBeUndefined()
 })

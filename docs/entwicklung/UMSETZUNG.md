@@ -1,5 +1,17 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 13 · Beta-Upgrade
+
+Stand vom 01.01.2027. Übernommen ist `claude/k09c-upgrade-sicherheit` (e05bf6e), darin enthalten `claude/beta-upgrade-abnahme` (e064266) mit U2 und U3. Das Profil verwendet **Schema 9**, die nächste freie Nummer ist 10. Das Format der Sicherung bleibt. Neu sind `npm run test:upgrade` und `npm run test:fallback`. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Beta-Upgrade](../uebergaben/BETA-UPGRADE.md) und [K09c](../uebergaben/K09C-UPGRADE.md).
+
+## Zweite Gesamtintegration · Etappe 12 · L05a
+
+Stand vom 01.01.2027. Übernommen ist `claude/l05a-nachrichten` (ba5a929). Kein neues Schema, kein neuer Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/L05.md).
+
+## Zweite Gesamtintegration · Etappe 11 · M08
+
+Stand vom 01.01.2027. Übernommen ist `claude/m08e-abschlussmessung` (09d2b79) mit allen Teilphasen von M08. Kein neues Schema, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Messwerte im [Stabilitätsbericht](../reviews/M08-STABILITAET.md), Einzelheiten in der [Übergabe](../uebergaben/M08.md).
+
 ## Zweite Gesamtintegration · Etappe 10 · Lokale Modelle
 
 Stand vom 01.01.2027. Übernommen ist `freebuff/local-routing-integration` (92a83fe). Der Branch enthält bereits `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` sowie K08 und K09, die deshalb nicht einzeln übernommen werden. Kein neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Zeitlimits](../uebergaben/LOCAL-TIMEOUTS.md), [Modellkennungen](../uebergaben/LOCAL-MODELS.md) und [Routing](../uebergaben/LOCAL-ROUTING.md).

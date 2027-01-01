@@ -1,5 +1,34 @@
 # Änderungen
 
+## Sicherer Start und Upgrade
+
+- NEXUS startet auch dann, wenn ein anderes Programm das Profil kurz sperrt. Es versucht es höchstens dreimal und bricht danach ab.
+- Lässt sich das Profil nicht öffnen, nennt die Meldung den Grund auf Deutsch: gesperrt, schreibgeschützt, beschädigt, keine NEXUS-Datenbank, neuere Version oder kein Speicherplatz.
+- NEXUS öffnet keine fremden oder beschädigten Datenbanken mehr. Bisher fiel das nicht auf, wenn die Datei schon die aktuelle Schemanummer trug.
+- Die automatische Sicherung vor einer Umstellung wird nur noch als Ganzes ersetzt.
+- **Aufgaben fortsetzen:** Endet NEXUS unerwartet, während ein Ausfallprofil arbeitet, bleibt der offene Schritt beim Ausfallprofil. Das gelingt auch, wenn das Arbeitsprofil nicht mehr erreichbar ist.
+- Unterbrochene Aufgaben lassen sich auch nach einem Upgrade fortsetzen. Fertige Teilergebnisse werden nicht erneut angefragt.
+- Wer nach einem Ausfall von vorn beginnt, sieht in der Freigabe, welches Profil ausgefallen ist.
+- Kann NEXUS eine einzelne Aufgabe nicht lesen, nennt die Meldung die Aufgabe und die vermutliche Ursache.
+- Die Zeit nach einem Absturz zählt höchstens bis zum Zeitlimit der Aufgabe als Laufzeit.
+- Das Profil verwendet Schema 9. Ältere Zwischenstände ab Schema 1 lehnen es ab. NEXUS legt vor der Umstellung eine Sicherung an.
+
+## Lesbare Nachrichten
+
+- Chats, Direktaufträge und der Teamchat zeigen Überschriften, Listen, Tabellen, Zitate und Hervorhebungen statt roher Zeichen. Das gilt auch für die Live-Vorschau.
+- Codeblöcke nennen die Sprache, lassen sich kopieren und seitlich scrollen.
+- **Kopieren** an jeder Nachricht übernimmt den vollständigen Originaltext.
+- Adressen erscheinen vollständig. Ein Klick kopiert sie, NEXUS öffnet sie nicht. Bilder werden nicht geladen.
+- Ergebnisse im Aufgabenboard und in der Arbeitsoberfläche bleiben vorerst reiner Text.
+
+## Flüssiger bei großen Beständen
+
+- **Leitstand und Graph** bremsen NEXUS bei vielen Daten deutlich weniger. Lange Texte im Graph erscheinen gekürzt und werden geladen, sobald sie sichtbar sind. Der Export der Zeitleiste enthält weiterhin alle Texte.
+- **Wissen und Seitenleiste** zeigen große Bestände in Schritten: 200 Einträge beim Wissen, 100 Aufträge in der Seitenleiste. Weitere folgen auf Klick, die Suche findet weiterhin alle.
+- **Lange Chats** springen beim Nachladen nicht mehr zurück.
+- **Terminals** geben unter Windows nach dem Schließen alle Ressourcen frei.
+- **Teambereich:** Geht die Antwort des Servers verloren, erkennt NEXUS die eigene Änderung wieder. Es entsteht kein falscher Konflikt und keine doppelte Nachricht.
+
 ## Lokale Modelle
 
 - **Modellnamen mit Hersteller**, zum Beispiel `qwen/qwen3-8b`, werden jetzt erkannt und lassen sich Profilen zuordnen. Das gilt auch für Varianten wie `@q4_k_m` und mehrere geladene Instanzen in LM Studio.
