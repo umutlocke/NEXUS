@@ -19,7 +19,10 @@ export class Memory {
   `)
   }
   list(input: unknown = {}): Index[] {
-    const { query, archived } = lookup.parse(input)
+    const { query: raw, archived } = lookup.parse(input)
+    // Zerlegte Eingaben (NFD) tragen Umlaute als Buchstabe plus Trema. Ohne
+    // Normalisierung fällt das Trema aus den Suchwörtern und der Treffer fehlt.
+    const query = raw.normalize('NFC')
     const words = query.match(/[\p{L}\p{N}]+/gu) ?? []
     const sql = words.length
       ? 'SELECT n.meta FROM note_index f JOIN notes n ON n.id=f.id WHERE n.archived=? AND note_index MATCH ? ORDER BY rank,n.updated DESC'
