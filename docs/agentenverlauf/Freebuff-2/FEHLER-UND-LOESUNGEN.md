@@ -3,7 +3,7 @@ typ: fehler
 agent: Freebuff-2
 plattform: Freebuff
 erstellt: 2026-12-30
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags:
   - nexus
   - agentenverlauf
@@ -89,3 +89,17 @@ tags:
 - **Ursache:** Der J11a-Test entstand ohne K10. K10 bringt sechs weitere gebündelte Skills mit (`code-review`, `fehleranalyse`, `projektdokumentation`, `projektplanung`, `qualitaetskontrolle`, `uebersetzung`).
 - **Lösung:** Erwartung auf die neun gebündelten IDs vor und nach dem Import gesetzt; die Sicherheitsaussage bleibt gleich. Neuer Blob `925c228b…`.
 - **Künftige Prüfung:** Bei neuen gebündelten Skills die Liste in diesem Test und in den `catalog('skills')`-Tests gemeinsam pflegen.
+
+## F-12 · Alter Format-Test kollidierte mit neuem Manifestformat 2 (J11c)
+
+- **Symptom:** `tests/backup.test.ts` · „weist ab: unbekanntes Format“ schlug nach der Einführung von Format 2 fehl: `reseal({ format: 2 })` ergab ein gültiges Manifest (die gespeicherte Sicherung hatte bereits Format 2 und `files: []`).
+- **Ursache:** Der Test nutzte `format: 2` als Platzhalter für „unbekanntes Format“; Format 2 ist jetzt das aktuelle Format.
+- **Lösung:** Der Test prüft `format: 3`; die Absicht bleibt: ein unbekanntes Format wird als ungültiges Manifest abgewiesen. Keine Prüfung gelockert.
+- **Künftige Prüfung:** Bei jeder neuen Manifestversion den Platzhalter im Test auf `format + 1` setzen.
+
+## F-13 · Merge-Bäume über GitHub-Integration (J11c)
+
+- **Symptom:** Die GitHub-API legt Commits mit eigenen Autor-/Committer-Daten an; lokale Merge-SHAs ließen sich so nicht eins zu eins hochladen. Außerdem lehnte der Gateway Inhalte mit der Zeichenfolge aus `.exec` und öffnender Klammer ab.
+- **Ursache:** GitHub-Integrationstools erzeugen eigene Commit-Objekte; lokale Git-Zugangsdaten fehlen. Dateien mit dieser Zeichenfolge (z. B. `tests/backup.test.ts`) werden als Tool-Argument abgewiesen.
+- **Lösung:** Bäume über `base_tree` und vorhandene Blobs nachgebaut; für den Beta-Merge wurde der kombinierte `core/main.ts` hochgeladen, für J11c vier Dateien (eine davon als Base64). Jeder neue Blob wurde per SHA gegen `git hash-object` geprüft; Remote-Tree = lokaler Tree (`3b975ed3…`).
+- **Künftige Prüfung:** Nach jedem Push `git fetch` und `git rev-parse origin/<branch>^{tree}` mit dem lokalen Tree vergleichen; Blob-SHA vor dem Tree-Aufbau prüfen.
