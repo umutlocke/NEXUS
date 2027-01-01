@@ -32,7 +32,7 @@ Vorschlag für den Status: Recovery abgeschlossen; bereit zur Integration; keine
 | Umfang | 61 Pfade im Prüfstand-Baum; Inhalt = `main` + K11 (enthält K10) + J11 + J11b + OB03 + K05-Korrektur + Probetest |
 
 Prüfung: `git fetch origin freebuff/skills-kombi-pruefstand`, Tree-Vergleich
-(`remote=0458e619…`, `local=0458e619…`, `git diff` leer). `main` blieb auf `6ef8df2…`.
+(`remote=0458e619…`, `local=0458e619…`, `git diff` leer). `main` stand zu diesem Zeitpunkt auf `6ef8df2…` und wurde von uns nicht geändert; im Lauf der Arbeit rückte `main` auf `74a51f6…` vor (siehe Nachtrag).
 
 ## Phase 2 · Wiederhergestellte Quellen und Tests
 
@@ -202,7 +202,8 @@ abgewiesen.
 Der Branch enthält den geprüften Kombinationsstand: K11 mit K10, J11 mit wiederhergestelltem J11b,
 OB03, die K05-Korrektur, die wiederhergestellten Austauschtests und die Integrationsprobe. Er ist ein
 direkter Nachfolger von `main` `6ef8df2…` (über den Prüfstand-Commit `737f873…`) und hat keine
-Löschungen gegenüber `main`.
+Löschungen gegenüber `main`. Der Test-Merge mit dem inzwischen aktuellen `main` `74a51f6…` ist
+konfliktfrei (Ergebnisbaum `c9cb7333…`, siehe Nachtrag).
 
 1. `git fetch origin freebuff/j11b-recovery`, Branch prüfen.
 2. `npm ci --ignore-scripts`, `npm run build`.
@@ -237,6 +238,17 @@ Löschungen gegenüber `main`.
 - Modellfähigkeitsliste (K08/K09/K13) mit `modelRequirements` verbinden.
 - Sichtprüfung der Oberfläche in Electron auf Windows/macOS.
 
+## Nachtrag · `main` hat sich während der Arbeit weiterbewegt (01.01.2027)
+
+`main` rückte nach dem Prüfstand von `6ef8df2…` auf `74a51f6d1aa3aa0365713f795b19a98fa7593e9d`
+vor (PR #10, `claude/tests-zeitgrenze`, drei Commits für Testzeitgrenzen). Die 20 geänderten Dateien
+überschneiden sich nicht mit diesem Branch. Ein Test-Merge von `origin/main` `74a51f6…` mit
+`origin/freebuff/j11b-recovery` in einem temporären Arbeitsbaum gelang ohne Konflikt
+(Ergebnisbaum `c9cb7333b8b1e298508908fbd14049b54ed592d3`). Auf diesem Merge-Stand:
+`npm run build` bestanden; `npx vitest run --testTimeout=60000` → **66 Dateien, 595 bestanden,
+2 übersprungen (597)**, Exit 0. Empfehlung für die Integration: aktuelles `main` und
+`freebuff/j11b-recovery` direkt mergen; danach Build und Tests erneut ausführen.
+
 ## Nachweise und Reproduktion
 
 ```sh
@@ -255,7 +267,7 @@ npx vitest run --testTimeout=60000
 | J11b-Patch | SHA-256 `38589d55…`, acht Ziel-Blobs oben |
 | Austauschtests Original | `59f79d0e…` und `f4035049…`; eine angepasste Erwartung in `exchange-safety.test.ts` (`925c228b…`) |
 | Recovery-Code-Commit | `16814ceb62b65a88219029fd20f007fe128e4fa8`, Tree `4e93fb4640788ecc692c895bb57e576e5e99b101` |
-| Dokumentation | Folgecommit auf `freebuff/j11b-recovery` (Branchspitze per `git ls-remote`) |
-| `main` | unverändert `6ef8df2984c9831c04b130f779a2e6e998a07d55` |
-| Build und Tests | Build bestanden; 66 Dateien, 592 bestanden, 1 übersprungen |
+| Dokumentation | Folgecommits auf `freebuff/j11b-recovery` (Branchspitze per `git ls-remote`) |
+| `main` | von uns nicht geändert; zu Beginn `6ef8df2984c9831c04b130f779a2e6e998a07d55`, am Ende `74a51f6d1aa3aa0365713f795b19a98fa7593e9d` |
+| Build und Tests | Build bestanden; auf dem Branch 66 Dateien, 592 bestanden, 1 übersprungen; Test-Merge mit `main` `74a51f6…`: Build bestanden, 66 Dateien, 595 bestanden, 2 übersprungen |
 | Grenzen | keine Electron-Sichtprüfung, keine echten Modellaufrufe, kein Force-Push, kein Merge nach `main`, keine Originalbranches gelöscht |
