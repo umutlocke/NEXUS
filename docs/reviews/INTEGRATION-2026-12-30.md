@@ -163,9 +163,75 @@ Ohne Konflikte übernommen, kein neues Schema und keine neue Abhängigkeit.
 
 **Messung dazu:** Die betroffenen Tests starten je 40 bis 58 Prozesse, fast alle davon Git. Während der Messung liefen Oberflächentests, ein Aufruf dauerte dabei rund 100 ms. Schon ein einfacher Prozessstart kostet auf diesem Rechner etwa 75 ms, auch ohne Git. Git selbst ist seit Oktober unverändert. Die Summe der Aufrufe liegt damit an der Grenze von fünf Sekunden. Warum Prozessstarts hier so lange dauern, ist nicht geklärt.
 
-## Offen nach Etappe 7
+**GitHub und Übernahme:** Seit dem 31.12.2026 in `main` mit [Pull Request 9](https://github.com/umutlocke/NEXUS/pull/9), Commit 6ef8df2. Der Pull Request bestand auf allen drei Plattformen. Auf `main` scheiterten zuerst neun Tests unter Windows auf einem langsamen Rechner, für Apple Silicon war keiner frei. Im zweiten Anlauf bestanden alle drei ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52880613187)).
 
-- **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+## Zwischenschritt · Tests an der Zeitgrenze
+
+Zeitlimits sind unverändert, keine Prüfung ist entfallen.
+
+**Ursache:** Jeder betroffene Test startete bis zu 58 Prozesse. Ein Prozessstart dauert je nach Last des Rechners rund 45 bis 100 ms.
+
+**Geändert:**
+
+- `core/worktrees.ts` und `core/worktree-git.ts` prüften an vier Stellen zweimal direkt hintereinander dasselbe und fragten einen neuen Worktree doppelt ab. Jede Git-Aktion behält die Prüfung unmittelbar davor.
+- Tests kopieren fertige Vorlagen, lesen Commit-IDs aus Dateien und legen Worktrees in der Vorbereitung an. Drei lange Tests sind geteilt.
+
+**Ergebnis:** Sieben volle Läufe ohne Zeitüberschreitung, zwei davon im Wechsel mit dem alten Stand unter gleicher Last. Im siebten scheiterten die beiden unten genannten Prozesstests. In einem achten Lauf, schon zusammen mit M08e und während andere Sitzungen auf dem Rechner arbeiteten, brauchte ein Worktree-Test 5,2 Sekunden und scheiterte. Einzeln braucht er 1,1 bis 3,5 Sekunden. Unter starker Last bleibt das Zeitlimit also erreichbar. Über drei Sekunden lagen vorher 16 und 17 Tests, danach 10 und 2. Gegenproben ohne Schreibprüfung, ohne Baumvergleich und ohne Schutz ignorierter Dateien schlagen wie erwartet fehl.
+
+**Dabei gefunden:** Windows bricht Prozessabfragen zeitweise selbst ab, mit „Aufruf wurde abgebrochen“ oder „Kontingentverletzung“. Dann scheitern zwei Tests in `processes.test.ts`. Denselben Prüffehler zeigte der rote Lauf von `main` auf GitHub, dort ist die Ursache nicht belegt. Welches Programm den Windows-Dienst auslastet, ist offen.
+
+- **Behoben:** Ein Klon lief weiter, wenn `taskkill` scheiterte. NEXUS beendet ihn jetzt direkt. Ein Test stellt das nach.
+- **Nicht behoben:** Der Notstopp erreicht in diesem Zustand keine Unterprozesse. Die beiden Tests bleiben unverändert und können weiter scheitern.
+
+**Zweite Ursache auf GitHub:** Der [erste Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53149094962) von Pull Request 10 scheiterte unter Windows an fünf Tests, die Datenbankdateien schreiben. Die Git-Tests bestanden. Auf den Windows-Rechnern von GitHub dauert ein Speichervorgang auf Laufwerk C: im Mittel 20 bis 32 ms, in der Spitze 322 ms. Auf dem Arbeitslaufwerk D: sind es unter 1 ms, [gemessen auf vier Rechnern](https://github.com/umutlocke/NEXUS/actions/runs/53150518122). `npm test` legt seine Testdaten dort jetzt auf dem Arbeitslaufwerk ab. Die übrigen Prüfschritte nutzen weiter das Standardlaufwerk.
+
+Im [nächsten Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53150765124) brauchte `npm test` unter Windows 48 statt 111 Sekunden und bestand. Auf Apple Silicon scheiterte ein Test beim Kopieren einer Git-Vorlage: Git räumt nach einem Commit im Hintergrund auf und löscht dabei eine Sperrdatei. Der Fehler ließ sich lokal nachstellen. Die Testhilfen schalten dieses Aufräumen jetzt ab. NEXUS selbst ist davon nicht betroffen.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 10](https://github.com/umutlocke/NEXUS/pull/10), Commit 74a51f6. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53153622046) bestanden.
+
+## Etappe 8 · K06 und K07
+
+Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Anbieterfähigkeiten | Verfügbarkeit wird jetzt je Modell geprüft. OpenRouter und Gemini bleiben Direktaufträge mit Online- und Kostenrecht |
+| Kontextfreigaben | Frühere Nachrichten und Wissen erfordern vor jeder Online-Übertragung eine Bestätigung. Obsidian-Notizen erreichen weder ein Review noch einen zweiten Empfänger |
+| Notstopp | Trennt OpenRouter und Gemini wie jede kompatible API. Während eines Entwurfs geht danach nichts an die Prüfseite |
+| Gemischte Reviews | Zwei Profile und Bestätigung nötig. Dritte Empfänger und kostenpflichtige APIs werden abgelehnt. Folgefrage und Neustart behalten die Prüfseite |
+
+**Ergänzte Tests:** Notstopp während des Entwurfs eines gemischten Reviews und Obsidian-Notizen mit Online-Empfänger.
+
+**Tests unter Windows, lokal:** Build, 545 von 545 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Angepasster Test:** `memory-ui` scheiterte nach der Übernahme von K07, auf `main` bestand er. NEXUS fragt jetzt auch bei dauerhaft erlaubter Rolle nach, bevor Wissen an einen Online-Anbieter geht. Der Test lehnt zuerst ab, bestätigt dann und prüft, dass der Dialog Empfänger und Konto nennt, aber keinen Inhalt.
+
+**Nicht geprüft:** echte Aufrufe über OpenRouter und Gemini, Abrechnung, Start der Gemini-CLI auf macOS.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 11](https://github.com/umutlocke/NEXUS/pull/11), Commit 3b697b3. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53161912709) im ersten Anlauf bestanden.
+
+## Etappe 9 · K08 und K09
+
+`codex/k09-ersatz` enthält K08 und wurde ohne Konflikte übernommen. Kein neues Schema, keine neue Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Warteschlange | Plan und Freigabe gelten beim Start aus der Warteschlange erneut. Nach einem Ausfall pausiert die Karte |
+| Lokale Zeitlimits | K09 stufte die Meldungen des Branches `freebuff/local-model-timeouts` als Verbindungsfehler ein. Behoben |
+| Verbrauch | Jeder Versuch wird mit seinem Anbieter verbucht und zählt zum Kartenlimit. Automatische Wiederholungen sind mit Ausfallprofil aus |
+| Berechtigungen | Ersatz nur aus der Freigabeliste. Lokale Bindung, Rollenrechte, Delegation und USD-Limit gelten auch für ihn |
+| Notstopp | Nach einem Notstopp im Ersatzlauf startete die Karte wieder beim ausgefallenen Modell. Behoben |
+
+**Ergänzte Tests:** Notstopp im Ersatzlauf, vier Arten lokaler Zeitlimits, keine automatische Wiederholung samt Verbuchung. Ohne die jeweilige Korrektur oder Sperre schlagen sie fehl.
+
+**Tests unter Windows, lokal:** Build, 564 von 564 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** echte Ausfälle, echte Kontingentgrenzen und die Bedienung auf macOS.
+
+## Offen nach Etappe 9
+
+- **Zeitlimits lokaler Modelle:** Nächste Etappe, auf dem Branch bereit.
+- **M08e:** Danach. Konflikte in `tests/letters-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **Langsame Git-Tests:** Vorbereitung verkürzen, ohne Prüfungen oder Zeitlimits zu ändern. In `core/worktree-git.ts` außerdem prüfen, ob sich die 17 bis 24 Konfigurationsabfragen je Test gefahrlos verringern lassen.
+- **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

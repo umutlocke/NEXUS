@@ -1,5 +1,17 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 9 · K08 und K09
+
+Stand vom 01.01.2027. Übernommen ist `codex/k09-ersatz` (7a71984) einschließlich `codex/k08-modellwahl` (194244d), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K08](../uebergaben/K08.md) und [K09](../uebergaben/K09.md).
+
+## Zweite Gesamtintegration · Etappe 8 · K06 und K07
+
+Stand vom 01.01.2027. Übernommen sind `codex/k06-anbieter` (88d3dd2) und `codex/k07-sitzungen` (819a41a), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K06](../uebergaben/K06.md) und [K07](../uebergaben/K07.md).
+
+## Tests an der Zeitgrenze
+
+Stand vom 01.01.2027. Langsame Git-Tests haben jetzt Abstand zum Zeitlimit. Zeitlimits und Prüfungen sind unverändert. Messwerte und die gefundene Windows-Störung stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
 ## Zweite Gesamtintegration · Etappe 7 · K05
 
 Stand vom 31.12.2026. Übernommen ist `codex/k05-kompatibel` (9c2d4e6), ohne neues Schema. Ergänzt sind Tests für wartende Aufträge und Folgefragen bei einem Zielwechsel. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K05.md).

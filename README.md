@@ -47,6 +47,8 @@ Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüss
 3. **Ziel prüfen und freigeben** wählen und Ziel und Modell im Dialog bestätigen.
 4. Ein Profil mit **Kompatible API** anlegen. Die Position braucht dieselben Rechte wie bei den anderen APIs.
 
+Für **OpenRouter** und die experimentelle **Gemini API CLI** gibt es dort eigene Schaltflächen. OpenRouter braucht eine Modell-ID im Format Anbieter/Modell. Für Gemini muss die Datei der [Version 0.8.0](https://github.com/google-gemini/gemini-api-cli/releases/tag/v0.8.0) unter `~/.nexus/bin` liegen. Beide verlangen einen eigenen Schlüssel.
+
 NEXUS zeigt gemeldete Token, aber keine Kosten. Ein gesetztes USD-Limit sperrt alle drei APIs deshalb.
 
 Unter **Daten → Verläufe löschen** das Alter wählen und die angezeigte Anzahl prüfen. NEXUS löscht nichts von selbst. Gemerktes, offene Aufgaben, Wissen und Verbrauchswerte bleiben erhalten.

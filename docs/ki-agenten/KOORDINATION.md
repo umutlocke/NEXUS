@@ -6,12 +6,12 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
-| Codex | neuer Branch von `main` | Vergabe durch die Entwickler | K03, K04 und K05 sind integriert, [bisheriger Auftrag](AUFTRAG-CODEX.md) |
-| Freebuff 1 | `freebuff/j12-projekttrennung` | J12 | [Bisheriger Auftrag zu J09](AUFTRAG-FREEBUFF-1.md). J09 ist bis auf die Anbindung an Aufträge integriert |
-| Freebuff 2 | Vergabe durch die Entwickler | J08 | [Bisheriger Auftrag](AUFTRAG-FREEBUFF-2.md). J10 ist teilweise integriert, für J08 fehlen zwei Quelldateien |
-| Claude 1 | `integration/2026-12-30` | Integration | [Bericht](../reviews/INTEGRATION-2026-12-30.md). M07 ist integriert |
-| Claude 2 | `claude/m08e-abschlussmessung` | M08 | [Langzeitstabilität](AUFTRAG-CLAUDE-2.md). Bereit zur Integration |
-| Claude 3 | neuer Branch von `main` | Vergabe durch die Entwickler | L01, L03 und L11 sind integriert, [bisheriger Auftrag](AUFTRAG-CLAUDE-3.md) |
+| Codex | neuer Branch von `main` | Vergabe durch die Entwickler | K03 bis K09 sind integriert, [bisheriger Auftrag](AUFTRAG-CODEX.md) |
+| Freebuff 1 | `freebuff/local-model-timeouts` | Zeitlimits lokaler Modelle | J12 auf `freebuff/j12-projekttrennung` ruht |
+| Freebuff 2 | `freebuff/skills-integrationspruefung` | J11, K10, K11, OB03 | Vorbereitung der Integration. J13 bis J15 und J08 liegen auf eigenen Branches |
+| Claude 1 | `claude/…` je Etappe | Integration | Gesamtintegration und GitHub-Prüfungen, [Bericht](../reviews/INTEGRATION-2026-12-30.md) |
+| Claude 2 | `claude/beta-upgrade-abnahme` | Upgrade | Beta-Upgrade und Datenmigration. M08 ist [bereit zur Integration](AUFTRAG-CLAUDE-2.md) |
+| Claude 3 | `claude/local-ai-benchmark` | Messung | Lokale Modelle mit Qwen und LM Studio |
 
 Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
 
@@ -21,7 +21,8 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 |---|---|---|---|
 | J09 | M01, M02, J05 | ja | Parallele Agenten. Die Anbindung an Aufträge ist seit der Integration von M07 möglich |
 | J10 | keine | ja | J11 |
-| M08 | M08a | ja | Abschlussmessung nach der Integration von M07, also auf `main` |
+| J15 | J13, M03 | nein, J13 fehlt | Anbindung der Vorschläge an den Editor |
+| J12 | M03 | ja | Skills je Projekt aus K11, erneute Abnahme des Beta-Upgrades |
 | K14, O01 bis O04 | M07 | ja | Neue Aufträge über die Warteschlange einreihen |
 
 **J08 (Konflikte)** ist nicht integriert. Auf dem Branch fehlen `core/git.ts` und `tests/git.test.ts`, Freebuff 2 stellt sie bereit, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md). J09 setzt J08 nicht voraus, darf aber selbst keine Konflikte lösen.
@@ -35,19 +36,38 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/usage.ts` | M07, K03 | M07 ändert Grenzen und Reservierung. K03 liefert nur Messwerte über den vorhandenen `report` |
 | `core/git.ts`, `core/git-remote.ts`, `core/clone.ts` | J09 | J09 ist integriert. J08 ändert `core/git.ts`, J10 liest das Manifest über die Projektgrenzen, nicht über Git |
 | `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
-| `ui/workspace.tsx` | J09, J10 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung |
+| `ui/workspace.tsx` | J11, J13, J14, J15 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung. Nacheinander integrieren |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
+| `core/backup.ts` | Beta-Upgrade | Wiederholung bei gesperrter Datenbank und Prüfung fremder Profile sind mit Claude 1 abgestimmt, dazu der Block zum Öffnen des Profils in `core/main.ts`. Die Dateien von J11 (`exchange-state.json`, Skill-Dateien) kommen erst mit J11 in die Sicherung, siehe Übergabe des Beta-Upgrades |
+| `core/history.ts` | M08, J12 | Änderungen nur auf diesen Branches |
 | `ui/app.tsx` | M08, J12 | L01, L03, L11 und K05 sind integriert. Hier nur einbinden, Inhalte in eigene Dateien |
-| `core/tasks.ts` | M08 | M07 ist integriert. M08 darf Befund D4 jetzt angehen |
+| `core/tasks.ts` | M08 | D4 (lange Kartenverläufe) ist zurückgestellt |
 | `core/schema.ts` | alle | Nummer nach der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien) |
 
-## Empfohlene Reihenfolge der Integration
+## Reihenfolge der nächsten Integrationen
 
-1. **J10** und **K03**. Beide sind weitgehend abgeschlossen in eigenen Dateien. K03 ist in `main`, J10 auch.
-2. **M07**. Ändert den Kern der Ausführung und sollte nicht lange getrennt bleiben.
-3. **J09**, danach die Anbindung von Worktrees an Aufträge.
-4. **L01** mit den dann vorhandenen Anbietern.
-5. **M08** mit der Abschlussmessung auf dem gemeinsamen Stand. Einzelne Verbesserungen können früher kommen.
+Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen `main` mit Pull Request 10 ermittelt.
+
+| Nr. | Etappe | Bereit | Konflikte im Code | Grund für den Platz |
+|---|---|---|---|---|
+| 1 | Zeitlimits lokaler Modelle | ja | keine | K09 wertet die Meldungen aus |
+| 2 | M08e | ja | `tests/letters-ui.mjs`, `core/graph.ts` | Ändert Graph und Anzeige, auf denen J12 aufbaut |
+| 3 | Beta-Upgrade | nach Übergabe | noch offen | Ändert `core/backup.ts`, vor der nächsten Schemanummer |
+| 4 | K11 mit K10, dann J11 | nein | `shared/api.ts`, J11 auch `core/main.ts` und Oberfläche | K11 enthält K10. J11b liegt nur als Patch vor, Einzelheiten in der Übergabe von Freebuff 2 |
+| 5 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
+| 6 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
+| 7 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
+| 8 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
+
+J08 wartet auf zwei fehlende Dateien. OB03 und die Markenstrategie kommen nur auf ausdrücklichen Wunsch der Entwickler nach `main`.
+
+### J12 bis J15
+
+- **J13 → J15:** Feste Abhängigkeit laut Aufgabenliste. J15 läuft bisher in einem eigenen Reiter, die Anbindung an den neuen Editor fehlt.
+- **J13 und J14:** Keine fachliche Abhängigkeit, aber dieselben Dateien. Deshalb nacheinander.
+- **J12:** Technisch unabhängig von J13 bis J15. Der Branch beruht auf einem alten Stand und verwendet Schema 5. In `main` gilt Schema 8, J12 braucht voraussichtlich Nummer 9. Der Branch muss zuerst `main` übernehmen, danach ist die Abnahme des Beta-Upgrades mit dem neuen Schema zu wiederholen.
+- **K11 und J12:** Skills je Projekt wirken im Aufgabenformular erst, wenn dort ein Projekt bekannt ist. Das bringt J12.
+- **Für J12 bis J15 fehlen** die Prüfung in der laufenden App und die Übernahme des aktuellen `main` in den Branch.
 
 Nach jeder Integration übernehmen die übrigen Agenten `main` in ihren Branch.
 

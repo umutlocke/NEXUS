@@ -1,4 +1,4 @@
-import { it, expect, afterAll, afterEach } from 'vitest'
+import { it, expect, afterAll, afterEach, beforeAll } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -27,6 +27,7 @@ import {
   sensitivePath,
   validBranchName,
 } from '../shared/project'
+import { commitOf } from './commit-of'
 
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const roots: string[] = []
@@ -49,6 +50,9 @@ function git(cwd: string, ...args: string[]) {
       'core.autocrlf=false',
       '-c',
       'commit.gpgsign=false',
+      '-c',
+      // Git would otherwise tidy up in the background while a template is being copied.
+      'maintenance.auto=false',
       ...args,
     ],
     {
@@ -90,6 +94,20 @@ function init() {
     git(folder, 'config', 'user.email', 'test@example.invalid')
   })
 }
+/** One commit with basis.txt. */
+function based() {
+  return copyOf('basis', (folder) => {
+    cpSync(init(), folder, { recursive: true, preserveTimestamps: true })
+    writeFileSync(join(folder, 'basis.txt'), 'basis\n')
+    git(folder, 'add', '-A')
+    git(folder, 'commit', '-q', '-m', 'Basis')
+  })
+}
+// Built before the tests, so that no single test pays for it.
+beforeAll(() => {
+  based()
+  branched()
+}, 30000)
 /** Branches main and zweig with different content, main checked out. */
 function branched() {
   return copyOf('zweig', (folder) => {
@@ -125,7 +143,12 @@ async function removeOwnTemp(dir: string) {
   const same =
     process.platform === 'win32' ? parent.toLowerCase() === base.toLowerCase() : parent === base
   const entry = lstatSync(target, { throwIfNoEntry: false })
-  if (!same || !basename(target).startsWith('nexus-git-') || entry?.isSymbolicLink() || (entry && !entry.isDirectory()))
+  if (
+    !same ||
+    !basename(target).startsWith('nexus-git-') ||
+    entry?.isSymbolicLink() ||
+    (entry && !entry.isDirectory())
+  )
     throw Error('Aufräumen nur im eigenen temporären Verzeichnis möglich: ' + target)
   let last: unknown
   for (let attempt = 1; attempt <= 8; attempt++) {
@@ -572,7 +595,8 @@ it('vormerkt nur ausgewählte Pfade und vergleicht den Index', async () => {
   expect(readFileSync(join(folder, 'd.txt'), 'utf8')).toBe('d neu\n')
 })
 
-it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
+/** One file staged by someone else, two own ones to stage, one of them with a sensitive name. */
+function mixed() {
   const projects = open()
   const folder = init()
   writeFileSync(join(folder, 'fremd.txt'), 'fremd\n')
@@ -580,7 +604,10 @@ it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
   writeFileSync(join(folder, 'eigen.txt'), 'eigen\n')
   writeFileSync(join(folder, 'privat.key'), 'geheim\n')
   const id = projects.add(folder)[0].id
-  const module = new Git(projects)
+  return { folder, id, module: new Git(projects) }
+}
+it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
+  const { id, module } = mixed()
   const staged = await module.stage({ id, paths: ['eigen.txt', 'privat.key'] })
   expect(staged.index.before).toEqual(['fremd.txt'])
   expect(staged.index.foreign).toEqual(['fremd.txt'])
@@ -593,12 +620,30 @@ it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
   expect(preview.foreign).toEqual(['fremd.txt'])
   expect(preview.sensitive).toEqual(['privat.key'])
   await expect(
-    module.commit({ id, message: 'Test', reference: preview.reference, foreign: false, sensitive: true }),
+    module.commit({
+      id,
+      message: 'Test',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: true,
+    }),
   ).rejects.toThrow(/Fremde vorgemerkte Dateien/)
   await expect(
-    module.commit({ id, message: 'Test', reference: preview.reference, foreign: true, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Test',
+      reference: preview.reference,
+      foreign: true,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Sensible Namen/)
   expect((await module.status(id)).commit).toBeNull()
+})
+
+it('committet fremde Vormerkungen und sensible Namen nach Bestätigung', async () => {
+  const { folder, id, module } = mixed()
+  await module.stage({ id, paths: ['eigen.txt', 'privat.key'] })
+  const preview = await module.previewCommit(id)
   const done = await module.commit({
     id,
     message: 'Gemeinsam',
@@ -612,18 +657,15 @@ it('meldet fremde Vormerkungen und sensible Namen vor dem Commit', async () => {
   expect(git(folder, 'log', '-1', '--format=%s').trim()).toBe('Gemeinsam')
 })
 
-it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', async () => {
+it('verwirft die Bestätigung bei geändertem Index und verliert keine Vormerkung', async () => {
   const projects = open()
-  const folder = init()
-  writeFileSync(join(folder, 'basis.txt'), 'basis\n')
-  git(folder, 'add', '-A')
-  git(folder, 'commit', '-q', '-m', 'Basis')
+  const folder = based()
   writeFileSync(join(folder, 'alt.txt'), 'alt\n')
   writeFileSync(join(folder, 'eigen.txt'), 'eigen\n')
   git(folder, 'add', 'alt.txt')
   const id = projects.add(folder)[0].id
   const module = new Git(projects)
-  const base = git(folder, 'rev-parse', 'HEAD').trim()
+  const base = commitOf(folder)
   const staged = await module.stage({ id, paths: ['eigen.txt'] })
   expect(staged.index.foreign).toEqual(['alt.txt'])
   const oldPreview = await module.previewCommit(id)
@@ -640,7 +682,7 @@ it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', asy
       sensitive: false,
     }),
   ).rejects.toThrow(/Index hat sich geändert/)
-  expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(base)
+  expect(commitOf(folder)).toBe(base)
   expect(readFileSync(join(folder, '.git', 'index')).equals(indexChanged)).toBe(true)
   expect(git(folder, 'diff', '--cached', '--name-only').trim().split('\n').sort()).toEqual([
     'alt.txt',
@@ -649,6 +691,18 @@ it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', asy
   ])
   // Ein Abbruch im Bestätigungsdialog ruft kein Git auf und lässt den Index unverändert.
   expect(readFileSync(join(folder, '.git', 'index')).equals(indexChanged)).toBe(true)
+})
+
+it('committet fremde und eigene Vormerkungen nur zusammen und bestätigt', async () => {
+  const projects = open()
+  const folder = based()
+  for (const name of ['alt', 'eigen', 'dazu'])
+    writeFileSync(join(folder, name + '.txt'), name + '\n')
+  git(folder, 'add', 'alt.txt')
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  await module.stage({ id, paths: ['eigen.txt'] })
+  git(folder, 'add', 'dazu.txt')
   const current = await module.status(id)
   const all = ['alt.txt', 'dazu.txt', 'eigen.txt']
   expect(
@@ -749,8 +803,10 @@ it('führt keine Hooks aus einem fremden Hook-Ordner aus', async () => {
 it('meldet fehlende Git-Identität beim Commit', async () => {
   const projects = open()
   const folder = init()
-  git(folder, 'config', '--unset', 'user.name')
-  git(folder, 'config', '--unset', 'user.email')
+  const config = join(folder, '.git', 'config')
+  const complete = readFileSync(config, 'utf8')
+  writeFileSync(config, complete.replace(/^\[user\]\n(?:\t.*\n)+/m, ''))
+  expect(readFileSync(config, 'utf8')).not.toContain('Test')
   writeFileSync(join(folder, 'datei.txt'), 'x\n')
   const id = projects.add(folder)[0].id
   const module = new Git(projects, {
@@ -769,8 +825,7 @@ it('meldet fehlende Git-Identität beim Commit', async () => {
     }),
   ).rejects.toThrow(/Git-Benutzername oder E-Mail fehlt/)
   expect((await module.status(id)).commit).toBeNull()
-  git(folder, 'config', 'user.name', 'Test')
-  git(folder, 'config', 'user.email', 'test@example.invalid')
+  writeFileSync(config, complete)
   const done = await module.commit({
     id,
     message: 'Test',
@@ -1186,7 +1241,13 @@ it('R2: bricht bei geändertem Inhalt desselben Pfads nach der Bestätigung ab',
   git(folder, 'add', 'a.txt')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(
-    module.commit({ id, message: 'Alt bestätigt', reference: preview.reference, foreign: false, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Alt bestätigt',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Index hat sich geändert/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
@@ -1209,7 +1270,13 @@ it('R2: bricht bei geändertem Dateimodus nach der Bestätigung ab', async () =>
   git(folder, 'update-index', '--chmod=+x', 'start.sh')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(
-    module.commit({ id, message: 'Falscher Modus', reference: preview.reference, foreign: false, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Falscher Modus',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Index hat sich geändert/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
@@ -1250,7 +1317,13 @@ it('R2: committet nach Branchwechsel nicht mit alter Bestätigung', async () => 
   const head = git(folder, 'rev-parse', 'HEAD').trim()
   git(folder, 'switch', '-q', 'anderer')
   await expect(
-    module.commit({ id, message: 'Alter Branch', reference: preview.reference, foreign: false, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Alter Branch',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Branch oder HEAD/)
   expect(git(folder, 'branch', '--show-current').trim()).toBe('anderer')
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
@@ -1274,13 +1347,25 @@ it('R2: bricht bei zusätzlicher Datei nach der Bestätigung ab und erhält sie'
   git(folder, 'add', 'dazu.txt')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(
-    module.commit({ id, message: 'Nur A', reference: preview.reference, foreign: true, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Nur A',
+      reference: preview.reference,
+      foreign: true,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Index hat sich geändert/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
   expect(git(folder, 'show', ':dazu.txt')).toBe('dazu\n')
   await expect(
-    module.commit({ id, message: 'Nochmals', reference: preview.reference, foreign: true, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Nochmals',
+      reference: preview.reference,
+      foreign: true,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Bestätigung fehlt/)
 })
 
@@ -1300,7 +1385,13 @@ it('R2: bindet beide Seiten einer Umbenennung an die Bestätigung', async () => 
   writeFileSync(join(folder, 'neu.txt'), 'Zeile eins\nZeile zwei\nZeile drei\nneu\n')
   git(folder, 'add', 'neu.txt')
   await expect(
-    module.commit({ id, message: 'Umbenannt', reference: first.reference, foreign: true, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Umbenannt',
+      reference: first.reference,
+      foreign: true,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Index hat sich geändert/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(git(folder, 'show', ':neu.txt')).toContain('neu\n')
@@ -1309,7 +1400,13 @@ it('R2: bindet beide Seiten einer Umbenennung an die Bestätigung', async () => 
   git(folder, 'add', 'alt.txt')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(
-    module.commit({ id, message: 'Umbenannt 2', reference: second.reference, foreign: true, sensitive: false }),
+    module.commit({
+      id,
+      message: 'Umbenannt 2',
+      reference: second.reference,
+      foreign: true,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/Index hat sich geändert/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(readFileSync(join(folder, '.git', 'index')).equals(index)).toBe(true)
@@ -1363,7 +1460,13 @@ it('R2: bindet die Vorschau an das Projekt', async () => {
   const preview = await module.previewCommit(id)
   const head = git(folder, 'rev-parse', 'HEAD').trim()
   await expect(
-    module.commit({ id: otherId, message: 'Falsch', reference: preview.reference, foreign: false, sensitive: false }),
+    module.commit({
+      id: otherId,
+      message: 'Falsch',
+      reference: preview.reference,
+      foreign: false,
+      sensitive: false,
+    }),
   ).rejects.toThrow(/passt nicht zum Projekt/)
   expect(git(folder, 'rev-parse', 'HEAD').trim()).toBe(head)
   expect(git(folder, 'show', ':a.txt')).toBe('A\n')
@@ -1408,7 +1511,9 @@ it('R4: meldet sensible Namen in Unterordnern vor dem Vormerken und Commit', asy
   expect(staged.own).toEqual(names)
   const preview = await module.previewCommit(id)
   expect(preview.sensitive).toEqual(names)
-  expect(JSON.stringify([staged, preview])).not.toMatch(/INHALT-(?:ENV|P12|PROD|NPM|KEY|PEM)-GEHEIM/)
+  expect(JSON.stringify([staged, preview])).not.toMatch(
+    /INHALT-(?:ENV|P12|PROD|NPM|KEY|PEM)-GEHEIM/,
+  )
   let message = ''
   try {
     await module.commit({
@@ -1513,10 +1618,7 @@ it('R6: zeigt Branch und Tag mit gleichem Namen korrekt an und wechselt', async 
   ])
   expect(listed.branches.map((branch) => branch.name)).not.toContain('heads/other')
   expect(
-    parseBranches(
-      'refs/heads/main\0' + head + '\0\nrefs/heads/other\0' + head + '\0\n',
-      'other',
-    ),
+    parseBranches('refs/heads/main\0' + head + '\0\nrefs/heads/other\0' + head + '\0\n', 'other'),
   ).toEqual([
     { name: 'main', commit: head, current: false, upstream: null },
     { name: 'other', commit: head, current: true, upstream: null },

@@ -52,7 +52,11 @@ jobs:
           node-version: 26
           package-manager-cache: false
       - run: npm ci
+      # Writing to drive C: takes 20 to 30 ms per SQLite commit on Windows runners, the work drive under 1 ms.
       - run: npm test
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
       - run: npm run test:load
       - run: node --test tests/ram-checks.mjs
       - run: npm run test:beta

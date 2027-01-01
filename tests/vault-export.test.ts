@@ -14,6 +14,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { commitOf } from './commit-of'
 
 let base: string, repo: string, vault: string
 const git = (...args: string[]) =>
@@ -28,7 +29,7 @@ function commit(file: string, text: string, title: string) {
   writeFileSync(join(repo, file), text)
   git('add', '.')
   git('commit', '-q', '-m', title)
-  return git('rev-parse', 'HEAD').slice(0, 12)
+  return commitOf(repo).slice(0, 12)
 }
 beforeEach(() => {
   base = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-export-')))

@@ -236,3 +236,24 @@
   color: var(--muted);
   padding: 18px;
 }
+
+.routePreview {
+  padding: 12px 14px;
+  margin: 8px 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.routePreview ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.routePreview li + li {
+  margin-top: 10px;
+}
+.routePreview small {
+  color: var(--muted);
+}
