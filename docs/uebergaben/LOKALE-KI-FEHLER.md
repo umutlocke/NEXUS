@@ -2,13 +2,13 @@
 
 Branch: `claude/lokale-ki-fehler` · Ausgangspunkt: `freebuff/local-model-discovery` 0adbf6b, zusammengeführt mit `main` 202e7b2
 Vorschlag für den Status: fertig. Mit echten Modellen nicht geprüft.
-Bereit zur Integration: ja, Code in b95ccea460fb
+Bereit zur Integration: ja, Code in b95ccea460fb und 35f35a12ea5c
 
 Die Befunde Z2 und Z3 stammen aus der Prüfung für LOCAL-AI-BENCHMARK. Den Auftrag zur Korrektur gab NEXUS 1.
 
 ## Änderungen für den Nutzer
 
-- Nach einer Zeitüberschreitung oder einer gekürzten Antwort fragt NEXUS dasselbe lokale Modell nicht mehr von selbst erneut an. Bisher verdoppelte sich die Wartezeit auf bis zu 6 Minuten.
+- Nach einer Zeitüberschreitung, einer gekürzten Antwort oder erkanntem Speichermangel fragt NEXUS dasselbe lokale Modell nicht mehr von selbst erneut an. Bisher verdoppelte sich die Wartezeit auf bis zu 6 Minuten.
 - Gekürzte Antworten und Speichermangel werden klar benannt, mit einem Hinweis, was hilft.
 
 | Fall | Bisher | Jetzt |
@@ -22,13 +22,14 @@ Die Befunde Z2 und Z3 stammen aus der Prüfung für LOCAL-AI-BENCHMARK. Den Auft
 | Datum | Teilphase | Ergebnis | Commit |
 |---|---|---|---|
 | 01.01.2027 | Z2, Z3 | Korrektur mit Tests | b95ccea460fb |
+| 01.01.2027 | Speichermangel | Keine Wiederholung, nach Entscheidung von NEXUS 1 | 35f35a12ea5c |
 
 ## Entscheidungen
 
 | Anlass | Wahl und Begründung | Verworfen |
 |---|---|---|
-| Was wird nicht wiederholt? | Zeitüberschreitung und Kürzung, erkannt an der Fehlerklasse. Dieselbe Anfrage würde wieder dort enden | Erkennung am Meldungstext |
-| Speichermangel | Wird benannt, aber weiter wiederholt. So war der Auftrag abgegrenzt | Ebenfalls ausnehmen, siehe Offen |
+| Was wird nicht wiederholt? | Zeitüberschreitung, Kürzung und Speichermangel, erkannt an der Fehlerklasse. Dieselbe Anfrage würde wieder dort enden | Erkennung am Meldungstext |
+| Speichermangel | Keine Wiederholung nur, wenn der Dienst ihn eindeutig meldet. Unklare Serverfehler werden wie bisher wiederholt | Alle Serverfehler ausnehmen |
 | Gekürzte Antwort | Datenstrom bis zum Ende lesen, damit die Tokenzahl im Verbrauch ankommt | Sofort abbrechen. Tokenlimits hätten dann „Verbrauch unbekannt“ gemeldet |
 | Texte des Dienstes | Dienen nur zur Auswahl der Meldung | Anzeigen. Sie können Pfade oder Inhalte enthalten |
 
@@ -64,17 +65,17 @@ Windows, künstliche Dienste, keine Modellaufrufe.
 | Prüfung | Ergebnis |
 |---|---|
 | Build | Bestanden |
-| `npm test` | 703 von 703, davon 8 neu |
-| `smoke`, `chat-ui`, `queue-ui`, `manual-ui` | Bestanden |
-| Überlasttest aus `claude/local-ai-benchmark` auf diesem Stand | 4 von 4 |
+| `npm test` | 705 von 705, davon 10 neu |
+| `smoke`, `chat-ui`, `queue-ui` | Bestanden |
+| `manual-ui` | Bestanden auf b95ccea460fb |
+| Überlasttest aus `claude/local-ai-benchmark` auf b95ccea460fb | 4 von 4 |
 
-Die vorhandenen Tests zu Zeitlimits, Ausfallprofil und Warteschlange sind unverändert. Beim Ausfallprofil bleibt es bei einer Anfrage und derselben Einordnung. Online-Anbieter werden weiterhin nie automatisch wiederholt.
+Die vorhandenen Tests zu Zeitlimits, Ausfallprofil und Warteschlange sind unverändert. Beim Ausfallprofil bleibt es bei einer Anfrage und derselben Einordnung: Die Aufgabe pausiert, und nach der Freigabe übernimmt das Ausfallprofil sofort, ohne das lokale Modell erneut zu fragen. Online-Anbieter werden weiterhin nie automatisch wiederholt.
 
 **Nicht geprüft:** macOS, echtes LM Studio und Ollama. Der Wortlaut ihrer Speicherfehler beruht auf bekannten Formulierungen. Unbekannte Texte führen zur bisherigen allgemeinen Meldung.
 
 ## Offen
 
-- Soll auch Speichermangel nicht mehr automatisch wiederholt werden? Empfehlung: ja, weil der Speicher nach einer Sekunde selten frei ist.
 - Denken zählt weiter nicht als Fortschritt (Z1). Entscheidung nach einer echten Messung.
 
 ## Übergaben
