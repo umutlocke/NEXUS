@@ -1,17 +1,30 @@
 import type { Local, Model, Level } from '../shared/models'
 import type { Usage } from '../shared/tasks'
+import { validLocalModelId } from '../shared/local-models'
+import {
+  LocalTimeoutError,
+  LocalTimeoutWatchdog,
+  localAbortError,
+  resolveLocalTimeouts,
+  type LocalTimeoutConfig,
+} from './local-timeouts'
 
 const origins = { ollama: 'http://127.0.0.1:11434', studio: 'http://127.0.0.1:1234' }
-const valid = (s: unknown): s is string =>
-  typeof s === 'string' && /^[a-z0-9][a-z0-9_.:-]{0,99}$/i.test(s) && !/cloud/i.test(s)
+const labels = { ollama: 'Ollama', studio: 'LM Studio' } as const
 async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
-  const response = await fetch(origins[p] + path, {
-    signal,
-    redirect: 'error',
-    method: body ? 'POST' : 'GET',
-    headers: { 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  let response: Response
+  try {
+    response = await fetch(origins[p] + path, {
+      signal,
+      redirect: 'error',
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', Connection: 'close' },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    if (signal.aborted) throw localAbortError(signal)
+    throw Error(labels[p] + ' ist nicht erreichbar. Verbindung zum lokalen Dienst fehlgeschlagen.')
+  }
   if (!response.ok || !response.body) {
     await response.body?.cancel().catch(() => {})
     throw Error('Lokaler Dienst nicht verfügbar oder Zugriff verweigert.')
@@ -45,29 +58,70 @@ async function inspect(name: string, signal: AbortSignal) {
   )
   return { name, levels }
 }
-export async function discover(p: Local, signal = AbortSignal.timeout(6000)): Promise<Model[]> {
-  const json = await limited(await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', signal))
-  const models: Model[] = []
-  for (const m of json.models.slice(0, 100)) {
-    if (p === 'studio') {
-      if (
-        m.type === 'llm' &&
+export async function discover(
+  p: Local,
+  signal?: AbortSignal,
+  timeouts?: Partial<LocalTimeoutConfig>,
+): Promise<Model[]> {
+  const config = resolveLocalTimeouts(timeouts)
+  const own = signal ? undefined : new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  if (own) {
+    timer = setTimeout(
+      () => own.abort(new LocalTimeoutError('discovery', config.discoveryMs)),
+      config.discoveryMs,
+    )
+  }
+  const active = signal ?? own!.signal
+  try {
+    if (active.aborted) throw localAbortError(active)
+    const json = await limited(
+      await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', active),
+    )
+    const models: Model[] = []
+    const seen = new Set<string>()
+    const add = (model: Model) => {
+      if (seen.has(model.name)) return
+      seen.add(model.name)
+      models.push(model)
+    }
+    for (const m of json.models.slice(0, 100)) {
+      if (p === 'studio') {
+        if (
+          m.type === 'llm' &&
+          !m.remote_host &&
+          !m.remote_model &&
+          Array.isArray(m.loaded_instances)
+        )
+          for (const instance of m.loaded_instances)
+            if (
+              instance &&
+              !instance.remote_host &&
+              !instance.remote_model &&
+              validLocalModelId('studio', instance.id)
+            )
+              add({ name: instance.id, levels: [] })
+      } else if (
+        validLocalModelId('ollama', m.name) &&
         !m.remote_host &&
         !m.remote_model &&
-        Array.isArray(m.loaded_instances)
-      )
-        for (const instance of m.loaded_instances)
-          if (valid(instance.id)) models.push({ name: instance.id, levels: [] })
-    } else if (valid(m.name) && !m.remote_host && !m.remote_model && m.size > 0) {
-      try {
-        const item = await inspect(m.name, signal)
-        if (item) models.push(item)
-      } catch {
-        signal.throwIfAborted()
+        m.size > 0
+      ) {
+        try {
+          const item = await inspect(m.name, active)
+          if (item) add(item)
+        } catch {
+          if (active.aborted) throw localAbortError(active)
+        }
       }
     }
+    return models.sort((a, b) => a.name.localeCompare(b.name))
+  } catch (error) {
+    if (active.aborted) throw localAbortError(active)
+    throw error
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
   }
-  return models.sort((a, b) => a.name.localeCompare(b.name))
 }
 export async function localChat(
   p: Local,
@@ -77,25 +131,22 @@ export async function localChat(
   publish: (s: string) => void,
   report?: (u: Usage) => void,
   level?: Level,
+  timeouts?: Partial<LocalTimeoutConfig>,
 ) {
-  const signal = AbortSignal.any([abort, AbortSignal.timeout(180000)])
-  signal.throwIfAborted()
-  const model = (await discover(p, signal)).find((m) => m.name === name)
-  if (!model || !name) throw Error('Lokales Modell nicht verfügbar. Profil und Modell prüfen.')
-  if (level !== undefined && !model.levels.includes(level))
-    throw Error('Denkstufe nicht verfügbar.')
+  if (abort.aborted) throw localAbortError(abort)
+  if (!name || !validLocalModelId(p, name)) throw Error('Ungültige lokale Modellkennung.')
+  const config = resolveLocalTimeouts(timeouts)
+  const watchdog = new LocalTimeoutWatchdog(abort, config)
+  const label = labels[p]
   const ollama = p === 'ollama'
-  const r = await api(p, ollama ? '/api/chat' : '/v1/chat/completions', signal, {
-    model: name,
-    stream: true,
-    messages: [{ role: 'user', content: prompt }],
-    ...(ollama ? { think: level } : { stream_options: { include_usage: true } }),
-  })
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  let streamStarted = false
   let output = '',
     buffer = '',
     done = false,
     finished = false,
     tokens: number | undefined
+  const decoder = new TextDecoder()
   function parse(line: string) {
     if (done || !line.trim() || (!ollama && !line.startsWith('data:'))) return
     const raw = ollama ? line : line.slice(5).trim()
@@ -103,11 +154,18 @@ export async function localChat(
       done = finished
       return
     }
-    const event = JSON.parse(raw)
+    let event: any
+    try {
+      event = JSON.parse(raw)
+    } catch {
+      throw Error('Ungültige Antwort vom lokalen Dienst.')
+    }
+    if (!event || typeof event !== 'object') throw Error('Ungültige Antwort vom lokalen Dienst.')
     if (event.error || event.done_reason === 'length')
       throw Error('Lokale Antwort fehlgeschlagen oder gekürzt.')
     const part = ollama ? event.message?.content : event.choices?.[0]?.delta?.content
     if (typeof part === 'string' && part) {
+      if (part.trim()) watchdog.progress()
       output += part
       if (output.length > 48000) throw Error('Antwort zu lang.')
       if (/<think(?:ing)?>/i.test(output)) throw Error('Getrennte Textausgabe erforderlich.')
@@ -126,12 +184,32 @@ export async function localChat(
         tokens = event.usage.total_tokens
     }
   }
-  const reader = r.body!.getReader(),
-    decoder = new TextDecoder()
   try {
+    const signal = watchdog.signal
+    const model = (await discover(p, signal)).find((m) => m.name === name)
+    if (!model) throw Error('Lokales Modell nicht verfügbar. Profil und Modell prüfen.')
+    if (level !== undefined && !model.levels.includes(level))
+      throw Error('Denkstufe nicht verfügbar.')
+    watchdog.restartConnect()
+    const r = await api(p, ollama ? '/api/chat' : '/v1/chat/completions', signal, {
+      model: name,
+      stream: true,
+      messages: [{ role: 'user', content: prompt }],
+      ...(ollama ? { think: level } : { stream_options: { include_usage: true } }),
+    })
+    reader = r.body!.getReader()
+    streamStarted = true
+    watchdog.connected()
+    watchdog.throwIfStopped()
     while (!done) {
-      const chunk = await reader.read()
-      signal.throwIfAborted()
+      let chunk: ReadableStreamReadResult<Uint8Array>
+      try {
+        chunk = await reader.read()
+      } catch {
+        watchdog.throwIfStopped()
+        throw Error(label + ' hat die Verbindung während der Antwort unterbrochen.')
+      }
+      watchdog.throwIfStopped()
       buffer += decoder.decode(chunk.value, { stream: !chunk.done })
       if (buffer.length > 2000000) throw Error('Lokaler Datenstrom zu groß.')
       const lines = buffer.split('\n')
@@ -142,12 +220,20 @@ export async function localChat(
         break
       }
     }
+    watchdog.throwIfStopped()
+    if (!done) throw Error(label + ' hat die Verbindung vor dem Ende der Antwort geschlossen.')
+    if (!output.trim() || /<think(?:ing)?>/i.test(output))
+      throw Error('Keine vollständige lokale Textantwort.')
+    return output
+  } catch (error) {
+    watchdog.throwIfStopped()
+    throw error
   } finally {
-    await reader.cancel().catch(() => {})
-    reader.releaseLock()
-    report?.({ tokens })
+    watchdog.dispose()
+    if (reader) {
+      await reader.cancel().catch(() => {})
+      reader.releaseLock()
+    }
+    if (streamStarted) report?.({ tokens })
   }
-  if (!done || !output.trim() || /<think(?:ing)?>/i.test(output))
-    throw Error('Keine vollständige lokale Textantwort.')
-  return output
 }
