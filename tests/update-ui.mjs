@@ -39,14 +39,39 @@ try {
   await app.evaluate(() => {
     globalThis.approved = true
   })
+  // The emergency stop works at every moment and no installer starts afterwards.
+  for (const moment of ['download', 'question', 'backup']) {
+    await app.evaluate((_, at) => {
+      globalThis.halted = undefined
+      globalThis.haltAt = at
+    }, moment)
+    await install()
+    await view.getByText(/^(Update|Installation) abgebrochen\.$/).waitFor()
+    assert.equal(await app.evaluate(() => globalThis.halted), 'ok', moment)
+    assert.equal((await page.evaluate(() => window.nexus.snapshot())).emergency.since > 0, true)
+    // Nothing can be installed until the user lifts the stop.
+    await view.getByText('Nach Updates suchen').click()
+    await view
+      .getByText('Update nicht möglich. Prüfe den Notstopp und laufende Vorgänge.')
+      .waitFor()
+    assert(
+      !(await readdir(profile)).some(
+        (name) => name.startsWith('update-') || name === 'installer-requested',
+      ),
+      moment,
+    )
+    await page.evaluate(() => window.nexus.releaseHalt())
+    await page.locator('header button[title="Verbindungen prüfen"]:enabled').waitFor()
+  }
   const closed = app.waitForEvent('close', { timeout: 15000 })
   await install()
   await closed
   const dir = join(profile, 'backups')
-  const [backup] = await readdir(dir)
+  // The stop during the backup left a complete one as well.
+  const backup = (await readdir(dir)).sort().at(-1)
   assert.equal((await verifyProfile(join(dir, backup))).app, '0.9.0-beta.7')
   assert.equal(await readFile(join(profile, 'installer-requested'), 'utf8'), 'requested')
-  console.log('Abbruch, Bestätigung, Sicherung und Installer-Übergabe OK (Simulation)')
+  console.log('Abbruch, Notstopp, Bestätigung, Sicherung und Installer-Übergabe OK (Simulation)')
 } finally {
   if (!ended) await app.close()
 }

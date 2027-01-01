@@ -16,7 +16,7 @@ import {
 } from 'electron'
 import { alertKind, alertTexts, limiter } from '../shared/alerts'
 import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { rating } from '../shared/ratings'
@@ -151,12 +151,7 @@ else
       )
         event.preventDefault()
       else {
-        if (pendingInstall) {
-          try {
-            rmSync(pendingInstall.file, { force: true })
-          } catch {}
-        }
-        pendingInstall = undefined
+        dropInstall()
         relaunch = false
         finalizing = false
         quitting = false
@@ -164,6 +159,15 @@ else
       }
     })
     let pendingInstall: { file: string; candidate: Candidate } | undefined
+    function dropInstall() {
+      if (!pendingInstall) return
+      try {
+        rmSync(dirname(pendingInstall.file), { recursive: true, force: true })
+      } catch {}
+      pendingInstall = undefined
+      // Otherwise the window could neither close nor be used any more.
+      finalizing = false
+    }
     let finalizing = false
     let updateController: AbortController | undefined
     let relaunch = false
@@ -325,6 +329,8 @@ else
           // Stopping comes first, even if a title cannot be read.
         }
       proposals.stop()
+      updateController?.abort()
+      dropInstall()
       lock()
       try {
         history.queue.halt()
@@ -457,7 +463,8 @@ else
         if (!parsed.success)
           throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
         try {
-          if (finalizing && channel !== 'update-app') throw Error('Installation läuft.')
+          if (finalizing && channel !== 'update-app' && channel !== 'halt')
+            throw Error('Installation läuft.')
           if (starting.has(channel) && !(channel === 'update-app' && args[0]?.action === 'cancel'))
             processes.guard()
           if (starting.has(channel)) working++
@@ -1121,7 +1128,8 @@ else
       const { signal } = ctrl
       let folder: string | undefined
       let failure = 'GitHub nicht erreichbar oder Release-Daten ungültig.'
-      const busy = () => restartBlocked() || working > 1 || win.isDestroyed()
+      const busy = () =>
+        restartBlocked() || working > 1 || processes.since !== null || win.isDestroyed()
       try {
         if (action === 'check') {
           offer = undefined

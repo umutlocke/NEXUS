@@ -201,6 +201,7 @@ export function runInstaller(file: string, c: Candidate) {
  } finally {
  if ($lock) {$lock.Dispose()}
  Remove-Item -LiteralPath $env:NEXUS_SETUP -Force
+ Remove-Item -LiteralPath (Split-Path -Parent $env:NEXUS_SETUP)
  }
  `,
     ],
