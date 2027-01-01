@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
 import { Exchange } from '../dist/core/exchange.js'
+import { quiet } from './quiet.mjs'
 
 const profile = mkdtempSync(join(tmpdir(), 'nexus-skill-ui-'))
 const shots = process.env.SHOTS
@@ -34,6 +35,7 @@ const app = await _electron.launch({
   args: ['tests/capabilities-host.cjs', '--smoke', '--user-data-dir=' + active],
 })
 try {
+  await quiet(app)
   const page = await app.firstWindow()
   page.setDefaultTimeout(12000)
   const errors = []
