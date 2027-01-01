@@ -50,6 +50,9 @@ function git(cwd: string, ...args: string[]) {
       'core.autocrlf=false',
       '-c',
       'commit.gpgsign=false',
+      '-c',
+      // Git would otherwise tidy up in the background while a template is being copied.
+      'maintenance.auto=false',
       ...args,
     ],
     {

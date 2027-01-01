@@ -105,4 +105,5 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 6 nach grüner Prüfung in `main` | [437b871](https://github.com/umutlocke/NEXUS/commit/437b871e69a1e217993143ce9849637cebadbccb) · [[Git-Verlauf/437b871e69a1]] |
 | K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | [14e700e](https://github.com/umutlocke/NEXUS/commit/14e700ecc56c984f2ffc717c55d5cd3c16e3baa1) · [[Git-Verlauf/14e700ecc56c]] |
 | Etappe 7 im zweiten Anlauf auf drei Plattformen grün in `main` | [6ef8df2](https://github.com/umutlocke/NEXUS/commit/6ef8df2984c9831c04b130f779a2e6e998a07d55) · [[Git-Verlauf/6ef8df2984c9]] |
-| Tests an der Zeitgrenze beschleunigt, Abbruch eines Klons bei Windows-Störung behoben | |
+| Tests an der Zeitgrenze beschleunigt, Abbruch eines Klons bei Windows-Störung behoben | [bdb5490](https://github.com/umutlocke/NEXUS/commit/bdb54909767b6332c83e31ca201a1ee5e38b36d9) · [[Git-Verlauf/bdb54909767b]] |
+| Testdaten auf GitHub auf das schnelle Laufwerk gelegt, Reihenfolge der offenen Branches festgelegt | |
