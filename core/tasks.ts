@@ -1,11 +1,26 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
+import { ZodError } from 'zod'
 import { saveTask, decision, scope, fields } from '../shared/tasks'
 import type { Task, TaskCard, Trace } from '../shared/tasks'
 
 function read(data: unknown): Task {
   const task = JSON.parse(String(data))
-  return { ...task, ...fields(task) }
+  try {
+    return { ...task, ...fields(task) }
+  } catch (error) {
+    if (!(error instanceof ZodError)) throw error
+    const [issue] = error.issues
+    const field = [...issue.path, ...(issue.code === 'unrecognized_keys' ? issue.keys : [])]
+    throw Error(
+      'Die Aufgabe „' +
+        String(task.title ?? '').slice(0, 120) +
+        '“ lässt sich nicht lesen (' +
+        field.join('.') +
+        '). Vermutlich stammt sie aus einer neueren NEXUS-Version. NEXUS aktualisieren. Die Aufgabe bleibt unverändert.',
+      { cause: error },
+    )
+  }
 }
 export class Tasks {
   constructor(private db: DatabaseSync) {
@@ -23,7 +38,9 @@ export class Tasks {
       const cp = t.checkpoint
       if (!cp?.active) continue
       if (cp.inFlight && t.meter) {
-        t.meter.ms += Math.max(0, Date.now() - cp.inFlight)
+        // The end is unknown and NEXUS may have been closed for days. The call itself was limited.
+        const left = Math.max(0, t.seconds * 1000 - t.meter.ms)
+        t.meter.ms += Math.min(left, Math.max(0, Date.now() - cp.inFlight))
         delete t.meter.usd
         delete t.meter.tokens
       }
@@ -31,14 +48,12 @@ export class Tasks {
         {
           ...t,
           state: 'Wartet auf Benutzer',
-          // A crash during the replacement must not lead back to the failed profile.
-          checkpoint: {
-            plan: cp.plan,
-            active: false,
-            ...(cp.outage && { outage: cp.outage }),
-          },
+          // Without the outage the open step would go back to the profile that failed.
+          checkpoint: { plan: cp.plan, active: false, outage: cp.outage },
         },
-        'Nach Neustart pausiert · ausstehende Antwort und Verbrauch prüfen.',
+        'Nach Neustart pausiert · ' +
+          (cp.outage ? 'Ersatz bleibt vorgesehen (' + cp.outage + ') · ' : '') +
+          'ausstehende Antwort und Verbrauch prüfen.',
       )
     }
   }

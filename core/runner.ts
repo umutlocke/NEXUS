@@ -12,6 +12,7 @@ import { plan, type Action, type Steps } from '../shared/plan'
 import type { Task } from '../shared/tasks'
 
 import { empty, charge, limit } from './meter'
+import { continues, failed, unreachable } from './checkpoint'
 import type { Outcome, StopReason } from './queue'
 import type { Usage, Trace } from '../shared/tasks'
 export class TaskRunner {
@@ -162,7 +163,7 @@ export class TaskRunner {
         !task.checkpoint ||
         task.checkpoint.active ||
         !task.meter ||
-        task.checkpoint.plan !== action.plan
+        !continues(task.checkpoint, action.plan)
       )
         throw Error('Kein passender Checkpoint. Bitte neu planen.')
       const exhausted = limit(task, task.meter)
@@ -170,6 +171,15 @@ export class TaskRunner {
         throw Error(exhausted + ' · Grenzen vor der Fortsetzung prüfen.')
     }
     const questions = new Set<string>()
+    const broken = resume ? undefined : failed(task)
+    if (broken && steps.some((s) => !s.offline && s.agent.id === broken.id))
+      questions.add(
+        'Von vorn beginnen: ' +
+          broken.name +
+          ' ist zuletzt ausgefallen (' +
+          task.checkpoint!.outage +
+          ') und wird wieder angefragt · Verbrauch möglich',
+      )
     const reserve = steps[0]?.fallback
     if (reserve) {
       const a = reserve.agent
@@ -271,6 +281,8 @@ export class TaskRunner {
         if (exhausted) return pause(exhausted)
         const { line, review, skills } = step
         const backup = step.offline || (retryBackup && i === offset) ? step.fallback : undefined
+        // Kept like any other outage. The profile may be back before the replacement has answered.
+        if (backup) outage ??= unreachable
         const { agent: primary, role: initialRole } = backup ?? step
         const route = backup
           ? {
