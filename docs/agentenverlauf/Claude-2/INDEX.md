@@ -4,7 +4,7 @@ agent: Claude 2
 chat: NEXUS 2
 hauptchat: NEXUS 1
 plattform: Claude Code
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags: [nexus, agentenverlauf, claude-2]
 ---
 
@@ -32,6 +32,8 @@ Dokumentation des Chats „NEXUS 2“ seit seiner Abzweigung vom Hauptchat „NE
 | [M08c · Verlorene Antworten des Teamservers](Aufgaben/M08c.md) | Abgeschlossen | [[Git-Verlauf/b0f62dfc1815]] |
 | [M08d · Dauerlauf, Terminals und große Bestände](Aufgaben/M08d.md) | Abgeschlossen unter Windows | [[Git-Verlauf/cb036582c3bd]] · [[Git-Verlauf/a68b1ee76c6d]] · [[Git-Verlauf/4708d362a5fd]] |
 | [M08e · Gesamtmessung](Aufgaben/M08e.md) | Abgeschlossen unter Windows, Abnahme auf macOS fehlt | [[Git-Verlauf/eeebc277a41a]] · [[Git-Verlauf/ff756cdc74c0]] |
+| [K09C · Absturzsicherheit und Upgrade](Aufgaben/K09C-UPGRADE.md) | Abgeschlossen unter Windows | [Übergabe](../../uebergaben/K09C-UPGRADE.md#verlauf) |
+| [M05b · Prozesssicherheit](Aufgaben/M05b.md) | Abgeschlossen unter Windows, Lauf auf macOS fehlt | [Übergabe](../../uebergaben/M05B.md#verlauf) |
 
 Der verbindliche Status von M08 steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md#beta-11--schutz-und-belastbarkeit). Alle Messwerte stehen im [Stabilitätsbericht](../../reviews/M08-STABILITAET.md) und werden hier nicht wiederholt.
 

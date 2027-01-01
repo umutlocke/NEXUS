@@ -60,7 +60,8 @@ it('beendet beim Notstopp verwaltete Prozesse samt Kindern und sonst keine', asy
   await ended
   await vi.waitFor(() => expect(alive(grandchild)).toBe(false), 5000)
   expect(processes.running).toBe(0)
-  expect(rows()).toEqual([])
+  // The record stays until NEXUS has checked that nothing is left.
+  await vi.waitFor(() => expect(rows()).toEqual([]), 10000)
   expect(alive(other.pid!)).toBe(true)
   await expect(command(process.execPath, ['--version'], root)).rejects.toThrow('Notstopp aktiv')
   await expect(
@@ -98,6 +99,8 @@ it('erkennt übrig gebliebene Prozesse und lässt wiederverwendete Kennungen in 
   const next = new Processes()
   next.attach(db)
   await next.inspect()
+  // Without an answer the list is empty for another reason.
+  expect(next.checked).toBe(true)
   expect(next.left.map((p) => p.pid)).toEqual([mine.pid])
   expect(rows()).toHaveLength(1)
   await next.endLeft()
@@ -144,6 +147,7 @@ it('findet Nachkommen, deren Elternprozess nicht mehr läuft', async () => {
     const next = new Processes()
     next.attach(db)
     await next.inspect()
+    expect(next.checked).toBe(true)
     expect(next.left).toMatchObject([{ pid: child, name: 'node' }])
     await next.endLeft()
     expect(alive(child)).toBe(false)
@@ -153,21 +157,21 @@ it('findet Nachkommen, deren Elternprozess nicht mehr läuft', async () => {
 }, 30000)
 it('vergleicht Startzeit, Namen und Herkunft', () => {
   const row = { row: 1, pid: 7, name: 'codex', began: 100000, until: 100500, alive: 160000 }
-  const seen = { pid: 7, group: 1, started: 100200, name: 'Codex' }
+  const seen = { pid: 7, parent: 1, started: 100200, name: 'Codex' }
   expect(same(row, seen)).toBe(true)
   expect(same(row, { ...seen, name: 'notepad' })).toBe(false)
   expect(same(row, { ...seen, started: 110000 })).toBe(false)
   expect(same(row, { ...seen, pid: 8 })).toBe(false)
-  const child = { pid: 9, group: 7, started: 150000, name: 'rg' }
+  const child = { pid: 9, parent: 7, started: 150000, name: 'rg' }
   expect(descends(row, child)).toBe(true)
   // After the last sign of life, the id may belong to someone else.
   expect(descends(row, { ...child, started: 160001 })).toBe(false)
   expect(descends(row, { ...child, started: 99999 }, 0)).toBe(false)
-  expect(descends(row, { ...child, group: 8 })).toBe(false)
+  expect(descends(row, { ...child, parent: 8 })).toBe(false)
 })
 it('berücksichtigt, dass ps nur ganze Sekunden nennt', () => {
   const row = { row: 1, pid: 7, name: 'codex', began: 100400, until: 100500, alive: 160000 }
-  const child = { pid: 9, group: 7, started: 100000 }
+  const child = { pid: 9, parent: 1, group: 7, started: 100000 }
   expect(descends(row, child, 2000)).toBe(true)
   // Windows reports milliseconds and keeps the exact limit.
   expect(descends(row, child, 0)).toBe(false)

@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 18 · Lokale KI und Prozesssicherheit
+
+Stand vom 01.01.2027. Übernommen sind `claude/lokale-ki-fehler` (747dd61), `claude/local-ai-benchmark` (6142684) und `claude/m05b-prozesssicherheit` (9bb223a). Kein neues Schema, kein neuer IPC-Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [M05b](../uebergaben/M05B.md) und [Lokale KI](../uebergaben/LOKALE-KI-FEHLER.md).
+
 ## Zweite Gesamtintegration · Etappe 17 · Terminalverwaltung
 
 Stand vom 01.01.2027. Übernommen ist `freebuff/l07a-terminal` (2b94d1e). Kein neues Schema und kein neuer IPC-Kanal. `terminal` nimmt beim Öffnen zusätzlich eine Projektkennung an. Vollbild aus L07 fehlt noch. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).

@@ -1,5 +1,14 @@
 # Änderungen
 
+## Prozesssicherheit und lokale Modelle
+
+- Notstopp und Abbruch beenden auch Unterprozesse, wenn Windows den Aufruf von `taskkill` verweigert. Bisher liefen sie ohne Meldung weiter.
+- NEXUS prüft nach jedem beendeten Programm, ob etwas zurückbleibt. Die Leiste oben nennt solche Prozesse mit Name, Prozess-ID und Startzeit. Nach einem normal beendeten Auftrag beendet NEXUS sie nur auf Wunsch.
+- Lässt sich ein Prozess nicht beenden, steht das dort ausdrücklich, auch nach einem Notstopp.
+- Abbruch und Zeitlimit wirken jetzt auch, wenn das Programm schon beendet ist, aber ein Unterprozess die Ausgabe offen hält. Bisher hing der Auftrag dann fest.
+- Nach einer Zeitüberschreitung, einer gekürzten Antwort oder erkanntem Speichermangel fragt NEXUS dasselbe lokale Modell nicht mehr von selbst erneut an.
+- Gekürzte Antworten und Speichermangel lokaler Modelle werden klar benannt, mit einem Hinweis, was hilft.
+
 ## Terminal mit Projektordner, Teilung und Suche
 
 - Ein Terminal startet auf Wunsch in einem freigegebenen Projektordner. Zur Auswahl stehen zusätzlich WSL unter Windows und Fish unter macOS.

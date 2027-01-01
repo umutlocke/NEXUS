@@ -99,7 +99,13 @@ Das Ausfallprofil muss ebenfalls freigegeben sein, ein anderes Modell haben und 
 
 Windows kann Abfragen nach laufenden Prozessen minutenlang abbrechen, wenn andere Programme denselben Dienst auslasten. Davon sind auch `taskkill` und die Suche nach übrig gebliebenen Prozessen betroffen.
 
-Notstopp und Abbruch beenden dann nur den direkt gestarteten Prozess. Dessen Unterprozesse können weiterlaufen. Übrig gebliebene Prozesse findet NEXUS in dieser Zeit nicht, beendet nichts auf Verdacht und meldet, dass die Prüfung nicht möglich war. Ein zweiter Weg ohne diesen Windows-Dienst fehlt noch.
+Notstopp und Abbruch beenden dann zuerst das direkt gestartete Programm. Danach liest NEXUS die Prozessliste ohne diesen Dienst und beendet die nachweislich zugehörigen Unterprozesse einzeln. Gibt das System keine Auskunft, beendet NEXUS nichts auf Verdacht, meldet das und prüft erneut.
+
+Nicht erfasst werden Unterprozesse, deren Zwischenprozess zwischen zwei Kontrollen gestartet und wieder beendet wurde. Windows hinterlässt dann keinen Nachweis der Herkunft. Die Kontrollen laufen zwei Sekunden nach dem Start und dann alle zehn Sekunden.
+
+## Lokale Modelle · Fehlertexte
+
+Fehlertexte lokaler Dienste werden nur ausgewertet, um eine passende Meldung zu wählen. Sie werden weder angezeigt noch gespeichert. Gelesen werden höchstens 5 MiB, bei einer Fehlerantwort höchstens eine Sekunde lang.
 
 ## K05 · Kompatible APIs
 

@@ -378,13 +378,37 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 - Freigegebene Ordner von anderen Seiten fehlten in der Auswahl bis zum Neustart.
 - Der Projektordner wird jetzt direkt übergeben statt über eine globale Registrierung in `core/terminal-projects.ts`.
 
-**Tests unter Windows, lokal:** Build, 890 Tests, 35 Oberflächentests, darunter neu `terminal-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. `upgrade-faults` ist nicht wiederholt, weil L07a den Profilstart nicht ändert. GitHub Actions stehen für diese Etappe noch aus.
+**Tests unter Windows, lokal:** Build, 890 Tests, 35 Oberflächentests, darunter neu `terminal-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. `upgrade-faults` ist nicht wiederholt, weil L07a den Profilstart nicht ändert. GitHub Actions: siehe Übernahme.
 
 **Testdialoge:** Rückfragen der Seite erschienen bei Oberflächentests als sichtbare Windows-Dialoge. `tests/quiet.mjs` verhindert das, die Tests beantworten die Rückfragen weiterhin. In acht Minuten mit acht Oberflächentests ging kein Dialog von NEXUS mehr auf. Neue Tests mit `page.on('dialog')` rufen direkt nach dem Start `quiet(app)` auf.
 
 **Nicht geprüft:** macOS-Bedienung, Fish und ein WSL-Terminal in der App. Der Aufruf mit Startordner ist für WSL einzeln geprüft.
 
-## Offen nach Etappe 17
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 20](https://github.com/umutlocke/NEXUS/pull/20), Commit ea19156. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53202852325) vor der Übernahme bestanden.
+
+## Etappe 18 · Lokale KI und Prozesssicherheit
+
+`claude/lokale-ki-fehler` (747dd61), `claude/local-ai-benchmark` (6142684) und `claude/m05b-prozesssicherheit` (9bb223a), alle ohne Konflikt auf Etappe 17.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Schema und IPC | Unverändert. Die Unterprozesse stehen in der vorhandenen Tabelle `processes` |
+| Schutz fremder Prozesse | Beendet wird nur mit nachgewiesener Herkunft und erneutem Vergleich der Startzeit |
+| Benutzerterminals | Bleiben vom Notstopp ausgenommen, auch mit L07a |
+| Wiederholung lokaler Modelle | Entfällt nur bei Zeitüberschreitung, Kürzung und eindeutig gemeldetem Speichermangel |
+| Benchmark | Nur Werkzeuge und künstliche Dienste, kein Programmcode und kein Modellaufruf im Standardtest |
+
+**Plattformen:** `claude/m05b-prozesssicherheit` bestand vorab auf [drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53199363289), damit laufen die neuen Prozesstests auch auf macOS.
+
+**Tests unter Windows, lokal:** Build, 931 Tests, 35 Oberflächentests, Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. Nach der Korrektur unten sind `chat-ui`, `manual-ui`, `queue-ui`, `fallback-restart-ui`, RAM-Prüfungen und alle Unit-Tests wiederholt, die übrigen Oberflächentests liefen davor. Der erste vollständige Lauf der Unit-Tests bestand. Zwei weitere scheiterten an denselben zwei Tests, die viele Git-Programme starten (`vault-export`, `worktrees`), mit 5,5 bis 9,1 Sekunden bei einem Limit von 5. Auf dem Rechner lief inzwischen ein Spiel. Mit vier statt allen Testprozessen bestand der Lauf vollständig, die beiden Dateien bestanden auch dreimal einzeln. Der betroffene Worktree-Test braucht mit dem Code von `main` 2,3 und hier 2,5 Sekunden. Kein Zeitlimit wurde geändert.
+
+**Bei der Integration behoben:** Meldet ein lokaler Dienst einen Fehler und hält die Verbindung offen, wartete NEXUS seit `claude/lokale-ki-fehler` auf das Ende des Fehlertexts, bei Aufträgen bis zu drei Minuten. Jetzt liest NEXUS höchstens eine Sekunde und nutzt, was bis dahin da ist. Gefunden durch `tests/ram-checks.mjs`, abgesichert in `tests/local-errors.test.ts`.
+
+**Nicht geprüft:** Echte lokale Modelle, ein Prozess mit höheren Rechten, ein echter hängender Git-Abruf.
+
+**Entscheidung offen:** Ein Unterprozess, dessen Zwischenprozess nur Augenblicke lebte, bleibt unerkannt (P5). Empfehlung: für Beta 8 als bekannte Grenze hinnehmen.
+
+## Offen nach Etappe 18
 
 - **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
 - **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.
@@ -393,5 +417,4 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 - **Formatierung:** Dateien aus K10, K11 und J11 sind nicht mit Prettier formatiert. Das folgt in einem eigenen Commit vor der Beta 8, damit laufende Branches keine unnötigen Konflikte bekommen.
 - **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
 - **J08:** Die fehlenden Dateien sind nachgereicht und noch nicht geprüft. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **Notstopp bei Windows-Störung:** Die Lösung liegt mit M05 auf `claude/m05b-prozesssicherheit` bereit.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.
