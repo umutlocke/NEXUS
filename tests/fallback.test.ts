@@ -159,6 +159,7 @@ it('übergibt nur den offenen Schritt und zählt alle bisherigen Versuche', asyn
   expect(current().meter?.calls).toBe(4)
 })
 import { fields as requireFields } from '../shared/tasks'
+import { LocalTimeoutError } from '../core/local-timeouts'
 it('bleibt nach einem Notstopp im Ersatzlauf beim Ausfallprofil', async () => {
   const calls: string[] = []
   const { start, current, approve } = setup(async (p, _prompt, signal) => {
@@ -183,14 +184,11 @@ it('bleibt nach einem Notstopp im Ersatzlauf beim Ausfallprofil', async () => {
   expect(calls).toEqual(['ollama', 'codex', 'codex'])
   expect(current().outputs?.[0].name).toBe('codex')
 })
-it.each(['connect', 'first-content', 'idle', 'total'])(
+it.each(['discovery', 'connect', 'first-content', 'idle', 'total'] as const)(
   'erkennt das Zeitlimit lokaler Modelle in der Phase %s als Zeitüberschreitung',
   async (stage) => {
     const { start, current } = setup(async () => {
-      throw Object.assign(Error('Antwort blieb ohne neue Textausgabe.'), {
-        name: 'LocalTimeoutError',
-        stage,
-      })
+      throw new LocalTimeoutError(stage, 1000)
     })
     await start()
     expect(current().checkpoint?.outage).toBe('Zeitüberschreitung')

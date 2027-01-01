@@ -1,4 +1,5 @@
 import { UsagePause } from './usage'
+import { LocalTimeoutError } from './local-timeouts'
 import { reportsUsd } from '../shared/capabilities'
 import { calculation, decision, proposal } from '../shared/router'
 import { local } from '../shared/models'
@@ -498,8 +499,7 @@ export class TaskRunner {
         const msg = e instanceof Error ? e.message : ''
         outage =
           signal.reason === 'zeit' ||
-          // Time limits of local models, see LOCAL-TIMEOUTS.
-          (e instanceof Error && e.name === 'LocalTimeoutError') ||
+          e instanceof LocalTimeoutError ||
           /timeout|zeitlimit|timed out/i.test(msg)
             ? 'Zeitüberschreitung'
             : /kontingent|quota|rate limit|429/i.test(msg)

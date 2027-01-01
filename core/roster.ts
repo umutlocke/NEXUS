@@ -12,7 +12,7 @@ import {
   policy,
   askText,
   rules,
-  modelId,
+  parseProfileModel,
   type Team,
   type TeamAction,
   type Request,
@@ -181,7 +181,7 @@ export class Roster {
           action.provider,
           action.position,
           action.instructions,
-          modelId.parse(action.model ?? ''),
+          parseProfileModel(action.provider, action.model ?? ''),
         )
     }
     return id
