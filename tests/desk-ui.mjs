@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { History } from '../dist/core/history.js'
+import { quiet } from './quiet.mjs'
 
 const shots = process.env.NEXUS_SHOTS
 const base = realpathSync.native(await mkdtemp(join(tmpdir(), 'nexus-desk-')))
@@ -57,6 +58,7 @@ async function withApp(action) {
     args: ['tests/desk-host.cjs', '--smoke', '--user-data-dir=' + base],
   })
   try {
+    await quiet(app)
     const page = await app.firstWindow()
     page.setDefaultTimeout(12000)
     const errors = []
