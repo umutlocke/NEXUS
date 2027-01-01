@@ -1,5 +1,11 @@
 # Sicherheitsgrenzen
 
+## Lokale Modelle · Kennungen und Zeitlimits
+
+Kennungen mit Schrägstrich sind nur für Ollama und LM Studio zulässig und folgen einem festen Muster mit höchstens 100 Zeichen. NEXUS sendet sie nur als Datenfeld an die festen lokalen Adressen, nie als Teil einer Adresse oder eines Befehls. Cloud-Modelle, entfernte Modelle und Umleitungen bleiben gesperrt, auch für einzelne geladene Instanzen in LM Studio.
+
+Ein lokaler Aufruf kann jetzt bis zu 30 Minuten statt drei Minuten laufen, solange Text ankommt. Kontrollzeichen ohne Text verlängern ihn nicht. Notstopp, Abbrechen und das Zeitlimit der Warteschlange beenden ihn weiterhin sofort. Die Grenzen lassen sich über Umgebungsvariablen nur innerhalb fester Höchstwerte ändern, keine Phase wird unbegrenzt.
+
 ## K08 und K09 · Modellwahl und Ausfallprofil
 
 Die automatische Modellwahl kann keine Empfänger hinzufügen. Zulässig sind nur die auf der Karte freigegebenen Profile, der feste Verantwortliche und das Prüfprofil. Lokale Bindung, Rollenrechte und USD-Limit gelten unverändert, kostenpflichtige APIs bleiben im Board gesperrt.

@@ -1,5 +1,9 @@
 # Architekturentscheidungen
 
+## Lokale Modelle
+
+`shared/local-models.ts` prüft Kennungen für Oberfläche und Kern mit derselben Regel. `core/local-timeouts.ts` überwacht Verbindung, ersten Text, Pausen und Gesamtdauer eines Aufrufs und meldet Überschreitungen als `LocalTimeoutError`. Nur Antworttext gilt als Fortschritt. Denktext zählt nicht, ein Modell muss also innerhalb der Grenze für den ersten Text mit der Antwort beginnen.
+
 ## K08 und K09 · Modellwahl und Ausfallprofil
 
 `demand` in `shared/router.ts` schätzt den Anspruch eines Schritts, `plan` in `shared/plan.ts` wählt daraus Profil, Alternative und Ersatz. Die Alternative dient der fachlichen Hochstufung, der Ersatz nur dem Ausfall. Beide dürfen nie dasselbe Profil sein.
