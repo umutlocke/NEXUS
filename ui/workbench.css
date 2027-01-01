@@ -423,8 +423,12 @@
 .paired .msg:nth-child(3) {
   border-left: 1px solid var(--line);
 }
+.terminalDrawer {
+  display: flex;
+  flex: 0 0 clamp(260px, 46vh, 560px);
+  min-height: 0;
+}
 .shell .console {
-  flex: 0 0 clamp(260px, 36vh, 460px);
   border-top: 1px solid var(--line);
   background: var(--side);
 }

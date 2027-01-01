@@ -1332,7 +1332,11 @@ function App() {
             ))}
           </div>
         )}
-        {terminal && <Slot node={consoleHost} />}
+        {terminal && (
+          <div className="terminalDrawer">
+            <Slot node={consoleHost} />
+          </div>
+        )}
         {loaded &&
           createPortal(
             <Suspense fallback={<p>Terminal wird geladen …</p>}>
