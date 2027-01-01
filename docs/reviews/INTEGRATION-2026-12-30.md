@@ -362,7 +362,29 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 
 **Nicht geprüft:** macOS-Bedienung und die Wiederherstellung auf einem echten zweiten Rechner.
 
-## Offen nach Etappe 16
+**Übernahme:** Nach der Übernahme misslang auf dem Intel-Mac zuerst der Download von Electron, die Wiederholung bestand. Seit dem 01.01.2027 in `main` mit [Pull Request 19](https://github.com/umutlocke/NEXUS/pull/19), Commit 8b316c2. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53197781131) vor der Übernahme bestanden.
+
+## Etappe 17 · L07a Terminalverwaltung
+
+`freebuff/l07a-terminal` (2b94d1e). Konflikte gab es in `core/terminals.ts` und `tests/terminal.test.ts`. Die Freigabe der Windows-Pipes aus M08 bleibt erhalten.
+
+**Bestätigt:** Das Feld `project` beim Öffnen nimmt nur die Kennung eines freigegebenen Projekts an. Die Trennung zwischen Benutzerterminals und dem Notstopp aus M05 ist unverändert.
+
+**Bei der Integration behoben:** Die Ansicht war vorher nie in der App geöffnet worden.
+
+- Geteilte Terminals schrumpften auf eine Zeile. Die Sitzungsübersicht erbte Abstände der Seitenbereiche und nahm den Terminals den Platz.
+- Nach dem Schließen der Suche blieb die Markierung stehen. xterm 6.0.0 zeichnet sie nach einer Größenänderung erneut.
+- Die Abfrage nach WSL konnte den Programmstart bis zu drei Sekunden aufhalten. Sie läuft jetzt beim ersten Öffnen des Terminals im Hintergrund.
+- Freigegebene Ordner von anderen Seiten fehlten in der Auswahl bis zum Neustart.
+- Der Projektordner wird jetzt direkt übergeben statt über eine globale Registrierung in `core/terminal-projects.ts`.
+
+**Tests unter Windows, lokal:** Build, 890 Tests, 35 Oberflächentests, darunter neu `terminal-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. `upgrade-faults` ist nicht wiederholt, weil L07a den Profilstart nicht ändert. GitHub Actions stehen für diese Etappe noch aus.
+
+**Testdialoge:** Rückfragen der Seite erschienen bei Oberflächentests als sichtbare Windows-Dialoge. `tests/quiet.mjs` verhindert das, die Tests beantworten die Rückfragen weiterhin. In acht Minuten mit acht Oberflächentests ging kein Dialog von NEXUS mehr auf. Neue Tests mit `page.on('dialog')` rufen direkt nach dem Start `quiet(app)` auf.
+
+**Nicht geprüft:** macOS-Bedienung, Fish und ein WSL-Terminal in der App. Der Aufruf mit Startordner ist für WSL einzeln geprüft.
+
+## Offen nach Etappe 17
 
 - **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
 - **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.
@@ -370,6 +392,6 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 - **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
 - **Formatierung:** Dateien aus K10, K11 und J11 sind nicht mit Prettier formatiert. Das folgt in einem eigenen Commit vor der Beta 8, damit laufende Branches keine unnötigen Konflikte bekommen.
 - **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
-- **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
+- **J08:** Die fehlenden Dateien sind nachgereicht und noch nicht geprüft. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
+- **Notstopp bei Windows-Störung:** Die Lösung liegt mit M05 auf `claude/m05b-prozesssicherheit` bereit.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

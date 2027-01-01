@@ -278,7 +278,7 @@ Nur die ausgewählten Nachrichten aus diesem einen Auftrag werden mitgeschickt. 
 
 ## Das Terminal in der App verwenden
 
-Oben **Terminal** wählen, zum Beispiel **Windows PowerShell** auswählen und auf **Neues Terminal** klicken. Im Entwicklungsbetrieb startet die Shell im Projektordner, in der installierten App im Ordner `terminal` des Benutzerprofils. Gib `pwd` ein und drücke die Eingabetaste, um den Pfad zu sehen. Für Git-Befehle zunächst mit `cd` in deine lokale Kopie des Repositorys wechseln. Mit **Zum Auftrag** kehrst du zurück. Der Tab bleibt aktiv. Das × am Tab beendet die Sitzung.
+Unten **Terminal** wählen, zum Beispiel **Windows PowerShell** auswählen und auf **Neues Terminal** klicken. Unter **Projektordner** wählst du einen freigegebenen Ordner als Startordner. Ohne Auswahl gilt: Im Entwicklungsbetrieb startet die Shell im Projektordner, in der installierten App im Ordner `terminal` des Benutzerprofils. Gib `pwd` ein und drücke die Eingabetaste, um den Pfad zu sehen. Die Symbole daneben teilen die Ansicht, ändern die Schriftgröße und durchsuchen den Verlauf. Ein Doppelklick auf einen Tab benennt ihn um. Mit **Einklappen** schließt du den Bereich, die Tabs laufen weiter. Das × am Tab beendet die Sitzung.
 
 Die Shell hat deine Benutzerrechte. Verwende für Neuinstallationen und Neustarts die externe PowerShell bei geschlossener App.
 

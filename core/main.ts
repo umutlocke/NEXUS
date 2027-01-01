@@ -518,10 +518,14 @@ else
       const state = await exchange({ ...current, command })
       return login === current ? state : null
     })
-    const terminals = new Terminals(shellDirectory, (event) => {
-      if (!win.isDestroyed() && !win.webContents.isDestroyed())
-        win.webContents.send('terminal-output', event)
-    })
+    const terminals = new Terminals(
+      shellDirectory,
+      (event) => {
+        if (!win.isDestroyed() && !win.webContents.isDestroyed())
+          win.webContents.send('terminal-output', event)
+      },
+      { resolveProject: (id) => history.projects.root(id) },
+    )
     handle('shells', z.undefined(), () => terminals.options())
     handle('terminal', terminalAction, (action) => terminals.dispatch(action))
     win.webContents.on('did-start-loading', () => terminals.dispose())

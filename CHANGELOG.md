@@ -1,5 +1,11 @@
 # Änderungen
 
+## Terminal mit Projektordner, Teilung und Suche
+
+- Ein Terminal startet auf Wunsch in einem freigegebenen Projektordner. Zur Auswahl stehen zusätzlich WSL unter Windows und Fish unter macOS.
+- Terminals lassen sich umbenennen und nebeneinander oder untereinander teilen. Dazu kommen eine Suche im Verlauf, eine einstellbare Schriftgröße und eine Sitzungsübersicht.
+- Beendete Sitzungen bleiben lesbar, bis du sie schließt.
+
 ## Vollständige Sicherung der Skills
 
 - Die Profilsicherung enthält jetzt eigene und archivierte Skills, ihren Versionsverlauf und die Liste der abgeschalteten Skills. Das gilt auch für die automatische Sicherung vor einem Upgrade.
