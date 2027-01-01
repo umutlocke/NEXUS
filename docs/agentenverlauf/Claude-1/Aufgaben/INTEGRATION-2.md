@@ -49,4 +49,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 13:** Beta-Upgrade mit U2 und U3 und K09c. Claude 2 hatte den Absturz im Ersatzlauf gründlicher behoben, diese Fassung gilt. Schema 9 vergeben.
 
+**Etappe 14:** L05b mit Suche, Anheften und Zitaten. Zitate gehen ohne Auswahl nur an Profile, die den Text schon kennen.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.
