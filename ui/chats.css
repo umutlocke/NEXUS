@@ -274,6 +274,10 @@
   min-width: 0;
   text-align: left;
 }
+.pinList .pinHint {
+  padding: 4px 11px;
+  font-size: 12px;
+}
 .pinShow span {
   display: block;
   overflow: hidden;

@@ -53,6 +53,10 @@ export function Pins({
         </li>
       ))}
       {!list.length && <li>Hefte eine Nachricht über das Nadelsymbol in ihrer Kopfzeile an.</li>}
+      <li className="pinHint">
+        Angeheftete Nachrichten stehen auch unter „Ergebnisse“ als gespeichert. Ihr Chat bleibt beim
+        Aufräumen alter Verläufe erhalten.
+      </li>
     </ul>
   )
 }

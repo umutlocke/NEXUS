@@ -165,6 +165,7 @@ try {
   await button('Angeheftet · 2').waitFor()
   const list = page.getByRole('list', { name: 'Angeheftete Nachrichten' })
   assert.match(await list.locator('li').first().innerText(), /Du · [\s\S]*Start mit dem Suchwort/)
+  assert.match(await list.innerText(), /unter „Ergebnisse“[\s\S]*Aufräumen/)
   await list.locator('.pinShow').last().click()
   await until(() => inside(ids.at(-1)), 'angeheftete Nachricht')
   // The results view shows the same mark.

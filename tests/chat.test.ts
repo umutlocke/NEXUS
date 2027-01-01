@@ -283,6 +283,15 @@ it('verlangt für ein nicht weitergegebenes Zitat kein Kontaktrecht', async () =
   })
   const next = { ...post, id: randomUUID(), targets: [ids[1]], reply, body: '@Beta Neu' }
   expect(() => chat.start({ ...next, share: [ids[1]] })).toThrow('kontaktieren')
+  db.team.save({
+    type: 'position',
+    id: position,
+    name: 'Technik',
+    unit: null,
+    policy: { online: 'allow', review: 'allow', context: 'deny', contact: 'allow' },
+  })
+  // The choice replaces neither right.
+  expect(() => chat.start({ ...next, share: [ids[1]] })).toThrow('Frühere Nachrichten')
   chat.start(next)
   await done
   expect(db.bus.read(room).at(-1)?.name).toBe('Beta')
