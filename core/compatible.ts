@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { request as http } from 'node:http'
 import { request as https } from 'node:https'
-import { compatibleSettings } from '../shared/compatible'
+import { compatibleSettings, openRouterBase, routingNotice } from '../shared/compatible'
 import { processes } from './processes'
 import type { Usage } from '../shared/tasks'
 
@@ -21,13 +21,16 @@ export function endpoint(raw: unknown) {
         url.hostname.endsWith('.localhost'))
   )
     throw Error('Lokal 127.0.0.1 mit Port ohne Schlüssel, extern HTTPS mit Domain verwenden.')
+  const router = url.hostname === 'openrouter.ai'
+  if (router && (base !== openRouterBase || !config.key || !config.model.includes('/')))
+    throw Error('OpenRouter benötigt https://openrouter.ai/api/v1, Anbieter/Modell und einen eigenen Schlüssel.')
   const id =
     'compat:' +
     createHash('sha256')
       .update(JSON.stringify([base, config.model]))
       .digest('hex')
       .slice(0, 32)
-  return { ...config, base, local, id }
+  return { ...config, base, local, id, notice: router ? routingNotice : null }
 }
 export function connection(raw: unknown, key = '') {
   const e = endpoint(raw)

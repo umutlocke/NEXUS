@@ -1,4 +1,7 @@
 import { z } from 'zod'
+export const openRouterBase = 'https://openrouter.ai/api/v1'
+export const routingNotice =
+  'OpenRouter leitet Eingaben an weitere Modellanbieter weiter. Der ausführende Anbieter kann wechseln.'
 export const compatibleSettings = z
   .strictObject({
     base: z

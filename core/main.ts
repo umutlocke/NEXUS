@@ -609,7 +609,7 @@ else
           detail:
             (target.local
               ? 'Lokaler Anschluss, Weiterleitung durch Dienst möglich'
-              : 'Externer HTTPS-Dienst') +
+              : (target.notice ?? 'Externer HTTPS-Dienst')) +
             '\n' +
             target.base +
             '/chat/completions\nModell: ' +

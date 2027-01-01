@@ -1,3 +1,4 @@
+import { openRouterBase, routingNotice } from '../shared/compatible'
 import { anthropicModels } from '../shared/anthropic'
 import { useState } from 'react'
 import { Keys } from './keys'
@@ -104,11 +105,31 @@ export function Connections({
               Nur Ziel ohne Zugangsdaten. Lokal http://127.0.0.1:8080/v1 ohne Schlüssel oder extern
               https://anbieter.de/v1. Auch lokale Dienste können Anfragen weiterleiten.
             </small>
+            <button
+              disabled={busy || active}
+              onClick={() => {
+                setBase(openRouterBase)
+                setModel('')
+                setUseKey(false)
+                setProblem('')
+              }}
+            >
+              OpenRouter-Adresse einsetzen
+            </button>
+            {base.trim().replace(/\/$/, '') === openRouterBase && (
+              <small>
+                {routingNotice} Modell-ID im Format Anbieter/Modell eingeben und eigenen
+                OpenRouter-Schlüssel ausdrücklich auswählen. Kosten möglich.
+              </small>
+            )}
             <input
               aria-label="API-Basisadresse"
               placeholder="Basisadresse mit /v1"
               value={base}
-              onChange={(e) => setBase(e.target.value)}
+              onChange={(e) => {
+                setBase(e.target.value)
+                setUseKey(false)
+              }}
             />
             <input
               aria-label="Modell-ID"
@@ -189,8 +210,7 @@ export function Connections({
           Gemini CLI lokal prüfen
         </button>
         <small>
-          {version && version + ' · '}Nur Installationsprüfung. Gemini und OpenRouter sind für
-          Aufträge deaktiviert.
+          {version && version + ' · '}Nur Paketprüfung. Keine Anmeldung oder Aufträge über Gemini CLI.
         </small>
       </div>
       <small className="providerNote">
