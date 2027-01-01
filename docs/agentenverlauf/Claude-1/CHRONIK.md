@@ -117,4 +117,6 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 10 mit lokalen Modellen nach grüner Prüfung in `main` | [d9fe926](https://github.com/umutlocke/NEXUS/commit/d9fe926a45c055a83db05bf24bd9d5f34b640526) · [[Git-Verlauf/d9fe926a45c0]] |
 | M08 mit K07 im Graph zusammengeführt | [9dec3ab](https://github.com/umutlocke/NEXUS/commit/9dec3ab6068c340eabc0227fa2ac469a0e59bc2f) · [[Git-Verlauf/9dec3ab6068c]] |
 | Etappe 11 mit M08 nach grüner Prüfung in `main` | [34a7ed8](https://github.com/umutlocke/NEXUS/commit/34a7ed8a988f22c2e047249cba229fa846f1e519) · [[Git-Verlauf/34a7ed8a988f]] |
-| L05a nach M08 zusammengeführt, Darstellung ohne HTML geprüft | |
+| L05a nach M08 zusammengeführt, Darstellung ohne HTML geprüft | [f8c9218](https://github.com/umutlocke/NEXUS/commit/f8c92189b3f8890aac94c658482978186772e7f6) · [[Git-Verlauf/f8c92189b3f8]] |
+| Etappe 12 mit L05a nach grüner Prüfung in `main` | [518fab5](https://github.com/umutlocke/NEXUS/commit/518fab544b6f1e8964e7c8824567657aa5596f83) · [[Git-Verlauf/518fab544b6f]] |
+| Beta-Upgrade und K09c zusammengeführt, Schema 9 vergeben | [484c3f4](https://github.com/umutlocke/NEXUS/commit/484c3f46f237a5d0c6ac8487f0dfe5a328bbf554) · [[Git-Verlauf/484c3f46f237]] |

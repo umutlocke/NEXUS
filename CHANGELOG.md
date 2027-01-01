@@ -1,5 +1,18 @@
 # Änderungen
 
+## Sicherer Start und Upgrade
+
+- NEXUS startet auch dann, wenn ein anderes Programm das Profil kurz sperrt. Es versucht es höchstens dreimal und bricht danach ab.
+- Lässt sich das Profil nicht öffnen, nennt die Meldung den Grund auf Deutsch: gesperrt, schreibgeschützt, beschädigt, keine NEXUS-Datenbank, neuere Version oder kein Speicherplatz.
+- NEXUS öffnet keine fremden oder beschädigten Datenbanken mehr. Bisher fiel das nicht auf, wenn die Datei schon die aktuelle Schemanummer trug.
+- Die automatische Sicherung vor einer Umstellung wird nur noch als Ganzes ersetzt.
+- **Aufgaben fortsetzen:** Endet NEXUS unerwartet, während ein Ausfallprofil arbeitet, bleibt der offene Schritt beim Ausfallprofil. Das gelingt auch, wenn das Arbeitsprofil nicht mehr erreichbar ist.
+- Unterbrochene Aufgaben lassen sich auch nach einem Upgrade fortsetzen. Fertige Teilergebnisse werden nicht erneut angefragt.
+- Wer nach einem Ausfall von vorn beginnt, sieht in der Freigabe, welches Profil ausgefallen ist.
+- Kann NEXUS eine einzelne Aufgabe nicht lesen, nennt die Meldung die Aufgabe und die vermutliche Ursache.
+- Die Zeit nach einem Absturz zählt höchstens bis zum Zeitlimit der Aufgabe als Laufzeit.
+- Das Profil verwendet Schema 9. Ältere Zwischenstände ab Schema 1 lehnen es ab. NEXUS legt vor der Umstellung eine Sicherung an.
+
 ## Lesbare Nachrichten
 
 - Chats, Direktaufträge und der Teamchat zeigen Überschriften, Listen, Tabellen, Zitate und Hervorhebungen statt roher Zeichen. Das gilt auch für die Live-Vorschau.

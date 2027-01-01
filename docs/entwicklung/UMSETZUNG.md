@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 13 · Beta-Upgrade
+
+Stand vom 01.01.2027. Übernommen ist `claude/k09c-upgrade-sicherheit` (e05bf6e), darin enthalten `claude/beta-upgrade-abnahme` (e064266) mit U2 und U3. Das Profil verwendet **Schema 9**, die nächste freie Nummer ist 10. Das Format der Sicherung bleibt. Neu sind `npm run test:upgrade` und `npm run test:fallback`. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Beta-Upgrade](../uebergaben/BETA-UPGRADE.md) und [K09c](../uebergaben/K09C-UPGRADE.md).
+
 ## Zweite Gesamtintegration · Etappe 12 · L05a
 
 Stand vom 01.01.2027. Übernommen ist `claude/l05a-nachrichten` (ba5a929). Kein neues Schema, kein neuer Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/L05.md).
