@@ -147,6 +147,11 @@ try {
   await count.getByText('Keine Treffer').waitFor()
   assert.deepEqual(await marked('chat-hit'), [])
   await field.press('Escape')
+  const refused = await page.evaluate(
+    (room) => window.nexus.findLetters({ room, query: 'Kennwort' }).catch(String),
+    randomUUID(),
+  )
+  assert.match(refused, /Chat nicht gefunden/)
   assert.equal(await field.count(), 0)
   await click('Zurück zur vorherigen Stelle')
   await until(atEnd, 'Ende nach der Suche')
@@ -217,6 +222,24 @@ try {
   await truly(page, () => window.nexus.snapshot().then((s) => !s.active))
   await room('Langer Verlauf')
   await same(old, 'neue Nachricht im verlassenen Chat')
+  // A narrower window wraps the text anew. A covered tab has no size while letters arrive.
+  const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  await page.setViewportSize({ width: 940, height: 700 })
+  await same(old, 'Fenster verkleinert')
+  await page.setViewportSize(size)
+  await same(old, 'Fenster vergrößert')
+  const cover = (hidden) =>
+    page.evaluate((hidden) => (document.querySelector('.chats').hidden = hidden), hidden)
+  await cover(true)
+  await page.evaluate(
+    ([room, id, target]) =>
+      window.nexus.post({ room, id, targets: [target], body: '@Atlas Noch', priority: 'normal' }),
+    [main.room, randomUUID(), atlas.id],
+  )
+  await truly(page, () => window.nexus.snapshot().then((s) => !s.active))
+  await new Promise((r) => setTimeout(r, 300))
+  await cover(false)
+  await same(old, 'Tab war verdeckt')
   const news = page.locator('.jumps').getByText('Neue Nachrichten', { exact: true })
   await news.waitFor()
   await click('Zu den neuesten Nachrichten')

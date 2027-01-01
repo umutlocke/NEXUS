@@ -140,12 +140,24 @@ export const Letters = memo(function Letters({
     if (find(back.id)) hold.current()
     else move(back.id)
   }
+  const size = useRef([0, 0])
+  /**
+   * After a change of size the text wraps anew, and the browser may report scrolling before
+   * `hold` has put the letters back. A hidden view has no size at all. Neither is a new place.
+   */
+  const settled = () => {
+    const el = box.current!
+    return (
+      el.clientHeight > 0 &&
+      el.clientWidth === size.current[0] &&
+      el.clientHeight === size.current[1]
+    )
+  }
   /** Remembers the first visible letter and whether the end of the room is in view. */
   const note = useRef(() => {})
   note.current = () => {
     const el = box.current
-    // A hidden view has no size and would report the end of the room.
-    if (!el?.clientHeight || !page) return
+    if (!el || !page || !settled()) return
     const top = el.getBoundingClientRect().top
     for (const row of el.querySelectorAll<HTMLElement>('.letter')) {
       const rect = row.getBoundingClientRect()
@@ -165,7 +177,7 @@ export const Letters = memo(function Letters({
   /** Reads on when an edge of the loaded part comes close. */
   function follow() {
     const el = box.current
-    if (!el?.clientHeight || !page) return
+    if (!el || !page || !settled()) return
     note.current()
     settle(stick.current)
     const below = el.scrollHeight - el.scrollTop - el.clientHeight
@@ -198,6 +210,7 @@ export const Letters = memo(function Letters({
   hold.current = () => {
     const el = box.current
     if (!el?.clientHeight || !page) return
+    size.current = [el.clientWidth, el.clientHeight]
     if (goal.current === 'start') {
       if (!page.older) {
         el.scrollTop = 0
@@ -224,7 +237,22 @@ export const Letters = memo(function Letters({
   useLayoutEffect(() => hold.current(), [page])
   // Panels, a narrower window and a tab that becomes visible again change the size.
   useEffect(() => {
-    const observer = new ResizeObserver(() => hold.current())
+    const observer = new ResizeObserver(() => {
+      const el = box.current
+      if (!el) return
+      const { scrollTop, scrollHeight, clientWidth, clientHeight } = el
+      const was = size.current
+      size.current = [clientWidth, clientHeight]
+      // Somebody may have scrolled in the same frame. That counts more than the old place.
+      // A smaller value at the very end comes from the browser, because the list got shorter.
+      const from = was[1] && !goal.current ? spot.current?.scroll : undefined
+      if (
+        from !== undefined &&
+        (scrollTop > from || (scrollTop < from && scrollTop < scrollHeight - clientHeight - 1))
+      )
+        note.current()
+      hold.current()
+    })
     observer.observe(box.current!)
     return () => observer.disconnect()
   }, [])
