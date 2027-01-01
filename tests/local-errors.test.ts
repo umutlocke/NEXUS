@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { LocalLengthError } from '../core/local'
+import { LocalLengthError, LocalMemoryError } from '../core/local'
 import { LocalTimeoutError } from '../core/local-timeouts'
 import type { Local } from '../shared/models'
 import { ollamaLine, sse } from './local-models-helpers'
@@ -78,6 +78,26 @@ it('fragt nach einer Zeitüberschreitung nicht erneut an', async () => {
   expect(result).toBeInstanceOf(LocalTimeoutError)
   expect(asked).toBe(1)
 })
+it('fragt nach erkanntem Speichermangel nicht erneut an', async () => {
+  for (const answer of [
+    () => Response.json({ error: 'out of memory' }, { status: 500 }),
+    () => new Response(sse({ error: { message: 'failed to allocate buffer' } })),
+  ]) {
+    const { result, asked, used } = await ask('studio', answer)
+    expect(result).toBeInstanceOf(LocalMemoryError)
+    expect(asked).toBe(1)
+    expect(used).toHaveLength(1)
+    closeBeds()
+    vi.useRealTimers()
+  }
+})
+it('wiederholt unklare Serverfehler wie bisher', async () => {
+  const { result, asked } = await ask('studio', () =>
+    Response.json({ error: 'internal error while reading memory map' }, { status: 500 }),
+  )
+  expect(result).not.toBeInstanceOf(LocalMemoryError)
+  expect(asked).toBe(3)
+})
 it('wiederholt andere lokale Fehler wie bisher', async () => {
   let count = 0
   const { result, asked } = await ask('studio', () =>
@@ -143,6 +163,11 @@ it('ordnet die neuen Meldungen beim Ausfallprofil ein wie bisher', async () => {
     expect(bed.taskById(task.id).checkpoint?.outage).toBe('Verbindungs- oder Anbieterfehler')
     expect(bed.services.chatCalls()).toHaveLength(1)
     expect(bed.externalCalls).toHaveLength(0)
+    // After the release the fallback profile takes over at once, without asking the local model.
+    await bed.run(bed.runner(), task, 'resume')
+    expect(bed.taskById(task.id).outputs?.[0].name).toBe('Reserve')
+    expect(bed.services.chatCalls()).toHaveLength(1)
+    expect(bed.externalCalls).toHaveLength(1)
     closeBeds()
   }
 })

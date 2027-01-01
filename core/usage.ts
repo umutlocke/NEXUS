@@ -7,7 +7,7 @@ import { usageRule, usageQuery, type Overview, type Rule, type UsageQuery } from
 import { reportsUsd } from '../shared/capabilities'
 import { local } from '../shared/models'
 import type { Provider } from '../shared/api'
-import { LocalLengthError } from './local'
+import { LocalLengthError, LocalMemoryError } from './local'
 import { LocalTimeoutError } from './local-timeouts'
 export class UsagePause extends Error {}
 const delay = (ms: number, signal: AbortSignal) =>
@@ -178,8 +178,11 @@ export class UsageLog {
           return await this.once(context, invoke, p, prompt, signal, publish, model, report, level)
         } catch (error) {
           // An online call without a confirmed end may already have used quota. Only the user repeats it.
-          // A local model that was too slow or ran out of context would only get the same load again.
-          const final = error instanceof LocalTimeoutError || error instanceof LocalLengthError
+          // A local model that was too slow, ran out of context or memory would only get the same
+          // load again. Unclear errors of the service are still repeated.
+          const final = [LocalTimeoutError, LocalLengthError, LocalMemoryError].some(
+            (kind) => error instanceof kind,
+          )
           if (
             context.singleAttempt ||
             !local(p) ||

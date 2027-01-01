@@ -21,17 +21,24 @@ export class LocalLengthError extends Error {
     this.name = 'LocalLengthError'
   }
 }
+/** The service clearly reported a lack of memory. A second later there is rarely more. */
+export class LocalMemoryError extends Error {
+  constructor() {
+    super(
+      'Zu wenig Speicher für das lokale Modell. Andere Programme schließen, weniger Kontext einstellen oder ein kleineres Modell laden.',
+    )
+    this.name = 'LocalMemoryError'
+  }
+}
 const memoryPattern =
   /out of (?:\w+ )?memory|(?:insufficient|not enough|requires more) (?:\w+ )?(?:memory|vram|resources)|(?:failed|unable) to allocate/i
 /** The service text only selects the message. It may name paths or contents and is never shown. */
 function serviceError(error: unknown, otherwise: string) {
   const text =
     typeof error === 'string' ? error : (error as { message?: unknown } | null | undefined)?.message
-  return Error(
-    typeof text === 'string' && memoryPattern.test(text)
-      ? 'Zu wenig Speicher für das lokale Modell. Andere Programme schließen, weniger Kontext einstellen oder ein kleineres Modell laden.'
-      : otherwise,
-  )
+  return typeof text === 'string' && memoryPattern.test(text)
+    ? new LocalMemoryError()
+    : Error(otherwise)
 }
 async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
   let response: Response
