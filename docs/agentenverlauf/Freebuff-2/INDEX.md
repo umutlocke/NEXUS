@@ -10,7 +10,8 @@ j08_commit: "[[Git-Verlauf/ee4e4b1be2a4]]"
 uebertragung_commit: "[[Git-Verlauf/3685adebc3a3]]"
 j10_commit: "[[Git-Verlauf/b486487]]"
 j11c_commit: "35266bfbfb9f"
-teststand: "J11c: Build bestanden; Standardlauf npm test (ohne Zeitlimit-Erhöhung) 68 Dateien, 635 bestanden, 3 übersprungen; J10: 385 bestanden, 1 übersprungen (50 Dateien); J08: 383 bestanden, 1 übersprungen (49 Dateien)"
+j11d_branch: freebuff/j11d-skill-backup
+teststand: "N05b/J11d: Build bestanden; Standardlauf npm test (ohne Zeitlimit-Erhöhung) 72 Dateien, 729 bestanden, 3 übersprungen (nach N05b-Teilaufgabe 2); vorher 71 Dateien, 708 bestanden, 3 übersprungen (Teilaufgabe 1); J11d vorher 70 Dateien, 687 bestanden, 3 übersprungen; gezielt 5 Dateien 98 bestanden; J11c: 68 Dateien, 635 bestanden, 3 übersprungen; J10: 385 bestanden, 1 übersprungen (50 Dateien); J08: 383 bestanden, 1 übersprungen (49 Dateien)"
 erstellt: 2026-12-29
 aktualisiert: 2027-01-01
 tags:
@@ -22,6 +23,7 @@ tags:
   - j10
   - projektmanifest
   - j11c
+  - j11d
   - sicherung
 ---
 
@@ -52,6 +54,9 @@ Dieser Bereich dokumentiert die eigene Projektarbeit von **Freebuff-2** an NEXUS
 | [[Aufgaben/J11C-BACKUP]] | J11c: `exchange-state.json` in Profilsicherung und Wiederherstellung (01.01.2027) |
 | [[Uebergaben/2027-01-01-j11c-backup]] | Übergabe der J11c-Sicherung an Claude NEXUS 1 |
 | [docs/uebergaben/J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md) | Zentrale Übergabedatei: Format 2, Wiederherstellungsmatrix, Tests, offene Fragen |
+| [[Aufgaben/J11D-SKILL-BACKUP]] | J11d: vollständige Skill-Sicherung und Wiederherstellung (01.01.2027) |
+| [[Uebergaben/2027-01-01-j11d-skill-backup]] | Übergabe der J11d-Skill-Sicherung |
+| [docs/uebergaben/J11D-SKILL-BACKUP.md](../../uebergaben/J11D-SKILL-BACKUP.md) | Zentrale Übergabedatei: Format 2 erweitert, Grenzen, Matrix, Entscheidungen |
 | [[NEXUS-2]] | Eigenständige chronologische Rekonstruktion des sichtbaren Chatverlaufs |
 | [[Anhang/README]] | Patchbeilage zur Wiederherstellung des J08-Baums |
 
@@ -67,6 +72,9 @@ Dieser Bereich dokumentiert die eigene Projektarbeit von **Freebuff-2** an NEXUS
 - **GitHub (Stand 30.12.2026):** `main` = [[Git-Verlauf/1b2f06a08466]]. Branch `freebuff/j10-projektmanifest`: Commit `25ee865a2e44a` (Tree `2cf2f2fc…`) enthält **alle 11 J10-Quelldateien als reguläre Dateien**; Patchbeilagen und `J10-SICHERUNG.md` bleiben als Sicherung. Branch `freebuff/j08-konflikte`: Commit `cf03828e5dd3` (Tree `94d933f6…`) enthält **8 der 10 J08-Quelldateien direkt**; `core/git.ts` und `tests/git.test.ts` scheiterten an der Nutzlastgrenze der GitHub-Integration (66–71 KB) und bleiben nur in `j08-main.patch*` (`f9d42467…`). Wiederherstellung und Prüfsummen: [[Anhang/README]]. Kein Push auf `main`, keine Zusammenführung, kein Force-Push.
 - **J11b-Recovery (01.01.2027):** Branch `freebuff/j11b-recovery` (Code-Commit `16814ceb…`, Tree `4e93fb46…`) auf dem Prüfstand `freebuff/skills-kombi-pruefstand` (`737f873b…`, Parent `main` `6ef8df2…`). J11b-Quellen vollständig belegt, fehlende Austauschtests wiederhergestellt; Build bestanden, 66 Dateien, 592 bestanden, 1 übersprungen. `core/backup.ts` unverändert, Änderungsvorschlag offen zur Abstimmung mit NEXUS 1 und 2. Details: [[J11B-RECOVERY]].
 - **J11c-Backup (01.01.2027):** Branch `freebuff/j11c-backup` mit `main` `74a51f6…`, `freebuff/j11b-recovery` `cbfe81c…` und `claude/beta-upgrade-abnahme` `728e667…`; Code-Commit `35266bf…`, Tree `3b975ed3…`. `exchange-state.json` wird mitgesichert, geprüft (Format, Größe, SHA-256, Schema, Schlüsselmuster) und wiederhergestellt; Manifest Format 2, Format 1 bleibt lesbar. Build bestanden; `npm test` ohne Zeitlimit-Erhöhung: 68 Dateien, 635 bestanden, 3 übersprungen. Details: [[J11C-BACKUP]], [J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md).
+- **J11d-Skill-Backup (01.01.2027, abgeschlossen):** Folgebranch `freebuff/j11d-skill-backup` auf Basis `freebuff/j11c-backup` (`267698a…`). `skill-state.json`, `skills/`, `skill-archive/` und `skill-history/` werden über die erweiterte Format-2-Liste vollständig gesichert und wiederhergestellt; Format 1 bleibt lesbar. `core/backup.ts` erweitert, `core/skill-library.ts` mit gemeinsamen Exporten; `core/main.ts` unverändert. Tests: `backup-skills.test.ts` (49) und `backup-skills-space.test.ts` (3). Build bestanden; Standardlauf `npm test` ohne Zeitlimit-Erhöhung **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0. Details: [[J11D-SKILL-BACKUP]], [J11D-SKILL-BACKUP.md](../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]].
+- **N05b · J11d Prüfung Teilaufgabe 1 (01.01.2027):** `tests/backup-skills-edge.test.ts` (21 Tests) prüft verschachtelte Pfade mit Umlauten, vergleicht Dateiliste und SHA-256 gegen Manifest und Ausgangsprofil und weist geschützte leere Dateien sowie verschachtelte/Umlaut-Pfade ab. Keine Änderung an `core/backup.ts` oder Format. Build bestanden; `npm test` ohne Zeitlimit **71 Dateien, 708 bestanden, 3 übersprungen**. Details: [[J11D-SKILL-BACKUP]], [J11D-SKILL-BACKUP.md](../../uebergaben/J11D-SKILL-BACKUP.md).
+- **N05b · J11d Prüfung Teilaufgabe 2 (01.01.2027):** `tests/backup-skills-robust.test.ts` (20 Tests) und `tests/backup-skills-space.test.ts` (4 Tests) prüfen fehlerhafte Archive, Links in Quelle und Sicherung sowie Abbruch in bestehendem oder teilweise geschriebenem isoliertem Ziel. Bestehende Daten bleiben unverändert; keine Änderung an `core/backup.ts`, Format oder Abstimmung mit Claude NEXUS 2. Build bestanden; `npm test` ohne Zeitlimit **72 Dateien, 729 bestanden, 3 übersprungen**. Details: [[J11D-SKILL-BACKUP]], [J11D-SKILL-BACKUP.md](../../uebergaben/J11D-SKILL-BACKUP.md).
 - **Abgrenzung:** Die Arbeit von NEXUS 1 an [[J07]] und fremde Branches wurden nicht verändert. Keine Modell- oder Live-Aufrufe.
 
 ## Verwandte Dokumente
