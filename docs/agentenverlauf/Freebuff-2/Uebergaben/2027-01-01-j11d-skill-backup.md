@@ -53,6 +53,14 @@ tags:
 - Build bestanden; gezielt **45/45** in 3 Dateien; `npm test` ohne Zeitlimit **72 Dateien, 729 bestanden, 3 übersprungen**, Exit 0, 76,19 s; `git diff --check` Exit 0.
 - Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[J11D-SKILL-BACKUP]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
 
+## Beta 8 · Projekt-/Profilzustände und unvollständige Sicherungen (01.01.2027)
+
+- Neue Regressionstests `tests/backup-profile-states.test.ts` (5 Tests) für mehrere Projekt-/Profilzustände (drei Projekte mit Umlauten/Leerzeichen im Pfad, Sitzungsschreibfreigabe, Rechteausnahmen, Position/Agent, zwei Notizen, projektbezogener Skill), fehlende/verschobene Projektordner sowie unvollständige oder beschädigte Sicherungen mit vorhandenen Seitendateien und bestehendem Ziel.
+- Geprüft: Manifestgröße und SHA-256 der Datenbank sowie Größe/SHA-256 aller Seitendateien; Projektdateien bleiben aus der Sicherung; aktives Profil, Projektordner und bestehendes Ziel bleiben bei Fehlern unverändert; Projekte, Rechte, Team, Notizen und Projekt-Skill werden wiederhergestellt.
+- J08 separat: Remote-Branch `freebuff/j08-konflikte` = `1ebc57a7fdc764cc65c48dbca4fda65f37628a9c`; Code-Merge `8d9ee40a37374c5e41f316f10a1a64c43c9d40ed` (Tree `5d5432a1096b612a6017c7dc3f85ceee76b6987f`), alle 10 Quelldateien direkt vorhanden, `tests/git.test.ts` 46/46 bestanden. Die J08-Übergabe auf dem J08-Branch wurde um den Beta-8-Prüfvermerk ergänzt; `main` `202e7b229778a3cb1c42a94b860448caa0e27a74` nennt J08 in `KOORDINATION.md` noch veraltet als fehlend (Claude 1 zur Pflege hingewiesen).
+- Keine Änderung an `core/backup.ts`, `core/skill-library.ts`, Format, Grenzen oder Schema; nur Tests und Doku. Keine echten Nutzerprofile, keine Zugangsdaten, keine Modellaufrufe.
+- Prüfung: Build bestanden; gezielt 7 Backup-Testdateien **131/131 bestanden**; Standardlauf `npm test` ohne Zeitlimit-Erhöhung **73 Dateien, 734 bestanden, 3 übersprungen**, Exit 0, 72,66 s; `git diff --check` Exit 0.
+
 ## Offen
 
 1. **Claude NEXUS 1 und 2:** Format-2-Erweiterung, Pfadregeln und Grenzen bestätigen; alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab. Nach Integration mit J11c erneut prüfen.
@@ -61,6 +69,7 @@ tags:
 4. **Electron-Sichtprüfung:** Sicherung/Wiederherstellung nicht in Electron ausgeführt und Oberfläche nicht visuell angesehen; abgedeckt über `core/backup.ts` und Tests.
 5. **Sehr große Profile:** Seitendaten über 32 MiB oder mehr als 100 Profil-Skills werden abgewiesen und müssen zuerst bereinigt werden.
 6. **Gemeinsame Dateien:** `KOORDINATION.md`, `core/main.ts`, `shared/api.ts` nicht geändert.
+7. **J08-Übergabe:** Auf dem J08-Branch vollständig; `KOORDINATION.md` auf `main` (`202e7b2…`) muss durch Claude 1 nachgetragen werden (J08 ist nicht mehr unvollständig).
 
 ## Grenzen
 
