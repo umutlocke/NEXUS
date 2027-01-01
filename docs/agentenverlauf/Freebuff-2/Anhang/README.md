@@ -155,3 +155,20 @@ Der Stand enthält alle 10 J08-Quelldateien; Blob-IDs der übrigen 8: `core/main
 `0cf7ad878062dd14eef4b832c6f71939593d50a9`, `ui/workspace.css`
 `cdd251dc1883a21c606480c6cd4e7ce54f7502f7`, `ui/workspace.tsx`
 `a2a76075d7c901e45b0410c2c77f5507f5a9386e`.
+
+## Stand 01.01.2027 · N05b: J08 vollständig auf GitHub
+
+Der Branch `freebuff/j08-konflikte` trägt den vollständigen Merge-Stand als Commit
+`8d9ee40a37374c5e41f316f10a1a64c43c9d40ed` (Baum
+`5d5432a1096b612a6017c7dc3f85ceee76b6987f`, Eltern
+`71d5f9466d996f3c8fd802a7585edaa3ded9d27b` und
+`1b2f06a08466865d04d24885e10e315c9e15215f`). Alle 10 J08-Quelldateien liegen als
+reguläre Dateien im Baum; `core/git.ts` hat Blob
+`0aa9d3f29117f4ee5c41649dcc77cfe4e4a12713` (49.129 B), `tests/git.test.ts` Blob
+`b68cefa7b0fe821b9458dcaaaec846d4dc95cd58` (71.952 B, inklusive Abbruchtest nach
+`merge --abort`). Die temporäre Workflow-Datei wurde im Zielbaum entfernt; die
+vorbereitenden Workflow-Commits `52fc417`, `6441f04` und `71d5f94` bleiben in der
+Historie. Die Patchbeilagen bleiben als Sicherung erhalten.
+
+Der vorherige Abschnitt „Stand 30.12.2026 · Quelldateien direkt auf GitHub“ beschreibt
+den Zwischenstand vor dem Merge und ist damit historisch.

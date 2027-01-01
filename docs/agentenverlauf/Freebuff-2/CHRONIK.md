@@ -38,6 +38,7 @@ Alle Zeitangaben in UTC, soweit aus Zeitstempeln und Protokollen ablesbar. Rundu
 | 29.12.2026, ca. 22:25–22:33 | Übertragung auf main | `origin/main` in `freebuff/j08-konflikte` gemergt. 13 Dateien mit Konflikt (Text, Oberfläche, Tests, zentrale Dokumente); zentrale Dokumente auf `main` belassen, Git-Oberfläche in `ui/git-tab.tsx` belassen, Konfliktansicht in `ui/conflict.tsx` ausgelagert. Merge-Commit [[Git-Verlauf/3685adebc3a3]]. | [[ENTSCHEIDUNGEN]] E9–E11; [[FEHLER-UND-LOESUNGEN]] F9–F11 |
 | 29.12.2026, ca. 22:26–22:37 | Build und Tests | `npm ci --ignore-scripts` (node-gyp-Fehler umgangen); `npm run build` bestanden; `npm test`: 381 bestanden, 1 übersprungen, 2 Zeitüberschreitungen (`context`, `retention`, 5-s-Limit der langsamen Umgebung); beide mit 30 s Limit 10/10 bestanden; `tests/git.test.ts` 45/45 inklusive 3 J08-Tests; Gesamtlauf mit 30 s Limit: 383 bestanden, 1 übersprungen in 49 Dateien; `node --check tests/project-ui.mjs` bestanden. | Testprotokolle in der Arbeitsumgebung |
 | 29.12.2026, ca. 22:35–22:45 | Übergabe und Sicherung | Übergabedatei `docs/uebergaben/J08.md` und Agentenverlauf ergänzt; Patchbeilage gegen `1b2f06a08466` auf den Branch hochgeladen; GitHub-Branchstand geprüft. | [[Uebergaben/2026-12-29-j08-main]], [J08-Übergabe](../../uebergaben/J08.md) |
+| 01.01.2027 | N05b · J08 abgeschlossen | Merge mit `1b2f06a08466` auf `freebuff/j08-konflikte` nachgezogen, alle 10 J08-Quelldateien direkt bereitgestellt und den Abbruchtest nach `merge --abort` ergänzt. Commit `8d9ee40a3737`, Baum `5d5432a1096b`; temporärer Workflow-Helfer im Zielbaum entfernt. Build bestanden; `tests/git.test.ts` 46/46; `npm test` ohne Zeitlimit-Erhöhung 49 Dateien, 384 bestanden, 1 übersprungen. | [[Uebergaben/2027-01-01-j08-n05b]], [J08-Übergabe](../../uebergaben/J08.md) |
 
 ## Commit- und Baumkette
 
@@ -50,6 +51,8 @@ a18dc69f91e5  K15a · Modellwechsel im bestehenden Profil (Basis, origin/main zu
 ```
 
 Der Merge- und der Einzelcommit-Strang haben denselben Baum. Für die Sicherung wurde der Einzelcommit auf der Basis `a18dc69f91e5` gewählt, damit der Branch ohne Merge-Verlauf direkt an den freigegebenen Stand anschließt.
+
+GitHub-Stand 01.01.2027: `8d9ee40a3737` auf `freebuff/j08-konflikte` (Merge von `1b2f06a08466` mit dem Branchstand `71d5f9466d99`, Baum `5d5432a1096b`); alle 10 J08-Quelldateien sind direkt im Baum.
 
 ## Verweise
 
