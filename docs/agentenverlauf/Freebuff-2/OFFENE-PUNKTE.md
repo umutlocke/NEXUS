@@ -4,7 +4,7 @@ agent: Freebuff-2
 hauptchat: "[[NEXUS 1]]"
 aufgabe: "[[J08]] · [[J10]]"
 erstellt: 2026-12-29
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags:
   - nexus
   - agentenverlauf
@@ -69,3 +69,14 @@ J10 ist auf `freebuff/j10-projektmanifest` umgesetzt (Implementierung [[Git-Verl
 ## O10 · Grenzen des J10-Formats
 
 Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinhalte und keine Rechte. Fehlende oder zusätzliche Dateien werden beim Import nur angezeigt, nicht kopiert oder gelöscht. J11 baut auf dem Format auf; Erweiterungen müssen strenge Prüfung und Ausschluss von Geheimnissen, Konten, absoluten Pfaden und Rechten erhalten.
+
+## O11 · Offene Punkte aus der Skills-Integrationsprüfung (01.01.2027)
+
+- **K05-Anbieter `compatible`:** In `freebuff/k11-skill-auswahl` fehlt `compatible` in den Anbieterlisten. Auf aktuellem `main` schlägt `tsc` in drei Dateien fehl. In der lokalen Probe behoben; der Originalbranch bleibt unverändert. Bei Integration übernehmen.
+- **J11 unvollständig auf dem Branch:** J11b-Verdrahtung und Tests liegen nur in `j11b-code.patch.gz.b64.part0/1` (SHA-256 `38589d55…`). Der Branch baut allein nicht; der Patch kollidiert mit aktuellem `main` in `core/main.ts`, `shared/api.ts`, `ui/skills.tsx` und `ui/workspace.tsx`. Vor der Integration wiederherstellen oder aktualisieren.
+- **Eigene Skills im Austausch:** Die J11-Verdrahtung liest nur den gebündelten Katalog; eigene K10-Skills erscheinen nicht im Austauschinventar. Bei Integration an `SkillLibrary` anbinden oder bewusst begrenzen.
+- **Sicherung:** `core/backup.ts` erfasst weder Skill-Dateien/Verlauf/`skill-state.json` noch `exchange-state.json`. Vor Freigabe ergänzen.
+- **Projektkontext und Modellwahl:** K11 nimmt Projektkontext an, das Aufgabenformular liefert ihn nicht; `modelRequirements` bleibt ohne zentrale Modellfähigkeitsliste (K08/K09/K13).
+- **Oberfläche:** Kombination nur gebaut und typgeprüft, nicht in Electron/visuell geprüft.
+
+Details und Matrix: [docs/uebergaben/SKILLS-INTEGRATION.md](../../uebergaben/SKILLS-INTEGRATION.md).

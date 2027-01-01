@@ -11,7 +11,7 @@ uebertragung_commit: "[[Git-Verlauf/3685adebc3a3]]"
 j10_commit: "[[Git-Verlauf/b486487]]"
 teststand: "J10: Build bestanden; Tests Linux 29.12.2026 und erneut 30.12.2026 mit 30 s Limit: 385 bestanden, 1 übersprungen (50 Dateien); J08: 383 bestanden, 1 übersprungen (49 Dateien)"
 erstellt: 2026-12-29
-aktualisiert: 2026-12-30
+aktualisiert: 2027-01-01
 tags:
   - nexus
   - agentenverlauf
@@ -43,6 +43,9 @@ Dieser Bereich dokumentiert die eigene Projektarbeit von **Freebuff-2** an NEXUS
 | [[Uebergaben/2026-12-29-j10]] | Übergabe der J10-Umsetzung |
 | [docs/uebergaben/J08](../../uebergaben/J08.md) | Zentrale Übergabedatei für die Integration von J08 |
 | [docs/uebergaben/J10](../../uebergaben/J10.md) | Zentrale Übergabedatei für die Integration von J10 |
+| [[Aufgaben/SKILLS-INTEGRATION]] | Prüfung der Skill- und Wissensbranches für die Gesamtintegration (01.01.2027) |
+| [[Uebergaben/2027-01-01-skills-integration]] | Übergabe der Skills-Integrationsprüfung |
+| [docs/uebergaben/SKILLS-INTEGRATION.md](../../uebergaben/SKILLS-INTEGRATION.md) | Zentrale Übergabedatei: Bestand, Matrix, Integrationsreihenfolge |
 | [[NEXUS-2]] | Eigenständige chronologische Rekonstruktion des sichtbaren Chatverlaufs |
 | [[Anhang/README]] | Patchbeilage zur Wiederherstellung des J08-Baums |
 
@@ -56,6 +59,7 @@ Dieser Bereich dokumentiert die eigene Projektarbeit von **Freebuff-2** an NEXUS
 - **Prüfung J10:** Build bestanden; `tests/manifest.test.ts` 5/5; Gesamtlauf mit 30 s Limit: 385 bestanden, 1 übersprungen in 50 Dateien; `node --check tests/manifest-ui.mjs` bestanden. Oberflächentests `project-ui`, `hostile-ui`, `manifest-ui` hier nicht ausführbar (fehlende Electron-Systembibliotheken, kein Xvfb/DISPLAY).
 - **Prüfung J08:** Build bestanden; J08-Tests in `tests/git.test.ts` (45/45) bestanden; Gesamtlauf mit 30 s Limit: 383 bestanden, 1 übersprungen in 49 Dateien (Standardlauf mit 5 s: 2 Umgebungs-Zeitüberschreitungen). Der Oberflächentest `tests/project-ui.mjs` ist erweitert und syntaktisch geprüft, konnte hier aber nicht ausgeführt werden.
 - **GitHub (Stand 30.12.2026):** `main` = [[Git-Verlauf/1b2f06a08466]]. Branch `freebuff/j10-projektmanifest`: Commit `25ee865a2e44a` (Tree `2cf2f2fc…`) enthält **alle 11 J10-Quelldateien als reguläre Dateien**; Patchbeilagen und `J10-SICHERUNG.md` bleiben als Sicherung. Branch `freebuff/j08-konflikte`: Commit `cf03828e5dd3` (Tree `94d933f6…`) enthält **8 der 10 J08-Quelldateien direkt**; `core/git.ts` und `tests/git.test.ts` scheiterten an der Nutzlastgrenze der GitHub-Integration (66–71 KB) und bleiben nur in `j08-main.patch*` (`f9d42467…`). Wiederherstellung und Prüfsummen: [[Anhang/README]]. Kein Push auf `main`, keine Zusammenführung, kein Force-Push.
+- **Skills-Integrationsprüfung (01.01.2027):** Branch `freebuff/skills-integrationspruefung` von `main` `6ef8df2984c9`. Geprüft wurden J11, K10, K11, `k11-upload-tmp` (nicht vorhanden) und OB03. Kombination aus K11 (enthält K10), J11 und OB03 gebaut: 573 bestanden, 1 übersprungen, 11/11 Probetests. Empfohlene Reihenfolge: K11 (mit K10) → J11 (J11b aus Patch wiederherstellen) → OB03. Details: [[SKILLS-INTEGRATION]].
 - **Abgrenzung:** Die Arbeit von NEXUS 1 an [[J07]] und fremde Branches wurden nicht verändert. Keine Modell- oder Live-Aufrufe.
 
 ## Verwandte Dokumente
