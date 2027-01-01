@@ -362,7 +362,7 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 
 **Nicht geprüft:** macOS-Bedienung und die Wiederherstellung auf einem echten zweiten Rechner.
 
-**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 19](https://github.com/umutlocke/NEXUS/pull/19), Commit 8b316c2. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53197781131) vor der Übernahme bestanden.
+**Übernahme:** Nach der Übernahme misslang auf dem Intel-Mac zuerst der Download von Electron, die Wiederholung bestand. Seit dem 01.01.2027 in `main` mit [Pull Request 19](https://github.com/umutlocke/NEXUS/pull/19), Commit 8b316c2. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53197781131) vor der Übernahme bestanden.
 
 ## Etappe 17 · L07a Terminalverwaltung
 
@@ -378,7 +378,9 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 - Freigegebene Ordner von anderen Seiten fehlten in der Auswahl bis zum Neustart.
 - Der Projektordner wird jetzt direkt übergeben statt über eine globale Registrierung in `core/terminal-projects.ts`.
 
-**Tests unter Windows, lokal:** Zwischenstand, der vollständige Lauf ist noch nicht abgeschlossen.
+**Tests unter Windows, lokal:** Build, 890 Tests, 35 Oberflächentests, darunter neu `terminal-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. `upgrade-faults` ist nicht wiederholt, weil L07a den Profilstart nicht ändert. GitHub Actions stehen für diese Etappe noch aus.
+
+**Testdialoge:** Rückfragen der Seite erschienen bei Oberflächentests als sichtbare Windows-Dialoge. `tests/quiet.mjs` verhindert das, die Tests beantworten die Rückfragen weiterhin. In acht Minuten mit acht Oberflächentests ging kein Dialog von NEXUS mehr auf. Neue Tests mit `page.on('dialog')` rufen direkt nach dem Start `quiet(app)` auf.
 
 **Nicht geprüft:** macOS-Bedienung, Fish und ein WSL-Terminal in der App. Der Aufruf mit Startordner ist für WSL einzeln geprüft.
 

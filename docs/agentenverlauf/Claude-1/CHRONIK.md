@@ -128,3 +128,4 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | J11d zusammengeführt, Absturzreste und Windows-Sperren abgefangen | [5b53d54](https://github.com/umutlocke/NEXUS/commit/5b53d5462581b189317ba33e6a12b674ab82846e) · [[Git-Verlauf/5b53d5462581]] |
 | Etappe 16 mit J11d nach grüner Prüfung in `main` | [8b316c2](https://github.com/umutlocke/NEXUS/commit/8b316c2475333f0bc50c779234fbd583e6994a80) · [[Git-Verlauf/8b316c247533]] |
 | L07a zusammengeführt, Terminalansicht in der App korrigiert | [2df82e3](https://github.com/umutlocke/NEXUS/commit/2df82e339d0491956be6d7018fa7214512fd7950) · [[Git-Verlauf/2df82e339d04]] |
+| Rückfragen der Oberflächentests bleiben unsichtbar | [d31b92a](https://github.com/umutlocke/NEXUS/commit/d31b92af5fc8b47a04984012dc8004b3d4bea7b6) · [[Git-Verlauf/d31b92af5fc8]] |

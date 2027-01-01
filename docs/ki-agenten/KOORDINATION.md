@@ -53,8 +53,8 @@ Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise g
 | Nr. | Etappe | Branch | Konflikte im Code | Hinweis |
 |---|---|---|---|---|
 | 1 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 sind fertig (747dd61), dazu Prüfwerkzeuge ohne Programmcode |
-| 2 | M05 | `claude/m05b-prozesssicherheit` | keine | Fertig (73dc9d0), [auf drei Plattformen geprüft](https://github.com/umutlocke/NEXUS/actions/runs/53195727496) |
-| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Noch nicht freigegeben. Vor einem Update `processes.busy` statt `processes.running` prüfen. Desktop-Tests rufen danach zuerst `enterComposer` auf |
+| 2 | M05 | `claude/m05b-prozesssicherheit` | keine | Fertig (9bb223a), [auf drei Plattformen geprüft](https://github.com/umutlocke/NEXUS/actions/runs/53199363289). Mit der lokalen KI auf `claude/prozesse-lokale-ki` zusammengeführt |
+| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Fertig (6593081), mit dem neuen `main` erneut prüfen. Vor einem Update `processes.busy` statt `processes.running` prüfen. Desktop-Tests rufen danach zuerst `enterComposer` auf |
 | 4 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
 | 5 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
 | 6 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
