@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -15,6 +16,7 @@ const app = await _electron.launch({
 })
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   const errors = []
   page.on('pageerror', () => errors.push('Rendererfehler'))
   page.setDefaultTimeout(15000)

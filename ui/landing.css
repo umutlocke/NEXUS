@@ -1,0 +1,218 @@
+.landing {
+  overflow: auto;
+  flex: 1;
+  container-type: inline-size;
+}
+.landing > div {
+  max-width: 1080px;
+  padding: clamp(20px, 5cqw, 60px);
+  margin: auto;
+}
+.welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 32px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 74% 40%, #104969 0%, transparent 51%),
+    linear-gradient(115deg, #081426, #101532);
+  border: 1px solid #264667;
+  color: #fff;
+}
+.welcome > svg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 54%;
+  height: 100%;
+  fill: none;
+  filter: drop-shadow(0 0 12px #00d9ff44);
+  stroke-width: 0.8;
+  z-index: -1;
+}
+.welcome small {
+  letter-spacing: 0.18em;
+  color: #92ecff;
+  font-weight: 600;
+}
+.welcome h1 {
+  font-size: clamp(27px, 4cqw, 44px);
+  letter-spacing: -0.045em;
+  margin: 10px 0 24px;
+}
+.welcome button,
+.welcome button:hover:not(:disabled) {
+  background: #92ecff;
+  color: #102e27;
+  padding: 12px 18px;
+  font-weight: 650;
+}
+.welcome button:hover {
+  filter: brightness(0.91);
+}
+.landing button svg,
+.landing h3 svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.startGrid,
+.launchpad {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+.launchpad {
+  grid-template-columns: 1fr 1fr;
+}
+.launchpad button,
+.startGrid > div {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.launchpad button,
+.startGrid button {
+  justify-content: flex-start;
+  font-size: 14px;
+  text-align: left;
+}
+.launchpad svg:last-child,
+.startGrid button svg,
+.startGrid time {
+  margin-left: auto;
+  color: var(--muted);
+}
+.startGrid h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.startGrid p,
+.startGrid time,
+.startGrid [role='status'] {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.startGrid button {
+  width: 100%;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.startGrid button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.startGrid time {
+  white-space: nowrap;
+}
+.startGrid select {
+  width: 100%;
+  padding: 8px;
+  margin: 12px 0;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.startGrid p + button,
+.landing .guideLink {
+  margin-top: 12px;
+}
+@container (max-width:580px) {
+  .startGrid {
+    grid-template-columns: 1fr;
+  }
+  .welcome > svg {
+    opacity: 0.35;
+  }
+  .launchpad button {
+    padding: 12px;
+  }
+}
+@container (max-width:480px) {
+  .launchpad {
+    grid-template-columns: 1fr;
+  }
+  .welcome {
+    padding: 20px;
+  }
+}
+
+.binaryGlobe {
+  transform-origin: 180px 110px;
+  animation: binarySpin 180s linear infinite;
+}
+@keyframes binarySpin {
+  from {
+    transform: rotate(13deg);
+  }
+  to {
+    transform: rotate(373deg);
+  }
+}
+.orbitStar {
+  offset-path: path('M351 110 A171 40 0 1 1 9 110 A171 40 0 1 1 351 110 Z');
+  offset-rotate: 21deg;
+  offset-anchor: 0 0;
+  filter: drop-shadow(0 0 5px #5effff);
+  animation:
+    agentOrbit 36s linear infinite,
+    agentLayer 36s steps(1, end) infinite;
+}
+.orbitStar.far {
+  animation-direction: normal, reverse;
+}
+@keyframes agentOrbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes agentLayer {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.welcome .orbitToggle,
+.welcome .orbitToggle:hover:not(:disabled) {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 7px;
+  background: #07152899;
+  color: #bcf5ff;
+  border-radius: 50%;
+}
+.welcome[data-paused='true'] :is(.orbitStar, .binaryGlobe) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome :is(.orbitStar, .binaryGlobe) {
+    animation: none !important;
+  }
+  .welcome .binaryGlobe {
+    transform: rotate(13deg);
+  }
+  .welcome .orbitStar.far {
+    display: none;
+  }
+  .welcome .orbitStar.near:nth-child(2) {
+    offset-distance: 33%;
+  }
+  .welcome .orbitStar.near:nth-child(3) {
+    offset-distance: 67%;
+  }
+  .welcome .orbitToggle {
+    display: none;
+  }
+}

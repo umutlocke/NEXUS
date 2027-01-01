@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,6 +10,7 @@ const app = await _electron.launch({
 })
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   page.setDefaultTimeout(12000)
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.setViewportSize({ width: 930, height: 660 })

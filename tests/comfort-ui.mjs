@@ -312,7 +312,7 @@ await withApp(async ({ page, title, button, tab }) => {
   assert.equal(await page.evaluate(() => localStorage.getItem('place')), null)
 })
 await withApp(async ({ page, title }) => {
-  await title('Neuer Auftrag')
+  await title('Startseite')
   assert.equal(await page.locator('.bench .composer textarea').inputValue(), '')
 })
 console.log('Bedienkomfort OK')
