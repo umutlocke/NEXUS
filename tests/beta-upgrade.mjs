@@ -247,7 +247,9 @@ await run(old, previous, async (page) => {
   contains(await everything(page, ids), filled)
 })
 assert.equal(readSchema(file), from)
-assert.deepEqual(stable(dump(file)), stable(before))
+// That start may have cleared the list of ended programs. The copy has to match this exact state.
+const last = dump(file)
+assert.deepEqual(stable(last), stable(before))
 assert.deepEqual(backups(), earlier)
 
 await run(current, version, async (page) => {
@@ -291,7 +293,7 @@ if (upgraded) {
   const manifest = await verifyProfile(saved)
   assert.equal(manifest.schema, from)
   assert.equal(manifest.app, version)
-  assert.deepEqual(dump(join(saved, 'nexus.sqlite')), before)
+  assert.deepEqual(dump(join(saved, 'nexus.sqlite')), last)
 }
 
 // A restart changes nothing and makes no further copy. The copy can be restored in the program.
