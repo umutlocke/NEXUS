@@ -47,7 +47,8 @@ async function start() {
     for await (const part of req) chunks.push(Buffer.from(part))
     const body = Buffer.concat(chunks).toString()
     res.setHeader('Content-Type', 'application/json')
-    if (req.url === '/api/tags') return res.end(JSON.stringify({ models: [{ name: 'mini', size: 10 }] }))
+    if (req.url === '/api/tags')
+      return res.end(JSON.stringify({ models: [{ name: 'mini', size: 10 }] }))
     if (req.url === '/api/show') return res.end(JSON.stringify(info))
     if (req.url !== '/api/chat') {
       res.statusCode = 404
@@ -71,8 +72,7 @@ async function start() {
     // Hält die Antwort offen und sendet nur leere Keep-alive-Zeilen.
     res.write(content('A'))
     const timer = setInterval(() => {
-      if (!res.destroyed)
-        res.write(line({ message: { role: 'assistant', content: '' } }))
+      if (!res.destroyed) res.write(line({ message: { role: 'assistant', content: '' } }))
     }, 25)
     res.once('close', () => clearInterval(timer))
   })

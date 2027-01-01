@@ -23,7 +23,9 @@ describe('zentrale Zeitlimit-Konfiguration', () => {
       totalMs: 1_800_000,
     })
     expect(LOCAL_TIMEOUT_DEFAULTS.totalMs).toBeLessThan(3_600_000)
-    for (const key of Object.keys(LOCAL_TIMEOUT_DEFAULTS) as (keyof typeof LOCAL_TIMEOUT_DEFAULTS)[]) {
+    for (const key of Object.keys(
+      LOCAL_TIMEOUT_DEFAULTS,
+    ) as (keyof typeof LOCAL_TIMEOUT_DEFAULTS)[]) {
       expect(LOCAL_TIMEOUT_DEFAULTS[key]).toBeGreaterThanOrEqual(LOCAL_TIMEOUT_LIMITS[key].min)
       expect(LOCAL_TIMEOUT_DEFAULTS[key]).toBeLessThanOrEqual(LOCAL_TIMEOUT_LIMITS[key].max)
     }
@@ -61,9 +63,9 @@ describe('zentrale Zeitlimit-Konfiguration', () => {
   })
 
   it('meldet je Phase einen anderen Fehlertext', () => {
-    const messages = (
-      ['discovery', 'connect', 'first-content', 'idle', 'total'] as const
-    ).map((stage) => new LocalTimeoutError(stage, 90_000))
+    const messages = (['discovery', 'connect', 'first-content', 'idle', 'total'] as const).map(
+      (stage) => new LocalTimeoutError(stage, 90_000),
+    )
     expect(new Set(messages.map((error) => error.message)).size).toBe(5)
     expect(messages[1].message).toContain('Verbindungsaufbau')
     expect(messages[2].message).toContain('erste inhaltliche Antwort')
