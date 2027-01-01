@@ -1,8 +1,8 @@
 # QA · Performance-Analyse QA01–QA06
 
-Branch: `freebuff/qa-performance` · Arbeitsbeginn auf `144d061acabb828f88a30f3b7b92994a921b8065` (`main`); der GitHub-Branch zweigte beim ersten Commit von `main@8b316c2` ab und enthält die J11d-Integration aus `main`.
+Branch: `freebuff/qa-performance` · Arbeitsbeginn auf `144d061acabb828f88a30f3b7b92994a921b8065` (`main`); der GitHub-Branch wurde von `main@8b316c2` abgezweigt (dort ist die J11d-Integration bereits enthalten).
 Vorschlag für den Status: teilweise · Analyse und Messläufe abgeschlossen; Plattform-, Hardware-GPU- und Echt-CLI-Messungen stehen offen
-Bereit zur Integration: ja, Stand `e5f071a8c52ce6cac8db568ea9663d1d38ef8613` (Prüfstand, Messläufe und Bericht); Branchbasis-Korrektur im Folgecommit
+Bereit zur Integration: ja, Stand `1dfe88acc21cfa9c51b17ed6d9dda6e87c5def0d` (Prüfstand, Messläufe und Bericht); Abschlusskorrekturen in diesem Commit
 
 ## Änderungen für den Nutzer
 
@@ -24,7 +24,9 @@ Keine Änderung an der Anwendung. Neu sind ausschließlich der Performance-Prüf
 | 01.01.2027 | QA03 | Parallelität 1/2/4/8 | `b27fb7986897eb03b79e9e21011f9a8bb9c407cc` |
 | 01.01.2027 | QA04 | Planetenanimation auf `codex/n05-startseite` | `5cbb08632b349eb2b7380921b32b990f2897d529` |
 | 01.01.2027 | QA05 | Hintergrundprozesse, Timer, Ressourcenfreigabe | `0f39a2596fca246df83e82193a18b9fb26e38834` |
-| 01.01.2027 | QA06 | Gesamtbericht | `e5f071a8c52ce6cac8db568ea9663d1d38ef8613` (Korrektur der Branchbasis im Folgecommit) |
+| 01.01.2027 | QA06 | Gesamtbericht | `e5f071a8c52ce6cac8db568ea9663d1d38ef8613` |
+| 01.01.2027 | QA06 | Branchbasis im Bericht korrigiert | `1dfe88acc21cfa9c51b17ed6d9dda6e87c5def0d` |
+| 01.01.2027 | QA06 | Abschlusskorrekturen (CPU-Anteil, Testlauf-Einordnung, QA05-Trefferzahl, Serializer) | Commit dieses Dokuments (SHA im Abschlussbericht) |
 
 ## Messumgebung und Grenzen
 
@@ -33,6 +35,7 @@ Keine Änderung an der Anwendung. Neu sind ausschließlich der Performance-Prüf
 - Synthetische, temporäre Profile aus `tests/stress/data.mjs` (Stufe 1: 50 Projekte, 100 Agenten, 1.000 Aufgaben, 5.000 Briefe, 500 Läufe, 250 Notizen, ca. 11,6 MiB). Keine echten Benutzerprofile.
 - Offline-Host `tests/qa/host.cjs` ersetzt Anbieterprüfung und Modellaufrufe durch lokale Wartefunktionen. Keine CLI-, Netzwerk-, Modell- oder kostenpflichtigen Aufrufe.
 - QA04 nutzt eine schreibgeschützte, gebaute Ausgabe von `codex/n05-startseite@133ce03eba1af823dcc3dfb545453138b32287fd`; der Branch wurde nicht verändert.
+- Die Messläufe QA01–QA03 und QA05 liefen gegen den auf `144d061` gebauten Stand; der GitHub-Branch enthält über `8b316c2` die J11d-Integration aus `main`. Der Branchkopf wurde nach den Abschlusskorrekturen erfolgreich gebaut und mit einem kurzen QA05-Rauchlauf (1 Zyklus) geprüft; vollständige Neumessungen auf dem Branchkopf stehen aus.
 - Playwright steuert Electron über das Inspector-Protokoll. Die Hintergrund-Drosselungsschalter wurden im Testhost entfernt; die Seite meldete im minimierten Zustand dennoch `visibilityState: visible`. Aussagen zu minimierter Last auf Windows/macOS sind deshalb offen.
 - PSS (Proportional Set Size) stammt aus `/proc/<pid>/smaps_rollup`; RSS summiert gemeinsame Bibliotheken mehrfach. CPU-Prozent bezieht sich auf einen Kern (100 % = ein voll ausgelasteter Thread); die 2-vCPU-VM kann insgesamt bis 200 % liefern.
 
@@ -121,7 +124,7 @@ GPU-Status der VM: `2d_canvas: unavailable_software`, `gpu_compositing: disabled
 | Pausiert | 0 % (0–7,83), Mittel 0,97 % | 0 % | 0 % | 312,4 MiB | 664,8 MiB | 60,9 | 4,8 MiB | 1.031 |
 | Aktiv 2 | 157,75 % (142,39–179,55) | 110,99 % | 50,74 % | 342,1 MiB | 694,9 MiB | 11,3 | 4,8 MiB | 1.032 |
 
-Vergleich: aktiv median 165,35 % CPU (61 % der 2-vCPU-Gesamtkapazität) und 11–13 fps; pausiert 0 % CPU und ca. 61 fps; PSS +40 MiB. Alle Werte gelten für Software-Rendering ohne GPU; die Animation ist in dieser Umgebung klar der größte Einzelverbraucher im Leerlauf der Startseite. Auf echter Hardware kann die GPU-Arbeit anders verteilt sein; das muss vor der Integration auf Windows/macOS mit GPU gemessen werden.
+Vergleich: aktiv median 165,35 % CPU (82,7 % der 2-vCPU-Gesamtkapazität; der zweite aktive Lauf mit 157,75 % entspricht 78,9 %) und 11–13 fps; pausiert 0 % CPU und ca. 61 fps; PSS +40 MiB. Alle Werte gelten für Software-Rendering ohne GPU; die Animation ist in dieser Umgebung klar der größte Einzelverbraucher im Leerlauf der Startseite. Auf echter Hardware kann die GPU-Arbeit anders verteilt sein; das muss vor der Integration auf Windows/macOS mit GPU gemessen werden.
 
 Konkrete Optimierungen (zuständig: Claude 1.1 / Branch-Eigner, nicht in diesem Auftrag umgesetzt):
 
@@ -177,7 +180,7 @@ Prioritäten:
 Konkrete Optimierungen, nach erwartetem Nutzen:
 
 1. **Planet (Claude 1.1, P1):** Pause bei Minimierung/Verdeckung ergänzen; `drop-shadow` und `offset-path` durch compositor-freundliche Darstellung ersetzen; Globus-Glyphen optional als Rasterbild cachen. Danach GPU-Test auf Zielsystemen. Das ist die größte gemessene Einzellast.
-2. **Aktive Oberfläche (Claude 1 / UI-Eigner, P1):** Vor weiterer Optimierung die Anzahl der Refresh-/Snapshot-Aufrufe pro Zyklus messen; Kandidaten sind gebündelte `notify()`-Aufrufe im Main, weniger gleichzeitige Neuberechnungen und das Verschieben schwerer Ansichtsarbeit in Leerlaufphasen. Die vorhandenen M08-Maßnahmen nicht wiederholen; nur messbare Restkosten angehen.
+2. **Aktive Oberfläche (Claude 1 / UI-Eigner, P1):** Vor weiterer Optimierung die Anzahl der Refresh-/Snapshot-Aufrufe pro Zyklus messen; Kandidaten sind gebündelte `notify()`-Aufrufe im Main, weniger gleichzeitige Neuberechnungen und das Verschieben schwerer Ansichtsarbeit in Leerlaufphasen. Die vorhandenen [M08](../reviews/M08-STABILITAET.md)-Maßnahmen nicht wiederholen; nur messbare Restkosten angehen.
 3. **Queue-Grenze (Claude 1 / M05-Umfeld, P1):** Grenze 4 klar dokumentieren. Eine Erhöhung auf 8 nur mit Ressourcenschranke und eigenem Prozess-/Abbruchtest (Freebuff 1/Claude 2) einführen; Standard sollte bei 2–4 bleiben.
 4. **Ressourcenfreigabe (P2):** PipeWrap nach Ergebnis-Suche im Main-Worker-Lebenszyklus prüfen; 30–50 Zyklen und einen Reload-Vergleich als Wiederholungsmessung fahren. Die QA-Skripte sind nicht Teil von `npm test` und benötigen eine X11-Umgebung.
 5. **Windows-Hintergrundaufgaben (Freebuff 1, P2):** Live-Prüfung des Fensteraufblitzens und Vergleich mit `NexusVaultStart.exe`; bei bestätigter Ursache fensterlose Ausführung vorbereiten, ohne bestehende Aufgaben oder Obsidian-Synchronisierung zu entfernen.
@@ -199,10 +202,10 @@ Konkrete Optimierungen, nach erwartetem Nutzen:
 
 ## Fehler und Lösungen
 
-- `npm test` (Basis, vor und nach den QA-Dateien): 777 bestanden, 1 fehlgeschlagen, 5 übersprungen in 85 Dateien (ca. 117 s). Fehler: `tests/graph-texts.test.ts > liefert nur Texte, die der Graph selbst zeigt`, `TypeError` beim SQLite-Parameterbinden in `core/graph.ts:52`. Ursache nicht in diesem Auftrag untersucht; Test weder entfernt noch abgeschwächt. Nachweis: Der Fehler tritt auf `main@144d061` ohne QA-Änderungen auf.
-- `npm run build` erfolgreich; die QA-Skripte sind reine Node-/Playwright-Testdateien und nicht Teil des Builds.
-- `node --check tests/qa/*.mjs tests/qa/*.cjs` erfolgreich.
-- Keine Produktivdatei geändert. Die QA-Commits `179e1c2..e5f071a` ändern ausschließlich `tests/qa/` und `docs/uebergaben/QA-PERFORMANCE.md`; der Unterschied `8b316c2..HEAD` enthält zusätzlich die bereits auf `main` gemergte J11d-Integration, die beim Abzweig des Branches übernommen wurde.
+- `npm test` (Basislauf auf `144d061` vor Beginn der QA-Arbeiten): 777 bestanden, 1 fehlgeschlagen, 5 übersprungen in 85 Dateien (ca. 117 s). Fehler: `tests/graph-texts.test.ts > liefert nur Texte, die der Graph selbst zeigt`, `TypeError` beim SQLite-Parameterbinden in `core/graph.ts:52`. Ursache nicht in diesem Auftrag untersucht; Test weder entfernt noch abgeschwächt. Nachweis: Der Fehler tritt auf `main@144d061` ohne QA-Änderungen auf. Auf dem Branchkopf `8b316c2` mit der J11d-Integration wurde die vollständige Suite nicht erneut ausgeführt; die QA-Dateien sind nicht Teil von `npm test`. Claude 1 sollte den Gesamtlauf auf dem integrierten Stand fahren.
+- `npm run build` auf der Arbeitsbasis `144d061` und erneut auf dem Branchkopf `8b316c2` (mit J11d) erfolgreich; die QA-Skripte sind reine Node-/Playwright-Testdateien und nicht Teil des Builds. Ein kurzer QA05-Rauchlauf (1 Zyklus) auf dem Branchkopf bestätigte `search.rows: 25` und 0 Restprozesse.
+- `node --check tests/qa/*.mjs tests/qa/*.cjs` erfolgreich (nach den Abschlusskorrekturen wiederholt).
+- Keine Produktivdatei geändert. `git diff 8b316c2..HEAD` enthält ausschließlich die 14 QA-Dateien unter `tests/qa/` und `docs/uebergaben/QA-PERFORMANCE.md`; die J11d-Integration ist bereits in `8b316c2` enthalten (Abzweig von `main`). Die QA-Commits selbst sind `179e1c2..e5f071a` sowie die Branchbasis- und die Abschlusskorrektur.
 
 ## Gemeinsame Änderungen
 
@@ -216,15 +219,16 @@ Keine neuen Kanäle, Rechte oder Grenzen in der Anwendung. Die Testskripte start
 
 | Prüfung | Plattform | Ergebnis |
 |---|---|---|
-| `npm run build` | Linux-Test-VM | bestanden |
-| `npm test` (Basis und nach QA) | Linux-Test-VM | 777 bestanden, 1 fehlgeschlagen, 5 übersprungen; Fehler `tests/graph-texts.test.ts` / `core/graph.ts:52` |
+| `npm run build` | Linux-Test-VM, Arbeitsbasis `144d061` und Branchkopf `8b316c2` (J11d) | bestanden |
+| `npm test` (Basislauf) | Linux-Test-VM, `144d061` vor QA-Änderungen | 777 bestanden, 1 fehlgeschlagen, 5 übersprungen; Fehler `tests/graph-texts.test.ts` / `core/graph.ts:52` |
+| QA05-Kurzcheck (1 Zyklus) | Linux-Test-VM, Branchkopf `8b316c2`, Offline-Host | bestanden; `search.rows: 25`, 0 Restprozesse |
 | QA01 `node tests/qa/startup.mjs` | Linux-Test-VM, Xvfb, Software-Rendering | 8 Läufe (1 kalt, 5 warm, 2 synthetisch), keine Seitenfehler |
 | QA02 `node tests/qa/resources.mjs` | Linux-Test-VM, Xvfb, Software-Rendering | 3 Phasen × 20 s (20/20/19 Proben), keine Seitenfehler |
 | QA03 `node tests/qa/parallel.mjs` | Linux-Test-VM, Offline-Host | 4 Queue-Stufen + 4 Provider-Stufen, keine Seitenfehler |
 | QA04 `node tests/qa/planet.mjs` | Linux-Test-VM, Software-Rendering, `codex/n05-startseite@133ce03` | 3 Phasen × 15 s (aktiv/pausiert/aktiv), keine Seitenfehler |
 | QA05 `node tests/qa/background.mjs` | Linux-Test-VM, Offline-Host | 15 Zyklen, 6 Sucheläufe, 0 Restprozesse, keine Seitenfehler |
 
-Nicht durchgeführt: Windows- und macOS-Messungen, echte GPU-Messungen, echte CLI-/Modellaufrufe, Obsidian-Synchronisationslauf, Messung der Windows-Aufgabenplanung.
+Nicht durchgeführt: Windows- und macOS-Messungen, echte GPU-Messungen, echte CLI-/Modellaufrufe, Obsidian-Synchronisationslauf, Messung der Windows-Aufgabenplanung, vollständige Testsuite und vollständige Neumessungen auf dem Branchkopf `8b316c2` (J11d).
 
 ## Offen
 
@@ -234,6 +238,7 @@ Nicht durchgeführt: Windows- und macOS-Messungen, echte GPU-Messungen, echte CL
 - PSS-Zwischenwachstum während schneller Ansichtswechsel und der zusätzliche PipeWrap nach Ergebnis-Suche benötigen eine längere Wiederholungsmessung; aktuell kein unbegrenztes Leck nachgewiesen.
 - Windows-Aufgabenfenster und Ursache des Aufblitzens liegen bei Freebuff 1 (L07a, `freebuff/l07a-terminal@2b94d1e`); QA05 hat sie nicht verändert.
 - Basis-Testfehler `tests/graph-texts.test.ts` ist offen und nicht durch diesen Branch verursacht.
+- Die vollständige Testsuite auf dem Branchkopf `8b316c2` (J11d aus `main`) wurde nicht erneut ausgeführt; die Messläufe nutzten den Build von `144d061`. Der Branchkopf wurde gebaut und mit einem QA05-Kurzcheck geprüft.
 - Obsidian-Vault war in der Testumgebung nicht erreichbar; dieser Bericht steht auf GitHub für die automatische Synchronisierung bereit.
 
 ## Übergaben

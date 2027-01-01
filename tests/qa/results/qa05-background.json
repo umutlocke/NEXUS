@@ -118,6 +118,7 @@
   }
  ],
  "search":{
+  "rows":25,
   "more":true,
   "firstMs":3532,
   "fiveSearchesMs":[

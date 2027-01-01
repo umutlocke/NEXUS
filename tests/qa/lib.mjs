@@ -454,12 +454,17 @@ export async function frameRate(page, ms = 1500) {
 }
 
 // Raw sample rows stay out of the committed result. The summary keeps min, median, mean and max.
+// Scalar fields named `rows` (for example a search hit count) stay intact.
 function compact(value) {
   if (Array.isArray(value)) return value.map(compact)
   if (value && typeof value === 'object')
     return Object.fromEntries(
       Object.entries(value)
-        .filter(([key]) => key !== 'rows' && key !== 'snapshotKeys')
+        .filter(([key, item]) => {
+          if (key === 'snapshotKeys') return false
+          if (key === 'rows' && Array.isArray(item)) return false
+          return true
+        })
         .map(([key, item]) => [key, compact(item)]),
     )
   return value
