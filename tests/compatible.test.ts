@@ -99,7 +99,12 @@ it('sendet wartende Aufträge und Folgefragen nie an ein anderes Ziel', async ()
       model: providers.compatible.id,
       provider: 'compatible',
     })
-    const h = new Harness(db, providers.invoke.bind(providers), () => {})
+    const h = new Harness(
+      db,
+      providers.invoke.bind(providers),
+      () => {},
+      (details) => details.some((x) => x.includes('Aktuelles Konto')),
+    )
     const input = { mode: 'direct', author: 'compatible', agents: { compatible: id } }
     const state = (run: string) => db.runs().find((r) => r.id === run)!.state
     const first = h.start({ ...input, prompt: 'Erster' }, () => true)!

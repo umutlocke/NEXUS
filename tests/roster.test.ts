@@ -103,11 +103,14 @@ it('hält Namen und Hinweise trotz Neubesetzung und Neustart fest', () => {
     instructions: 'Hinweis-A',
   })
   const context = { source, senders: ['codex'] } as const
-  const { cast } = next.beginWithContext({
-    ...input,
-    agents: undefined,
-    context: { source, senders: ['codex'] },
-  })
+  const { cast } = next.beginWithContext(
+    {
+      ...input,
+      agents: undefined,
+      context: { source, senders: ['codex'] },
+    },
+    () => true,
+  )
   expect(cast.codex?.name).toBe('Atlas')
   expect(() =>
     next.begin({ ...input, context: { source: context.source, senders: ['user'] } }),

@@ -243,6 +243,13 @@ export const other = (p: Provider): Provider =>
       compatible: 'compatible',
     }) as const
   )[p]
+// An explicit second profile fixes the destination across follow-ups and restarts.
+// Legacy runs without a second profile retain their original default pair.
+export const reviewOptions = (author: Provider) =>
+  provider.options.filter((p) => p !== author && !paidApi(p) && !paidApi(author))
+export function reviewer(author: Provider, cast?: Cast) {
+  return reviewOptions(author).find((p) => cast?.[p]) ?? other(author)
+}
 export type Status = {
   effort?: boolean
   effortLevels?: Array<'low' | 'medium' | 'high'>
