@@ -1,5 +1,11 @@
 # Sicherheitsgrenzen
 
+## Grenze · Windows verweigert Prozessabfragen
+
+Windows kann Abfragen nach laufenden Prozessen minutenlang abbrechen, wenn andere Programme denselben Dienst auslasten. Davon sind auch `taskkill` und die Suche nach übrig gebliebenen Prozessen betroffen.
+
+Notstopp und Abbruch beenden dann nur den direkt gestarteten Prozess. Dessen Unterprozesse können weiterlaufen. Übrig gebliebene Prozesse findet NEXUS in dieser Zeit nicht, beendet nichts auf Verdacht und meldet, dass die Prüfung nicht möglich war. Ein zweiter Weg ohne diesen Windows-Dienst fehlt noch.
+
 ## K05 · Kompatible APIs
 
 Der Kanal `compatible-session` nimmt nur Basisadresse, Modell und die Schlüsseloption an und ist während des Notstopps gesperrt. Erlaubt sind `127.0.0.1` mit Port und ohne Schlüssel oder eine externe Domain über HTTPS mit Zertifikatsprüfung. Adressen mit Zugangsdaten, Parametern oder abweichender Schreibweise weist NEXUS ab.

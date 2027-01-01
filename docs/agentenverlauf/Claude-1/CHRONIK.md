@@ -103,4 +103,7 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 5 mit J10 nach Freigabe in `main` | [9608e8c](https://github.com/umutlocke/NEXUS/commit/9608e8c30c6bbda833ef2647b6ff3751b9ee3088) · [[Git-Verlauf/9608e8c30c6b]] |
 | L03 und L11 zusammengeführt, wirkungslose Wartestellen gefunden und ersetzt | [85f2419](https://github.com/umutlocke/NEXUS/commit/85f24198b0d73b548351aff0dce87352a8027338) · [[Git-Verlauf/85f24198b0d7]] |
 | Etappe 6 nach grüner Prüfung in `main` | [437b871](https://github.com/umutlocke/NEXUS/commit/437b871e69a1e217993143ce9849637cebadbccb) · [[Git-Verlauf/437b871e69a1]] |
-| K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | |
+| K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | [14e700e](https://github.com/umutlocke/NEXUS/commit/14e700ecc56c984f2ffc717c55d5cd3c16e3baa1) · [[Git-Verlauf/14e700ecc56c]] |
+| Etappe 7 im zweiten Anlauf auf drei Plattformen grün in `main` | [6ef8df2](https://github.com/umutlocke/NEXUS/commit/6ef8df2984c9831c04b130f779a2e6e998a07d55) · [[Git-Verlauf/6ef8df2984c9]] |
+| Tests an der Zeitgrenze beschleunigt, Abbruch eines Klons bei Windows-Störung behoben | [bdb5490](https://github.com/umutlocke/NEXUS/commit/bdb54909767b6332c83e31ca201a1ee5e38b36d9) · [[Git-Verlauf/bdb54909767b]] |
+| Testdaten auf GitHub auf das schnelle Laufwerk gelegt, Reihenfolge der offenen Branches festgelegt | |
