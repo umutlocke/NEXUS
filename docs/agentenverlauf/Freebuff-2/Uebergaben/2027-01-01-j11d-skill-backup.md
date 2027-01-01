@@ -52,4 +52,4 @@ tags:
 ## Grenzen
 
 - Keine Modellaufrufe, keine Electron-Sichtprüfung, keine echten Nutzerprofile.
-- Remote-Commit und Tree-Prüfung dieses Endstands werden nach dem Push in [[CHRONIK]] und in [J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) ergänzt; `main` und `freebuff/j11c-backup` bleiben unverändert.
+- Endstand auf `freebuff/j11d-skill-backup` als Remote-Commit `acb3f49759c079dc3f0c237209f94582981a8180` (Tree `5cc1c955cbd4896154f6c2fc933cc4a7c05c4b4c` = lokaler Tree, Parent `90194383…`), per `git fetch`, `git diff` und `git ls-remote` geprüft; `main` (`0e5f1da3d9dbd0e4c0a6f2dea5249c2218216bc0`) und `freebuff/j11c-backup` (`267698a09e4256bc215a453fbf6ddd3f745c6ef1`) unverändert. Kein Force-Push. Der Dokumentationscommit mit diesen Nachweisen ist ein eigener Commit auf dem Branch.
