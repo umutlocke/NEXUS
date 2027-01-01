@@ -1,4 +1,4 @@
-import { tiers, calculation, complexity, distance, eligible, routeStep } from './router'
+import { tiers, costRank, calculation, complexity, distance, eligible, routeStep } from './router'
 import { local } from './models'
 import { z } from 'zod'
 import type { Team, Provider } from './api'
@@ -25,6 +25,9 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
     const role = team.positions.find((r) => r.id === agent.position)
     return role &&
       (local(agent.provider) ? !!agent.model : role.policy.online !== 'deny') &&
+      (!t.routing ||
+        !t.reviewer ||
+        (['review', 'contact', 'context'] as const).every((k) => role.policy[k] !== 'deny')) &&
       agent.state === 'active' &&
       eligible(t, agent, runtime) &&
       ready(agent.provider)
@@ -33,7 +36,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
   })
   const steps = lines.map((line) => {
     const terms = words(line + ' ' + t.title + ' ' + t.description)
-    const target = complexity(t, line)
+    const target = t.routing ? complexity(t, line, false, runtime) : 0
     const ranked = pool
       .filter((x) => x.agent.id !== t.reviewer && (!t.owner || x.agent.id === t.owner))
       .map((x) => {
@@ -41,7 +44,12 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
         return { ...x, score: [...tokens].filter((w) => terms.has(w)).length }
       })
       .sort(
-        (a, b) => distance(t, a.agent, target) - distance(t, b.agent, target) || b.score - a.score,
+        (a, b) =>
+          distance(t, a.agent, target) - distance(t, b.agent, target) ||
+          b.score - a.score ||
+          (t.routing
+            ? costRank(a.agent) - costRank(b.agent) || a.agent.id.localeCompare(b.agent.id)
+            : 0),
       )
     if (!ranked.length)
       throw Error('Kein zulässiges Profil. Auswahl, Rechte und Verfügbarkeit prüfen.')
@@ -77,7 +85,12 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
                   (k) => x.role.policy[k] !== 'deny',
                 ),
             )
-            .sort((a, b) => rank(a.agent.id) - rank(b.agent.id))[0]
+            .sort(
+              (a, b) =>
+                rank(a.agent.id) - rank(b.agent.id) ||
+                costRank(a.agent) - costRank(b.agent) ||
+                a.agent.id.localeCompare(b.agent.id),
+            )[0]
         : undefined
     return {
       ...step,
