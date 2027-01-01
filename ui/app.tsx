@@ -72,6 +72,8 @@ import { CopyButton, MessageText } from './message'
 import { Workspace } from './workspace'
 import { Skills } from './skills'
 import { Board } from './board'
+import { Landing, OrbitMark } from './landing'
+import { House } from 'lucide-react'
 import { Dashboard } from './dashboard'
 import { MemoryPicker } from './memory-picker'
 import { Library } from './library'
@@ -185,6 +187,7 @@ const Runs = memo(function Runs({
   )
 })
 const pages = [
+  'start',
   'home',
   'dash',
   'chats',
@@ -199,6 +202,7 @@ const pages = [
 type Page = (typeof pages)[number]
 const pageNames: Partial<Record<string, string>> = {
   desk: 'Arbeitsoberfläche',
+  start: 'Startseite',
   dash: 'Leitstand',
   board: 'Aufgaben',
   chats: 'Chats',
@@ -231,6 +235,7 @@ function App() {
   const [sidebar, toggle] = useState(place.sidebar)
   const [managing, manage] = useState(false)
   const [blueprint, prepare] = useState<{ name: string; instructions: string }>()
+  const [initialProject, focusProject] = useState<string>()
   const [workspace, setWorkspace] = useState(false)
   const [shared, share] = useState<{ title: string; body: string } | null>()
   const [skillOpen, openSkills] = useState(false)
@@ -599,6 +604,7 @@ function App() {
       ? []
       : [
           act('desk', toDesk),
+          { key: 'start', label: 'Startseite', hint: 'Ansicht', run: () => visit('start') },
           act('dash', () => visit('dash')),
           act('board', () => visit('board')),
           act('chats', () => visit('chats')),
@@ -652,7 +658,16 @@ function App() {
   }
   return (
     <div className={'shell ' + (light ? 'light' : '')}>
-      {workspace && <Workspace data={data} close={() => setWorkspace(false)} />}
+      {workspace && (
+        <Workspace
+          initial={initialProject}
+          data={data}
+          close={() => {
+            setWorkspace(false)
+            focusProject(undefined)
+          }}
+        />
+      )}
       {shared !== undefined && (
         <Collab
           seed={shared}
@@ -714,12 +729,12 @@ function App() {
       {(desk ? deskSidebar : sidebar) && (
         <aside>
           <div className="brand">
-            <svg width="26" height="25" viewBox="0 0 25 24" fill="currentColor" aria-hidden="true">
-              <path d="M1 22V2h5l13 14V2h5v20h-5L6 8v14Z" />
-              <path d="M9 22v-8l7 8Z" fill="var(--clay)" />
-            </svg>
+            <OrbitMark />
             NEXUS
           </div>
+          <button className={page === 'start' ? 'selected' : ''} onClick={() => visit('start')}>
+            <House /> Startseite
+          </button>
           <div className="domain">Ausführen</div>
           <button
             className={desk ? 'selected' : ''}
@@ -817,27 +832,29 @@ function App() {
           <span className="workspaceName">{setup?.workspace || 'Arbeitsbereich'}</span>{' '}
           <ChevronRight />
           <b>
-            {desk
-              ? 'Arbeitsoberfläche'
-              : page === 'settings'
-                ? 'Einstellungen'
-                : page === 'results'
-                  ? 'Ergebnisse'
-                  : dash
-                    ? 'Leitstand'
-                    : library
-                      ? 'Wissen'
-                      : graph
-                        ? 'Graph'
-                        : board
-                          ? 'Aufgaben'
-                          : chats
-                            ? 'Nachrichten'
-                            : page === 'setup'
-                              ? 'Einrichtung'
-                              : run
-                                ? 'Auftrag'
-                                : 'Neuer Auftrag'}
+            {page === 'start'
+              ? 'Startseite'
+              : desk
+                ? 'Arbeitsoberfläche'
+                : page === 'settings'
+                  ? 'Einstellungen'
+                  : page === 'results'
+                    ? 'Ergebnisse'
+                    : dash
+                      ? 'Leitstand'
+                      : library
+                        ? 'Wissen'
+                        : graph
+                          ? 'Graph'
+                          : board
+                            ? 'Aufgaben'
+                            : chats
+                              ? 'Nachrichten'
+                              : page === 'setup'
+                                ? 'Einrichtung'
+                                : run
+                                  ? 'Auftrag'
+                                  : 'Neuer Auftrag'}
           </b>
           <div className="spacer" />
           <button
@@ -928,6 +945,24 @@ function App() {
             close={() => visit('home')}
             start={() => open('')}
             manage={() => manage(true)}
+          />
+        )}
+        {page === 'start' && (
+          <Landing
+            projectsOpen={workspace}
+            project={(id) => {
+              focusProject(id)
+              setWorkspace(true)
+            }}
+            data={data}
+            open={open}
+            visit={visit}
+            desk={() => {
+              openDesk(true)
+              visit('desk')
+            }}
+            setup={!!setup && inviting}
+            draft={!!prompt.trim()}
           />
         )}
         {dash && <Dashboard data={data} visit={visit} manage={() => manage(true)} />}

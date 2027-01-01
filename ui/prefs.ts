@@ -73,7 +73,12 @@ export function useLight() {
 export type Place = { page: string; run: string; sidebar: boolean; prompt: string }
 /** Only pages that still exist are restored. A missing order is ignored by the caller. */
 export function readPlace(store: Pick<Storage, 'getItem'>, pages: readonly string[]): Place {
-  const none = { page: 'home', run: '', sidebar: true, prompt: '' }
+  const none = {
+    page: pages.includes('start') ? 'start' : 'home',
+    run: '',
+    sidebar: true,
+    prompt: '',
+  }
   try {
     const value = JSON.parse(store.getItem('place') ?? 'null') as Partial<Place> | null
     if (!value || typeof value !== 'object') return none

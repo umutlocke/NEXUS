@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 // Only run manually. Consumes subscription quotas on both signed-in accounts.
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
@@ -13,6 +14,7 @@ const app = await launch()
 let original
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   await app.evaluate(({ dialog }) => {
     dialog.showMessageBoxSync = () => 1
   })

@@ -1,5 +1,6 @@
 // Interrupted upgrades and blocked databases. Generated profiles in a temporary folder, no models.
 // Optional argument: path to a packaged program. Without it only the built core is checked.
+import { enterComposer } from './enter-composer.mjs'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
@@ -198,6 +199,7 @@ try {
         })
         try {
           const page = await app.firstWindow()
+          await enterComposer(page)
           await page.locator('.composer textarea').waitFor()
           const runs = await page.evaluate(async () => (await window.nexus.snapshot()).runs)
           assert.ok(runs.length && runs.every((r) => r.state !== 'running'), label)
@@ -276,7 +278,9 @@ try {
           args: ['--smoke', '--user-data-dir=' + dir],
         })
         try {
-          await (await app.firstWindow()).locator('.composer textarea').waitFor()
+          const page = await app.firstWindow()
+          await enterComposer(page)
+          await page.locator('.composer textarea').waitFor()
         } finally {
           await app.close()
         }

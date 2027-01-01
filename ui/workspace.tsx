@@ -56,7 +56,15 @@ function Compare({ before, after }: { before: string; after: string }) {
     </div>
   )
 }
-export function Workspace({ close, data }: { close: () => void; data: Snapshot }) {
+export function Workspace({
+  close,
+  data,
+  initial,
+}: {
+  close: () => void
+  data: Snapshot
+  initial?: string
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [projects, list] = useState<Project[]>([])
   const [id, select] = useState('')
@@ -151,7 +159,7 @@ export function Workspace({ close, data }: { close: () => void; data: Snapshot }
   }
   useEffect(() => {
     dialog.current?.showModal()
-    void run(async () => change(await api.projects()))
+    void run(async () => change(await api.projects(), initial))
   }, [])
   const child = (part: string) => [folder, part].filter(Boolean).join('/')
   const save = async (undo = false) => {

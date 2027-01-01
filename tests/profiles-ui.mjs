@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { copyFile, mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -20,6 +21,7 @@ async function withApp(id, action) {
   })
   try {
     const page = await app.firstWindow()
+    await enterComposer(page)
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     page.setDefaultTimeout(18000)

@@ -20,6 +20,8 @@ const target = 'http://127.0.0.1:' + server.address().port
 // Forwards everything. On request it stores a change and then loses the answer.
 let lose = false
 let offline = false
+// Resolves as soon as a check got no answer. Its time depends on the frame rate of the window.
+let unanswered = () => {}
 const proxy = createServer(async (req, res) => {
   const chunks = []
   for await (const part of req) chunks.push(part)
@@ -32,6 +34,7 @@ const proxy = createServer(async (req, res) => {
   const text = await answer.text()
   if (offline || (lose && JSON.parse(body).action !== 'read')) {
     lose = false
+    if (JSON.parse(body).action === 'read') unanswered()
     return req.socket.destroy()
   }
   res.writeHead(answer.status, { 'content-type': 'application/json' })
@@ -179,10 +182,11 @@ try {
   assert.equal(await b.d.locator('article').filter({ hasText: 'Nur einmal' }).count(), 1)
   // The check after one second fails as well. The member sends the same text again.
   await b.d.getByLabel('Teamnachricht').fill('Wiederholt')
+  const checked = new Promise((resolve) => (unanswered = resolve))
   offline = true
   await b.click('An Team senden')
   await b.d.getByRole('alert').filter({ hasText: 'möglicherweise schon gespeichert' }).waitFor()
-  await b.p.waitForTimeout(1500)
+  await checked
   assert.equal(await b.d.getByLabel('Teamnachricht').inputValue(), 'Wiederholt')
   offline = false
   await b.click('An Team senden')
