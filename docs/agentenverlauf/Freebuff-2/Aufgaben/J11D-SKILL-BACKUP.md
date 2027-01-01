@@ -51,6 +51,17 @@ Folgebranch `freebuff/j11d-skill-backup` auf Basis von `freebuff/j11c-backup` (`
 - Prüfung: Build bestanden; gezielt **45/45** in 3 Dateien; `npm test` ohne Zeitlimit **72 Dateien, 729 bestanden, 3 übersprungen**, Exit 0, 76,19 s; `git diff --check` Exit 0.
 - Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
 
+## Beta 8 · Projekt-/Profilzustände, unvollständige Sicherungen und J08 (01.01.2027)
+
+- Neue Tests `tests/backup-profile-states.test.ts` (5 Tests):
+  - Drei Projekte mit Umlauten/Leerzeichen im Pfad, Sitzungsschreibfreigabe, Rechteausnahmen, Position/Agent, zwei Notizen und projektbezogener Skill werden vollständig gesichert und wiederhergestellt; Manifest/SHA-256, DB-Daten und Seitendateien werden geprüft; Projektdateien bleiben aus der Sicherung; aktives Profil und Projektordner unverändert; Notiz nach der Sicherung nur im aktiven Profil; Projekte, Rechte, Team, Notizen und Projekt-Skill wiederhergestellt.
+  - Fehlender und verschobener Projektordner: Sicherung/Wiederherstellung gelingt, Einträge und Rechte bleiben erhalten, Projektordner werden nicht kopiert oder neu angelegt, verschobener Ordner bleibt unverändert.
+  - Fehlendes Manifest, fehlende Datenbank und abgeschnittenes Manifest bei vorhandenen Seitendateien: `verifyProfile`/`restoreProfile` weisen ab; bestehendes Ziel mit `bestand.txt` bleibt unverändert; aktive Datenbank und Seitendateien bleiben bytegleich.
+- Bestehende Abdeckung der übrigen Backup-Punkte geprüft: `backup.test.ts` (15), `backup-exchange.test.ts` (17), `backup-skills.test.ts` (49), `backup-skills-edge.test.ts` (21), `backup-skills-robust.test.ts` (20), `backup-skills-space.test.ts` (4). Gezielt zusammen mit neuen Tests: 7 Dateien, **131/131 bestanden**.
+- J08 separat: Remote-Branch `freebuff/j08-konflikte` = `1ebc57a7fdc764cc65c48dbca4fda65f37628a9c`, Code-Merge `8d9ee40a3737`, alle 10 Quelldateien direkt vorhanden (`core/git.ts` Blob `0aa9d3f29117f4ee5c41649dcc77cfe4e4a12713`, `tests/git.test.ts` Blob `b68cefa7b0fe821b9458dcaaaec846d4dc95cd58`, 46 Tests); `tests/git.test.ts` **46/46 bestanden**. J08-Übergabe auf dem J08-Branch um Beta-8-Prüfvermerk ergänzt. `main` `202e7b229778a3cb1c42a94b860448caa0e27a74` (PR #17, L05b) nennt J08 in `KOORDINATION.md` noch veraltet als fehlend; Claude 1 zur Pflege hingewiesen. Keine Vermischung mit J11d.
+- Keine Änderung an `core/backup.ts`, `core/skill-library.ts`, Format, Grenzen oder Schema; nur Tests und Doku. Keine echten Nutzerprofile, keine Zugangsdaten, keine Modellaufrufe.
+- Prüfung: `npm run build` bestanden; vollständiger Standardlauf `npm test` ohne Zeitlimit-Erhöhung **73 Dateien, 734 bestanden, 3 übersprungen**, Exit 0, 72,66 s; `git diff --check` Exit 0. Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
+
 ## Grenzen
 
 - Keine Electron-Sichtprüfung, keine echten Modellaufrufe, keine echten Nutzerprofile; keine Oberfläche visuell angesehen.
