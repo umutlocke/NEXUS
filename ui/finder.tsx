@@ -72,7 +72,14 @@ export function Finder({
   const [busy, wait] = useState(false)
   const text = query.trim()
   const deep = text.length > 1
-  useEffect(() => ref.current?.showModal(), [])
+  useEffect(() => {
+    // A chosen result closes the dialog by removing it. The focus returns to the trigger here.
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    ref.current?.showModal()
+    return () => {
+      if (trigger?.isConnected) trigger.focus()
+    }
+  }, [])
   // File names are only read once somebody searches.
   useEffect(() => {
     if (!deep) return

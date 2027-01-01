@@ -102,7 +102,15 @@ const topics: Record<Page, { title: string; what: string; steps: string[] }> = {
 }
 export function Help({ page, close }: { page: Page; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => ref.current?.showModal(), [])
+  useEffect(() => {
+    // Escape returns the focus to the trigger by itself. A click or Enter on the close
+    // button removes the dialog instead of closing it, so the focus is set back here.
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    ref.current?.showModal()
+    return () => {
+      if (trigger?.isConnected) trigger.focus()
+    }
+  }, [])
   const { title, what, steps } = topics[page]
   return (
     <dialog ref={ref} className="finder help" aria-label="Hilfe" onClose={close}>

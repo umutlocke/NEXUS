@@ -340,6 +340,12 @@ export function Settings({
   const { resume } = usePrefs()
   const busy = !!data.active
   const tabs = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Opened or changed by shortcut, sidebar, search or arrow keys the focus can stay outside.
+    const nav = tabs.current
+    if (!nav || nav.contains(document.activeElement)) return
+    nav.querySelector<HTMLElement>('[role=tab][aria-selected=true]')?.focus()
+  }, [at])
   const body: Record<Category, () => ReactNode> = {
     general: () => (
       <>
@@ -426,10 +432,17 @@ export function Settings({
         aria-label="Einstellungen"
         aria-orientation="vertical"
         onKeyDown={(e) => {
-          const by = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-          if (!by) return
+          const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+          const next =
+            e.key === 'Home'
+              ? ids[0]
+              : e.key === 'End'
+                ? ids[ids.length - 1]
+                : by
+                  ? ids[(ids.indexOf(at) + by + ids.length) % ids.length]
+                  : undefined
+          if (!next) return
           e.preventDefault()
-          const next = ids[(ids.indexOf(at) + by + ids.length) % ids.length]
           open(next)
           tabs.current!.querySelector<HTMLElement>('#set-' + next)!.focus()
         }}
