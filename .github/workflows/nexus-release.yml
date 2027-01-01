@@ -131,6 +131,8 @@ jobs:
             if ($LASTEXITCODE) { exit 1 }
           }
           node tests/package.mjs $app
+          if ($LASTEXITCODE) { exit 1 }
+          node tests/restart-package.mjs $app
       - name: Mac-Paket und Neustart prüfen
         if: runner.os == 'macOS'
         env:
@@ -150,6 +152,7 @@ jobs:
             xcrun stapler validate "$app"
           fi
           node tests/package.mjs "$app/Contents/MacOS/NEXUS"
+          node tests/restart-package.mjs "$app/Contents/MacOS/NEXUS"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: nexus-${{ inputs.mode }}-${{ matrix.platform }}-${{ matrix.arch }}
