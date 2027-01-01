@@ -163,6 +163,37 @@ it('holt das Beenden nach, sobald das System wieder Auskunft gibt', async () => 
   await vi.waitFor(() => expect(rows()).toEqual([]), 10000)
   expect(p.checked).toBe(true)
 }, 60000)
+it.each(['der Prozess', 'seine Startzeit'])(
+  'glaubt keiner Liste, in der %s fehlt',
+  async (gap) => {
+    let complete = true
+    let hidden = 0
+    const p = setup(async () => {
+      const all = await list()
+      if (complete) return all
+      return gap === 'der Prozess'
+        ? all?.filter((s) => s.pid !== hidden)
+        : all?.map((s) => (s.pid === hidden ? { ...s, started: 0 } : s))
+    })
+    const { closed, tool, leaf } = await tree(p, { program: 'setTimeout(()=>process.exit(),2500)' })
+    hidden = leaf
+    await closed
+    await vi.waitFor(() => expect(p.left.map((l) => l.pid)).toContain(leaf), 10000)
+    complete = false
+    await p.inspect()
+    // Neither forgotten nor reported as ended.
+    expect(p.checked).toBe(false)
+    expect(p.left.map((l) => l.pid)).toContain(leaf)
+    expect(rows()).toContainEqual({ pid: leaf })
+    await expect(p.endLeft()).rejects.toThrow('Nichts beendet')
+    expect(alive(leaf)).toBe(true)
+    complete = true
+    await p.endLeft()
+    await ended(tool, leaf)
+    expect(rows()).toEqual([])
+  },
+  30000,
+)
 it('findet nach einem Absturz auch Unterprozesse mit beendetem Zwischenprozess', async () => {
   const before = setup()
   const { child, tool, leaf } = await tree(before, { tool: 'setTimeout(()=>process.exit(),2500)' })

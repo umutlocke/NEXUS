@@ -99,6 +99,8 @@ it('erkennt übrig gebliebene Prozesse und lässt wiederverwendete Kennungen in 
   const next = new Processes()
   next.attach(db)
   await next.inspect()
+  // Without an answer the list is empty for another reason.
+  expect(next.checked).toBe(true)
   expect(next.left.map((p) => p.pid)).toEqual([mine.pid])
   expect(rows()).toHaveLength(1)
   await next.endLeft()
@@ -145,6 +147,7 @@ it('findet Nachkommen, deren Elternprozess nicht mehr läuft', async () => {
     const next = new Processes()
     next.attach(db)
     await next.inspect()
+    expect(next.checked).toBe(true)
     expect(next.left).toMatchObject([{ pid: child, name: 'node' }])
     await next.endLeft()
     expect(alive(child)).toBe(false)
