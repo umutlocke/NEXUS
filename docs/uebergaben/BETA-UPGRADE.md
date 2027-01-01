@@ -146,7 +146,7 @@ Die Fehler in `npm test` betreffen vorhandene Tests und sind nicht behoben. Im L
 
 - U2 nach Zustimmung übernehmen, danach das Paket neu bauen und die Matrix stichprobenartig wiederholen.
 - macOS und das Upgrade mit dem Installationsassistenten prüfen.
-- Die Versionsnummer ist seit Beta 7 unverändert. Dadurch sind sieben Datenstände unter derselben Nummer im Umlauf, und die Testliste der Beta beginnt nach dem Upgrade nicht neu. Vor der Weitergabe erhöhen, siehe V3 in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
+- Die Versionsnummer ist seit Beta 7 unverändert. Dadurch tragen auf `main` acht Datenstände (Schema 0 bis 4 und 6 bis 8) dieselbe Nummer, und die Testliste der Beta beginnt nach dem Upgrade nicht neu. Vor der Weitergabe erhöhen, siehe V3 in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Nach jeder neuen Schemanummer den letzten Stand von `main` als Ausgangsversion ergänzen.
 
 ## Übergaben
