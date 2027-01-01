@@ -8,6 +8,7 @@ import { capabilities, reportsUsd, tiers } from './capabilities'
 export { tiers }
 export const routing = z.strictObject({
   localOnly: z.boolean(),
+  fallback: z.uuid().optional(),
   vote: z.enum(['level', 'switch']).optional(),
   pool: z
     .array(z.strictObject({ id: z.uuid(), tier: z.enum(tiers), effort: z.boolean() }))
