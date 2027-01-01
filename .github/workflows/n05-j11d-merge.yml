@@ -1,0 +1,32 @@
+name: n05-j11d-merge
+on:
+  push:
+    branches:
+      - freebuff/j11d-skill-backup
+permissions:
+  contents: write
+jobs:
+  merge:
+    if: github.event.head_commit.message == 'J11d Merge-Vorbereitung'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: freebuff/j11d-skill-backup
+          fetch-depth: 0
+      - name: Merge main and apply resolution
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git config user.name "Freebuff 2"
+          git config user.email "freebuff-2@users.noreply.github.com"
+          git merge --no-ff --no-commit 202e7b229778a3cb1c42a94b860448caa0e27a74 || true
+          extra=$(git diff --name-only --diff-filter=U | grep -v '^ui/board.tsx$' || true)
+          if [ -n "$extra" ]; then echo "Unexpected conflict: $extra"; exit 1; fi
+          git checkout 202e7b229778a3cb1c42a94b860448caa0e27a74 -- core/schema.ts tests/__snapshots__/stored-format.test.ts.snap ui/board.tsx
+          echo 'H4sIAAAAAAACA7VWzXLbNhC+8yk2PoRUJEKSZUmWa/mvSTOZTNJM3PbQTMYByaWEmgJZALScaPQmPfoZ2ktP1Yt1QTK2KKtpPW11AMXFYoH99tsPjEQcg+9PhAHeDlOFbR1OccaZ0RBsGBwhI7yG3d7+fq+7y1g02o+6gyF0O53B3p7j+/69GE6z2bwf5+QE/G5rCE07nJw4IGZZqgyYjxnCAp5ywwOu8fyjDGEJsUpn4Mo0wgP9cyIMug440H7yBF7IUCE5wlyYKeAVqo8QTrmcIJgUtKFdI6BYCWpIFUQUl8EblcbCWgKMyQFedXoQckVLOwyetB0fr4vDhKnUBspDwxhGTnP7RLdjj1PNxbkMjUgl0Lmi88LFi4KDWkoNWDgA5GFyJeF1PgtQkRPLFGZcoee+eXv6/NUp5BrVBeWkKZ7bYBM0XuOYrVsbTrRePoPa6PbFhZY809PU6IuLdgmCT5nOuGHWgwrArAeV5WELqvLH/X7YD6j8o71gxEe9evkfGLKkxwMXWfrs7bUG0KTREqhCX7/7sLqhM1IdIq5hgjpDQTVQBuGbIg7IXMGMwEIhUYHEHCWUZZL5bEam7of3MLblAdjheTzhATKV5kbICbtKDY4Tolmy0/qSiyY6htN7PhqJOZEme7NuvxRJ8uw6THJbU31/nZ1/EW2ZMNzgduv4NJhgoFJKTZJH0XC9fQtZtzeix/+G2ZzTSuqNxHahhUWuHbw+eYcHzb1vOT55lF21cwCjAqW7926H3JYOfPiqzvlctIOUq4jIcU1MWn+t+DpEHIbDIWMD7PR3+7t1vtYWlGysmSxyfYtbv2RaXanOK8LeqhRjbT2lJo7aPBPurbC5rAoZan1nXcDbkjat4g++UXglcH4XrF3Ran3JuWXD19NUhLjmWHCEQjfrfueYYKFH90MXK3z92WF9i4zq0ypTPDeY6S3ZWRdaUkphmCb5TGrSwne2lO/cMx5eJunEbYH7HK2rcd9XJOz0C93vDNYb9042zyxK3qLkS5wmSTr3Yp5obJSmcJqmGj1zzEQEx8fgutWEzc+2j526VUe/XGLZ5hk4hlhgEmnPNOCA0mSMGa4vLcsZCS+FXYARJsEDcF9j7sKy0bo12Leyb/+jeC3Q+YTazRyAUTna8BR8aQeS+GdxTHXxvAaMj6CCQ8TgYSQsIeDxY3gUCU4gszBXCiWlnWYoG7BpJXrOX6URT7xGUYHeaNfSuTfqtUZ/W4FtPwL9qUA4Q4XhVOZ0GLpfRUDNmMe0O2qcwVs7hYq5fx2GMFj9QjefUXxCgjJHFdHjO7rekxYFp8ZXFDW3zfFSkVUJmiY1AdIq+AnnKBJB9zwJEc0aRjespqt99XucFfc7oJqubhIDn3K9ujGfEhI14EliDy6MWt2QAMG3MiFN80/zWOUxwuXqVylpl5eptCATfEBUChTPrYwyd7ktm8O2nlHco5Ic9d/ikf08IVCpXN42B1q+vU/ttTde2HFJ3zHUg+NF8VgWHzHjhR2X0N66a2PrORcVIxixJKLsfqCbyp7rsDx+AR1NW8EVka0qzzVtSYlH7HOOXw5MK8PLLBUEW5Hv1rIfHhUsHOwOrQ4Met1/oAPrYEfi6sjZtKHhItGb9kpca4it41o28nhRPgs0/fulqaT2AUGa/zpIveLtjcQWQma58dyImkSJrFBvUtr1nqH3/U6n04LeJhkOCUAIE671az7D8U7Ghdo52sT58xY6D6ykaRv/e0lNWH1kSPjjt+J7AKjb4EfqRSSXHm1J+/0JjvvbpVMMAAA=' | base64 -d | gzip -d | git apply -
+          git add -A
+          git rm .github/workflows/n05-j11d-merge.yml
+          git diff --cached --check
+          git commit -m "J11d: origin/main 202e7b2 uebernehmen, Schema 10"
+          git push origin HEAD:freebuff/j11d-skill-backup
