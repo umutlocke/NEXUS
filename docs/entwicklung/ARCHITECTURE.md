@@ -80,6 +80,15 @@ Nach einem Neustart vergleicht NEXUS ID, Name und Startzeit mit der Systemauskun
 
 Ausgenommen sind Benutzerterminals, kurze lokale Git-Schritte und die Windows-Abfrage des Codex-Installationsorts. Die Abfrage endet nach höchstens sechs Sekunden.
 
+`core/process-system.ts` enthält alle Systemaufrufe. Ein Abbruch läuft in vier Schritten:
+
+1. `taskkill` oder das Beenden der Prozessgruppe. Scheitert das, endet das Programm über sein eigenes Handle.
+2. Zwei Sekunden nach dem Start und danach alle zehn Sekunden hält NEXUS die Unterprozesse in der Tabelle `processes` fest. Sie bleiben damit auch nach einem Absturz zuzuordnen.
+3. Nach jedem Abbruch gleicht NEXUS Kennung, Startzeit und Herkunft ab und beendet, was übrig ist, bis zu sechsmal. Danach gilt ein Prozess als nicht beendbar und wird genannt.
+4. Gibt der Windows-Dienst keine Auskunft, liest NEXUS die Prozessliste direkt vom System. Bleibt auch das ohne Antwort, folgt nach 30 Sekunden ein neuer Versuch.
+
+`processes.busy` schließt diese Nachkontrolle ein, `processes.running` zählt nur laufende Programme. Vor Neustart oder Update gilt `busy`.
+
 ## M04 · Geheimnisse
 
 core/secrets.ts verwaltet Referenzen in SQLite und verschlüsselte Dateien im Profilordner. Die Systemfunktion wird als `Vault` übergeben, Tests nutzen einen Ersatz. shared/secrets.ts enthält Anbieterliste, Statusform und Erkennung bekannter Schlüsselformate für Fehlertexte und Exporte.

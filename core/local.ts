@@ -55,20 +55,36 @@ async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
     throw Error(labels[p] + ' ist nicht erreichbar. Verbindung zum lokalen Dienst fehlgeschlagen.')
   }
   if (!response.ok || !response.body) {
-    const body = response.body ? await limited(response).catch(() => undefined) : undefined
+    // A service may keep the connection open after an error. Do not wait for its end.
+    const body = response.body ? await limited(response, 1000).catch(() => undefined) : undefined
     if (signal.aborted) throw localAbortError(signal)
     throw serviceError(body?.error, 'Lokaler Dienst nicht verfügbar oder Zugriff verweigert.')
   }
   return response
 }
-/** Reads JSON up to 5 MiB. The local port may belong to any program. */
-export async function limited(response: Response) {
+/**
+ * Reads JSON up to 5 MiB. The local port may belong to any program.
+ * With `ms` it stops reading after that time and uses what has arrived.
+ */
+export async function limited(response: Response, ms?: number) {
+  const reader = response.body!.getReader()
+  const cancel = () => void reader.cancel().catch(() => {})
+  const timer = ms === undefined ? undefined : setTimeout(cancel, ms)
   const parts: Uint8Array[] = []
   let size = 0
-  for await (const part of response.body!) {
-    size += part.length
-    if (size > 5 * 1024 * 1024) throw Error('Antwort des lokalen Dienstes ist zu groß.')
-    parts.push(part)
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.length
+      if (size > 5 * 1024 * 1024) throw Error('Antwort des lokalen Dienstes ist zu groß.')
+      parts.push(value)
+    }
+  } catch (error) {
+    cancel()
+    throw error
+  } finally {
+    clearTimeout(timer)
   }
   return JSON.parse(Buffer.concat(parts).toString())
 }
