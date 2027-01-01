@@ -108,7 +108,7 @@ const damage: [string, () => void, RegExp][] = [
   ['fehlende Datenbank', () => rmSync(db()), /unvollständig/],
   ['fehlendes Manifest', () => rmSync(join(saved, 'manifest.json')), /unvollständig/],
   ['defektes Manifest', () => writeFileSync(join(saved, 'manifest.json'), '{'), /manifest/],
-  ['unbekanntes Format', () => reseal({ format: 2 }), /manifest/],
+  ['unbekanntes Format', () => reseal({ format: 3 }), /manifest/],
   ['falsche Schemaangabe', () => reseal({ schema: 0 }), /Schemaversion/],
   [
     'neuere Version',

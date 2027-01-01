@@ -63,6 +63,20 @@ const exchangeState = z.strictObject({
 })
 export type ExchangeState = z.infer<typeof exchangeState>
 
+/** Prüft rohe Dateibytes eines Austauschbestands ohne Dateizugriff. */
+export function decodeExchangeState(data: Buffer): ExchangeState {
+  if (data.length > exchangeMaxBytes) throw Error('Austauschbestand ist zu groß.')
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data))
+  } catch {
+    throw Error('Austauschbestand ist beschädigt oder nicht lesbar.')
+  }
+  const result = exchangeState.safeParse(parsed)
+  if (!result.success) throw Error('Austauschbestand hat ein ungültiges Format.')
+  return result.data
+}
+
 /** Profilbezogener Austauschbestand als eigene JSON-Datei; keine Änderung am SQLite-Schema. */
 export class ExchangeStore {
   readonly file: string
@@ -90,18 +104,16 @@ export class ExchangeStore {
     if (info.isSymbolicLink() || !info.isFile() || info.nlink !== 1)
       throw Error('Austauschbestand ist keine reguläre Einzeldatei.')
     if (info.size > exchangeMaxBytes) throw Error('Austauschbestand ist zu groß.')
-    let parsed: unknown
+    let data: Buffer
     try {
-      const data = readFileSync(this.file)
-      if (data.length !== info.size) throw Error()
-      parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data))
+      data = readFileSync(this.file)
     } catch {
       throw Error('Austauschbestand ist beschädigt oder nicht lesbar.')
     }
-    const result = exchangeState.safeParse(parsed)
-    if (!result.success) throw Error('Austauschbestand hat ein ungültiges Format.')
-    this.state = result.data
-    return result.data
+    if (data.length !== info.size) throw Error('Austauschbestand ist beschädigt oder nicht lesbar.')
+    const state = decodeExchangeState(data)
+    this.state = state
+    return state
   }
 
   /** Schreibt den geprüften Bestand atomar mit Rechten nur für den eigenen Benutzer. */
