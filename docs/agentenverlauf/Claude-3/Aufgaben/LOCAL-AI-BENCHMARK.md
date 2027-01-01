@@ -18,8 +18,11 @@ tags: [nexus, agentenverlauf, claude-3]
 - Der Nutzer beauftragt Bestandsaufnahme, Benchmark und späteren Parallelbetrieb mit LM Studio und Qwen.
 - [[Git-Verlauf/b68dea38b83e]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/b68dea38b83eeb5d65fe218e9877551a8eb66df8)) enthält die Bestandsaufnahme. Das einzige Qwen-Modell ist größer als der Arbeitsspeicher.
 - Danach folgt der Benchmark mit künstlichen Daten und Schutz vor versehentlichem Start.
+- Nach dem gemeinsamen Arbeitsauftrag vor Beta 8 prüft [[Git-Verlauf/ace92e41bde8]] ([GitHub](https://github.com/umutlocke/NEXUS/commit/ace92e41bde84cf414d5427389593a8ddfdd27f2)) die neuen Zeitlimits, Streaming und Überlast. Drei Schwächen sind belegt und übergeben: Denken zählt nicht als Fortschritt, Fehler lösen sofort eine Wiederholung aus, zwei Meldungen sind unklar.
+- Dabei fiel auf, dass Windows auf diesem Rechner weniger Speicher zusagen kann, als frei ist. Der Benchmark überwacht das jetzt.
 
 ## Offen
 
 - Beta-Upgrade-Abnahme und Freigabe des Nutzers für den Belastungstest.
-- NEXUS verwirft Modellnamen mit Schrägstrich. Übergeben an NEXUS 1 und Freebuff 1.
+- Zuständigkeit für die drei Schwächen und für die adaptive Parallelisierung.
+- Erledigt durch LOCAL-MODELS: NEXUS erkennt Modellnamen mit Schrägstrich.

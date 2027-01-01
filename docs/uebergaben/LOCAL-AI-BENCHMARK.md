@@ -71,7 +71,7 @@ Die getrennten Grenzen arbeiten wie beschrieben: 180 Sekunden bis zur Antwort de
 
 | Nr. | Befund | Folge | Vorschlag |
 |---|---|---|---|
-| Z1 | **Denken zählt nicht als Fortschritt.** NEXUS bricht ab, auch wenn das Modell sichtbar arbeitet. Bei LM Studio lässt sich Denken aus NEXUS nicht abschalten | Ein denkendes Modell hat 180 Sekunden bis zum ersten Wort. Bei 10 Token pro Sekunde sind das höchstens 1.800 Denktoken | Denktext getrennt zählen und mit eigener Obergrenze zulassen. Erst nach Messung entscheiden |
+| Z1 | **Denken zählt nicht als Fortschritt.** NEXUS bricht ab, auch wenn das Modell noch arbeitet. Bei LM Studio lässt sich Denken aus NEXUS nicht abschalten | Ein denkendes Modell hat 180 Sekunden bis zum ersten Wort. Bei 10 Token pro Sekunde sind das höchstens 1.800 Denktoken | Denktext getrennt zählen und mit eigener Obergrenze zulassen. Erst nach Messung entscheiden |
 | Z2 | **Nach jedem Fehler fragt NEXUS dasselbe Modell nach 1 Sekunde erneut an**, auch nach Zeitüberschreitung oder Speichermangel. Gilt für Chats, Direktaufträge und Aufgaben ohne Ausfallprofil, Vorgabe ist eine Wiederholung | Ein überlastetes Modell bekommt sofort neue Last. Die Wartezeit verdoppelt sich auf bis zu 6 Minuten | Zeitüberschreitungen und gekürzte Antworten nicht wiederholen |
 | Z3 | **Unklare Meldungen.** Eine am Kontextende gekürzte Antwort von LM Studio erscheint als „hat die Verbindung vor dem Ende der Antwort geschlossen“. Speichermangel erscheint als „nicht verfügbar oder Zugriff verweigert“ | Nutzer suchen den Fehler an der falschen Stelle | Kürzung bei `finish_reason: length` erkennen, Meldung für Serverfehler ergänzen |
 

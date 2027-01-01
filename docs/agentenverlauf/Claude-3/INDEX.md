@@ -27,7 +27,7 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 |---|---|---|
 | [M04b](Aufgaben/M04b.md) | Löschtest unter Windows | In `main`, in Actions bestätigt |
 | [M05](Aufgaben/M05.md) | Übrig gebliebene Prozesse auf macOS erkennen | In `main`, auf macOS Intel und Apple Silicon bestätigt |
-| [LOCAL-AI-BENCHMARK](Aufgaben/LOCAL-AI-BENCHMARK.md) | Lokale KI-Leistungsprüfung | Benchmark fertig auf eigenem Branch, Messung offen |
+| [LOCAL-AI-BENCHMARK](Aufgaben/LOCAL-AI-BENCHMARK.md) | Lokale KI-Leistungsprüfung | Benchmark und Prüfung der Zeitlimits fertig auf eigenem Branch, Messung offen |
 | [J06](Aufgaben/J06.md) | Git-Tests beschleunigen, Zeitlimits zurücknehmen | In `main`, unter Windows in Actions bestätigt |
 | [J07](Aufgaben/J07.md) | Push-Tests beschleunigen | Auf eigenem Branch, bereit zur Integration |
 | [L05](Aufgaben/L05.md) | Nachrichtenfunktionen | L05a auf eigenem Branch, bereit zur Integration |
