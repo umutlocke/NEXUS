@@ -1,5 +1,11 @@
 # Änderungen
 
+## Vollständige Sicherung der Skills
+
+- Die Profilsicherung enthält jetzt eigene und archivierte Skills, ihren Versionsverlauf und die Liste der abgeschalteten Skills. Das gilt auch für die automatische Sicherung vor einem Upgrade.
+- Ältere Sicherungen bleiben lesbar. Zwischenstände vor dieser Änderung lehnen neue Sicherungen mit Skills ab.
+- Bricht eine Sicherung an einem Skill ab, nennt die Meldung den betroffenen Eintrag.
+
 ## Eigene Skills und Austausch
 
 - **Skill-Bibliothek:** Unter **Skills → Verwalten** eigene Skills anlegen, bearbeiten, duplizieren, deaktivieren und archivieren. Der Versionsverlauf behält bis zu 20 frühere Fassungen und stellt sie auf Wunsch wieder her.

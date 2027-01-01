@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { once } from 'node:events'
 import {
   appendFileSync,
   chmodSync,
@@ -26,6 +24,7 @@ import { backupBeforeUpgrade, restoreProfile, saveProfile, verifyProfile } from 
 import { openProfile } from '../core/profile'
 import { schema } from '../core/schema'
 import { oldProfile } from './fixtures/old-profile'
+import { seize } from './fixtures/seize'
 
 let root: string, active: string, file: string, saved: string, copy: string
 beforeEach(() => {
@@ -501,25 +500,6 @@ it('weist Junctions und harte Links anstelle der Austauschdatei ab', async () =>
   expect(readFileSync(join(foreign, 'ziel.json')).equals(data)).toBe(true)
 })
 
-/** Opens the file without sharing, as a virus scanner or a backup program can do on Windows. */
-async function seize(path: string) {
-  const program = spawn(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      "$f=[IO.File]::Open($env:NEXUS_LOCK,'Open','Read','None');'gesperrt';[void][Console]::In.ReadLine();$f.Close()",
-    ],
-    { env: { ...process.env, NEXUS_LOCK: path }, windowsHide: true },
-  )
-  const ended = once(program, 'exit')
-  await once(program.stdout, 'data')
-  return async () => {
-    program.stdin.end('\n')
-    await ended
-  }
-}
 it.runIf(process.platform === 'win32')(
   'wartet beim Upgrade eine kurze Windows-Sperre der Austauschdatei ab',
   async () => {

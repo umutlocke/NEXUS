@@ -1,10 +1,19 @@
 // Künstliches Altprofil, keine Modellaufrufe. Optional den Pfad zur gepackten App übergeben.
 import { _electron } from 'playwright'
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { schema } from '../dist/core/schema.js'
+import { SkillLibrary } from '../dist/core/skill-library.js'
 import { oldProfile } from './fixtures/old-profile.ts'
 
 const executable = process.argv[2]
@@ -14,6 +23,36 @@ const target = join(root, 'ziel')
 mkdirSync(profile)
 mkdirSync(target)
 oldProfile(join(profile, 'nexus.sqlite'))
+// One own skill with history, one archived, one of the program switched off.
+const skill = (id, version) => ({
+  id,
+  name: id,
+  description: 'Erfundener Skill',
+  version,
+  keywords: ['test'],
+  body: 'Inhalt der Fassung ' + version,
+})
+const library = new SkillLibrary(profile, resolve('skills'))
+const first = library.save({ mode: 'create', id: 'eigener', draft: skill('eigener', '1.0.0') })
+library.save({
+  mode: 'update',
+  id: 'eigener',
+  expectedRevision: first.revision,
+  draft: skill('eigener', '1.0.1'),
+})
+const old = library.save({ mode: 'create', id: 'alter', draft: skill('alter', '1.0.0') })
+library.status({ id: 'alter', action: 'archive', expectedRevision: old.revision })
+const supplied = library.inventory().skills.find((s) => s.origin === 'bundled')
+library.status({ id: supplied.id, action: 'disable', expectedRevision: supplied.revision })
+const sideFiles = (dir) =>
+  ['skill-state.json', 'skills', 'skill-archive', 'skill-history']
+    .flatMap((name) =>
+      name.endsWith('.json')
+        ? [name]
+        : readdirSync(join(dir, name), { recursive: true }).map((file) => join(name, file)),
+    )
+    .filter((name) => statSync(join(dir, name)).isFile())
+    .sort()
 const launch = (dir) =>
   _electron.launch({
     ...(executable ? { executablePath: resolve(executable) } : {}),
@@ -26,7 +65,17 @@ const launch = (dir) =>
 const content = (page) =>
   page.evaluate(async () => {
     const { runs, team } = await window.nexus.snapshot()
-    return { runs, team, messages: await window.nexus.messages('r1').catch(() => 'keine UUID') }
+    const skills = (await window.nexus.skillLibrary()).skills.map((s) => [
+      s.id,
+      s.version,
+      s.status,
+    ])
+    return {
+      runs,
+      team,
+      skills,
+      messages: await window.nexus.messages('r1').catch(() => 'keine UUID'),
+    }
   })
 const app = await launch(profile)
 let copy
@@ -43,6 +92,16 @@ try {
     ],
   )
   assert.deepEqual(readdirSync(join(profile, 'backups')), ['vor-schema-' + schema])
+  for (const entry of [
+    ['eigener', '1.0.1', 'active'],
+    ['alter', '1.0.0', 'archived'],
+  ])
+    assert.ok(
+      before.skills.some((found) => found.join() === entry.join()),
+      entry.join(),
+    )
+  // The automatic backup before the upgrade holds the skills as well.
+  assert.deepEqual(sideFiles(join(profile, 'backups', 'vor-schema-' + schema)), sideFiles(profile))
   const pick = (...folders) =>
     app.evaluate(({ dialog }, list) => {
       dialog.showOpenDialogSync = () => {
@@ -83,6 +142,13 @@ try {
   // The active profile stays open while the restored copy runs beside it.
   copy = await launch(restored)
   assert.deepEqual(await content(await copy.firstWindow()), before)
+  const files = sideFiles(profile)
+  assert.equal(files.length, 4)
+  // The test host starts without the supplied skills. Their state is part of the compared file.
+  assert.ok(readFileSync(join(restored, 'skill-state.json'), 'utf8').includes(supplied.id))
+  assert.deepEqual(sideFiles(restored), files)
+  for (const file of files)
+    assert.ok(readFileSync(join(restored, file)).equals(readFileSync(join(profile, file))), file)
   await copy.close()
   copy = undefined
 
@@ -154,7 +220,14 @@ try {
     .sort()
     .at(-1)
   assert.notEqual(last, name)
-  assert.deepEqual(readdirSync(join(target, last)).sort(), ['manifest.json', 'nexus.sqlite'])
+  assert.deepEqual(readdirSync(join(target, last)).sort(), [
+    'manifest.json',
+    'nexus.sqlite',
+    'skill-archive',
+    'skill-history',
+    'skill-state.json',
+    'skills',
+  ])
   console.log('M03 UI OK')
 } finally {
   await copy?.close()
