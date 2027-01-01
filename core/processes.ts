@@ -2,7 +2,7 @@ import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
 import type { DatabaseSync } from 'node:sqlite'
 import { basename } from 'node:path'
 import { halted, type Interrupted, type Leftover } from '../shared/emergency'
-import { endTree, finish as endAll, list, win, type Seen } from './process-system'
+import { endTree, exists, finish as endAll, list, win, type Seen } from './process-system'
 
 /** Clock resolution of the system query. `ps` cuts start times to whole seconds. */
 const tolerance = win ? 100 : 2000
@@ -69,7 +69,8 @@ export function descends(row: Row, seen: Seen, slack = win ? 0 : tolerance) {
   )
 }
 /** Everything that is still running and provably comes from these processes. */
-export function family(rows: Row[], seen: Seen[]) {
+export function family(rows: Row[], all: Seen[]) {
+  const seen = all.filter((s) => !s.ended)
   const found = new Map<number, Seen>()
   const open = [...rows]
   for (const s of seen)
@@ -291,7 +292,11 @@ export class Processes {
   private async look() {
     const clans = [...this.clans]
     const asked = Date.now()
-    const seen = clans.length ? await this.query().catch(() => undefined) : []
+    const answer = clans.length ? await this.query().catch(() => undefined) : []
+    // A list that leaves out a living process or its start time would make NEXUS forget it without a word.
+    const pids = new Set(answer?.filter((s) => s.started).map((s) => s.pid))
+    const known = clans.flatMap((c) => [c.root, ...c.kin])
+    const seen = known.some((r) => !pids.has(r.pid) && exists(r.pid)) ? undefined : answer
     // Only what is no longer under control needs the answer.
     this.checked = seen !== undefined || clans.every((c) => c.child && !c.stopped)
     if (seen)

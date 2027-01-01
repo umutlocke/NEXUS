@@ -10,6 +10,17 @@ export type Seen = {
   started: number
   name?: string
   label?: string
+  /** Has ended, but its parent has not asked for the result yet. */
+  ended?: boolean
+}
+/** Asks the system about a single id, without the list. */
+export function exists(pid: number) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === 'EPERM'
+  }
 }
 const system = (path: string) => join(process.env.SystemRoot ?? 'C:/Windows', 'System32', path)
 function powershell(script: string, timeout: number) {
@@ -25,13 +36,14 @@ function powershell(script: string, timeout: number) {
 /**
  * `taskkill` and Get-CimInstance need the same Windows service and fail together. The second way
  * reads the process table directly. It leaves out ids that were given out again in between.
+ * A protected process may hide its start time. It is listed with 0, which never matches a record.
  */
 const table = (direct: boolean) => `$ErrorActionPreference='Stop'
 try { [Console]::OutputEncoding=[Text.Encoding]::UTF8 } catch {}
-function Line($id,$parent,$at,$name) { '{0}|{1}|{2}|{3}' -f $id,$parent,([DateTimeOffset]$at).ToUnixTimeMilliseconds(),$name }
+function Line($id,$parent,$at,$name) { $ms=0; if ($at) { $ms=([DateTimeOffset]$at).ToUnixTimeMilliseconds() }; '{0}|{1}|{2}|{3}' -f $id,$parent,$ms,$name }
 try {
   if (${direct ? '$true' : '$false'}) { throw 'direkt' }
-  $out=@(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name -OperationTimeoutSec 5 | Where-Object CreationDate | ForEach-Object { Line $_.ProcessId $_.ParentProcessId $_.CreationDate $_.Name })
+  $out=@(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name -OperationTimeoutSec 5 | ForEach-Object { Line $_.ProcessId $_.ParentProcessId $_.CreationDate $_.Name })
 } catch {
   Add-Type -Namespace Nexus -Name Table -MemberDefinition @'
 [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] public struct Entry { public uint size,use,pid; public IntPtr heap; public uint module,threads,parent; public int priority; public uint flags; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=260)] public string name; }
@@ -47,7 +59,8 @@ try {
   $more=[Nexus.Table]::Process32FirstW($table,[ref]$entry)
   if (-not $more) { throw 'Keine Auskunft' }
   $out=@(while ($more) {
-    try { $at=[Diagnostics.Process]::GetProcessById($entry.pid).StartTime; if ($at -le $taken) { Line $entry.pid $entry.parent $at $entry.name } } catch {}
+    $at=$null; try { $at=[Diagnostics.Process]::GetProcessById($entry.pid).StartTime } catch {}
+    if (-not $at -or $at -le $taken) { Line $entry.pid $entry.parent $at $entry.name }
     $more=[Nexus.Table]::Process32NextW($table,[ref]$entry)
   })
   [void][Nexus.Table]::CloseHandle($table)
@@ -57,6 +70,12 @@ $out
 
 /** Every process of the system. Undefined if the system gives no answer. */
 export async function list(direct = false): Promise<Seen[] | undefined> {
+  const seen = await ask(direct)
+  // A list without NEXUS itself is not complete, whatever the service says.
+  if (seen?.some((s) => s.pid === process.pid)) return seen
+  return win && seen && !direct ? list(true) : undefined
+}
+async function ask(direct: boolean): Promise<Seen[] | undefined> {
   if (win) {
     const out = await powershell(table(direct), 15000)
     const lines = out?.split(/\r?\n/).map((s) => s.trim())
@@ -85,8 +104,7 @@ export async function list(direct = false): Promise<Seen[] | undefined> {
             const m = line.match(
               /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\w+\s+\w+\s+\d+\s+[\d:]+\s+\d+)\s+(.*)$/,
             )
-            // An ended process stays in the table until its parent asks for the result.
-            if (!m || m[4].startsWith('Z')) return []
+            if (!m) return []
             // A script shows up under the name of its interpreter, so the name proves nothing.
             return [
               {
@@ -95,6 +113,7 @@ export async function list(direct = false): Promise<Seen[] | undefined> {
                 group: +m[3],
                 started: Date.parse(m[5]),
                 label: basename(m[6].trim()),
+                ended: m[4].startsWith('Z'),
               },
             ]
           }),
