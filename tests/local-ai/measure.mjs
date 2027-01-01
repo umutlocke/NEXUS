@@ -15,11 +15,23 @@ export const median = (values) => {
     : null
 }
 
+/** Time limits of NEXUS per phase, kept equal to `core/local-timeouts.ts` by a test. */
+export const nexusLimits = {
+  connectMs: 180_000,
+  firstContentMs: 180_000,
+  idleMs: 90_000,
+  totalMs: 1_800_000,
+}
+/** Phases in which NEXUS would have stopped this call. */
+export const exceeded = (phases) =>
+  Object.keys(nexusLimits).filter((key) => phases[key] > nexusLimits[key])
+
 /** Same endpoint as NEXUS. Fixed sampling and a token limit keep runs comparable. */
 export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
   const start = performance.now()
   const result = { start, end: start, text: '', error: null }
-  let first, firstText, usage, finish
+  let first, firstText, usage, finish, headers, firstVisible, lastVisible
+  let pause = 0
   try {
     const response = await fetch(origin + '/v1/chat/completions', {
       method: 'POST',
@@ -40,6 +52,7 @@ export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
       await response.body?.cancel()
       throw Error('HTTP ' + response.status)
     }
+    headers = performance.now()
     const decoder = new TextDecoder()
     let buffer = '',
       complete = false
@@ -67,6 +80,12 @@ export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
         if (text) {
           firstText ??= now
           result.text += text
+          // NEXUS counts neither thinking nor blank text as progress.
+          if (text.trim()) {
+            firstVisible ??= now
+            pause = Math.max(pause, now - (lastVisible ?? now))
+            lastVisible = now
+          }
         }
         finish = choice?.finish_reason ?? finish
         usage = event.usage ?? usage
@@ -82,9 +101,18 @@ export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
     result.end = Math.max(result.end, performance.now())
   }
   const tokens = usage?.completion_tokens
+  // A phase that was still open when the call ended counts up to that moment.
+  const closed = performance.now()
+  const phases = {
+    connectMs: round((headers ?? closed) - start, 0),
+    firstContentMs: headers === undefined ? null : round((firstVisible ?? closed) - headers, 0),
+    idleMs: lastVisible === undefined ? null : round(Math.max(pause, closed - lastVisible), 0),
+    totalMs: round(closed - start, 0),
+  }
   return {
     ...result,
     first: first ?? null,
+    phases,
     firstTokenMs: first === undefined ? null : round(first - start, 0),
     firstTextMs: firstText === undefined ? null : round(firstText - start, 0),
     totalMs: round(result.end - start, 0),
@@ -126,6 +154,7 @@ export function monitor() {
     children = []
   let gpu = {},
     display = null,
+    commitFree = null,
     before = cpuTimes()
   children.push(
     lines(
@@ -151,9 +180,13 @@ export function monitor() {
           '-NonInteractive',
           '-Command',
           `Add-Type -Namespace N -Name S -MemberDefinition '[DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int s);'
-          while ($true) { $s = 0; [void][N.S]::SHQueryUserNotificationState([ref]$s); [Console]::Out.WriteLine($s); [Console]::Out.Flush(); Start-Sleep 3 }`,
+          while ($true) { $s = 0; [void][N.S]::SHQueryUserNotificationState([ref]$s); $c = (Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory; [Console]::Out.WriteLine("$s $c"); [Console]::Out.Flush(); Start-Sleep 3 }`,
         ],
-        (line) => (display = Number(line)),
+        (line) => {
+          const [state, free] = line.split(' ')
+          display = Number(state)
+          commitFree = free ? Number(free) / 1024 ** 2 : null
+        },
       ),
     )
   const timer = setInterval(() => {
@@ -165,6 +198,8 @@ export function monitor() {
       cpu: total ? 100 * (1 - (now.idle - before.idle) / total) : null,
       ram: (totalmem() - freemem()) / gib,
       ramFree: freemem() / gib,
+      // Windows refuses new memory once RAM plus page file are promised, even with free RAM.
+      commitFree,
       gpu: fresh ? gpu.load : null,
       vram: fresh ? gpu.used : null,
       vramFree: fresh ? gpu.total - gpu.used : null,
@@ -196,6 +231,7 @@ export function load(samples, from = -Infinity, to = Infinity) {
     gpuMax: top('gpu'),
     ramMax: top('ram'),
     ramFreeMin: low('ramFree'),
+    commitFreeMin: low('commitFree'),
     vramMax: top('vram'),
     vramFreeMin: low('vramFree'),
     heatMax: top('heat'),
@@ -207,6 +243,8 @@ export function busy(samples) {
   if (last.length < 6) return 'Auslastung noch nicht erfasst'
   if (last.at(-1).fullscreen === null) return 'Vollbildanzeige nicht erkennbar'
   if (last.at(-1).fullscreen) return 'Ein Spiel oder Vollbildprogramm ist aktiv'
+  const risk = danger(samples)
+  if (risk) return risk
   const gpu = last.map((s) => s.gpu)
   if (gpu.some((v) => !Number.isFinite(v))) return 'Grafikkarte nicht messbar'
   if (median(gpu) > 25) return 'Die Grafikkarte ist bereits ausgelastet'
@@ -218,5 +256,7 @@ export function danger(samples) {
   if (last.length < 3) return
   if (last.at(-1).fullscreen) return 'Ein Spiel oder Vollbildprogramm wurde gestartet'
   if (last.every((s) => s.ramFree < 1.5)) return 'Weniger als 1,5 GiB Arbeitsspeicher frei'
+  if (last.every((s) => Number.isFinite(s.commitFree) && s.commitFree < 1.5))
+    return 'Windows kann weniger als 1,5 GiB Speicher zusagen'
   if (last.every((s) => s.heat >= 86)) return 'Grafikkarte ab 86 Grad'
 }

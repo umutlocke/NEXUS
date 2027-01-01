@@ -6,7 +6,17 @@ import { cpus, release, totalmem } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { ask, busy, danger, load, median, monitor, round } from './measure.mjs'
+import {
+  ask,
+  busy,
+  danger,
+  exceeded,
+  load,
+  median,
+  monitor,
+  nexusLimits,
+  round,
+} from './measure.mjs'
 import { tasks } from './tasks.mjs'
 
 const studio = 'http://127.0.0.1:1234'
@@ -72,6 +82,45 @@ export function previous(results, model, agents) {
     )
 }
 
+/**
+ * How many agents the measured runs support. Needs every step up to that number and stops at the
+ * first run that fails a rule. Without a measurement there is no advice.
+ */
+export function advise(results, model) {
+  let best = null
+  for (let agents = 1; agents <= 4; agents++) {
+    const run = results
+      .filter(
+        (r) =>
+          r.agents === agents &&
+          r.model.id === model.id &&
+          r.model.quantization === model.quantization &&
+          r.model.context === model.context,
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .at(-1)
+    const stay = (reason) => ({
+      agents: best?.agents ?? 0,
+      reason: `${agents} Agent(en): ${reason}`,
+    })
+    if (!run) return best ? stay('nicht gemessen') : null
+    if (!run.complete || run.summary.errors) return stay('Lauf unvollständig oder mit Fehlern')
+    if (run.summary.limits.some((l) => l.over)) return stay('Zeitlimit von NEXUS überschritten')
+    const { ramFreeMin, commitFreeMin } = run.load ?? {}
+    if (!(ramFreeMin >= 3) || commitFreeMin < 3)
+      return stay('weniger als 3 GiB Speicher frei oder nicht gemessen')
+    if (best) {
+      const before = best.run.summary,
+        now = run.summary
+      if (!(now.combinedTokensPerSecond >= 1.2 * before.combinedTokensPerSecond))
+        return stay('weniger als 20 % mehr Durchsatz oder nicht messbar')
+      if (now.quality < before.quality - 0.1) return stay('schlechtere Antworten')
+    }
+    best = { agents, run }
+  }
+  return { agents: best.agents, reason: 'mehr erlaubt NEXUS nicht' }
+}
+
 /** Seconds in which at least two answers were being written at the same time. */
 export function overlap(calls) {
   const marks = calls
@@ -111,6 +160,12 @@ export function summarize(calls) {
       ? round(calls.reduce((a, c) => a + c.outputTokens, 0) / seconds, 2)
       : null,
     overlapSeconds: overlap(calls),
+    limits: Object.entries(nexusLimits).map(([phase, limit]) => ({
+      phase,
+      limit,
+      longest: Math.max(...calls.map((c) => c.phases[phase] ?? 0)),
+      over: calls.filter((c) => exceeded(c.phases).includes(phase)).length,
+    })),
     groups: Object.fromEntries(
       [...new Set(calls.map((c) => c.group))].map((g) => [
         g,
@@ -200,6 +255,12 @@ export async function benchmark({
 
 const show = (value, unit = '') =>
   value === null || value === undefined ? 'nicht messbar' : String(value).replace('.', ',') + unit
+const phaseNames = {
+  connectMs: 'Bis der Dienst antwortet',
+  firstContentMs: 'Danach bis zum ersten sichtbaren Text, samt Denkphase',
+  idleMs: 'Längste Pause ohne sichtbaren Text',
+  totalMs: 'Ganzer Aufruf',
+}
 const time = (ms) => (ms === null ? 'nicht messbar' : show(round(ms / 1000, 2), ' s'))
 export function markdown(r) {
   const s = r.summary
@@ -224,10 +285,15 @@ Zeiten und Token/s sind Mediane. Fehler zählen bei der Qualität als 0.
 | CPU im Mittel, höchstens | ${show(r.load?.cpuMean, ' %')}, ${show(r.load?.cpuMax, ' %')} |
 | GPU im Mittel, höchstens | ${show(r.load?.gpuMean, ' %')}, ${show(r.load?.gpuMax, ' %')} |
 | RAM höchstens belegt, mindestens frei | ${show(r.load?.ramMax, ' GiB')}, ${show(r.load?.ramFreeMin, ' GiB')} |
+| Zusagbarer Speicher, mindestens frei | ${show(r.load?.commitFreeMin, ' GiB')} |
 | VRAM höchstens belegt, mindestens frei | ${show(r.load?.vramMax, ' GiB')}, ${show(r.load?.vramFreeMin, ' GiB')} |
 | GPU-Temperatur höchstens | ${show(r.load?.heatMax, ' °C')} |
 | Leerlauf vorher: CPU, GPU, RAM, VRAM | ${show(r.idle?.cpuMean, ' %')}, ${show(r.idle?.gpuMean, ' %')}, ${show(r.idle?.ramMax, ' GiB')}, ${show(r.idle?.vramMax, ' GiB')} |
-`
+
+| Zeitlimit in NEXUS | Grenze | Längster Wert | Aufrufe darüber |
+|---|---|---|---|
+${s.limits.map((l) => `| ${phaseNames[l.phase]} | ${time(l.limit)} | ${time(l.longest)} | ${l.over} |`).join('\n')}
+${r.advice ? `\n**Empfehlung nach diesen Messungen:** ${r.advice.agents || 'kein'} Agent(en) gleichzeitig. ${r.advice.reason}.\n` : ''}`
 }
 
 async function main() {
@@ -251,13 +317,13 @@ async function main() {
     const idle = load(watch.samples)
     console.log('Leerlauf:', idle)
     console.log('Rechner frei:', busy(watch.samples) ?? 'ja')
-    let model
+    let model, earlier
     try {
       const models = await loaded()
       console.log('Geladene Modelle:', models)
       model = choose(models, agents, values.modell)
       mkdirSync(folder, { recursive: true })
-      const earlier = readdirSync(folder)
+      earlier = readdirSync(folder)
         .filter((f) => f.endsWith('.json'))
         .map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8')))
       previous(earlier, model, agents)
@@ -293,6 +359,7 @@ async function main() {
         guard: () => danger(watch.samples),
       })),
     }
+    result.advice = advise([...earlier, result], model)
     const name = `${result.date.slice(0, 19).replace(/\D/g, '')}-${model.id.replace(/[^a-z0-9.-]+/gi, '_')}-${agents}`
     writeFileSync(join(folder, name + '.json'), JSON.stringify(result, null, 1) + '\n')
     writeFileSync(join(folder, name + '.md'), markdown(result))

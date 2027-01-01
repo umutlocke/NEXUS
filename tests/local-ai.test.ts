@@ -1,8 +1,9 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, expect, it } from 'vitest'
-import { ask, busy, danger, load } from './local-ai/measure.mjs'
-import { benchmark, choose, loaded, markdown, overlap, previous } from './local-ai/run.mjs'
+import { LOCAL_TIMEOUT_DEFAULTS } from '../core/local-timeouts'
+import { ask, busy, danger, exceeded, load, nexusLimits } from './local-ai/measure.mjs'
+import { advise, benchmark, choose, loaded, markdown, overlap, previous } from './local-ai/run.mjs'
 import { long, runCode, tasks } from './local-ai/tasks.mjs'
 
 let server: Server | undefined
@@ -69,6 +70,7 @@ const sample = (extra = {}) => ({
   cpu: 5,
   ram: 10,
   ramFree: 20,
+  commitFree: 9,
   gpu: 2,
   vram: 2,
   vramFree: 10,
@@ -106,6 +108,46 @@ it('misst Denkbeginn, ersten Text und Tokenrate getrennt', async () => {
   expect(answer).toMatchObject({ error: null, text: 'bereit', promptTokens: 10, outputTokens: 21 })
   expect(answer.firstTextMs! - answer.firstTokenMs!).toBeGreaterThan(40)
   expect(answer.tokensPerSecond).toBeCloseTo(20000 / (answer.end - answer.first!), 0)
+})
+it('vergleicht jede Phase mit den Zeitlimits von NEXUS', async () => {
+  const { discoveryMs: _, ...limits } = LOCAL_TIMEOUT_DEFAULTS
+  expect(nexusLimits).toEqual(limits)
+  const { origin } = await fake({ delay: 60 })
+  const { phases } = await ask(origin, 'qwen/test', 'Test', never)
+  // Thinking arrives at once but does not count as visible text.
+  expect(phases.firstContentMs).toBeGreaterThan(40)
+  expect(phases.totalMs).toBeGreaterThanOrEqual(phases.firstContentMs!)
+  expect(exceeded(phases)).toEqual([])
+  expect(exceeded({ ...phases, firstContentMs: 180_001, idleMs: null })).toEqual(['firstContentMs'])
+  const stopped = await ask(origin, 'qwen/test', 'Test', AbortSignal.timeout(20))
+  expect(stopped.phases.idleMs).toBeNull()
+})
+it('empfiehlt nur gemessene Agentenzahlen mit klarem Gewinn', () => {
+  const model = { id: 'a', quantization: 'Q4', context: 32768 }
+  const run = (agents: number, speed: number | null, extra = {}) => ({
+    date: '2027-01-0' + agents,
+    agents,
+    model,
+    complete: true,
+    load: { ramFreeMin: 5, commitFreeMin: 5 },
+    summary: { errors: 0, quality: 0.9, combinedTokensPerSecond: speed, limits: [{ over: 0 }] },
+    ...extra,
+  })
+  const one = run(1, 20)
+  expect(advise([], model)).toBeNull()
+  expect(advise([one], model)).toEqual({ agents: 1, reason: '2 Agent(en): nicht gemessen' })
+  expect(advise([one, run(2, 30)], model)).toMatchObject({ agents: 2 })
+  expect(advise([one, run(2, 21)], model)).toMatchObject({ agents: 1 })
+  expect(advise([one, run(2, null)], model)).toMatchObject({ agents: 1 })
+  for (const load of [
+    null,
+    { ramFreeMin: 2, commitFreeMin: 5 },
+    { ramFreeMin: 5, commitFreeMin: 2 },
+  ])
+    expect(advise([one, run(2, 30, { load })], model)).toMatchObject({ agents: 1 })
+  const slow = { summary: { ...one.summary, limits: [{ over: 1 }] } }
+  expect(advise([run(1, 20, slow)], model)).toMatchObject({ agents: 0 })
+  expect(advise([run(2, 30)], model), 'ohne Lauf mit einem Agenten').toBeNull()
 })
 it('erfindet keine Werte bei fehlender Verbrauchsmeldung, Kürzung oder Abbruch', async () => {
   const { origin } = await fake({ usage: false })
@@ -166,6 +208,7 @@ it('misst zwei Agenten gleichzeitig und schreibt einen Bericht', async () => {
   const text = markdown({ date: 'heute', ...result })
   expect(text).toContain('| Langer Text | 2 | 0 | 1 |')
   expect(text).toContain('| GPU-Temperatur höchstens | nicht messbar |')
+  expect(text).toContain('| Längste Pause ohne sichtbaren Text | 90 s |')
   expect(
     overlap([
       { first: 0, end: 1000 },
@@ -202,6 +245,9 @@ it('erkennt Spiele, Auslastung und knappen Speicher', () => {
   expect(danger(six())).toBeUndefined()
   expect(danger(six({ ramFree: 1 }))).toContain('Arbeitsspeicher')
   expect(danger([...six(), sample({ ramFree: 1 })])).toBeUndefined()
+  expect(danger(six({ commitFree: 1 }))).toContain('zusagen')
+  expect(busy(six({ commitFree: 1 }))).toContain('zusagen')
+  expect(danger(six({ commitFree: null })), 'nur unter Windows messbar').toBeUndefined()
   expect(danger(six({ heat: 90 }))).toContain('86 Grad')
   expect(danger(six({ fullscreen: true }))).toContain('Spiel')
 })

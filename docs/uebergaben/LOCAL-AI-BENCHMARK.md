@@ -1,8 +1,8 @@
 # LOCAL-AI-BENCHMARK · Lokale KI-Leistungsprüfung mit LM Studio und Qwen
 
-Branch: `claude/local-ai-benchmark` · Ausgangspunkt: 6ef8df2
-Vorschlag für den Status: teilweise. Bestandsaufnahme und Benchmark sind fertig. Die Messung mit dem echten Modell fehlt.
-Bereit zur Integration: nein, erst nach Phase C oder auf Wunsch des Nutzers
+Branch: `claude/local-ai-benchmark` · Ausgangspunkt: 6ef8df2, enthält `main` 751d0c0
+Vorschlag für den Status: teilweise. Bestandsaufnahme, Benchmark und Prüfung der neuen Zeitlimits sind fertig. Die Messung mit dem echten Modell fehlt.
+Bereit zur Integration: teilweise. Werkzeug, Tests und Dokumente ändern nichts am Programm und können übernommen werden. Messergebnisse folgen mit Phase C.
 
 **Es gibt noch keine Messwerte zur Modellleistung.** Bisher wurde kein Modell geladen und keine Anfrage an ein Modell gestellt. Alle Tests des Benchmarks laufen gegen einen künstlichen Dienst.
 
@@ -19,6 +19,8 @@ Bereit zur Integration: nein, erst nach Phase C oder auf Wunsch des Nutzers
 | Datenträger | NVMe-SSD, 954 GB frei |
 | Auslagerungsdatei | 2 GiB |
 | System | Windows 11 Pro |
+
+**Zweite Erfassung am selben Tag:** 13,0 GiB Arbeitsspeicher und 8,6 GiB Grafikspeicher frei. Windows konnte aber nur noch 6,2 GiB zusagen. Arbeitsspeicher und Auslagerungsdatei ergeben zusammen höchstens 33,8 GiB, und Programme reservieren mehr, als sie nutzen. Ist diese Grenze erreicht, scheitern Programme trotz freiem Arbeitsspeicher. Der Benchmark überwacht sie jetzt.
 
 Freier Speicher schwankt mit den geöffneten Programmen. Der Benchmark erfasst ihn deshalb vor jedem Lauf neu.
 
@@ -49,21 +51,45 @@ Die Werte stammen aus den Kopfdaten der Modelldatei, nicht aus einer Messung.
 - Frei waren zusammen rund 27 GiB. Ohne die Nachschlagetabelle werden etwa 20,5 GiB gebraucht, dazu Platz für den Kontext. Das kann knapp reichen, wenn LM Studio die Tabelle von der SSD liest. **Ob es das tut, ist nicht geprüft.**
 - LM Studio hat ein erfolgreiches Laden am 30.12.2026 vermerkt. Mit welchen Einstellungen und wie schnell, ist daraus nicht ersichtlich.
 
-### NEXUS-Anbindung
+### NEXUS-Anbindung, Stand 751d0c0
 
-NEXUS spricht LM Studio fest über `127.0.0.1:1234` an. Die Modellliste kommt aus `/api/v1/models`, Antworten aus `/v1/chat/completions`.
+Geprüft am Code und mit der echten Funktion `localChat` gegen einen künstlichen Dienst. Weder LM Studio noch Ollama lief.
 
-| Einschränkung | Folge |
-|---|---|
-| **Namen mit Schrägstrich werden verworfen** | LM Studio führt das Modell als `qwen/qwen4-35b-a3b`. Der Namensfilter in `core/local.ts` lehnt das ab. **NEXUS zeigt das vorhandene Modell unter diesem Namen nicht an** |
-| Nur geladene Modelle sichtbar | Das Modell muss vorher in LM Studio geladen werden |
-| Festes Zeitlimit von 180 Sekunden | Gilt für die ganze Antwort samt Denkphase. Für ein teilweise ausgelagertes Modell womöglich zu kurz. Freebuff 1 bearbeitet die Zeitlimits |
-| Keine Denkstufen bei LM Studio | Denken lässt sich aus NEXUS heraus nicht abschalten, obwohl die Modellvorlage einen Schalter dafür hat |
-| Gekürzte Antworten gelten als Fehler | Bei 8.192 Token Kontext können lange Aufträge scheitern |
-| Keine Zeitmessung je Token | NEXUS erfasst Dauer und Gesamttoken, nicht die Zeit bis zum ersten Token |
-| Parallelität 1 bis 4, Vorgabe 1 | Seit [M07](M07.md). Direktaufträge laufen immer nacheinander, Chats und Aufgaben können parallel laufen |
+| Prüfpunkt | LM Studio | Ollama |
+|---|---|---|
+| Adresse | `127.0.0.1:1234` | `127.0.0.1:11434` |
+| Namen mit Schrägstrich | Erlaubt, das vorhandene Modell ist damit wählbar | Erlaubt |
+| Sichtbare Modelle | Nur geladene | Alle installierten lokalen Modelle |
+| Denkstufen | Keine | Wenn das Modell sie meldet |
+| Parallele Plätze und Kontext | Der Dienst meldet beides, NEXUS wertet es nicht aus | NEXUS gibt keinen Kontext vor. Ob Ollama lange Anfragen dann still kürzt, ist zu prüfen |
 
-Den Filter haben wir mit dem regulären Ausdruck aus `core/local.ts` geprüft, nicht mit laufendem Dienst. Umgehen lässt er sich vermutlich, wenn das Modell beim Laden eine Kennung ohne Schrägstrich erhält.
+Der frühere Befund zu verworfenen Namen mit Schrägstrich ist seit LOCAL-MODELS behoben.
+
+### Zeitlimits und Streaming
+
+Die getrennten Grenzen arbeiten wie beschrieben: 180 Sekunden bis zur Antwort des Dienstes, 180 Sekunden bis zum ersten Text, 90 Sekunden Pause, 30 Minuten insgesamt. Laufende Ausgabe wird nicht mehr nach 180 Sekunden abgebrochen. Drei Schwächen bleiben, alle mit dem künstlichen Dienst nachgestellt:
+
+| Nr. | Befund | Folge | Vorschlag |
+|---|---|---|---|
+| Z1 | **Denken zählt nicht als Fortschritt.** NEXUS bricht ab, auch wenn das Modell sichtbar arbeitet. Bei LM Studio lässt sich Denken aus NEXUS nicht abschalten | Ein denkendes Modell hat 180 Sekunden bis zum ersten Wort. Bei 10 Token pro Sekunde sind das höchstens 1.800 Denktoken | Denktext getrennt zählen und mit eigener Obergrenze zulassen. Erst nach Messung entscheiden |
+| Z2 | **Nach jedem Fehler fragt NEXUS dasselbe Modell nach 1 Sekunde erneut an**, auch nach Zeitüberschreitung oder Speichermangel. Gilt für Chats, Direktaufträge und Aufgaben ohne Ausfallprofil, Vorgabe ist eine Wiederholung | Ein überlastetes Modell bekommt sofort neue Last. Die Wartezeit verdoppelt sich auf bis zu 6 Minuten | Zeitüberschreitungen und gekürzte Antworten nicht wiederholen |
+| Z3 | **Unklare Meldungen.** Eine am Kontextende gekürzte Antwort von LM Studio erscheint als „hat die Verbindung vor dem Ende der Antwort geschlossen“. Speichermangel erscheint als „nicht verfügbar oder Zugriff verweigert“ | Nutzer suchen den Fehler an der falschen Stelle | Kürzung bei `finish_reason: length` erkennen, Meldung für Serverfehler ergänzen |
+
+Denktoken, die in 180 Sekunden höchstens möglich sind, gerechnet und ohne die Zeit zum Einlesen:
+
+| Geschwindigkeit | 5 Token/s | 10 Token/s | 20 Token/s | 40 Token/s |
+|---|---|---|---|---|
+| Denktoken | 900 | 1.800 | 3.600 | 7.200 |
+
+### Überlast und Speicherknappheit
+
+| Fall | Verhalten von NEXUS | Nachweis |
+|---|---|---|
+| Mehr Aufträge als Plätze im Modell | Sie werden nacheinander beantwortet. Die Wartezeit zählt aber zum Zeitlimit von 180 Sekunden | `tests/local-overload.test.ts` |
+| Wartender Auftrag überschreitet das Limit | Nur er bricht ab, der laufende schreibt zu Ende | ebenso |
+| Speichermangel vor oder während der Antwort | Fehler, keine halbe Antwort, kein Text des Dienstes in der Meldung, Verbindung frei | ebenso |
+| Kontext voll | Fehler statt unvollständiger Antwort | ebenso |
+| Zwei Agenten bei zu wenig Speicher | **Nicht geprüft**, braucht ein echtes Modell | Phase C |
 
 ## Benchmark
 
@@ -92,6 +118,8 @@ Die Bewertung der Zusammenfassung ist nur eine Näherung. Stil und Verständlich
 | Zeit bis zum ersten Text | Erstes sichtbares Stück der Antwort | Keine |
 | Antwortzeit | Anfrage bis letztes Stück | Laden des Modells zählt nicht, das geschieht vorher |
 | Token pro Sekunde | Gemeldete Ausgabetoken geteilt durch die Ausgabezeit | Fehlt die Meldung, steht „nicht messbar“ |
+| Zeitphasen wie in NEXUS | Dieselben Regeln wie `core/local.ts`, Gleichheit der Grenzen durch einen Test gesichert | Offene Phasen zählen bis zum Abbruch |
+| Zusagbarer Speicher | Windows | Nur unter Windows messbar |
 | CPU, RAM | Node.js, ganzer Rechner | Andere Programme zählen mit, deshalb Leerlaufwert zum Vergleich |
 | GPU, VRAM, Temperatur | `nvidia-smi`, ganze Grafikkarte | Ebenso |
 | Zugriffe auf die SSD | Nicht erfasst | Bei diesem Modell wichtig, in Windows gesondert beobachten |
@@ -103,11 +131,23 @@ Jede Runde enthält 10 Aufgaben, Vorgabe sind 3 Runden. Berichtet werden Mediane
 - **Ohne den Schalter `--belastungstest-freigegeben` wird kein Modell angefragt.**
 - Angesprochen wird ausschließlich `127.0.0.1:1234`. Das Skript lädt, entlädt und ändert nichts. Es prüft vor jeder Anfrage, ob das Modell noch geladen ist. So löst es kein automatisches Nachladen aus.
 - Ein Spiel oder Vollbildprogramm verhindert den Start. Startet es später, bricht der Lauf nach höchstens etwa 5 Sekunden ab.
-- Der Start ist auch gesperrt, wenn GPU oder CPU schon ausgelastet sind. Abgebrochen wird bei weniger als 1,5 GiB freiem Arbeitsspeicher oder ab 86 Grad an der Grafikkarte.
+- Der Start ist auch gesperrt, wenn GPU oder CPU schon ausgelastet sind. Abgebrochen wird bei weniger als 1,5 GiB freiem oder zusagbarem Speicher oder ab 86 Grad an der Grafikkarte.
 - Zwei Agenten sind erst nach einem vollständigen, fehlerfreien Lauf mit einem Agenten erlaubt, bei dem mindestens 3 GiB Arbeitsspeicher frei blieben. Für drei und vier gilt dasselbe jeweils mit einem weniger.
 - Vom Modell geschriebener Code läuft in einem eigenen Prozess ohne Zugriff auf Dateien, Netz und weitere Programme. Ein gezielter Ausbruchsversuch wurde unter Node 26 blockiert.
 
 **Nicht erkannt** wird ein Spiel im normalen Fenster, das erst während des Laufs startet. Bitte dann nicht spielen.
+
+### Empfehlung aus Messwerten
+
+Der Bericht nennt am Ende eine Agentenzahl. Eine Stufe gilt als geeignet, wenn:
+
+- der Lauf vollständig und ohne Fehler war,
+- kein Aufruf ein Zeitlimit von NEXUS überschritten hätte,
+- mindestens 3 GiB Arbeitsspeicher und zusagbarer Speicher frei blieben,
+- der gesamte Durchsatz mindestens 20 % über der vorigen Stufe lag,
+- die Qualität höchstens um 0,1 sank.
+
+Ohne Messung gibt es keine Empfehlung. Die Schwellen sind Startwerte und nach Phase C zu prüfen.
 
 ## Anleitung für Phase C
 
@@ -115,14 +155,13 @@ Jede Runde enthält 10 Aufgaben, Vorgabe sind 3 Runden. Berichtet werden Mediane
 
 1. Bionic öffnen und den lokalen Dienst auf Port 1234 starten. Ob Bionic dieselbe Schnittstelle wie LM Studio anbietet, ist noch zu bestätigen.
 2. Das Modell mit **16.384 Token Kontext** und **2 gleichzeitigen Anfragen** laden. Der Kontext kann zwischen den Agenten geteilt sein. Diese Werte gelten nur für das Laden, die Vorgaben bleiben unverändert.
-3. Beim Laden nach Möglichkeit die Kennung `qwen4-35b-a3b` ohne Schrägstrich vergeben, damit auch NEXUS das Modell findet.
-4. Prüfen, noch ohne Modellaufruf: `node tests/local-ai/run.mjs`
-5. Ein Agent: `node tests/local-ai/run.mjs --belastungstest-freigegeben`
-6. Zwei Agenten: `node tests/local-ai/run.mjs --agenten 2 --belastungstest-freigegeben`
+3. Prüfen, noch ohne Modellaufruf: `node tests/local-ai/run.mjs`
+4. Ein Agent: `node tests/local-ai/run.mjs --belastungstest-freigegeben`
+5. Zwei Agenten: `node tests/local-ai/run.mjs --agenten 2 --belastungstest-freigegeben`
 
 Die Ergebnisse landen als JSON und Markdown in `tests/local-ai/ergebnisse/` und werden erst nach Durchsicht eingecheckt.
 
-Die Messung stellt die gleiche Art von Anfrage wie NEXUS, läuft aber nicht durch `core/local.ts`. So bleibt sie unabhängig von den Zeitlimits, an denen Freebuff 1 arbeitet. Ein Durchlauf in NEXUS selbst gehört als letzter Schritt zu Phase C.
+Die Messung stellt die gleiche Art von Anfrage wie NEXUS, läuft aber nicht durch `core/local.ts`. So läuft sie weiter, wenn NEXUS schon abbrechen würde, und zeigt, um wie viel ein Limit verfehlt wurde. Ein Durchlauf in NEXUS selbst gehört als letzter Schritt zu Phase C.
 
 ## Vorläufige Empfehlung
 
@@ -140,12 +179,35 @@ Annahmen: rund 10 GiB freier Grafikspeicher, etwa 0,6 GiB je Milliarde Parameter
 - **Quantisierung:** Q4_K_M als Ausgangspunkt. Bei 8 Milliarden Parametern wäre auch Q5 oder Q6 möglich.
 - **Agentenanzahl:** Bis zur Messung bei einem Agenten bleiben, das ist auch die Vorgabe in NEXUS.
 
+### Adaptive Parallelisierung
+
+Vorschlag für NEXUS, noch nicht umgesetzt. Betroffen wären `core/queue.ts` und `core/local.ts`, das gehört vorher mit NEXUS 1 abgestimmt.
+
+1. **Eigene Grenze für lokale Aufrufe.** Die heutige Einstellung 1 bis 4 gilt für alle Anbieter gemeinsam. Online-Aufträge brauchen keinen Grafikspeicher und sollten nicht mitgezählt werden.
+2. **Nie mehr Aufrufe als Plätze.** LM Studio meldet die Zahl gleichzeitiger Anfragen je geladenem Modell. Weitere Aufträge warten dann in der Warteschlange von NEXUS, dort läuft ihr Zeitlimit noch nicht.
+3. **Mit einem Agenten beginnen.** Ein zweiter kommt nur dazu, wenn eine Messung auf diesem Rechner ihn erlaubt.
+4. **Sofort zurück auf einen** nach Zeitüberschreitung, Serverfehler oder bei weniger als 3 GiB freiem oder zusagbarem Speicher.
+5. **Laufende Aufträge nie abbrechen**, nur neue zurückhalten.
+
+### Zukünftige Hardware
+
+Gerechnet mit denselben Annahmen, ohne Messung und ohne Preise.
+
+| Ausbau | Was dadurch voraussichtlich möglich wird |
+|---|---|
+| 64 GB Arbeitsspeicher statt 32 | Das vorhandene Qwen-Modell passt samt Nachschlagetabelle in den Speicher. Das Nachladen von der SSD entfällt, der langsame Teil auf dem Prozessor bleibt |
+| Grafikkarte mit 16 GB | 14 Milliarden Parameter mit zwei Agenten |
+| Grafikkarte mit 24 GB | 14 Milliarden mit drei bis vier Agenten oder rund 30 Milliarden mit einem. Das vorhandene Qwen nur ohne Nachschlagetabelle und knapp |
+| Grafikkarte mit 32 GB | Das vorhandene Qwen ohne Nachschlagetabelle mit Platz für mehrere Agenten |
+
+**Reihenfolge:** Zuerst Phase C messen, dann entscheiden. Ohne Kauf lohnt der Versuch mit einem Modell um 8 Milliarden Parameter, das ganz auf die Grafikkarte passt. Dafür wäre ein Download nötig, den nur der Nutzer freigibt.
+
 ## Fehlende Voraussetzungen für echte Tests
 
 | Voraussetzung | Stand |
 |---|---|
-| Beta-Upgrade-Abnahme bestanden | Offen. Auf GitHub liegt noch kein Ergebnis |
-| Ausdrückliche Freigabe des Nutzers für den Belastungstest | Offen |
+| Beta-Upgrade-Abnahme bestanden | Teilweise. Unter Windows bestanden und in `main` 751d0c0. Offen sind macOS, der Installationsassistent und die Wiederholung mit dem aktuellen `main` durch Claude 2 |
+| Ausdrückliche Freigabe des Nutzers für den Belastungstest | Offen. Der Auftrag vom 01.01.2027 verlangt eine bestehende Freigabe, erteilt ist sie noch nicht |
 | LM-Studio-Dienst gestartet, Modell geladen | Offen, macht der Nutzer selbst |
 | Kein Spiel aktiv | Vor jedem Lauf zu prüfen |
 
@@ -155,13 +217,14 @@ Annahmen: rund 10 GiB freier Grafikspeicher, etwa 0,6 GiB je Milliarde Parameter
 |---|---|---|
 | 01.01.2027 | A | Bestandsaufnahme ohne Modellaufruf, Commit b68dea3 |
 | 01.01.2027 | B | Benchmark mit künstlichen Daten, geprüft gegen einen künstlichen Dienst |
+| 01.01.2027 | B2 | Neue Zeitlimits, Streaming und Überlast geprüft, Empfehlungsregeln, zusagbarer Speicher |
 | Offen | C | Messung mit echtem Modell, gesperrt bis zu Abnahme und Freigabe |
 
 ## Entscheidungen
 
 | Anlass | Wahl und Begründung | Verworfen |
 |---|---|---|
-| Messweg | Eigene Anfrage an dieselbe Schnittstelle. NEXUS meldet keine Zeit bis zum ersten Token | `core/local.ts` erweitern, daran arbeitet Freebuff 1 |
+| Messweg | Eigene Anfrage an dieselbe Schnittstelle. NEXUS meldet keine Zeit bis zum ersten Token | `core/local.ts` erweitern, das gehört nicht zu dieser Aufgabe |
 | Codebewertung | Ausführen in abgeschottetem Prozess. Testfälle zeigen echte Richtigkeit | Textvergleich |
 | Fehlerhafte Antworten | Zählen bei der Qualität als 0, weil sie unbrauchbar sind | Aus dem Mittelwert streichen |
 | Kontext bei zwei Agenten | Doppelten Kontext verlangen | 8.192 Token. Zwei lange Aufgaben könnten sich verdrängen |
@@ -172,10 +235,13 @@ Keine. Kein Code in `core`, `ui` oder `shared` geändert, keine Abhängigkeit, k
 
 ## Übergaben
 
-- **An NEXUS 1 und Freebuff 1:** Der Namensfilter `valid` in `core/local.ts` verwirft Kennungen mit Schrägstrich, und solche Namen sind in LM Studio üblich. Bitte beim nächsten Eingriff zulassen und testen. Ich ändere die Datei auftragsgemäß nicht.
-- **An Freebuff 1:** Messwerte für sinnvolle Zeitlimits gibt es erst nach Phase C.
+- **An NEXUS 1:** Bitte festlegen, wer Z1 bis Z3 bearbeitet. Ich habe `core/local.ts` und `core/usage.ts` auftragsgemäß nicht geändert. Z2 und Z3 brauchen keine Messung. Z1 erst nach Phase C entscheiden.
+- **An NEXUS 1:** Für die adaptive Parallelisierung fehlt eine Zuständigkeit.
+- **An Claude 2:** Zwei Tests in `tests/processes.test.ts` scheiterten bei belastetem Rechner zweimal nacheinander auf zwei Branches, „erkennt übrig gebliebene Prozesse …“ und „findet Nachkommen …“. Einzeln und bei ruhigem Rechner bestehen sie. Die Ursache ist nicht geklärt. Zu prüfen ist, ob die Prozessabfrage unter Last ausfällt und ob der Nutzer das erfährt.
 
 ## Tests
+
+**Phase B2, Windows:** Build in Ordnung. Bei ruhigem Rechner bestanden 698 von 698 Standardtests, darunter 16 zu dieser Aufgabe, 6 davon neu. Ein früherer Lauf bei belastetem Rechner hatte 9 Fehler: sieben Git-Tests knapp über 5 Sekunden und die zwei oben genannten Prozess-Tests. Der Prüflauf ohne Freigabe las CPU, RAM, zusagbaren Speicher, GPU und VRAM aus, stellte keine Anfrage und endete richtig mit „LM Studio antwortet nicht auf Port 1234“.
 
 **Phase B:** Build in Ordnung. 538 von 539 Standardtests bestanden, darunter alle 10 neuen. Ein Git-Test in `worktrees.test.ts` überschritt wieder das Limit von 5 Sekunden. Der Prüflauf ohne Freigabe auf dem echten Rechner las CPU, RAM, GPU und VRAM aus und endete richtig mit „LM Studio antwortet nicht auf Port 1234“.
 
