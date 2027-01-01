@@ -11,6 +11,28 @@ import {
 
 const origins = { ollama: 'http://127.0.0.1:11434', studio: 'http://127.0.0.1:1234' }
 const labels = { ollama: 'Ollama', studio: 'LM Studio' } as const
+
+/** The answer hit the token or context limit. The same request would end there again. */
+export class LocalLengthError extends Error {
+  constructor() {
+    super(
+      'Die lokale Antwort wurde gekürzt, weil das Token- oder Kontextlimit des Modells erreicht ist. Anfrage kürzen oder das Modell mit mehr Kontext laden.',
+    )
+    this.name = 'LocalLengthError'
+  }
+}
+const memoryPattern =
+  /out of (?:\w+ )?memory|(?:insufficient|not enough|requires more) (?:\w+ )?(?:memory|vram|resources)|(?:failed|unable) to allocate/i
+/** The service text only selects the message. It may name paths or contents and is never shown. */
+function serviceError(error: unknown, otherwise: string) {
+  const text =
+    typeof error === 'string' ? error : (error as { message?: unknown } | null | undefined)?.message
+  return Error(
+    typeof text === 'string' && memoryPattern.test(text)
+      ? 'Zu wenig Speicher für das lokale Modell. Andere Programme schließen, weniger Kontext einstellen oder ein kleineres Modell laden.'
+      : otherwise,
+  )
+}
 async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
   let response: Response
   try {
@@ -26,8 +48,9 @@ async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
     throw Error(labels[p] + ' ist nicht erreichbar. Verbindung zum lokalen Dienst fehlgeschlagen.')
   }
   if (!response.ok || !response.body) {
-    await response.body?.cancel().catch(() => {})
-    throw Error('Lokaler Dienst nicht verfügbar oder Zugriff verweigert.')
+    const body = response.body ? await limited(response).catch(() => undefined) : undefined
+    if (signal.aborted) throw localAbortError(signal)
+    throw serviceError(body?.error, 'Lokaler Dienst nicht verfügbar oder Zugriff verweigert.')
   }
   return response
 }
@@ -145,6 +168,7 @@ export async function localChat(
     buffer = '',
     done = false,
     finished = false,
+    cut = false,
     tokens: number | undefined
   const decoder = new TextDecoder()
   function parse(line: string) {
@@ -161,8 +185,10 @@ export async function localChat(
       throw Error('Ungültige Antwort vom lokalen Dienst.')
     }
     if (!event || typeof event !== 'object') throw Error('Ungültige Antwort vom lokalen Dienst.')
-    if (event.error || event.done_reason === 'length')
-      throw Error('Lokale Antwort fehlgeschlagen oder gekürzt.')
+    if (event.error) throw serviceError(event.error, 'Lokale Antwort fehlgeschlagen.')
+    // Read on to the end, the used tokens may arrive in a later event.
+    if (event.done_reason === 'length' || event.choices?.[0]?.finish_reason === 'length')
+      cut = finished = true
     const part = ollama ? event.message?.content : event.choices?.[0]?.delta?.content
     if (typeof part === 'string' && part) {
       if (part.trim()) watchdog.progress()
@@ -221,6 +247,7 @@ export async function localChat(
       }
     }
     watchdog.throwIfStopped()
+    if (cut) throw new LocalLengthError()
     if (!done) throw Error(label + ' hat die Verbindung vor dem Ende der Antwort geschlossen.')
     if (!output.trim() || /<think(?:ing)?>/i.test(output))
       throw Error('Keine vollständige lokale Textantwort.')
