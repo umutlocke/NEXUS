@@ -124,10 +124,6 @@
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-.letter.resultTarget {
-  outline: 2px solid var(--steel);
-  outline-offset: -2px;
-}
 @container (max-width:620px) {
   .resultGrid {
     grid-template-columns: 100%;
