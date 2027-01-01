@@ -4,6 +4,12 @@ import type { Emergency } from '../shared/emergency'
 
 const count = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? one : many)
 
+const kinds = [
+  ['stuck', ' nicht beendet'],
+  ['stray', ' nach dem Auftrag noch aktiv'],
+  ['earlier', ' aus einer früheren Sitzung aktiv'],
+] as const
+
 export function HaltButton({ fail }: { fail: (e: unknown) => void }) {
   return (
     <button
@@ -62,8 +68,12 @@ export function EmergencyBar({ state }: { state: Emergency }) {
           <p role="status">
             <strong>
               {left.length
-                ? count(left.length, 'Prozess', 'Prozesse') + ' aus einer früheren Sitzung aktiv'
-                : 'Frühere Prozesse nicht prüfbar'}
+                ? kinds
+                    .map(([kind, text]) => [left.filter((p) => p.kind === kind).length, text])
+                    .filter(([n]) => n)
+                    .map(([n, text]) => count(Number(n), 'Prozess', 'Prozesse') + text)
+                    .join(' · ')
+                : 'Übrige Prozesse nicht prüfbar'}
             </strong>
             <small>
               {left
@@ -72,6 +82,10 @@ export function EmergencyBar({ state }: { state: Emergency }) {
                     p.name + ' · PID ' + p.pid + ' · ' + new Date(p.began).toLocaleString('de-DE'),
                 )
                 .join(', ')}
+              {left.some((p) => p.kind === 'stuck') &&
+                '. NEXUS konnte sie nicht beenden. Im Task-Manager oder in der Aktivitätsanzeige prüfen.'}
+              {!checked &&
+                ' Das System gibt gerade keine Auskunft. NEXUS prüft es in 30 Sekunden erneut.'}
             </small>
           </p>
           <button disabled={busy} onClick={() => void run(window.nexus.inspectProcesses)}>

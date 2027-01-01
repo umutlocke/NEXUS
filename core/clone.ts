@@ -1,5 +1,5 @@
 import { type ChildProcess } from 'node:child_process'
-import { endTree, processes } from './processes'
+import { processes } from './processes'
 import { gitProgram } from './git-program'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, parse, resolve } from 'node:path'
@@ -138,14 +138,8 @@ export class Clones {
     this.kill(child)
   }
   private kill(child: ChildProcess) {
-    if (child.pid === undefined) return
-    if (process.platform === 'win32') {
-      endTree(child.pid, () => child.kill())
-    } else {
-      try {
-        process.kill(-child.pid, 'SIGTERM')
-      } catch {}
-    }
+    // Git removes the incomplete copy itself if it gets the time.
+    processes.terminate(child, 'SIGTERM')
   }
   run(input: CloneRequest, expected?: BoundTarget): Promise<Project[]> {
     if (this.current) return Promise.reject(Error('Es läuft bereits ein Klon.'))

@@ -138,9 +138,35 @@ try {
   await release.waitFor({ state: 'detached' })
   await ready(page)
 
+  // Windows refuses to end the tree. NEXUS ends the tool itself.
+  await app.evaluate(() => (globalThis.refuse = true))
+  await start(page, 'Auftrag bei verweigertem taskkill')
+  const stubborn = (orphan = await descendant())
+  await page.evaluate(() => window.nexus.halt())
+  await until(() => !alive(stubborn), 'Unterprozess läuft trotz Notstopp weiter')
+  await until(() => !recorded().length, 'Einträge bleiben zurück')
+  assert.deepEqual((await state(page)).left, [])
+  rmSync(note)
+  await app.evaluate(() => (globalThis.refuse = false))
+  await release.click()
+  await release.waitFor({ state: 'detached' })
+  await ready(page)
+
+  // A program ends and leaves something running. NEXUS says so and ends it on request only.
+  await start(page, 'Programm endet')
+  const stray = (orphan = await descendant())
+  await page.getByText('1 Prozess nach dem Auftrag noch aktiv').waitFor()
+  await page.getByText('PID ' + stray).waitFor()
+  assert.ok(alive(stray))
+  if (process.env.NEXUS_PREVIEW) await page.screenshot({ path: process.env.NEXUS_PREVIEW })
+  await page.getByRole('button', { name: 'Beenden …' }).click()
+  await until(() => !alive(stray), 'Zurückgelassener Prozess läuft weiter')
+  await page.getByText(/nach dem Auftrag noch aktiv/).waitFor({ state: 'detached' })
+  rmSync(note)
+
   // A crash leaves the process behind. NEXUS finds it and ends it on request only.
   await start(page, 'Auftrag vor Absturz')
-  await until(() => recorded().length === 1, 'Prozess nicht erfasst')
+  await until(() => recorded().length >= 1, 'Prozess nicht erfasst')
   orphan = await descendant()
   // The record has to be newer than the descendant.
   await until(() => recorded()[0].alive > recorded()[0].until + 2000, 'Kein Lebenszeichen')
