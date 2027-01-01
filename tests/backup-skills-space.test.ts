@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { History } from '../core/history'
 import { SkillLibrary } from '../core/skill-library'
 import { restoreProfile, saveProfile } from '../core/backup'
+import type { SkillData } from '../shared/skills'
 
 const space = vi.hoisted(() => ({ failSuffix: null as string | null }))
 
@@ -43,7 +52,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true, maxRetries: 5 })
 })
 
-function draft() {
+function draft(extra: Partial<SkillData> = {}): SkillData {
   return {
     id: 'raum-skill',
     name: 'Raumskill',
@@ -51,6 +60,7 @@ function draft() {
     version: '1.0.0',
     keywords: ['speicher', 'test'],
     body: 'Inhalt für den Speichertest.',
+    ...extra,
   }
 }
 
@@ -86,4 +96,39 @@ it('entfernt bei Platzmangel während der Wiederherstellung den neuen Ordner und
   space.failSuffix = null
   await expect(restoreProfile(saved, copy)).resolves.toMatchObject({ format: 2 })
   expect(existsSync(join(copy, 'skills', 'raum-skill', 'SKILL.md'))).toBe(true)
+})
+
+it('entfernt bei Abbruch nach bereits geschriebenen Dateien nur das neue Ziel und erhält Nachbardaten', async () => {
+  const lib = new SkillLibrary(active, join(root, 'gebündelt'))
+  const archived = lib.save({
+    mode: 'create',
+    id: 'archiv-raum',
+    draft: draft({ id: 'archiv-raum', name: 'Archivraum', body: 'Archivierter Speichertest.' }),
+  })
+  lib.status({ id: 'archiv-raum', action: 'archive', expectedRevision: archived.revision })
+  await saveProfile(file, saved, 'Test')
+  const isolated = join(root, 'isolierter-bereich')
+  mkdirSync(isolated)
+  const sentinel = join(isolated, 'bestand.txt')
+  writeFileSync(sentinel, 'vorhandene Daten')
+  const target = join(isolated, 'ziel')
+  const activeState = readFileSync(join(active, 'skill-state.json'))
+  const activeSkill = readFileSync(join(active, 'skills', 'raum-skill', 'SKILL.md'))
+  const activeArchive = readFileSync(join(active, 'skill-archive', 'archiv-raum', 'SKILL.md'))
+  space.failSuffix = join('skills', 'raum-skill', 'SKILL.md')
+  await expect(restoreProfile(saved, target)).rejects.toThrow(/Speicherplatz/)
+  expect(existsSync(target)).toBe(false)
+  expect(readdirSync(isolated).sort()).toEqual(['bestand.txt'])
+  expect(readFileSync(sentinel, 'utf8')).toBe('vorhandene Daten')
+  expect(readFileSync(join(active, 'skill-state.json')).equals(activeState)).toBe(true)
+  expect(readFileSync(join(active, 'skills', 'raum-skill', 'SKILL.md')).equals(activeSkill)).toBe(
+    true,
+  )
+  expect(
+    readFileSync(join(active, 'skill-archive', 'archiv-raum', 'SKILL.md')).equals(activeArchive),
+  ).toBe(true)
+  space.failSuffix = null
+  await expect(restoreProfile(saved, target)).resolves.toMatchObject({ format: 2 })
+  expect(existsSync(join(target, 'skills', 'raum-skill', 'SKILL.md'))).toBe(true)
+  expect(readFileSync(sentinel, 'utf8')).toBe('vorhandene Daten')
 })

@@ -43,6 +43,14 @@ Folgebranch `freebuff/j11d-skill-backup` auf Basis von `freebuff/j11c-backup` (`
 - Prüfung: Build bestanden; gezielt **21/21**; vollständiger Standardlauf `npm test` ohne Zeitlimit **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
 - Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
 
+## N05b · Prüfung Teilaufgabe 2 (fehlerhafte Archive, Links, Abbruch)
+
+- Neue Tests `tests/backup-skills-robust.test.ts` (20) und Erweiterung `tests/backup-skills-space.test.ts` auf 4 Tests: fehlerhafte Archive, Links (Symlinks/Hardlinks, verschachtelt) in Quelle und Sicherung, Abbruch mit bestehendem oder teilweise geschriebenem isoliertem Ziel, Archivänderung während der Sicherung.
+- Bestehende Daten und Ausgangsprofil bleiben in jedem Fehlerfall unverändert; kein Folgen nach außen; kein halber Zielordner.
+- Abstimmung mit Claude NEXUS 2 unverändert: nur Tests, keine Änderung an `core/backup.ts`, Format oder Grenzen.
+- Prüfung: Build bestanden; gezielt **45/45** in 3 Dateien; `npm test` ohne Zeitlimit **72 Dateien, 729 bestanden, 3 übersprungen**, Exit 0, 76,19 s; `git diff --check` Exit 0.
+- Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[2027-01-01-j11d-skill-backup]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
+
 ## Grenzen
 
 - Keine Electron-Sichtprüfung, keine echten Modellaufrufe, keine echten Nutzerprofile; keine Oberfläche visuell angesehen.

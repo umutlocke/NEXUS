@@ -19,6 +19,15 @@ Status: Teilphase 2 abgeschlossen · Umsetzung, Tests und Matrix
 - Keine Änderung an `core/backup.ts`, am Format oder an der bestehenden Abstimmung mit Claude NEXUS 2.
 - Prüfung: `npm run build` bestanden; `npx vitest run tests/backup-skills-edge.test.ts` **21/21 bestanden**; vollständiger Standardlauf `npm test` ohne Zeitlimit: **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
 
+## N05b · Prüfung Teilaufgabe 2 (fehlerhafte Archive, Links, Abbruch)
+
+- Neue Regressionstests `tests/backup-skills-robust.test.ts` (20 Tests) und Erweiterung von `tests/backup-skills-space.test.ts` auf 4 Tests.
+- Fehlerhafte Archive: beschädigte, leere oder fehlende Archivdatei, fremde Datei oder verschachtelter Ordner, falsche Kennung, doppelte Kennung zwischen `skills` und `skill-archive` sowie Größe 0 im Manifest werden in Quelle und Sicherung abgewiesen. Bestehende Daten, das isolierte Ziel und das aktive Profil bleiben unverändert.
+- Links: symbolische Links auf Archivdatei, Archivordner, Verlauf, Zustand und Sicherungseinträge sowie verschachtelte Links und Hardlinks werden in Quelle und Sicherung abgewiesen; es wird nicht nach außen gefolgt und kein Zielordner angelegt.
+- Abbruch im isolierten Ziel: Ein bestehendes Ziel wird nicht überschrieben. Ein Fehlschlag nach bereits geschriebenen Dateien entfernt nur den neuen Zielordner und erhält Nachbardaten sowie das Ausgangsprofil. Eine Änderung der Archivdatei während der Sicherung bricht ab; danach ist ein erfolgreicher Lauf möglich.
+- **Abstimmung mit Claude NEXUS 2:** Die bestehende Zusage in [BETA-UPGRADE.md](BETA-UPGRADE.md) (Skill-Dateien über dieselbe feste `files`-Liste, Format 2) gilt unverändert. In dieser Teilaufgabe wurden nur Tests ergänzt; `core/backup.ts`, Format, Grenzen und Kennungsentscheidung wurden nicht geändert. Bitte die dokumentierten Grenzen bestätigen; eine neue Änderung an gemeinsamem Backup-Code liegt nicht vor.
+- Prüfung: `npm run build` bestanden; gezielt 3 Dateien **45/45 bestanden**; vollständiger Standardlauf `npm test` ohne Zeitlimit: **72 Dateien, 729 bestanden, 3 übersprungen**, Exit 0, 76,19 s; `git diff --check` Exit 0.
+
 ## Bestandsaufnahme
 
 | Bestandteil | Ort | Inhalt / Format | Abhängigkeit | Bisher gesichert |
@@ -115,7 +124,7 @@ Status: Teilphase 2 abgeschlossen · Umsetzung, Tests und Matrix
 
 Alle Testprofile sind künstlich in temporären Ordnern; keine echten Nutzerdaten, keine Zugangsdaten, keine Modellaufrufe.
 
-- **Neue Tests:** `tests/backup-skills.test.ts` (49 Tests: vollständiges Profil, Zustand-only, leere Dateiliste, Format 1, Fehlmatrix mit 16 Fällen, Zustand fehlt, Manifestmatrix mit 9 Fällen, Verlaufsanzahl und Gesamtgrenze, Quellmatrix mit 10 Fällen, Änderungsmatrix mit 3 Fällen, `backupBeforeUpgrade`, `secrets/`, Symlink-/Hardlink-Tests, Sperrtest), `tests/backup-skills-space.test.ts` (3 Tests mit `vi.mock('node:fs')` für `ENOSPC`) und `tests/backup-skills-edge.test.ts` (21 Tests für N05b-Teilaufgabe 1: verschachtelte Pfade/Umlaute, Dateilisten-/SHA-256-Vergleich, leere geschützte Dateien, unzulässige Manifestpfade).
+- **Neue Tests:** `tests/backup-skills.test.ts` (49 Tests: vollständiges Profil, Zustand-only, leere Dateiliste, Format 1, Fehlmatrix mit 16 Fällen, Zustand fehlt, Manifestmatrix mit 9 Fällen, Verlaufsanzahl und Gesamtgrenze, Quellmatrix mit 10 Fällen, Änderungsmatrix mit 3 Fällen, `backupBeforeUpgrade`, `secrets/`, Symlink-/Hardlink-Tests, Sperrtest), `tests/backup-skills-space.test.ts` (3 Tests mit `vi.mock('node:fs')` für `ENOSPC`) und `tests/backup-skills-edge.test.ts` (21 Tests für N05b-Teilaufgabe 1: verschachtelte Pfade/Umlaute, Dateilisten-/SHA-256-Vergleich, leere geschützte Dateien, unzulässige Manifestpfade). N05b-Teilaufgabe 2 ergänzt `tests/backup-skills-robust.test.ts` (20 Tests für fehlerhafte Archive, Links und Abbruch) und erweitert `tests/backup-skills-space.test.ts` auf 4 Tests (Abbruch nach teilweise geschriebenen Dateien).
 - **Gezielter Lauf:** 5 Dateien (`backup-skills`, `backup-skills-space`, `backup`, `backup-exchange`, `skill-library`): **98 Tests bestanden**, 0 fehlgeschlagen.
 - **Build:** `npm run build` bestanden (Exit 0).
 - **Vollständiger Standardlauf:** `npm test` **ohne** `--testTimeout` oder andere Zeitlimit-Erhöhung: **70 Dateien, 687 bestanden, 3 übersprungen**, Exit 0, Dauer 39,22 s. Die 3 übersprungenen Tests sind die unveränderten Umgebungs-Skips aus J11c: `tests/profile.test.ts` (Windows-Dateisperre), `tests/clone.test.ts` (`taskkill`), `tests/hostile-git.test.ts` (`git.exe`). Keine fehlgeschlagenen Tests im Endstand.
@@ -149,7 +158,7 @@ Alle Testprofile sind künstlich in temporären Ordnern; keine echten Nutzerdate
 ## Übergaben
 
 - **Claude NEXUS 1:** Branch `freebuff/j11d-skill-backup` auf Basis `freebuff/j11c-backup` (`267698a…`), Stand mit Umsetzung, Tests und Matrix. Bitte Format-2-Erweiterung und Grenzen bestätigen und nach J11c integrieren. `main` bleibt unverändert; kein Force-Push.
-- **Claude NEXUS 2:** Die in [BETA-UPGRADE.md](BETA-UPGRADE.md) zugesagte Aufnahme der Skill-Dateien ist umgesetzt; keine Änderung an `core/main.ts`, Datenbankschema oder Schlüsselspeicher. Bitte Grenzen prüfen.
+- **Claude NEXUS 2:** Die in [BETA-UPGRADE.md](BETA-UPGRADE.md) zugesagte Aufnahme der Skill-Dateien ist umgesetzt; keine Änderung an `core/main.ts`, Datenbankschema oder Schlüsselspeicher. Bitte Grenzen prüfen. N05b-Teilaufgabe 2 hat nur Tests ergänzt; keine neue Änderung an `core/backup.ts` oder am Format.
 - **Kennungsfrage:** unverändert offen; Entscheidung „bleibt erhalten“ wird nicht eigenmächtig geändert.
 
 ## Nachweise und Reproduktion

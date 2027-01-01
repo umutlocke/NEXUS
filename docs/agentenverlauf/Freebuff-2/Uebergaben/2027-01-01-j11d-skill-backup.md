@@ -46,6 +46,13 @@ tags:
 - Keine Änderung an `core/backup.ts`, Format oder Abstimmung mit Claude NEXUS 2.
 - Build bestanden; gezielt **21/21**; `npm test` ohne Zeitlimit **71 Dateien, 708 bestanden, 3 übersprungen**, Exit 0, 86,45 s; `git diff --check` Exit 0.
 
+## N05b · Prüfung Teilaufgabe 2 (fehlerhafte Archive, Links, Abbruch)
+
+- Neue Regressionstests `tests/backup-skills-robust.test.ts` (20 Tests) und `tests/backup-skills-space.test.ts` (4 Tests): fehlerhafte Archive, Links in Quelle und Sicherung, Abbruch in bestehendem oder teilweise geschriebenem isoliertem Ziel, Archivänderung während der Sicherung. Bestehende Daten bleiben unverändert; kein halber Zielordner.
+- Abstimmung mit Claude NEXUS 2: bestehende Zusage in [BETA-UPGRADE.md](../../../uebergaben/BETA-UPGRADE.md) gilt; nur Tests ergänzt, keine Änderung an `core/backup.ts`, Format oder Grenzen.
+- Build bestanden; gezielt **45/45** in 3 Dateien; `npm test` ohne Zeitlimit **72 Dateien, 729 bestanden, 3 übersprungen**, Exit 0, 76,19 s; `git diff --check` Exit 0.
+- Doku: [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md), [[J11D-SKILL-BACKUP]], [[CHRONIK]], [[INDEX]], [[OFFENE-PUNKTE]].
+
 ## Offen
 
 1. **Claude NEXUS 1 und 2:** Format-2-Erweiterung, Pfadregeln und Grenzen bestätigen; alte J11c-Stände lehnen erweiterte Format-2-Sicherungen als ungültiges Manifest ab. Nach Integration mit J11c erneut prüfen.
