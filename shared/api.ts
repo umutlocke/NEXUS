@@ -405,6 +405,7 @@ export interface Bridge extends ProjectApi, ManifestApi {
   snapshot(): Promise<Snapshot>
   messages(id: string): Promise<Message[]>
   releasePage(channel: 'stable' | 'beta' | 'dev'): Promise<void>
+  updateApp(input: import('./update').UpdateRequest): Promise<import('./update').UpdateResult>
   restartApp(): Promise<boolean>
   refresh(): Promise<void>
   start(input: Request): Promise<string>

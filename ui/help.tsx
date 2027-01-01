@@ -20,8 +20,8 @@ const topics: Record<Page, { title: string; what: string; steps: string[] }> = {
     title: 'Startseite',
     what: 'Öffne einen Auftrag oder lade ein Paket für dein Gerät herunter.',
     steps: [
-      'Quelle unter Updates auswählen und GitHub öffnen.',
-      'Paket manuell installieren. Ein Neustart allein aktualisiert die App nicht.',
+      'Stabile Version oder Beta unter Updates auswählen.',
+      'Unter Windows x64 nach Updates suchen, Paket laden und Installation bestätigen. Sonst manuell installieren.',
     ],
   },
   home: {

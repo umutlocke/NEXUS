@@ -59,6 +59,29 @@ export function Landing({
     build.version.includes('beta') ? 'beta' : 'stable',
   )
   const [paused, pause] = useState(() => localStorage.getItem('nexus.orbit.paused') === '1')
+  const direct =
+    build.packaged && build.platform === 'win32' && build.arch === 'x64' && channel !== 'dev'
+  const [busy, wait] = useState(false)
+  const [offer, showOffer] = useState('')
+  async function update(action: 'install' | 'check' | 'cancel') {
+    if (channel === 'dev') return
+    if (action === 'cancel') {
+      await window.nexus.updateApp({ action, channel }).catch(() => set('Abbruch nicht möglich.'))
+      return
+    }
+    wait(true)
+    showOffer('')
+    set(action === 'check' ? 'Prüfe GitHub …' : 'Lade Paket und prüfe Signatur …')
+    try {
+      const result = await window.nexus.updateApp({ action, channel })
+      set(result.message)
+      showOffer(result.available ?? '')
+    } catch {
+      set('Update nicht möglich. Prüfe den Notstopp und laufende Vorgänge.')
+    } finally {
+      wait(false)
+    }
+  }
   const [notice, set] = useState('')
   return (
     <div className="landing">
@@ -152,22 +175,37 @@ export function Landing({
             </p>
             <select
               aria-label="Downloadquelle"
+              disabled={busy}
               value={channel}
               onChange={(e) => {
+                showOffer('')
                 choose(e.target.value as typeof channel)
                 set('')
               }}
             >
               <option value="stable">Stabile Version</option>
-              <option value="beta">Alle Releases inkl. Beta</option>
+              <option value="beta">Beta-Versionen</option>
               <option value="dev">Testpakete · main</option>
             </select>
             <p>
               {channel === 'dev'
                 ? 'Nur für Tests. Grünen Lauf öffnen und Paket unter „Artifacts“ wählen.'
-                : 'Falls verfügbar, passendes Paket auf GitHub herunterladen und manuell installieren.'}
+                : direct
+                  ? 'Vor der Installation wird die lokale Datenbank gesichert.'
+                  : 'Falls verfügbar, passendes Paket auf GitHub herunterladen und manuell installieren.'}
             </p>
+            {direct && (
+              <button onClick={() => void update(busy ? 'cancel' : offer ? 'install' : 'check')}>
+                {busy
+                  ? 'Abbrechen'
+                  : offer
+                    ? 'Update laden und neu starten'
+                    : 'Nach Updates suchen'}
+                <Download />
+              </button>
+            )}
             <button
+              disabled={busy}
               onClick={() => {
                 set('')
                 void window.nexus
@@ -180,6 +218,7 @@ export function Landing({
             </button>
             {build.packaged ? (
               <button
+                disabled={busy}
                 onClick={() => {
                   set('')
                   void window.nexus
