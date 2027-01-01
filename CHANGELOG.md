@@ -1,5 +1,13 @@
 # Änderungen
 
+## Flüssiger bei großen Beständen
+
+- **Leitstand und Graph** bremsen NEXUS bei vielen Daten deutlich weniger. Lange Texte im Graph erscheinen gekürzt und werden geladen, sobald sie sichtbar sind. Der Export der Zeitleiste enthält weiterhin alle Texte.
+- **Wissen und Seitenleiste** zeigen große Bestände in Schritten: 200 Einträge beim Wissen, 100 Aufträge in der Seitenleiste. Weitere folgen auf Klick, die Suche findet weiterhin alle.
+- **Lange Chats** springen beim Nachladen nicht mehr zurück.
+- **Terminals** geben unter Windows nach dem Schließen alle Ressourcen frei.
+- **Teambereich:** Geht die Antwort des Servers verloren, erkennt NEXUS die eigene Änderung wieder. Es entsteht kein falscher Konflikt und keine doppelte Nachricht.
+
 ## Lokale Modelle
 
 - **Modellnamen mit Hersteller**, zum Beispiel `qwen/qwen3-8b`, werden jetzt erkannt und lassen sich Profilen zuordnen. Das gilt auch für Varianten wie `@q4_k_m` und mehrere geladene Instanzen in LM Studio.

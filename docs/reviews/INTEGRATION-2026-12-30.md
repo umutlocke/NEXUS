@@ -246,9 +246,27 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** echte Aufrufe an Ollama und LM Studio.
 
-## Offen nach Etappe 10
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 13](https://github.com/umutlocke/NEXUS/pull/13), Commit d9fe926. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53173724336) bestanden.
 
-- **M08e:** Nächste Etappe, danach L05a. Konflikte in `tests/letters-ui.mjs`, `tests/memory-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+## Etappe 11 · M08 Langzeitstabilität
+
+`claude/m08e-abschlussmessung` (09d2b79) enthält `claude/m08-performance` vollständig. Kein neues Schema.
+
+**Konflikte**
+
+- `core/graph.ts`: M08 lädt Texte nach, K07 bestimmt den Prüfer aus dem gespeicherten Profil. Beides gilt jetzt zusammen.
+- `tests/letters-ui.mjs` und `tests/memory-ui.mjs`: Die Prüfungen beider Seiten bleiben erhalten.
+
+**Bestätigte gemeinsame Dateien:** `core/history.ts`, `shared/graph.ts`, `shared/collab.ts`, `ui/timeline.tsx` und `ui/fact-texts.ts`, wie in der [Übergabe](../uebergaben/M08.md) beschrieben.
+
+**Tests unter Windows, lokal:** Build, 628 von 628 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest, 12 RAM-Prüfungen und der Warteschlangentest `tests/stress/queue.mjs` bestanden. Mit vier gleichzeitigen Aufträgen blockiert das Fenster nicht, der Hauptprozess höchstens 118 ms.
+
+**Nicht geprüft:** Messungen auf macOS. Der mehrstündige Dauerlauf stammt vom Branch und wurde mit dem zusammengeführten Stand nicht wiederholt.
+
+## Offen nach Etappe 11
+
+- **L05a:** Nächste Etappe. Die Scrollkorrektur ist mit M08 bereits enthalten.
+- **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
 - **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10 und K11 deshalb nicht zusätzlich übernehmen. OB03 braucht eine ausdrückliche Zustimmung der Entwickler oder muss vorher aus dem Branch heraus.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
