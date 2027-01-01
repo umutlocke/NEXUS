@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   upload:
-    if: github.event.head_commit.message != 'N05b: J08-Upload anwenden'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
