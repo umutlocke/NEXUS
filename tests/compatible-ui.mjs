@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,6 +11,7 @@ async function test(restart) {
   })
   try {
     const page = await app.firstWindow()
+    await enterComposer(page)
     page.setDefaultTimeout(12000)
     const button = (name) => page.getByRole('button', { name, exact: true })
     await button('Verbindungen').click()

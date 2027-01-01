@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -35,6 +36,7 @@ try {
   page.setDefaultTimeout(10000)
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.setViewportSize({ width: 930, height: 660 })
+  await enterComposer(page)
   await click('Verbindungen')
   const panel = page.getByLabel('Anbieterfähigkeiten')
   for (const entry of await panel.locator('summary').all()) await entry.click()

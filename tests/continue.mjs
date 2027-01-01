@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 // Isolated real direct-mode test. Only a text-only arithmetic prompt and its follow-up.
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
@@ -11,6 +12,7 @@ const launch = () => _electron.launch({ args: ['.', '--smoke', '--user-data-dir=
 const app = await launch()
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   page.setDefaultTimeout(25000)
   await app.evaluate(({ dialog }) => {
     dialog.showMessageBoxSync = () => 1

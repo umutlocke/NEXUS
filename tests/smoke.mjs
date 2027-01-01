@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,6 +12,7 @@ const app = await _electron.launch({
 })
 try {
   const page = await app.firstWindow({ timeout: 10000 })
+  await enterComposer(page)
   page.setDefaultTimeout(10000)
   page.on('pageerror', (e) => console.error(e.message))
   await page.locator('.composer textarea').waitFor()

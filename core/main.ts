@@ -1,8 +1,11 @@
+import { updateRequest, type UpdateResult } from '../shared/update'
+import { checkRelease, stage, verifyInstaller, runInstaller, type Candidate } from './update'
 import { paidApi } from '../shared/models'
 import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
 import {
   app,
+  shell,
   BrowserWindow,
   ipcMain,
   session,
@@ -13,7 +16,7 @@ import {
 } from 'electron'
 import { alertKind, alertTexts, limiter } from '../shared/alerts'
 import { existsSync, lstatSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { rating } from '../shared/ratings'
@@ -166,10 +169,27 @@ else
       )
         event.preventDefault()
       else {
+        dropInstall()
+        relaunch = false
+        finalizing = false
         quitting = false
         history.queue.pump()
       }
     })
+    let pendingInstall: { file: string; candidate: Candidate } | undefined
+    function dropInstall() {
+      if (!pendingInstall) return
+      try {
+        rmSync(dirname(pendingInstall.file), { recursive: true, force: true })
+      } catch {}
+      pendingInstall = undefined
+      // Otherwise the window could neither close nor be used any more.
+      finalizing = false
+    }
+    let finalizing = false
+    let updateController: AbortController | undefined
+    let relaunch = false
+    let working = 0
     let quitting = false
     let copying = false
     function notify() {
@@ -289,9 +309,10 @@ else
     }
     history.queue.changed = notify
     history.queue.blocked = () =>
-      quitting || checking || !!proposals.active || processes.since !== null
+      finalizing || quitting || checking || !!proposals.active || processes.since !== null
     // These channels start a program, a model call or a change to a repository.
     const starting = new Set([
+      'update-app',
       'propose-file',
       'clone-repo',
       'git-stage',
@@ -342,6 +363,8 @@ else
           // Stopping comes first, even if a title cannot be read.
         }
       proposals.stop()
+      updateController?.abort()
+      dropInstall()
       lock()
       try {
         history.queue.halt()
@@ -473,8 +496,16 @@ else
         if (!parsed.success)
           throw Error('Ungültige Eingabe · ' + (parsed.error.issues[0]?.path.join('.') || channel))
         try {
-          if (starting.has(channel)) processes.guard()
-          return await fn(parsed.data)
+          if (finalizing && channel !== 'update-app' && channel !== 'halt')
+            throw Error('Installation läuft.')
+          if (starting.has(channel) && !(channel === 'update-app' && args[0]?.action === 'cancel'))
+            processes.guard()
+          if (starting.has(channel)) working++
+          try {
+            return await fn(parsed.data)
+          } finally {
+            if (starting.has(channel)) working--
+          }
         } catch (error) {
           // Electron logs handler errors and passes the text to the renderer.
           throw Error(redact(error instanceof Error ? error.message : 'Unbekannter Fehler.'))
@@ -1201,8 +1232,147 @@ else
     )
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
+    handle('releasePage', z.enum(['stable', 'beta', 'dev']), async (channel) => {
+      const path = {
+        stable: 'releases/latest',
+        beta: 'releases',
+        dev: 'actions/workflows/packages.yml?query=branch%3Amain',
+      }[channel]
+      await shell.openExternal('https://github.com/umutlocke/NEXUS/' + path)
+    })
+    let restarting = false
+    const restartBlocked = () =>
+      !app.isPackaged ||
+      quitting ||
+      copying ||
+      checking ||
+      !!active() ||
+      processes.busy ||
+      !!terminals.open ||
+      clones.active
+    let offer: Candidate | undefined
+    handle('update-app', updateRequest, async ({ action, channel }): Promise<UpdateResult> => {
+      if (action === 'cancel') {
+        updateController?.abort()
+        return { message: 'Abbruch angefordert.' }
+      }
+      if (!app.isPackaged || process.platform !== 'win32' || process.arch !== 'x64')
+        return { message: 'Direkte Updates benötigen die installierte Windows-x64-Version.' }
+      if (updateController || restarting || finalizing)
+        return { message: 'Ein Vorgang läuft bereits.' }
+      const ctrl = (updateController = new AbortController())
+      const { signal } = ctrl
+      let folder: string | undefined
+      let failure = 'GitHub nicht erreichbar oder Release-Daten ungültig.'
+      const busy = () =>
+        restartBlocked() || working > 1 || processes.since !== null || win.isDestroyed()
+      try {
+        if (action === 'check') {
+          offer = undefined
+          const found = await checkRelease(app.getVersion(), channel, signal)
+          signal.throwIfAborted()
+          if (!found)
+            return {
+              message:
+                found === null
+                  ? 'Noch keine Veröffentlichung in diesem Kanal.'
+                  : 'Keine neuere Version verfügbar.',
+            }
+          offer = found
+          return {
+            message:
+              'NEXUS ' + found.version + ' verfügbar · ' + Math.ceil(found.size / 1048576) + ' MB',
+            available: found.version,
+          }
+        }
+        const candidate = offer
+        offer = undefined
+        if (!candidate || candidate.version.includes('-beta.') !== (channel === 'beta'))
+          return { message: 'Bitte erneut prüfen.' }
+        const wait = {
+          message: 'Laufende Vorgänge beenden und Terminals schließen. Danach erneut prüfen.',
+        }
+        if (busy()) return wait
+        failure = 'Download fehlgeschlagen oder Paket beschädigt.'
+        const pkg = await stage(candidate, base, signal)
+        folder = pkg.dir
+        failure =
+          'Signatur oder Version nicht bestätigt. Nur signierte NEXUS-Installationen desselben Herausgebers sind zulässig.'
+        await verifyInstaller(pkg.file, candidate, signal)
+        signal.throwIfAborted()
+        if (busy()) return wait
+        const backup = join(base, 'backups', 'vor-update-' + Date.now())
+        const answer = await dialog.showMessageBox(win, {
+          type: 'question',
+          message: 'NEXUS ' + candidate.version + ' installieren und neu starten?',
+          detail:
+            'Speichere zuerst offene Entwürfe. Datenbank, eigene Skills und Austauschbestand werden unverschlüsselt gesichert unter ' +
+            backup +
+            '. Projektdateien sind nicht enthalten.',
+          buttons: ['Abbrechen', 'Installieren und neu starten'],
+          cancelId: 0,
+          defaultId: 0,
+        })
+        if (answer.response !== 1 || signal.aborted) return { message: 'Installation abgebrochen.' }
+        if (busy()) return wait
+        finalizing = true
+        copying = true
+        failure = 'Sicherung fehlgeschlagen. Keine Installation.'
+        try {
+          mkdirSync(join(base, 'backups'), { recursive: true, mode: 0o700 })
+          await saveProfile(join(base, database), backup, app.getVersion())
+          await verifyProfile(backup)
+        } finally {
+          copying = false
+        }
+        signal.throwIfAborted()
+        if (busy()) return wait
+        pendingInstall = { file: pkg.file, candidate }
+        win.close()
+        return { message: 'Falls das Fenster offen bleibt, wurde die Installation abgebrochen.' }
+      } catch {
+        return { message: signal.aborted ? 'Update abgebrochen.' : failure }
+      } finally {
+        if (!pendingInstall) {
+          finalizing = false
+          if (folder)
+            try {
+              rmSync(folder, { recursive: true, force: true })
+            } catch {}
+          if (!win.isDestroyed()) history.queue.pump()
+        }
+        updateController = undefined
+      }
+    })
+    handle('restartApp', z.undefined(), async () => {
+      if (updateController || working || restarting || restartBlocked()) return false
+      restarting = true
+      try {
+        const answer = await dialog.showMessageBox(win, {
+          type: 'question',
+          message: 'NEXUS neu starten?',
+          detail:
+            'Ungespeicherte Eingaben können verloren gehen. Der Neustart installiert kein Update.',
+          buttons: ['Abbrechen', 'Neu starten'],
+          defaultId: 0,
+          cancelId: 0,
+        })
+        if (answer.response !== 1) return true
+        if (win.isDestroyed() || working || restartBlocked()) return false
+        relaunch = true
+        win.close()
+        return true
+      } finally {
+        restarting = false
+      }
+    })
     let forced = false
     win.on('close', (e) => {
+      if (finalizing && !pendingInstall) {
+        e.preventDefault()
+        return
+      }
+      if (!pendingInstall) updateController?.abort()
       if (clones.active) clones.cancel()
       if (active()) {
         e.preventDefault()
@@ -1229,6 +1399,19 @@ else
       terminals.dispose()
       processes.detach()
       history.close()
+      if (pendingInstall) {
+        const child = runInstaller(pendingInstall.file, pendingInstall.candidate)
+        child.once('error', () => {
+          dialog.showErrorBox(
+            'NEXUS',
+            'Installation konnte nicht starten. Bitte NEXUS erneut öffnen.',
+          )
+          app.quit()
+        })
+        child.once('spawn', () => app.quit())
+        return
+      }
+      if (relaunch) app.relaunch()
       app.quit()
     })
     await win.loadURL(page)

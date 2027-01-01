@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp, access, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -22,6 +23,7 @@ async function launch() {
 let app = await launch()
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   page.setDefaultTimeout(20000)
   await page.locator('.composer textarea').waitFor()
   assert.ok(await app.evaluate(({ app }) => app.isPackaged))

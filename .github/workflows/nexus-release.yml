@@ -1,0 +1,209 @@
+name: NEXUS Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Exakte Paketversion mit v, z. B. v0.9.0-beta.8'
+        type: string
+        required: true
+      mode:
+        description: 'Probelauf oder signierter Entwurf'
+        type: choice
+        options: [probe, draft]
+        default: probe
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: nexus-release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node --test tests/release-plan.mjs
+      - run: node scripts/nexus-release.mjs "$TAG"
+      - name: Freigabe und unverbrauchter Tag
+        if: inputs.mode == 'draft'
+        env:
+          ENABLED: ${{ vars.NEXUS_SIGNING_ENABLED }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_REPOSITORY" = umutlocke/NEXUS
+          test "$ENABLED" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq 'length')" = 0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+
+  build:
+    needs: prepare
+    environment: ${{ inputs.mode == 'draft' && matrix.environment || 'nexus-probe' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, platform: win, arch: x64, environment: nexus-windows }
+          - { os: macos-15, platform: mac, arch: arm64, environment: nexus-apple }
+          - { os: macos-15-intel, platform: mac, arch: x64, environment: nexus-apple }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - run: npm run build
+      - if: runner.os == 'macOS'
+        run: node tests/mac-preflight.mjs
+      - name: Lokaler Paketbau ohne Signierdienst
+        if: inputs.mode == 'probe'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx --no-install electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
+      - name: Windows signieren
+        if: inputs.mode == 'draft' && runner.os == 'Windows'
+        env:
+          NEXUS_PROFILE_OID: ${{ vars.NEXUS_PROFILE_OID }}
+          NEXUS_PUBLISHER: ${{ vars.NEXUS_PUBLISHER }}
+          NEXUS_ACCOUNT: ${{ vars.NEXUS_ACCOUNT }}
+          NEXUS_PROFILE: ${{ vars.NEXUS_PROFILE }}
+          NEXUS_ENDPOINT: ${{ vars.NEXUS_ENDPOINT }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          if (!$env:NEXUS_PROFILE_OID) { throw 'Profilkennung fehlt' }
+          if (!$env:AZURE_CLIENT_ID -or !$env:AZURE_TENANT_ID -or !$env:AZURE_CLIENT_SECRET) { throw 'Azure-Zugang fehlt' }
+          npx --no-install electron-builder --config scripts/nexus-signed.cjs --win nsis --x64 --publish never
+      - name: Apple signieren und notarisierten Datenträger erstellen
+        if: inputs.mode == 'draft' && runner.os == 'macOS'
+        env:
+          NEXUS_MAC_IDENTITY: ${{ vars.NEXUS_MAC_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          npx --no-install electron-builder --config scripts/nexus-signed.cjs --mac dmg --${{ matrix.arch }} --publish never
+          xcrun notarytool submit release/*.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+          xcrun stapler staple release/*.dmg
+          xcrun stapler validate release/*.dmg
+          codesign --verify --strict release/*.dmg
+      - name: Windows installieren und prüfen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          NEXUS_PROFILE_OID: ${{ vars.NEXUS_PROFILE_OID }}
+        run: |
+          $setup = (Get-Item "release/NEXUS-$($env:TAG.Substring(1))-Windows-x64.exe").FullName
+          $dest = Join-Path $env:RUNNER_TEMP 'NexusInstall'
+          if ($env:MODE -eq 'draft') {
+            $s = Get-AuthenticodeSignature -LiteralPath $setup
+            node scripts/check-signed.cjs $setup $setup
+            if ($LASTEXITCODE) { exit 1 }
+            if ($s.Status -ne 'Valid' -or !$s.TimeStamperCertificate) { throw 'Signatur fehlt' }
+          }
+          $p = Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$dest") -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Installation fehlgeschlagen' }
+          $app = Join-Path $dest 'NEXUS.exe'
+          if ($env:MODE -eq 'draft') {
+            node scripts/check-signed.cjs $app $setup
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          node tests/package.mjs $app
+          if ($LASTEXITCODE) { exit 1 }
+          node tests/restart-package.mjs $app
+      - name: Mac-Paket und Neustart prüfen
+        if: runner.os == 'macOS'
+        env:
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          vol="$RUNNER_TEMP/nexus-image"
+          hdiutil verify release/*.dmg
+          hdiutil attach -readonly -nobrowse -mountpoint "$vol" release/*.dmg
+          trap 'hdiutil detach "$vol"' EXIT
+          app="$RUNNER_TEMP/NEXUS.app"
+          ditto "$vol/NEXUS.app" "$app"
+          if [[ "$MODE" == draft ]]; then
+            codesign --verify --deep --strict "$app"
+            codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=$TEAM"
+            spctl --assess --type execute "$app"
+            xcrun stapler validate "$app"
+          fi
+          node tests/package.mjs "$app/Contents/MacOS/NEXUS"
+          node tests/restart-package.mjs "$app/Contents/MacOS/NEXUS"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: nexus-${{ inputs.mode }}-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/*.dmg
+            release/*.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: nexus-${{ inputs.mode }}-*
+          path: packages
+          merge-multiple: true
+      - run: node scripts/nexus-release.mjs "$TAG" packages
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-${{ inputs.mode }}
+          path: packages/
+          retention-days: 3
+          if-no-files-found: error
+
+  draft:
+    if: inputs.mode == 'draft' && github.ref == 'refs/heads/main' && vars.NEXUS_SIGNING_ENABLED == 'true'
+    needs: verify
+    environment: nexus-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-draft
+          path: packages
+      - name: Nur Release-Entwurf erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd packages
+          sha256sum --strict --check SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq 'length')" = 0
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          args=()
+          if [[ "$TAG" == *-beta.* ]]; then args+=(--prerelease); fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "NEXUS $TAG" --generate-notes "${args[@]}" *.exe *.dmg SHA256SUMS.txt

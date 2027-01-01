@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -24,6 +25,7 @@ async function withApp(id, action, ready = false) {
   })
   try {
     const page = await app.firstWindow()
+    await enterComposer(page)
     page.setDefaultTimeout(10000)
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))

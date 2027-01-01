@@ -408,7 +408,31 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 
 **Entscheidung offen:** Ein Unterprozess, dessen Zwischenprozess nur Augenblicke lebte, bleibt unerkannt (P5). Empfehlung: für Beta 8 als bekannte Grenze hinnehmen.
 
-## Offen nach Etappe 18
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 21](https://github.com/umutlocke/NEXUS/pull/21), Commit 9d1b1fd. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53208788519) vor der Übernahme bestanden.
+
+## Etappe 19 · Startseite, Updates und Werkzeugkern
+
+`claude/n03-n05-release-integration` (6593081) und `codex/k12-werkzeuge` (bc8a68c). Einziger Konflikt: zwei Importzeilen in `core/main.ts`.
+
+**Bei der Integration angepasst:**
+
+- Update und Neustart warten jetzt auch auf die Nachkontrolle beendeter Programme aus M05b (`processes.busy`).
+- Der Hinweis vor der Installation nennt neben der Datenbank eigene Skills und Austauschbestand.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Schema und Abhängigkeiten | Unverändert |
+| IPC | `releasePage`, `update-app` und `restartApp` nehmen nur feste Werte an, keine Adressen |
+| Notstopp | Bricht das Update in jeder Phase ab |
+| Sicherung vor dem Update | Nutzt `saveProfile` und `verifyProfile`, enthält damit auch Skills und Austauschbestand |
+| Release-Workflow | Probelauf nur mit Leserechten. Entwurf ohne `NEXUS_SIGNING_ENABLED` gesperrt, die Variable ist nicht gesetzt |
+| K12a | Zwei lesende Werkzeuge, nirgends angeschlossen. Kein Prozess und kein Netzwerk |
+
+**Tests unter Windows, lokal:** Build, 943 Tests (mit vier Testprozessen), 37 Oberflächentests, darunter neu `landing-ui` und `update-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden. Paket, Neustart und Upgrade prüft die folgende Upgrade-Matrix am gebauten Programm.
+
+**Nicht geprüft:** Update zwischen zwei echt signierten Versionen, Notarisierung, Bedienung der Startseite auf einem Mac.
+
+## Offen nach Etappe 19
 
 - **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
 - **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.

@@ -1,4 +1,5 @@
 import { _electron } from 'playwright'
+import { enterComposer } from './enter-composer.mjs'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -76,6 +77,7 @@ try {
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   const dash = page.getByRole('region', { name: 'Leitstand' })
   const draft = page.locator('.composer textarea')
+  await enterComposer(page)
   await draft.fill('Angefangener Entwurf')
   await click('Leitstand')
   await dash.getByText('Dokumentation prüfen').waitFor()
