@@ -31,12 +31,28 @@ Freier Speicher schwankt mit den geöffneten Programmen. Der Benchmark erfasst i
 | LM Studio | Installiert als Bionic 1.2.9 vom Hersteller LM Studio |
 | Dienst auf Port 1234 | **Nicht erreichbar.** Bionic lief nicht |
 | llama.cpp in LM Studio | 2.90.0 und 2.91.0 mit CUDA, dazu Vulkan und reine CPU |
-| Ollama | 0.40.26 installiert, Dienst läuft nicht, keine Modelle vorhanden |
-| Sprachmodelle | **Genau eines:** Qwen4-35B-A3B, Q4_K_M, GGUF |
+| Ollama | 0.40.26 installiert, Dienst läuft nicht. Der Standardordner ist leer |
+| Sprachmodelle | Qwen4-35B-A3B, Q4_K_M, GGUF in LM Studio und **Qwen3.5-9B, Q4_K_M, für Ollama** |
 | Weitere Modelle | Nur ein mitgeliefertes Einbettungsmodell, für Aufträge ungeeignet |
 | Vorgabe in LM Studio | 8.192 Token Kontext, Ladeschutz auf „high“ |
 
-### Passt das Qwen-Modell auf den Rechner?
+**Berichtigung:** Die erste Erfassung nannte nur das große Modell, weil sie nur die Standardordner durchsuchte. Qwen3.5-9B liegt im Ordner eines anderen Projekts des Nutzers. Den Hinweis gab der Nutzer.
+
+### Qwen3.5-9B, Messziel für Phase C
+
+Werte aus den Kopfdaten der Datei, der Speicherbedarf ist gerechnet.
+
+| Anteil | Größe |
+|---|---|
+| Modell | 5,2 GiB |
+| Bildteil, für Text nicht nötig | 0,9 GiB |
+| Kontext, 16.384 Token | rund 0,5 GiB |
+| Kontext, 32.768 Token für zwei Agenten | rund 1 GiB |
+| Arbeitsbereich | geschätzt 0,5 bis 1 GiB |
+
+Zusammen sind das etwa 7 bis 8 GiB. Frei waren 8,6 bis 9 GiB Grafikspeicher. Das Modell passt also voraussichtlich ganz auf die Grafikkarte, auch mit zwei Agenten, aber ohne große Reserve. Der Kontext braucht wenig Platz, weil nur jede vierte Schicht ihn vollständig speichert.
+
+### Passt Qwen4-35B-A3B auf den Rechner?
 
 Die Werte stammen aus den Kopfdaten der Modelldatei, nicht aus einer Messung.
 
@@ -153,12 +169,17 @@ Ohne Messung gibt es keine Empfehlung. Die Schwellen sind Startwerte und nach Ph
 
 **Erst nach bestandener Beta-Abnahme und Freigabe durch den Nutzer.**
 
-1. Bionic öffnen und den lokalen Dienst auf Port 1234 starten. Ob Bionic dieselbe Schnittstelle wie LM Studio anbietet, ist noch zu bestätigen.
-2. Das Modell mit **16.384 Token Kontext** und **2 gleichzeitigen Anfragen** laden. Der Kontext kann zwischen den Agenten geteilt sein. Diese Werte gelten nur für das Laden, die Vorgaben bleiben unverändert.
-3. Prüfen, noch ohne Modellaufruf: `node tests/local-ai/run.mjs`
-4. Kurze Runde zur Schätzung der Dauer: `node tests/local-ai/run.mjs --runden 1 --belastungstest-freigegeben`
-5. Ein Agent: `node tests/local-ai/run.mjs --belastungstest-freigegeben`
-6. Zwei Agenten: `node tests/local-ai/run.mjs --agenten 2 --belastungstest-freigegeben`
+**Geplant für den 02.01.2027 mit Qwen3.5-9B über Ollama.** Der Nutzer hat Claude 3 mit allen Schritten beauftragt. Das große Modell wird nicht gemessen, es ist für diesen Rechner zu groß.
+
+1. Mit dem Nutzer klären, ob es losgehen kann: andere Agenten pausieren, große Programme geschlossen, kein Spiel.
+2. Den Benchmark für Ollama erweitern und gegen einen künstlichen Dienst prüfen. Bisher spricht er nur LM Studio an.
+3. Ollama nur für diese Messung starten, mit dem vorhandenen Modellordner und abgeschaltetem Aufräumen (`OLLAMA_NOPRUNE`), damit dort nichts verändert wird. Keine Downloads, keine dauerhaften Einstellungen.
+4. Kurze Runde mit 10 Aufgaben, daraus die Dauer schätzen.
+5. Vollständiger Lauf mit einem Agenten, mit und ohne Denken. NEXUS kann Denken bei Ollama steuern, wenn das Modell es meldet. Das beantwortet auch Z1.
+6. Zwei Agenten nur, wenn der vorige Lauf fehlerfrei war und genug Speicher frei blieb.
+7. Ollama beenden.
+
+Für LM Studio bleibt der Weg: Modell selbst laden, dann `node tests/local-ai/run.mjs`, mit Messung `--belastungstest-freigegeben`, dazu `--runden` und `--agenten`.
 
 Die Ergebnisse landen als JSON und Markdown in `tests/local-ai/ergebnisse/` und werden erst nach Durchsicht eingecheckt.
 
@@ -176,7 +197,7 @@ Annahmen: rund 10 GiB freier Grafikspeicher, etwa 0,6 GiB je Milliarde Parameter
 | 14 Milliarden | 8,4 GiB | etwa 10 GiB | etwa 11,5 GiB | Ein Agent sehr knapp, zwei passen nicht |
 | Vorhandenes Qwen4-35B-A3B | 33,6 GiB | Nicht vollständig | Nicht vollständig | Läuft nur verteilt auf Grafikkarte, Arbeitsspeicher und SSD |
 
-- **Modellgröße:** Für zwei Agenten ist die Klasse um 8 Milliarden Parameter am ehesten geeignet. Ein solches Modell ist nicht vorhanden und wurde nicht geladen.
+- **Modellgröße:** Für zwei Agenten ist die Klasse um 8 Milliarden Parameter am ehesten geeignet. Mit Qwen3.5-9B ist ein solches Modell vorhanden.
 - **Quantisierung:** Q4_K_M als Ausgangspunkt. Bei 8 Milliarden Parametern wäre auch Q5 oder Q6 möglich.
 - **Agentenanzahl:** Bis zur Messung bei einem Agenten bleiben, das ist auch die Vorgabe in NEXUS.
 
@@ -201,7 +222,7 @@ Gerechnet mit denselben Annahmen, ohne Messung und ohne Preise.
 | Grafikkarte mit 24 GB | 14 Milliarden mit drei bis vier Agenten oder rund 30 Milliarden mit einem. Das vorhandene Qwen nur ohne Nachschlagetabelle und knapp |
 | Grafikkarte mit 32 GB | Das vorhandene Qwen ohne Nachschlagetabelle mit Platz für mehrere Agenten |
 
-**Reihenfolge:** Zuerst Phase C messen, dann entscheiden. Ohne Kauf lohnt der Versuch mit einem Modell um 8 Milliarden Parameter, das ganz auf die Grafikkarte passt. Dafür wäre ein Download nötig, den nur der Nutzer freigibt.
+**Reihenfolge:** Zuerst Phase C messen, dann entscheiden. Ohne Kauf und ohne Download steht mit Qwen3.5-9B ein passendes Modell bereit.
 
 ## Fehlende Voraussetzungen für echte Tests
 
@@ -210,7 +231,7 @@ Gerechnet mit denselben Annahmen, ohne Messung und ohne Preise.
 | Beta-Upgrade-Abnahme bestanden | Teilweise. Unter Windows bestanden und in `main` 751d0c0. Offen sind macOS, der Installationsassistent und die Wiederholung mit dem aktuellen `main` durch Claude 2 |
 | Ausdrückliche Freigabe des Nutzers für den Belastungstest | Erteilt am 01.01.2027, auf Wunsch des Nutzers auf den 02.01.2027 verschoben |
 | Andere Agenten und große Programme pausieren | Offen. Beim Vorabcheck am 01.01.2027 war der Prozessor zu 64 % belegt, zusagbar waren 6,2 GiB Speicher |
-| LM-Studio-Dienst gestartet, Modell geladen | Offen, macht der Nutzer selbst |
+| Ollama mit Qwen3.5-9B gestartet | Offen, übernimmt Claude 3 im Auftrag des Nutzers |
 | Kein Spiel aktiv | Vor jedem Lauf zu prüfen |
 
 ## Verlauf
