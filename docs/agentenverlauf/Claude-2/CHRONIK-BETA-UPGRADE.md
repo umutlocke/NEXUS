@@ -31,3 +31,20 @@ Eigene Datei, weil die übrigen Dateien dieses Ordners bis zur Integration nur a
 ## 01.01.2027 · Übergabe
 
 - Matrix mit bestandenen, fehlgeschlagenen und nicht durchführbaren Prüfungen geschrieben.
+
+## 01.01.2027 · U2 und U3
+
+- Der Start versucht es bei einer Sperre höchstens dreimal. Danach bricht er ab, das Profil bleibt unverändert.
+- Beim Nachmessen zeigte sich mehr als erwartet: NEXUS öffnete und beschrieb eine fremde Datenbank mit passender Schemanummer und ein beschädigtes Profil im aktuellen Schema. Beides wird jetzt vor dem Öffnen erkannt.
+- Eine frühere automatische Sicherung konnte unter Windows halb gelöscht zurückbleiben. Sie wird jetzt nur noch als Ganzes ersetzt.
+- Meldungen nennen den Grund auf Deutsch. Geprüft am Fenster des gebauten Programms.
+
+## 01.01.2027 · Matrix wiederholt
+
+- In der ersten Wiederholung schlugen zwei Läufe fehl. Ursache war ein Vergleich im Test mit einem veralteten Stand, kein Datenverlust. Der Test vergleicht jetzt genauer.
+- Nach der Übernahme von `main` liefen alle Pfade und Störungstests erneut.
+
+## 01.01.2027 · Versionsvergabe und J11
+
+- Empfehlung: 0.9.0-beta.8 als nächste Nummer, danach zu jeder Schemanummer eine eigene Version. Mit einem Testpaket erprobt, die zentrale Nummer ist unverändert.
+- Vorschlag für die Aufnahme von `exchange-state.json` in die Profilsicherung an Freebuff 2 übergeben.

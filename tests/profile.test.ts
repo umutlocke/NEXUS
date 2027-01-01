@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   truncateSync,
   writeFileSync,
@@ -18,7 +19,7 @@ import { backupBeforeUpgrade, saveProfile, verifyProfile } from '../core/backup'
 import { History } from '../core/history'
 import { failure, openProfile, pauses } from '../core/profile'
 import { readSchema, schema } from '../core/schema'
-import { explain } from '../core/sqlite'
+import { explain, requireNexus } from '../core/sqlite'
 import { oldProfile } from './fixtures/old-profile'
 
 let root: string, file: string
@@ -134,6 +135,66 @@ it.skipIf(process.platform !== 'win32')(
     expect(readdirSync(join(root, 'backups'))).toEqual(['vor-schema-' + schema])
   },
 )
+
+/** The state after a crash between moving the older copy away and putting the new one in place. */
+async function onlyOld() {
+  oldProfile(file)
+  const kept = (await backupBeforeUpgrade(root, 'Erste'))!
+  renameSync(kept, kept + '.alt')
+  return kept
+}
+it('behält eine beiseitegelegte Sicherung, bis die neue geprüft ist', async () => {
+  const kept = await onlyOld()
+  const names = readdirSync(kept + '.alt')
+  const before = names.map((name) => readFileSync(join(kept + '.alt', name)))
+  const good = readFileSync(file)
+  // The profile breaks, so no new copy can be made. The older one is the last good state.
+  const broken = Buffer.from(good)
+  broken.fill(0xff, 4096)
+  writeFileSync(file, broken)
+  await expect(backupBeforeUpgrade(root, 'Zweite')).rejects.toThrow()
+  await expect(openProfile(root, 'Zweite')).rejects.toThrow()
+  expect(readdirSync(kept + '.alt')).toEqual(names)
+  names.forEach((name, i) =>
+    expect(readFileSync(join(kept + '.alt', name)).equals(before[i])).toBe(true),
+  )
+  expect((await verifyProfile(kept + '.alt')).app).toBe('Erste')
+
+  writeFileSync(file, good)
+  expect(await opens()).toEqual(old)
+  expect((await verifyProfile(kept)).app).toBe('Test')
+  expect(readdirSync(join(root, 'backups'))).toEqual(['vor-schema-' + schema])
+})
+it('nennt bei dauerhaft fehlendem Zugriff die Rechte und keine Sperre', async () => {
+  for (const code of ['EPERM', 'EACCES']) {
+    const error = explain(Object.assign(Error(code + ': operation not permitted'), { code }))
+    expect(error.message).toMatch(/Schreibrechte prüfen/)
+    expect(error.message).not.toMatch(/sperrt/)
+  }
+})
+it('verlangt nur den Mindestbestand und erlaubt weitere Tabellen und Spalten', async () => {
+  const more = 'CREATE TABLE neu(id); ALTER TABLE runs ADD COLUMN zusatz; '
+  oldProfile(file)
+  change(file, 'CREATE TABLE neu(id)')
+  expect(await opens()).toEqual(old)
+  rmSync(file)
+  rmSync(join(root, 'backups'), { recursive: true })
+  new History(file).close()
+  change(file, more)
+  expect(await opens()).toEqual([])
+  // A later version has to be recognised as such, not as a foreign file.
+  change(file, 'PRAGMA user_version=' + (schema + 1))
+  await expect(opens()).rejects.toThrow(/neueren NEXUS-Version/)
+})
+it('erkennt jedes Profil, das diese Version selbst anlegt', () => {
+  // Fails as soon as a new schema drops or renames a column the check relies on.
+  const history = new History(':memory:')
+  try {
+    history.inspect(requireNexus)
+  } finally {
+    history.close()
+  }
+})
 
 const current = () => {
   new History(file).close()
