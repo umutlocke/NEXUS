@@ -151,13 +151,18 @@ if ((Get-FileHash -LiteralPath $env:NEXUS_SETUP -Algorithm SHA256).Hash -ne $env
 $info=[Diagnostics.FileVersionInfo]::GetVersionInfo($env:NEXUS_SETUP)
 if ($info.ProductName -cne 'NEXUS' -or $info.FileDescription -cne 'NEXUS Multi-Agent Operating Workspace' -or $info.ProductVersion -cne $env:NEXUS_VERSION) { throw 'version' }
 `
+/** Windows ignores case in names. With two spellings the inherited path would win, and modules
+ * of PowerShell 7 do not load here. */
+export function systemModules(env: NodeJS.ProcessEnv) {
+  const own = Object.entries(env).filter(([name]) => name.toLowerCase() !== 'psmodulepath')
+  return { ...Object.fromEntries(own), PSModulePath: join(ps, '..', 'Modules') }
+}
 function options(file: string, c: Candidate) {
   return {
     windowsHide: true,
     cwd: join(ps, '..'),
     env: {
-      ...process.env,
-      PSModulePath: join(ps, '..', 'Modules'),
+      ...systemModules(process.env),
       SystemRoot: process.env.SystemRoot,
       TEMP: process.env.TEMP,
       TMP: process.env.TMP,
