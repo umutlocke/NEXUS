@@ -326,7 +326,9 @@ import type { Action } from './plan'
 import type { Edit, Note, Index } from './memory'
 import type { ProjectApi } from './project'
 import type { ManifestApi } from './manifest'
-export interface Bridge extends ProjectApi, ManifestApi {
+import type { SkillApi } from './skill-editor'
+import type { ExchangeApi } from './exchange'
+export interface Bridge extends ProjectApi, ManifestApi, SkillApi, ExchangeApi {
   worktreeList(project: string): Promise<import('./worktrees').Worktree[]>
   worktreeCreate(
     input: import('./worktrees').WorktreeCreateRequest,

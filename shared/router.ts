@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Agent } from './api'
 import { local, paidApi, type Level } from './models'
-import { selectSkills, type Runtime } from './skills'
+import { matchSkills, type Runtime } from './skills'
 import type { Form } from './tasks'
 
 import { capabilities, reportsUsd, tiers } from './capabilities'
@@ -40,10 +40,18 @@ export function calculation(t: Form, runtime: Runtime) {
 }
 export function demand(t: Form, line: string, review: boolean, r: Runtime) {
   const text = [t.title, line === t.title ? '' : line, t.description, t.criteria].join(' ')
-  const refs = selectSkills(t.skillIds, t.suggest, line, r.skills)
+  if (t.skillIds?.some((id) => !r.skills?.some((s) => s.id === id)))
+    throw Error('Skill fehlt. Auswahl prüfen.')
+  const catalog = (r.skills ?? []).filter((s) => !t.skillExclusions?.includes(s.id))
+  const chosen = catalog.filter((s) => t.skillIds?.includes(s.id))
+  // An estimate. The final choice also depends on the profile and never exceeds five skills.
+  const fitting = t.suggest
+    ? matchSkills(catalog, { line }).filter((m) => !t.skillIds?.includes(m.id))
+    : []
+  const sizes = fitting.map((m) => catalog.find((s) => s.id === m.id)!.body.length)
   const size =
     text.trim().length +
-    refs.reduce((n, ref) => n + (r.skills?.find((s) => s.id === ref.id)?.body.length ?? 0), 0)
+    [...chosen.map((s) => s.body.length), ...sizes].slice(0, 5).reduce((n, x) => n + x, 0)
   const classify = (target: number, reason: string) => ({ target, reason, size })
   if (review) return classify(2, 'Abnahme')
   if (

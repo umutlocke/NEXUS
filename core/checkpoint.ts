@@ -24,13 +24,13 @@ const person = ({ agent, role }: Pick<Step, 'agent' | 'role'>) => [
  * What the saved results depend on. Levels and reasons are left out, they are chosen again and
  * their wording changes between versions.
  */
-const core = (steps: Steps, outage: boolean) =>
+const core = (steps: Steps, outage: boolean, revisions: boolean) =>
   JSON.stringify(
     steps.map((step) => [
       person(step),
       step.line,
       step.review,
-      step.skills?.map((s) => [s.id, s.version]),
+      step.skills?.map((s) => [s.id, s.version, revisions && s.revision]),
       step.fallback && person(step.fallback),
       // After an outage the working profile may be offline or back again.
       outage || [!!step.offline, step.alternative && person(step.alternative)],
@@ -40,7 +40,11 @@ const core = (steps: Steps, outage: boolean) =>
 export function continues({ plan, outage }: NonNullable<Task['checkpoint']>, current: string) {
   if (plan === current) return true
   const saved = parse(plan)
-  return !!saved.length && core(saved, !!outage) === core(parse(current), !!outage)
+  // Before schema 10 a plan did not name the revision of a skill.
+  const revisions = saved.some((step) => step.skills?.some((s) => s.revision))
+  return (
+    !!saved.length && core(saved, !!outage, revisions) === core(parse(current), !!outage, revisions)
+  )
 }
 /** The working profile of the open step that failed last. */
 export function failed({ checkpoint, outputs }: Task) {

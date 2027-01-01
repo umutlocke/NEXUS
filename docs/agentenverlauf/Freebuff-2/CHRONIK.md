@@ -6,6 +6,8 @@ hauptchat: "[[NEXUS 1]]"
 arbeitsbranch: freebuff/j10-projektmanifest
 branch_j08: freebuff/j08-konflikte
 branch_j10: freebuff/j10-projektmanifest
+branch_j11c: freebuff/j11c-backup
+j11c_commit: "35266bfbfb9f"
 basis_commit: "[[Git-Verlauf/a18dc69f91e5]]"
 j08_commit: "[[Git-Verlauf/ee4e4b1be2a4]]"
 j10_commit: "[[Git-Verlauf/b486487]]"
@@ -47,6 +49,14 @@ Alle Zeitangaben in UTC, soweit aus Zeitstempeln und Protokollen ablesbar. Rundu
 | 29.12.2026, ca. 23:00–23:08 | J10 Prüfung und Commit | `npm run build` bestanden; `tests/manifest.test.ts` 5/5; Gesamtlauf `npx vitest run --testTimeout=30000`: 50 Dateien, 385 bestanden, 1 übersprungen; `node --check tests/manifest-ui.mjs` und `git diff --check` bestanden. Oberflächentests nicht ausführbar. Commit [[Git-Verlauf/b486487]]. | Testprotokolle `/tmp/j10-build.log`, `/tmp/j10-test.log` |
 | 29.12.2026, ab 23:09 | J10 Übergabe und Doku | `docs/uebergaben/J10.md`, [[Aufgaben/J10]], [[Uebergaben/2026-12-29-j10]] und Agentenverlauf ergänzt; Dokumentationscommit. Sicherung auf `freebuff/j10-projektmanifest` als Patchbeilagen (`j10-code…`, `j10-doku…`) mit `J10-SICHERUNG.md`, da direkter `git push` ohne Zugangsdaten blockiert bleibt und der vollständige Baum die Nutzlastgrenze der Integration überschreitet. | GitHub-Branch, Tests; [[Anhang/README]] |
 | 30.12.2026, ca. 17:30–18:15 | GitHub-Bereitstellung J08/J10 | Patchbeilagen und Prüfsummen erneut geprüft; Patchanwendung gegen `1b2f06a08466` bestätigt (`j08-main.patch` → Quellbaum `859af091f5ab…`; `j10-code.patch` → `6586e1fa…`). Alle 11 J10-Quelldateien und 8 von 10 J08-Quelldateien als GitHub-Blobs angelegt und per Blob-ID verifiziert. J10: Tree `2cf2f2fc…`, Commit `25ee865a2e44a`, Branch per Fast-forward aktualisiert. J08: Tree `94d933f6…`, Commit `cf03828e5dd3`; `core/git.ts` und `tests/git.test.ts` (66–71 KB) wurden von der Integration abgewiesen und bleiben in der Patchbeilage. Build bestanden; Tests 30.12.2026: 50 Dateien, 385 bestanden, 1 übersprungen. | GitHub-Commits, `/tmp/j10-test-3.log`; [[Anhang/README]] |
+| 01.01.2027 | J11b-Recovery · Prüfstand gesichert | Prüfstand als Branch `freebuff/skills-kombi-pruefstand` auf GitHub gesichert: Commit `737f873b024b952ec50f9a7de4e091d7eb1a506f`, Tree `0458e6198dca3637d5543917b760b17bb0ea1a9d`, Parent `main` `6ef8df2…`. Remote-Tree mit lokalem Worktree `probe/skills-kombi` (`4bae751`) verglichen: identisch. | `git fetch`, `git diff`; [docs/uebergaben/J11B-RECOVERY.md](../../uebergaben/J11B-RECOVERY.md) |
+| 01.01.2027 | J11b-Recovery · Quellen und Tests | J11b-Patch erneut dekodiert (SHA-256 `38589d55…`), acht Ziel-Blobs bestätigt. Fehlende J11a-Tests aus der ursprünglichen Arbeitskopie wiederhergestellt (Beilage `j11a-nachweis.patch*` fehlt auf GitHub); eine Katalogerwartung an neun K10-Skills angepasst. Probetest umbenannt in `tests/skills-exchange-integration.test.ts`. Branch `freebuff/j11b-recovery`: Code-Commit `16814ceb62b65a88219029fd20f007fe128e4fa8`, Tree `4e93fb4640788ecc692c895bb57e576e5e99b101`. | [[Aufgaben/J11B-RECOVERY]], [[FEHLER-UND-LOESUNGEN]] F-11 |
+| 01.01.2027 | J11b-Recovery · Prüfung und Übergabe | Build bestanden; gezielter Lauf 10 Dateien 103/103; vollständiger Lauf 66 Dateien, 592 bestanden, 1 übersprungen; keine Löschung gegenüber `main`. `core/backup.ts`-Vorschlag zur Abstimmung mit NEXUS 1 und 2 dokumentiert, Datei unverändert. Übergabe und Obsidian ergänzt. | [[Uebergaben/2027-01-01-j11b-recovery]], [[J11B-RECOVERY]] |
+| 01.01.2027 | J11b-Recovery · Nachtrag `main` | `main` auf `74a51f6d1aa3aa0365713f795b19a98fa7593e9d` vorgerückt (PR #10, `claude/tests-zeitgrenze`); 20 Dateien geändert, keine Überschneidung mit dem Branch. Test-Merge in temporärem Arbeitsbaum konfliktfrei (Tree `c9cb7333…`); Build bestanden; 66 Dateien, 595 bestanden, 2 übersprungen. Kein Merge nach `main`. | Testprotokoll `/tmp/mc-tests.log`; [docs/uebergaben/J11B-RECOVERY.md](../../uebergaben/J11B-RECOVERY.md) |
+| 01.01.2027 | J11c-Backup · Prüfstand und Abstimmung | Worktree `j11c-backup` (Branch `freebuff/j11c-backup`, `node_modules` als Symlink) und Lese-Worktree `beta-read` angelegt. `origin/freebuff/j11b-recovery` (`cbfe81c…`) und `origin/claude/beta-upgrade-abnahme` (`728e667…`) konfliktfrei in `main` `74a51f6…` gemergt (lokale Tree `469700ba…`, dann `d0f10c69…`). `BETA-UPGRADE.md` und `KOORDINATION.md` gelesen: Format 2 mit fester Dateiliste zugestimmt, Zustimmung von NEXUS 1 dort festgehalten; `KOORDINATION.md` auf `main` ohne exchange-state-Eintrag. | `git log`, `git merge`, [BETA-UPGRADE.md](../../uebergaben/BETA-UPGRADE.md) |
+| 01.01.2027 | J11c-Backup · Umsetzung | `core/backup.ts`: Manifest Format 2 (`files` mit Name, Größe, SHA-256), Format 1 bleibt lesbar; `exchange-state.json` vor/nach Datenbank-Backup vergleichen, prüfen (reguläre Einzeldatei, ≤ 5 MiB, Schema, Schlüsselmuster), mit `0600` kopieren, manifestzuletzt; `verifyProfile`/`restoreProfile` prüfen vor dem Schreiben und räumen bei Fehlern den Zielordner. `core/exchange-state.ts`: `decodeExchangeState` exportiert. `core/main.ts` unverändert. | [[J11C-BACKUP]], [docs/uebergaben/J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md) |
+| 01.01.2027 | J11c-Backup · Tests | Neue Datei `tests/backup-exchange.test.ts` (17 Tests, Wiederherstellungsmatrix); alter Format-Test in `tests/backup.test.ts` von `format: 2` auf `format: 3` korrigiert. Gezielt 5 Dateien 57 bestanden/1 übersprungen; nach Änderung 8 Dateien 87 bestanden/1 übersprungen; Endstand `npm test` **ohne** `--testTimeout`: 68 Dateien, **635 bestanden, 3 übersprungen**, Exit 0; Build bestanden. Keine fehlgeschlagenen Tests im Endstand. | `/tmp/j11c-build1.log`, `/tmp/j11c-npmtest.log`; [[FEHLER-UND-LOESUNGEN]] F-12 |
+| 01.01.2027 | J11c-Backup · Push und Übergabe | Branch auf GitHub angelegt: Merge-Commits `aad5e010…` und `a5675e7d…`, Code-Commit `35266bfbfb9faec1bd53a5693c5a0ca839b8de9e` (Tree `3b975ed3…` = lokaler Tree). Doku `docs/uebergaben/J11C-BACKUP.md` und Obsidian ergänzt; Dokumentationscommit auf dem Branch; `main` unverändert `74a51f6…`. | `git fetch`, `git diff`, `git ls-remote`; [docs/uebergaben/J11C-BACKUP.md](../../uebergaben/J11C-BACKUP.md) |
 
 ## Commit- und Baumkette
 
@@ -59,6 +69,20 @@ a18dc69f91e5  K15a · Modellwechsel im bestehenden Profil (Basis, origin/main zu
 ```
 
 Der Merge- und der Einzelcommit-Strang haben denselben Baum. Für die Sicherung wurde der Einzelcommit auf der Basis `a18dc69f91e5` gewählt, damit der Branch ohne Merge-Verlauf direkt an den freigegebenen Stand anschließt.
+
+## Commit- und Baumkette J11c (GitHub)
+
+```text
+74a51f6  main
+cbfe81c  origin/freebuff/j11b-recovery
+└── aad5e010  Merge J11b in freebuff/j11c-backup (Tree 469700ba)
+    ├── 728e667  origin/claude/beta-upgrade-abnahme ──┐
+    └── a5675e7d  Merge Beta-Upgrade (Tree d0f10c69) ┘
+        └── 35266bf  J11c: Austauschbestand in Profilsicherung (Tree 3b975ed3)
+            └── Dokumentationscommit (Branchspitze per git ls-remote)
+```
+
+Die lokalen Merge-Commits (`62b0cc27…`, `70dcbb7c…`) und der lokale Code-Commit (`759e23b6…`) haben dieselben Bäume wie die GitHub-Commits, aber andere Commit-IDs (Autor-/Committer-Daten der Integration).
 
 ## Verweise
 

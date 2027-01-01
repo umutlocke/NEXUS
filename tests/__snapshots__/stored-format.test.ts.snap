@@ -44,6 +44,7 @@ exports[`ändert das gespeicherte Format nur mit einer neuen Schemanummer 1`] = 
     "aufgabe.routing.vote=level",
     "aufgabe.routing.vote=switch",
     "aufgabe.seconds",
+    "aufgabe.skillExclusions",
     "aufgabe.skillIds",
     "aufgabe.state",
     "aufgabe.state=Abgebrochen",
@@ -138,6 +139,6 @@ exports[`ändert das gespeicherte Format nur mit einer neuen Schemanummer 1`] = 
     "warteschlange.rounds",
     "warteschlange.seconds",
   ],
-  "schema": 9,
+  "schema": 10,
 }
 `;

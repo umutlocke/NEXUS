@@ -12,8 +12,15 @@ function result(error: unknown): number {
 }
 const busy = (error: unknown) => [5, 6].includes(result(error))
 /** Another program holds the database or a file of the profile. Usually over after a moment. */
-export const temporary = (error: unknown) =>
-  busy(error) || ['EBUSY', 'EPERM', 'EACCES'].includes(String((error as Coded | null)?.code))
+export function temporary(error: unknown): boolean {
+  const { code, cause } = (error ?? {}) as Coded
+  // An error that was already explained keeps the original one as its cause.
+  return (
+    busy(error) ||
+    ['EBUSY', 'EPERM', 'EACCES'].includes(String(code)) ||
+    (!!cause && temporary(cause))
+  )
+}
 
 const sqlite: Record<number, string> = {
   3: 'Die Datenbank ist schreibgeschützt. Schreibrechte prüfen.',
