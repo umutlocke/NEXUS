@@ -4,7 +4,7 @@ titel: "Agentenverlauf Freebuff NEXUS 2 · LOCAL-TIMEOUTS Zeitlimits lokale Mode
 von: Freebuff NEXUS 2
 an: Integrationsverantwortlicher und nachfolgende Agenten
 datum: 2027-01-01
-status: in Arbeit
+status: abgeschlossen
 kennung: LOCAL-TIMEOUTS
 branch: freebuff/local-model-timeouts
 basis_commit: 6ef8df2984c9831c04b130f779a2e6e998a07d55
@@ -23,14 +23,14 @@ tags:
 
 # Agentenverlauf Freebuff NEXUS 2 · LOCAL-TIMEOUTS
 
-**Status:** in Arbeit – Teilphasen 1 und 2 auf `freebuff/local-model-timeouts`; Basis `main` (`6ef8df2`). Zentrale Übergabe: [docs/uebergaben/LOCAL-TIMEOUTS.md](../../../uebergaben/LOCAL-TIMEOUTS.md).
+**Status:** abgeschlossen – alle Teilphasen auf `freebuff/local-model-timeouts`; Basis `main` (`6ef8df2`). Zentrale Übergabe: [docs/uebergaben/LOCAL-TIMEOUTS.md](../../../uebergaben/LOCAL-TIMEOUTS.md).
 
 ## Auftrag und Abgrenzung
 
 - Eigener Branch `freebuff/local-model-timeouts` von `origin/main` (`6ef8df2`) in separatem Worktree `worktrees/local-model-timeouts`.
 - Änderungen beschränkt auf `core/local.ts`, `core/local-timeouts.ts` und zugehörige Tests; keine UI, kein Schema, kein `core/main.ts`, keine anderen Anbieter, keine neuen Abhängigkeiten.
 - Keine echten Modellaufrufe; Tests nutzen ausschließlich lokale Simulationsserver (teils echtes Loopback-HTTP auf freiem Port) und kontrollierte Zeit.
-- Kein Merge nach `main`, kein Force-Push. Zwischenstände werden auf dem eigenen Branch gesichert.
+- Kein Merge nach `main`, kein Force-Push. Zwischenstände wurden auf dem eigenen Branch gesichert.
 
 ## Ausgangsanalyse
 
@@ -55,8 +55,21 @@ tags:
 - **Fehler:** unterscheidbare Meldungen für Modellkatalog, Verbindungsaufbau, erste inhaltliche Antwort, Inaktivität, Gesamtlaufzeit, manuellen Abbruch, Notstopp, Auftragslimit, Verbindungsfehler, Abbruch während der Antwort, vorzeitiges Ende und ungültige JSON-Daten.
 - **Aufräumen:** `watchdog.dispose()`, `reader.cancel()`, `reader.releaseLock()`; `api` sendet `Connection: close`; `discover` räumt seinen Timer auf.
 - **Verträglichkeit:** Öffentliche Signaturen bleiben erhalten; optionaler letzter Parameter `timeouts` für Aufrufer/Tests. Keine Änderung an `core/providers.ts`, `core/queue.ts`, `core/chat.ts`, `core/harness.ts`, `core/main.ts`, UI, Schema oder Abhängigkeiten.
-- **Tests:** `tests/local-phases.test.ts` mit 10 Tests (simulierter Server, `vi.useFakeTimers()`): Modellkatalog-Timeout, langsamer Verbindungsaufbau, langsame erste Antwort mit SSE-Keep-alives, längere Pause mit leeren/Denk-/Leerzeichen-Daten (Inaktivitätszeitlimit), kontinuierliche Ausgabe über 180 s, absolutes Gesamtlimit, Verbindungsfehler/Abbruch/vorzeitiges Ende, manueller Abbruch und Auftragslimit, globaler Notstopp über `Queue.halt()`, parallele Aufträge mit unabhängigen Timern; Timer jeweils 0, Streams freigegeben.
-- **Tests:** `tests/local-socket.test.ts` mit 2 Tests gegen echten lokalen `node:http`-Server (freier Port): Freigabe von Stream/Verbindung nach Erfolg, Inaktivitätszeitlimit trotz Keep-alive-Zeilen, manuellem Abbruch und Socket-Abbruch; parallele echte Aufrufe mit Erfolg und Inaktivitätszeitlimit; offene Verbindungen jeweils 0.
+- **Tests:** `tests/local-phases.test.ts` (damals 10 Tests) mit simuliertem Server und `vi.useFakeTimers()`; `tests/local-socket.test.ts` mit 2 Tests gegen echten lokalen `node:http`-Server (freier Port).
 - **Prüfung:** `tests/local.test.ts` 5 bestehende Tests grün; `npm run build` grün; `npx tsc -p tsconfig.json --noEmit` grün; vollständige Suite 63 Dateien, 547 bestanden, 1 übersprungen, 0 fehlgeschlagen (60,5 s).
-- **Commits:** `1f96fce` (`core/local.ts`, Socket-Tests), `23d70b2` (Phasentests), Dokumentations-Commit auf demselben Branch.
-- **Offen:** Abschlussprüfung (Teilphase 3) und Dokumentationsabschluss.
+- **Commits:** `1f96fce`, `23d70b2`, `fa03439`.
+
+## Teilphase 3
+
+- **Randfall:** Der Response-Reader wird nun unmittelbar nach den Antwortheadern und vor `connected()`/`throwIfStopped()` erzeugt. Ein Abbruch direkt nach den Headern storniert und entsperrt den Stream trotzdem. Neuer Test in `tests/local-phases.test.ts`.
+- **Formatierung:** Prettier auf alle fünf neuen/geänderten Code- und Testdateien angewendet; `npx prettier --check` grün, `git diff --check` sauber.
+- **Tests:** `tests/local-phases.test.ts` jetzt 11 Tests; zusammen mit `tests/local-timeouts.test.ts` (7), `tests/local-socket.test.ts` (2) und `tests/local.test.ts` (5) 25 lokale Tests bestanden.
+- **Abschlussprüfung:** `npm run build` grün; `npx tsc -p tsconfig.json --noEmit` grün; `node --test tests/ram-checks.mjs` 12 Tests grün; vollständige Suite 63 Dateien, **548 bestanden, 1 übersprungen, 0 fehlgeschlagen** (549 gesamt), 62,0 s auf Linux. Neu gegenüber `main`: 20 Tests in 3 Dateien.
+- **Commits:** `07ece85` (Streamfreigabe, Formatierung `core/`), `ea522e7` (Formatierung zweier Testdateien), `c937094` (Randfalltest/Formatierung Phasentests), `8786786` (Abschlussdokumentation `LOCAL-TIMEOUTS.md`), anschließend Obsidian-Commit auf demselben Branch.
+- **Grenzen:** Keine echten Modellaufrufe; Windows, macOS, Electron-Oberfläche und Kaltstart großer Modelle nicht geprüft. Andere Anbieter und Warteschlange unverändert.
+
+## Übergaben
+
+- **Integrationsverantwortlicher:** Branch `freebuff/local-model-timeouts` ist bereit zur Integration; Pull Request öffnen und die Umgebungsvariablen in der Betriebsdokumentation ergänzen.
+- **Claude NEXUS 3 (Benchmark):** Standardwerte/Grenzen stehen in `core/local-timeouts.ts`; Laufzeitwerte über die fünf `NEXUS_LOCAL_*_TIMEOUT_MS`-Variablen konfigurierbar.
+- **M07/M08:** Warteschlange, Auftragslimit und Abbruchgrund `zeit` sind unverändert.
