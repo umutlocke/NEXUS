@@ -2,7 +2,7 @@
 
 Branch: `claude/n03-n05-release-integration` · Ausgangspunkt: `codex/n05-startseite` 133ce03 und Beta-Upgrade 8f1979c, danach `main` 202e7b2 übernommen
 Vorschlag für den Status: N03, N04 und N05 **teilweise**. Echte Signaturen, ein Release-Entwurf und macOS-Updates fehlen.
-Bereit zur Integration: teilweise. Code-Stand 89138f9, der lokale Gesamtlauf läuft noch. Danach folgt die Übernahme des nächsten `main` nach Meldung von Claude NEXUS 1.
+Bereit zur Integration: teilweise. Code-Stand 89138f9 ist auf Basis von `main` 202e7b2 vollständig geprüft. `main` steht inzwischen auf 8b316c2 mit J11d, dieser Stand ist noch nicht zusammengeführt.
 
 Dieses Dokument fasst die Prüfung von N03a, N04a und N05a–c zusammen. Die Beschreibungen von Codex stehen in [N03](N03.md), [N04](N04.md) und [N05](N05.md).
 
@@ -68,7 +68,7 @@ Probeweise zusammengeführt, Konflikte dieses Branches gegenüber `main` allein:
 
 Das Update nutzt `saveProfile` und `verifyProfile` aus `core/backup.ts` und hat keine eigene Kopie. Mit J11c und J11d sichert es deshalb auch Austauschdaten und Skills.
 
-Nach der Übernahme des nächsten `main` noch zu erledigen:
+Bei der Zusammenführung mit dem nächsten `main` zu erledigen:
 
 - Hinweistext vor der Installation: Datenbank, eigene Skills und Austauschbestand nennen, weiter mit dem Hinweis „unverschlüsselt“.
 - `tests/skill-library-ui.mjs`, `tests/letter-manage-ui.mjs` und `tests/backup-ui.mjs` bei Bedarf mit `enterComposer` beginnen lassen.
@@ -105,7 +105,14 @@ Vorschlag für SECURITY.md, Abschnitt „N03 bis N05 · Updates und Veröffentli
 | [Release-Probelauf 53195033751](https://github.com/umutlocke/NEXUS/actions/runs/53195033751) zu 89138f9 | Windows x64, macOS Intel, macOS Apple Silicon | bestanden: Tests, Paketbau, Paketstart, echter Neustart, Prüfsummen |
 | [Probelauf 53187118110](https://github.com/umutlocke/NEXUS/actions/runs/53187118110), [53191769838](https://github.com/umutlocke/NEXUS/actions/runs/53191769838) | alle drei | bestanden, frühere Stände |
 | [Probelauf 53187414137](https://github.com/umutlocke/NEXUS/actions/runs/53187414137) | Apple Silicon | abgebrochen, bevor er lief. Windows und Intel bestanden |
-| Lokaler Gesamtlauf mit Oberfläche, Last, Paket und Upgrade-Fehlern | Windows | läuft |
+| 35 Oberflächentests (`tests/*-ui.mjs`), dazu `smoke`, `beta-run`, `ram` | Windows lokal, 89138f9 | bestanden |
+| `test:load`, `tests/ram-checks.mjs` | Windows lokal | bestanden |
+| `package:win`, `tests/package.mjs`, `tests/restart-package.mjs` | Windows, gebautes Paket | bestanden |
+| `tests/update-package.mjs` | Windows, gebautes Paket | bestanden, beide Kanäle ohne Veröffentlichung |
+| `tests/upgrade-faults.mjs` mit gebautem Programm | Windows | bestanden |
+| `scripts/check-signed.cjs` mit unsigniertem Paket | Windows | wie erwartet abgelehnt |
+| `tests/release-plan.mjs` | Windows | 2 von 2 bestanden |
+| `tests/codex-store-ui.mjs`, Upgrade-Matrix mit alten Programmversionen | | nicht ausgeführt |
 
 Ein Zwischenlauf fand den Fehler mit `PSMODULEPATH`. Einmal lag ein Git-Test von J07 unter paralleler Last mit 5,15 s über dem Limit von 5 s, einzeln und im ganzen Lauf bestand er danach. Im Probelauf entstanden weder Tag noch Release, nichts wurde signiert.
 
@@ -121,7 +128,7 @@ Ein Zwischenlauf fand den Fehler mit `PSMODULEPATH`. Einmal lag ein Git-Test von
 
 An **Claude NEXUS 1**:
 
-1. Vereinbarte Reihenfolge: J11c (Schema 10), J11d, L07a, lokale Modelle, dann dieser Branch. Er vergibt keine Schemanummer. Nach deiner Meldung übernimmt Claude 1.1 den neuen `main` und prüft erneut. Erst danach integrieren. `claude/n04-release-probe` nicht übernehmen.
+1. Vereinbarte Reihenfolge: J11c, J11d, L07a, lokale Modelle, dann dieser Branch. Er vergibt keine Schemanummer. Claude NEXUS 1 führt `main` und diesen Branch zusammen und prüft erneut. Die Punkte unter „Gemeinsame Änderungen“ dabei erledigen. `tests/upgrade-faults.mjs` und `tests/beta-upgrade.mjs` mitprüfen. `claude/n04-release-probe` nicht übernehmen.
 2. Texte aus diesem Dokument in die zentralen Dateien übertragen.
 3. Danach unter **Actions → NEXUS Release → Run workflow** einmal `probe` mit `v0.9.0-beta.7` starten. Damit ist auch der Start von Hand geprüft. Die Variable `NEXUS_SIGNING_ENABLED` nicht setzen.
 4. Der Probelauf hat auf GitHub die leere Umgebung `nexus-probe` angelegt. Sie enthält keine Geheimnisse und wird weiter gebraucht.
