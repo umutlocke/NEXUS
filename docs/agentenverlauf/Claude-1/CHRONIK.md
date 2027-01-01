@@ -122,3 +122,5 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Beta-Upgrade und K09c zusammengeführt, Schema 9 vergeben | [484c3f4](https://github.com/umutlocke/NEXUS/commit/484c3f46f237a5d0c6ac8487f0dfe5a328bbf554) · [[Git-Verlauf/484c3f46f237]] |
 | Etappe 13 mit Beta-Upgrade und K09c nach grüner Prüfung in `main` | [751d0c0](https://github.com/umutlocke/NEXUS/commit/751d0c0c8520a2156942c1b2b75a32ce8e9ea3b2) · [[Git-Verlauf/751d0c0c8520]] |
 | L05b zusammengeführt, Rechte bei Zitaten geprüft | [476b428](https://github.com/umutlocke/NEXUS/commit/476b4288c14cc604ef7d4588308c618a6635f263) · [[Git-Verlauf/476b4288c14c]] |
+| Etappe 14 mit L05b nach bestandener Matrix und grüner Prüfung in `main` | [202e7b2](https://github.com/umutlocke/NEXUS/commit/202e7b229778a3cb1c42a94b860448caa0e27a74) · [[Git-Verlauf/202e7b229778]] |
+| J11c mit K10, K11 und OB03 zusammengeführt, Schema 10, fünf Fehler behoben | [9cb9e57](https://github.com/umutlocke/NEXUS/commit/9cb9e57b1712d017f08151a449384c043b11ac38) · [[Git-Verlauf/9cb9e57b1712]] |
