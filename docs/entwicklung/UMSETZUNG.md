@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 17 · Terminalverwaltung
+
+Stand vom 01.01.2027. Übernommen ist `freebuff/l07a-terminal` (2b94d1e). Kein neues Schema und kein neuer IPC-Kanal. `terminal` nimmt beim Öffnen zusätzlich eine Projektkennung an. Vollbild aus L07 fehlt noch. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
 ## Zweite Gesamtintegration · Etappe 16 · Sicherung der Skills
 
 Stand vom 01.01.2027. Übernommen ist `freebuff/j11d-skill-backup` (e270482). Das Format der Sicherung bleibt 2, das Schema 10. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).

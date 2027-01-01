@@ -10,7 +10,7 @@ Sieben Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zus
 | Claude 1.1 | `claude/n03-n05-release-integration` | N03a, N04a, N05a bis N05c | Startseite, Windows-Update, Signierung und Release-Ablauf auf Basis von `codex/n05-startseite` |
 | Claude 2 | `claude/m05b-prozesssicherheit` | M05 | Prozessbäume, Notstopp und verwaiste Prozesse. Davor die Upgrade-Matrix |
 | Claude 3 | `claude/local-ai-benchmark`, `claude/lokale-ki-fehler` | lokale KI | Benchmark mit LM Studio und Ollama, nur mit Freigabe. Dazu Wiederholung nach Zeitüberschreitung (Z2) und irreführende Meldungen (Z3) |
-| Freebuff 1 | `freebuff/l07a-terminal` | L07a | Terminalverwaltung und fensterlose Hintergrundaufgaben |
+| Freebuff 1 | `freebuff/l07a-terminal` | L07 | Fensterlose Hintergrundaufgaben. L07a ist integriert, Vollbild ist offen |
 | Freebuff 2 | `freebuff/j08-konflikte` | J08 | Konfliktverwaltung. J11d ist integriert |
 | Codex | `codex/k12-werkzeuge` | K12 | K12a liegt vor, es folgen K12b bis K12d |
 
@@ -48,19 +48,18 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 ## Reihenfolge der nächsten Integrationen
 
-Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen den Stand mit J11c ermittelt.
+Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen den Stand mit L07a ermittelt.
 
 | Nr. | Etappe | Branch | Konflikte im Code | Hinweis |
 |---|---|---|---|---|
-| 1 | L07a | `freebuff/l07a-terminal` | `core/terminals.ts`, `tests/terminal.test.ts` | Die WSL-Abfrage darf den Start nicht aufhalten |
-| 2 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 in Arbeit, dazu Prüfwerkzeuge ohne Programmcode |
-| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Desktop-Tests rufen danach zuerst `enterComposer` auf |
-| 4 | M05 | `claude/m05b-prozesssicherheit` | offen | In Arbeit |
-| 5 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
-| 6 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
-| 7 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
-| 8 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
-| 9 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
+| 1 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 sind fertig (747dd61), dazu Prüfwerkzeuge ohne Programmcode |
+| 2 | M05 | `claude/m05b-prozesssicherheit` | keine | Fertig (73dc9d0), [auf drei Plattformen geprüft](https://github.com/umutlocke/NEXUS/actions/runs/53195727496) |
+| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Noch nicht freigegeben. Vor einem Update `processes.busy` statt `processes.running` prüfen. Desktop-Tests rufen danach zuerst `enterComposer` auf |
+| 4 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
+| 5 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
+| 6 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
+| 7 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
+| 8 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
 
 **Nicht zusätzlich übernehmen:** `freebuff/local-model-discovery` und `freebuff/local-model-timeouts` sind seit Etappe 10 in `main`. `freebuff/k10-skill-editor`, `freebuff/k11-skill-auswahl`, `freebuff/j11-wissen-skills`, `freebuff/j11b-recovery` und `claude/ob03-projektgedaechtnis` stecken in J11c. `freebuff/skills-kombi-pruefstand` und `freebuff/skills-integrationspruefung` waren Prüfstände. `claude/n04-release-probe` ist ein Probelauf.
 
