@@ -49,6 +49,9 @@ const raw = (cwd: string, ...args: string[]) =>
       '-c',
       'commit.gpgsign=false',
       '-c',
+      // Git would otherwise tidy up in the background while a template is being copied.
+      'maintenance.auto=false',
+      '-c',
       'protocol.file.allow=always',
       ...args,
     ],

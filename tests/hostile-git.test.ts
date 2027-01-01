@@ -30,6 +30,8 @@ const raw = (cwd: string, ...args: string[]) =>
         'user.name=Test',
         'user.email=test@example.invalid',
         'protocol.file.allow=always',
+        // Git would otherwise tidy up in the background while the template is being copied.
+        'maintenance.auto=false',
       ].flatMap((c) => ['-c', c]),
       ...args,
     ],

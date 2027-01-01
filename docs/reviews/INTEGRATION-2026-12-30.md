@@ -185,6 +185,8 @@ Zeitlimits sind unverändert, keine Prüfung ist entfallen.
 
 **Zweite Ursache auf GitHub:** Der [erste Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53149094962) von Pull Request 10 scheiterte unter Windows an fünf Tests, die Datenbankdateien schreiben. Die Git-Tests bestanden. Auf den Windows-Rechnern von GitHub dauert ein Speichervorgang auf Laufwerk C: im Mittel 20 bis 32 ms, in der Spitze 322 ms. Auf dem Arbeitslaufwerk D: sind es unter 1 ms, [gemessen auf vier Rechnern](https://github.com/umutlocke/NEXUS/actions/runs/53150518122). `npm test` legt seine Testdaten dort jetzt auf dem Arbeitslaufwerk ab. Die übrigen Prüfschritte nutzen weiter das Standardlaufwerk.
 
+Im [nächsten Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53150765124) brauchte `npm test` unter Windows 48 statt 111 Sekunden und bestand. Auf Apple Silicon scheiterte ein Test beim Kopieren einer Git-Vorlage: Git räumt nach einem Commit im Hintergrund auf und löscht dabei eine Sperrdatei. Der Fehler ließ sich lokal nachstellen. Die Testhilfen schalten dieses Aufräumen jetzt ab. NEXUS selbst ist davon nicht betroffen.
+
 ## Offen nach dem Zwischenschritt
 
 - **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.

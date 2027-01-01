@@ -2,7 +2,7 @@
 
 ## Git-Tests ohne Zeitnot
 
-Entscheidend ist die Zahl der gestarteten Prozesse, auf langsamen Rechnern kostet jeder rund 100 ms. Ein Test sollte unter 40 bleiben. Vorlagen in `beforeAll` bauen und kopieren, Commit-IDs mit `tests/commit-of.ts` lesen. `projectStatus(root, 'writes')` prüft Konfiguration und Status in einem Schritt, davor ist kein `checkpoint` nötig.
+Entscheidend ist die Zahl der gestarteten Prozesse, auf langsamen Rechnern kostet jeder rund 100 ms. Ein Test sollte unter 40 bleiben. Vorlagen in `beforeAll` mit `maintenance.auto=false` bauen und kopieren, sonst stört das Aufräumen von Git im Hintergrund, Commit-IDs mit `tests/commit-of.ts` lesen. `projectStatus(root, 'writes')` prüft Konfiguration und Status in einem Schritt, davor ist kein `checkpoint` nötig.
 
 ## Zweite Gesamtintegration · Etappe 7
 
