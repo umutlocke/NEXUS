@@ -10,6 +10,7 @@ import {
   type Receipt,
   type Letter,
   type LetterRow,
+  type Pinned,
   type RoomPage,
   type RoomWindow,
   windowSide,
@@ -79,6 +80,30 @@ export class MessageBus {
     return this.db
       .prepare('SELECT sender,name,body FROM letters WHERE room=? AND id=?')
       .get(room, id) as Pick<Letter, 'sender' | 'name' | 'body'> | undefined
+  }
+  /** Profiles that wrote the letter or received it from the user or an approved handover. */
+  readers(room: string, id: string) {
+    return new Set(
+      this.db
+        .prepare(
+          `SELECT sender id FROM letters WHERE room=:room AND id=:id AND sender<>'user'
+           UNION SELECT d.target FROM deliveries d JOIN letters l ON l.id=d.message
+            WHERE l.room=:room AND l.id=:id`,
+        )
+        .all({ ':room': room, ':id': id })
+        .map((row) => String(row.id)),
+    )
+  }
+  /** Last pinned first. The text is an excerpt. */
+  pinned(room: string): Pinned[] {
+    this.room(room)
+    return this.db
+      .prepare(
+        `SELECT l.id,l.name,l.sender,l.created,substr(l.body,1,400) body
+         FROM result_bookmarks b JOIN letters l ON l.id=b.item
+         WHERE b.kind='Chat' AND l.room=? ORDER BY b.rowid DESC LIMIT 200`,
+      )
+      .all(room) as Pinned[]
   }
   has(id: string) {
     return !!this.db.prepare('SELECT 1 FROM letters WHERE id=?').get(id)
@@ -296,7 +321,8 @@ export class MessageBus {
     const select = (range: string, limit: number) =>
       this.db
         .prepare(
-          `SELECT l.*,p.plan,substr(q.body,1,90) quote,
+          `SELECT l.*,p.plan,substr(q.body,1,300) quote,q.name quoteName,q.created quoteTime,
+            EXISTS(SELECT 1 FROM result_bookmarks WHERE kind='Chat' AND item=l.id) pinned,
             EXISTS(SELECT 1 FROM letters x WHERE x.reply=l.id AND x.kind='external') answered
           FROM letters l LEFT JOIN chat_plans p ON p.task=l.id LEFT JOIN letters q ON q.id=l.reply
           WHERE ${scope} ${range} LIMIT ${limit}`,
@@ -331,6 +357,7 @@ export class MessageBus {
       plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
       attachments: JSON.parse(String(row.attachments)),
       answered: !!row.answered,
+      pinned: !!row.pinned,
       receipts: receipts.get(String(row.id)) ?? [],
     })) as unknown as LetterRow[]
     return { room, letters, older, newer }

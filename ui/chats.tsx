@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Plus, Users, MessageSquare, X } from 'lucide-react'
+import { ArrowUp, Pin, Plus, Search, Users, MessageSquare, X } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
-import type { Letter } from '../shared/chat'
+import type { LetterRow, Pinned } from '../shared/chat'
 import './chats.css'
 import { Manual } from './manual'
-import { Letters, type LetterActions } from './letters'
+import { Letters, type Jump, type LetterActions } from './letters'
+import { LetterSearch } from './letter-search'
+import { Pins, When } from './letter-parts'
+import { excerpt } from './markdown'
+import { mac } from './shortcuts'
 import { mention, route } from '../shared/routing'
 
 export function Chats({
@@ -25,7 +29,14 @@ export function Chats({
   const [selected, select] = useState<string[]>([])
   const [title, setTitle] = useState('')
   const [text, edit] = useState('')
-  const [reply, respond] = useState<Letter>()
+  const [reply, respond] = useState<LetterRow>()
+  /** Profiles that may read the quote although they do not know it yet. */
+  const [shared, share] = useState<string[]>([])
+  const [searching, look] = useState(false)
+  const [hit, mark] = useState<{ query: string; id?: string }>({ query: '' })
+  const [jump, lead] = useState<Jump>()
+  const [pins, hang] = useState<{ room: string; list: Pinned[] }>()
+  const [listed, unfold] = useState(false)
   const [thread, focus] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const [error, warn] = useState('')
@@ -33,7 +44,7 @@ export function Chats({
   const [place, goTo] = useState(target)
   const [sent, follow] = useState(0)
   const [loaded, load] = useState('')
-  const [manual, showManual] = useState<{ request?: Letter }>()
+  const [manual, showManual] = useState<{ request?: LetterRow }>()
   const [notice, info] = useState('')
   const [high, prioritize] = useState(false)
   const [chain, auto] = useState(false)
@@ -71,10 +82,31 @@ export function Chats({
   useEffect(() => {
     if (latest) remember('read:' + id, latest)
   }, [id, latest])
+  useEffect(() => {
+    if (!id) return
+    let alive = true
+    window.nexus
+      .pinnedLetters(id)
+      .then((list) => alive && hang({ room: id, list }))
+      .catch((e) => alive && fail(e))
+    return () => {
+      alive = false
+    }
+  }, [id, data])
+  const pinList = pins?.room === id ? pins.list : []
   const routing = route(text, room?.members ?? [])
+  // The author and everyone who received the letter know the quote already.
+  const strangers = reply
+    ? routing.targets.filter(
+        (t) => t !== reply.sender && !reply.receipts.some((r) => r.target === t),
+      )
+    : []
+  const sharing = strangers.every((t) => shared.includes(t))
   const conflict = chain && (routing.targets.length < 2 || routing.targets.length > maxCalls)
   const describe = (ids: string[]) =>
     ids.map((id) => room?.members.find((m) => m.id === id)?.name).join(' → ')
+  const names = (ids: string[]) =>
+    ids.map((t) => room?.members.find((m) => m.id === t)?.name).join(', ')
   function address(name: string) {
     edit((previous) => previous.trimEnd() + (previous.trim() ? ' ' : '') + mention(name) + ' ')
     input.current?.focus()
@@ -85,30 +117,60 @@ export function Chats({
   actions.current = {
     loaded: () => load(id),
     thread: (m) => {
+      stopSearch()
       goTo(m.id)
       focus(m.id)
     },
+    pin: (m) => pin(m.id, !m.pinned),
+    show: (letter) => reach(letter),
     reply: (m) => {
       respond(m)
+      share([])
       input.current?.focus()
     },
     answer: (m) => showManual({ request: m }),
     forward: (m, to) => {
       respond(m)
+      // The button names the recipient, so this is the explicit choice.
+      share([to.id])
       auto(false)
       edit(mention(to.name) + ' Bitte prüfe die weitergeleitete Antwort von ' + m.name + '.')
       input.current?.focus()
     },
     fail,
   }
+  function pin(letter: string, saved: boolean) {
+    window.nexus.bookmark({ kind: 'Chat', id: letter, saved }).catch(fail)
+  }
+  /** One panel at a time leaves room for the letters. */
+  function seek() {
+    unfold(false)
+    look(true)
+  }
+  function stopSearch() {
+    look(false)
+    mark({ query: '' })
+    lead(undefined)
+  }
+  /** A thread contains every letter its own letters quote, but not every pinned one. */
+  function reach(letter: string, anywhere = false) {
+    if (!thread || !anywhere) return lead({ id: letter })
+    stopSearch()
+    goTo(letter)
+    focus('')
+  }
   /** Leaves a thread and shows the newest letter. */
   function toEnd() {
+    stopSearch()
     goTo(undefined)
     focus('')
     follow((v) => v + 1)
   }
   function open(next: string) {
     if (next !== id) load('')
+    stopSearch()
+    unfold(false)
+    share([])
     goTo(undefined)
     info('')
     choose(next)
@@ -148,6 +210,7 @@ export function Chats({
         chain: chain ? { maxCalls, seconds } : undefined,
         body: text,
         reply: reply?.id,
+        share: strangers.length && sharing ? strangers : undefined,
         priority: high ? 'high' : 'normal',
       })
       edit('')
@@ -163,7 +226,16 @@ export function Chats({
     }
   }
   return (
-    <div className="chats" hidden={hidden}>
+    <div
+      className="chats"
+      hidden={hidden}
+      onKeyDown={(e) => {
+        if (!room || e.altKey || e.shiftKey || e.code !== 'KeyF') return
+        if (mac ? !e.metaKey : !e.ctrlKey) return
+        e.preventDefault()
+        seek()
+      }}
+    >
       <div className="rooms">
         <button className="new" onClick={() => open('')}>
           <Plus />
@@ -274,8 +346,28 @@ export function Chats({
               </button>
               <h3>{room.title}</h3>
               <div className="mentions">
+                <button
+                  aria-label="Im Chat suchen"
+                  aria-expanded={searching}
+                  title={'Im Chat suchen (' + (mac ? 'Cmd' : 'Strg') + '+F)'}
+                  onClick={() => (searching ? stopSearch() : seek())}
+                >
+                  <Search />
+                </button>
+                <button
+                  aria-label={'Angeheftet · ' + pinList.length}
+                  aria-expanded={listed}
+                  title="Angeheftete Nachrichten"
+                  onClick={() => {
+                    stopSearch()
+                    unfold(!listed)
+                  }}
+                >
+                  <Pin />
+                  {pinList.length}
+                </button>
                 <button onClick={() => remember('pin:' + id, pinned(id) ? '' : '1')}>
-                  {pinned(id) ? 'Lösen' : 'Anheften'}
+                  {pinned(id) ? 'Chat lösen' : 'Chat anheften'}
                 </button>
                 <button
                   onClick={() =>
@@ -293,7 +385,13 @@ export function Chats({
                 ))}
               </div>
               {thread && (
-                <button className="new" onClick={() => focus('')}>
+                <button
+                  className="new"
+                  onClick={() => {
+                    stopSearch()
+                    focus('')
+                  }}
+                >
                   Alle Nachrichten anzeigen
                 </button>
               )}
@@ -306,8 +404,34 @@ export function Chats({
                 </button>
               </div>
             )}
+            {listed && (
+              <Pins
+                list={pinList}
+                show={(letter) => reach(letter, true)}
+                release={(letter) => pin(letter, false)}
+              />
+            )}
+            {searching && (
+              <LetterSearch
+                key={'search' + id + thread}
+                room={id}
+                thread={thread}
+                latest={room.latest ?? ''}
+                show={(query, letter, go) => {
+                  mark({ query, id: letter })
+                  if (go && letter) lead({ id: letter })
+                }}
+                close={() => {
+                  stopSearch()
+                  input.current?.focus()
+                }}
+              />
+            )}
             <Letters
               key={id + thread}
+              jump={jump}
+              query={hit.query}
+              current={hit.id}
               room={room}
               thread={thread}
               place={place}
@@ -317,13 +441,37 @@ export function Chats({
               actions={actions}
             />
             {reply && (
-              <div className="bar">
-                <small>
-                  Zitat von {reply.name} · {reply.body.slice(0, 65)}
-                </small>
-                <button title="Zitat entfernen" onClick={() => respond(undefined)}>
-                  <X />
-                </button>
+              <div className="quoteDraft">
+                <div className="bar">
+                  <button
+                    className="quoted"
+                    title="Zur zitierten Nachricht"
+                    onClick={() => reach(reply.id, true)}
+                  >
+                    <span>↳ {excerpt(reply.body, 120)}</span>
+                    <small>
+                      Zitat von {reply.name} · <When at={reply.created} />
+                    </small>
+                  </button>
+                  <button title="Zitat entfernen" onClick={() => respond(undefined)}>
+                    <X />
+                  </button>
+                </div>
+                {strangers.length > 0 && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={sharing}
+                      onChange={(e) => share(e.target.checked ? strangers : [])}
+                    />{' '}
+                    Zitat auch an {names(strangers)} weitergeben
+                    <small>
+                      {sharing
+                        ? 'Der vollständige zitierte Text wird mitgesendet.'
+                        : 'Ohne Auswahl geht nur deine neue Nachricht dorthin.'}
+                    </small>
+                  </label>
+                )}
               </div>
             )}
             <div className="composer">

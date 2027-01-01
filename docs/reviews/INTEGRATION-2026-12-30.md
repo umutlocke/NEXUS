@@ -294,7 +294,19 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** die vollständige Matrix mit Schema 9, M08 und L05a, dazu macOS und das Upgrade mit dem Installationsassistenten.
 
-## Offen nach Etappe 13
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 16](https://github.com/umutlocke/NEXUS/pull/16), Commit 751d0c0. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53183499158) vor der Übernahme bestanden. Für Apple Silicon fehlte GitHub zuerst ein freier Rechner, die Wiederholung bestand.
+
+## Etappe 14 · L05b Nachrichtenverwaltung
+
+`claude/l05b-nachrichtenverwaltung` (41b3a45) wurde ohne Konflikte übernommen. L05a war schon enthalten. `tests/letters-ui.mjs` bleibt in der strengeren Fassung aus M08.
+
+**Rechte bei Zitaten, am Code geprüft:** NEXUS entscheidet für jeden Empfänger einzeln, ob das Zitat mitgeht. Für ein zurückgehaltenes Zitat verlangt es **Kontext** und **Kontakt** nicht mehr, weil es nichts überträgt. Sobald ein fremdes Profil das Zitat erhält, gelten beide Rechte weiter. Die Integration hat das bestätigt.
+
+**Tests unter Windows, lokal:** Build, 695 Tests, 33 Oberflächentests, darunter neu `letter-manage-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** Bedienung auf macOS, gepacktes Programm, Vorleseprogramme und echte Modelle.
+
+## Offen nach Etappe 14
 
 - **Upgrade-Matrix:** Mit Schema 9, M08 und L05a vollständig wiederholen, zuständig ist Claude 2.
 - **Schema für J11d:** Der Branch ergänzt `skillExclusions` in gespeicherten Aufgaben und braucht bei der Integration eine eigene Nummer. J12 erhält die danach freie.
