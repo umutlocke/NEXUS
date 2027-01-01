@@ -59,6 +59,7 @@ import { age, describeRemoval, type Removal } from '../shared/retention'
 import { profileAction, type ProfileResult } from '../shared/backup'
 import { Harness } from './harness'
 import { catalog } from './skills'
+import { binary as geminiBinary } from './gemini'
 import { connection as compatibleConnection, endpoint } from './compatible'
 import { compatibleSettings } from '../shared/compatible'
 import { anthropicSession } from '../shared/anthropic'
@@ -600,6 +601,7 @@ else
       if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
       if (config) {
         const target = endpoint(config)
+        if(target.gemini) await geminiBinary()
         const copied = config.key ? await clipboard.readText() : ''
         const conn = compatibleConnection(config, copied.trim())
         const choice = dialog.showMessageBoxSync(win, {
@@ -609,10 +611,10 @@ else
           detail:
             (target.local
               ? 'Lokaler Anschluss, Weiterleitung durch Dienst möglich'
-              : 'Externer HTTPS-Dienst') +
+              : (target.notice ?? 'Externer HTTPS-Dienst')) +
             '\n' +
-            target.base +
-            '/chat/completions\nModell: ' +
+            (target.gemini ? 'https://generativelanguage.googleapis.com/v1beta/interactions' : target.base + '/chat/completions') +
+            '\nModell: ' +
             target.model +
             '\nEingaben, Rollenhinweise und freigegebener Kontext werden übertragen. Kosten möglich. ' +
             (config.key
