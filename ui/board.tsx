@@ -395,6 +395,13 @@ export function Board({
                   {current.pendingVote && <small>Prüfentscheidung ausstehend.</small>}
                   {current.checkpoint && (
                     <>
+                      {current.checkpoint.outage && (
+                        <p role="status">
+                          {current.checkpoint.outage} · Ergebnis unbestätigt. Der bisherige Aufruf
+                          kann bereits Kosten verursacht haben. Fortsetzen sendet den offenen
+                          Schritt nach Bestätigung an das Ausfallprofil.
+                        </p>
+                      )}
                       <small>
                         Checkpoint · {current.outputs?.length ?? 0} Schritte gespeichert. Der offene
                         Schritt wird erneut angefragt und kann Kontingent verbrauchen. Geänderte
@@ -416,7 +423,7 @@ export function Board({
                             .catch(fail)
                         }}
                       >
-                        Fortsetzen
+                        {current.checkpoint.outage ? 'Mit Ausfallprofil fortsetzen' : 'Fortsetzen'}
                       </button>
                     </>
                   )}

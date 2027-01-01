@@ -81,6 +81,50 @@ export function Routing({
                 'Ein stärker eingestuftes Ersatzmodell erhält bei Zustimmung den Schritt samt Beschreibung, Kriterien und Skills. Feste Zuständigkeit oder ein Verbot von „Aufgaben delegieren“ beim Arbeitsprofil verhindert den Wechsel.'}
             </small>
           )}
+          <label>
+            Ausfallprofil
+            <select
+              aria-label="Ausfallprofil"
+              value={config.fallback ?? ''}
+              onChange={(e) =>
+                change({ ...form, routing: { ...config, fallback: e.target.value || undefined } })
+              }
+            >
+              <option value="">Kein Ersatz</option>
+              {config.fallback &&
+                !agents.some(
+                  (a) => a.id === config.fallback && config.pool.some((x) => x.id === a.id),
+                ) && (
+                  <option value={config.fallback} disabled>
+                    Profil nicht mehr verfügbar
+                  </option>
+                )}
+              {agents
+                .filter((a) => config.pool.some((x) => x.id === a.id))
+                .map((a) => (
+                  <option
+                    key={a.id}
+                    value={a.id}
+                    disabled={
+                      a.id === form.owner ||
+                      a.id === form.reviewer ||
+                      paidApi(a.provider) ||
+                      (config.localOnly && !local(a.provider)) ||
+                      !capabilities(a.provider, data.providers[a.provider], a.model).available ||
+                      (!!form.usd &&
+                        !capabilities(a.provider, data.providers[a.provider], a.model).usd)
+                    }
+                  >
+                    {a.name} · {labels[a.provider]} · {a.model || 'Standard'}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <small>
+            Wähle unten mindestens ein zusätzliches Profil. Die Reserve ist nur für Ausfälle
+            vorgesehen. Nach einem begonnenen Aufruf fragt NEXUS vor einem weiteren Versuch erneut.
+            Beide Versuche können Kontingent verbrauchen.
+          </small>
           {agents.map((a) => {
             const entry = config.pool.find((x) => x.id === a.id)
             const others = config.pool.filter((x) => x.id !== a.id)
@@ -110,6 +154,7 @@ export function Routing({
                         ...form,
                         routing: {
                           ...config,
+                          fallback: entry && config.fallback === a.id ? undefined : config.fallback,
                           pool: entry
                             ? others
                             : [...others, { id: a.id, tier: 'medium', effort: false }],
@@ -203,10 +248,16 @@ export function RoutePreview({
   if (!config) return null
   const extra =
     steps.filter(
-      (s) => (!s.review || !config.vote) && (s.alternative || s.route?.higher !== undefined),
+      (s) =>
+        !s.offline &&
+        (!s.review || !config.vote) &&
+        (s.alternative || s.route?.higher !== undefined),
     ).length * (config.vote ? 2 : 1)
   const online = steps.some(
-    (s) => !local(s.agent.provider) || (s.alternative && !local(s.alternative.agent.provider)),
+    (s) =>
+      (!s.offline && !local(s.agent.provider)) ||
+      (s.fallback && !local(s.fallback.agent.provider)) ||
+      (s.alternative && !local(s.alternative.agent.provider)),
   )
   const level = (v?: string | boolean) =>
     v === true ? 'an' : v === false ? 'aus' : (v ?? 'Standard')
@@ -232,6 +283,7 @@ export function RoutePreview({
             {steps.map((s, i) => (
               <li key={i}>
                 <strong>
+                  {s.offline ? 'Nicht verfügbar · ' : ''}
                   {s.agent.name} · {labels[s.agent.provider]} · {s.agent.model || 'Standard'}
                 </strong>
                 <div>{s.line}</div>
@@ -243,7 +295,15 @@ export function RoutePreview({
                     {skill.id} v{skill.version}
                   </div>
                 ))}
-                {s.alternative ? (
+                {s.fallback && (
+                  <div>
+                    {s.offline ? 'Ersatz nach Freigabe' : 'Bei Ausfall'} · {s.fallback.agent.name} ·{' '}
+                    {labels[s.fallback.agent.provider]} · {s.fallback.agent.model || 'Standard'} ·
+                    Denkstufe {level(s.fallback.level)} ·{' '}
+                    {local(s.fallback.agent.provider) ? 'lokal' : 'online, Kosten möglich'}
+                  </div>
+                )}
+                {s.offline ? null : s.alternative ? (
                   <div>
                     → nach Zustimmung an {s.alternative.agent.name} ·{' '}
                     {labels[s.alternative.agent.provider]} ·{' '}
@@ -259,6 +319,12 @@ export function RoutePreview({
           <p>
             {steps.length} reguläre Aufrufe · bis zu {extra} zusätzliche · Limit {form.calls}
           </p>
+          {config.fallback && (
+            <small>
+              Ausfallversuche kommen bei Bedarf hinzu und zählen zum selben Aufruflimit. Ein Ersatz
+              vor dem ersten Aufruf ersetzt diesen ohne weiteren Versuch.
+            </small>
+          )}
           {steps.length + extra > form.calls && (
             <strong>
               {steps.length > form.calls

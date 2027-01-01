@@ -184,7 +184,7 @@ export class TaskRunner {
           ' · ' +
           (a.model || 'Standard') +
           (local(a.provider) ? ' · lokal' : ' · online, Kosten möglich') +
-          ' · Schritt, Beschreibung, Kriterien und Skills',
+          ' · Titel, Schritt, Beschreibung, Kriterien und Skills',
       )
     }
     const delegates = new Set(
@@ -219,7 +219,7 @@ export class TaskRunner {
     const planText = JSON.stringify(steps)
     const retryBackup = resume && !!task.checkpoint?.outage
     let outage: string | undefined
-    let startedPrimary = false
+    let awaitingResult = false
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
       const state = change.state ?? task.state
@@ -368,7 +368,7 @@ export class TaskRunner {
                 return limit(task, meter)
               },
               onStart: () => {
-                startedPrimary = !!step.fallback && !backup && !raised && !voting
+                awaitingResult = !!step.fallback && !raised && !voting
                 meter.calls++
                 inFlight = Date.now()
                 save(
@@ -404,7 +404,7 @@ export class TaskRunner {
             level,
           )
           signal.throwIfAborted()
-          startedPrimary = false
+          awaitingResult = false
           if (!text.trim() || text.length > 48000) throw Error('Leere oder zu lange Antwort.')
           if (voting) {
             const vote = decision(text)
@@ -480,7 +480,7 @@ export class TaskRunner {
           reason: signal.reason === 'halt' ? 'Durch Notstopp unterbrochen.' : 'Pausiert.',
         }
       }
-      if (startedPrimary && (!signal.aborted || signal.reason === 'zeit')) {
+      if (awaitingResult && (!signal.aborted || signal.reason === 'zeit')) {
         const msg = e instanceof Error ? e.message : ''
         outage =
           signal.reason === 'zeit' || /timeout|zeitlimit|timed out/i.test(msg)

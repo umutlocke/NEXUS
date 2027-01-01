@@ -50,7 +50,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
           x.agent.id !== t.reviewer &&
           x.agent.id !== backup &&
           (!t.owner || x.agent.id === t.owner) &&
-          (x.online || (!!reserve && x.agent.id === t.owner)),
+          (x.online || !!reserve),
       )
       .map((x) => {
         const tokens = words([x.agent.name, x.role.name, x.agent.instructions].join(' '))
@@ -58,6 +58,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
       })
       .sort(
         (a, b) =>
+          Number(b.online) - Number(a.online) ||
           distance(t, a.agent, target) - distance(t, b.agent, target) ||
           b.score - a.score ||
           (t.routing
@@ -91,6 +92,7 @@ export function plan(t: Form, team: Team, ready: (p: Provider) => boolean, runti
     const rank = (id: string) =>
       tiers.indexOf(config?.pool.find((p) => p.id === id)?.tier ?? 'medium')
     const next =
+      !step.offline &&
       config?.vote === 'switch' &&
       !step.review &&
       !t.owner &&

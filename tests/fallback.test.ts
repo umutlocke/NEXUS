@@ -117,3 +117,45 @@ it('nutzt die Reserve nie zur fachlichen Hochstufung', () => {
   expect(steps[0].alternative).toBeUndefined()
   expect(steps[1].fallback).toBeUndefined()
 })
+
+it('plant bei automatischer Auswahl nur bei Ausfall aller Arbeitsprofile die Reserve', () => {
+  const { task } = setup(async () => 'OK')
+  const auto = { ...task, owner: '' }
+  const offline = plan(auto, db.team.list(), (p) => p === 'codex')
+  expect(offline[0].offline).toBe(true)
+  expect(offline[0].fallback?.agent.provider).toBe('codex')
+  const online = plan(auto, db.team.list(), (p) => p !== 'ollama')
+  expect(online[0].agent.provider).toBe('claude')
+  expect(online[0].offline).toBeUndefined()
+})
+it('verhindert nach einer fehlgeschlagenen Reserve die stille Rückkehr zum Erstmodell', async () => {
+  const calls: string[] = []
+  const { start, current } = setup(async (p) => {
+    calls.push(p)
+    throw Error('Timeout')
+  })
+  await start()
+  await start('resume')
+  expect(current().checkpoint?.outage).toBe('Zeitüberschreitung')
+  expect(calls).toEqual(['ollama', 'codex'])
+})
+it('übergibt nur den offenen Schritt und zählt alle bisherigen Versuche', async () => {
+  const calls: string[] = []
+  const { task, current, start } = setup(async (p) => {
+    calls.push(p)
+    if (calls.length === 2) throw Error('429')
+    return 'Beitrag'
+  })
+  db.tasks.save({
+    id: task.id,
+    version: task.version,
+    form: { ...requireFields(task), subtasks: 'A\nB\nC' },
+  })
+  await start()
+  expect(current().outputs).toHaveLength(1)
+  await start('resume')
+  expect(calls).toEqual(['ollama', 'ollama', 'codex', 'ollama'])
+  expect(current().outputs?.map((s) => s.line)).toEqual(['A', 'B', 'C'])
+  expect(current().meter?.calls).toBe(4)
+})
+import { fields as requireFields } from '../shared/tasks'
