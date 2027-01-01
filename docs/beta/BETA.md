@@ -109,13 +109,13 @@ Der letzte Befehl baut NEXUS, prüft den Auftragsablauf mit Testadaptern und öf
 
 ## Versionswechsel mit einem Testprofil prüfen
 
-Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2, Beta 1, Beta 2, Beta 3, Beta 4, Beta 5 oder Beta 6, der zweite auf die Version dieses Repository-Stands. Für die Beta-Versionen zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
+Nach `npm ci` die ausführbaren Programme aus zwei vertrauenswürdigen, bereits entpackten NEXUS-Paketen angeben. Der erste Pfad zeigt auf Version 0.8.2, Beta 1, Beta 2, Beta 3, Beta 4, Beta 5, Beta 6 oder Beta 7, der zweite auf die Version dieses Repository-Stands. Für die Beta-Versionen zusätzlich die Ausgangsversion als letztes Argument angeben. Unter Windows beispielsweise im Projektordner ausführen und die Pfade anpassen.
 
 ```powershell
 node tests/beta-upgrade.mjs "C:\Test\Beta6\NEXUS.exe" "C:\Test\Beta7\NEXUS.exe" 0.9.0-beta.6
 ```
 
-Der Test erstellt ein eigenes temporäres Profil, legt in der älteren App Beispieldaten an und startet die neue App zweimal. Er prüft die gespeicherten Inhalte und das Weiterschreiben einer Notiz. Der Test installiert keine Software. Die EXE-Dateien müssen die entpackten Programme sein. Ein Aufruf mit Installationsassistenten wäre ungeeignet.
+Der Test erstellt ein eigenes temporäres Profil, legt in der älteren App Beispieldaten an und startet die neue App zweimal. Er prüft die gespeicherten Inhalte und das Weiterschreiben einer Notiz, dazu Schema, Sicherung, Wiederherstellung und den Rückweg zur älteren App. Der Testordner wird danach gelöscht. Vorher `npm run build` ausführen. `node tests/upgrade-faults.mjs` mit dem Pfad zur neuen App prüft abgebrochene Umstellungen und gesperrte Datenbanken. Die Ergebnisse stehen in der [Upgrade-Matrix](../uebergaben/BETA-UPGRADE.md). Der Test installiert keine Software. Die EXE-Dateien müssen die entpackten Programme sein. Ein Aufruf mit Installationsassistenten wäre ungeeignet.
 
 ## Separate Live-Prüfung mit Kontingent
 
