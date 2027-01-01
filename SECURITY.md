@@ -1,5 +1,18 @@
 # Sicherheitsgrenzen
 
+## L05b · Suche im Chat und Zitate
+
+Die Suche liest nur Nachrichten des gewählten Chats, im geöffneten Thread nur dessen Nachrichten. NEXUS lehnt einen unbekannten Chat ab, bevor es liest. Der Worker öffnet die Datenbank nur lesend und liefert höchstens 1.000 Treffer. Suchtexte werden nicht gespeichert.
+
+Ein Zitat erreicht ohne ausdrückliche Auswahl nur den Verfasser und die ursprünglichen Empfänger der zitierten Nachricht. Die Auswahl ersetzt keine Rechte:
+
+- Wer das Zitat erhält, braucht **Kontext**. Stammt es von einem anderen Profil, prüft NEXUS **Kontext** und **Kontakt** bei Verfasser und Empfänger.
+- In einer Übergabekette gelten beide Rechte für alle Beteiligten.
+- Für ein zurückgehaltenes Zitat verlangt NEXUS diese Rechte nicht mehr, weil es nichts überträgt. Vorher waren sie bei jedem Zitat nötig. Die Änderung ist also nicht in jedem Punkt strenger.
+- NEXUS speichert die Auswahl nicht. Nach einer Unterbrechung geht das Zitat nicht an zusätzliche Profile.
+
+**Grenze:** In einer Übergabekette erhält das nächste Profil die vorige Antwort. Sie kann Inhalte eines Zitats wiedergeben, das diesem Profil nicht direkt übergeben wurde.
+
 ## Öffnen des Profils
 
 NEXUS prüft vor jedem Öffnen, ob die Datenbank zu NEXUS gehört, ihre Schemanummer bekannt ist und ihre Seiten unbeschädigt sind. Schlägt die Prüfung fehl, startet NEXUS nicht. Es löscht, ersetzt oder repariert dabei nichts. Eine leere Datei neben früheren Sicherungen gilt als Schaden und nicht als neues Profil.
