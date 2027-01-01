@@ -9,7 +9,7 @@ if(Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue){throw 'Aufga
 if(!(Test-Path -LiteralPath $root -PathType Container)){throw 'Bitte zuerst NEXUS Vault erstellen.'}
 if(Test-Path -LiteralPath $dir){throw 'Installationsordner existiert bereits. Skripte manuell prüfen.'}
 New-Item -ItemType Directory -Path $dir | Out-Null
-foreach($file in 'scripts-vault.mjs','vault-sync.mjs'){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $dir}
+foreach($file in 'scripts-vault.mjs','vault-sync.mjs','project-memory.mjs','project-memory-data.mjs'){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $dir}
 if(($node+$dir+$root+$git).Contains("'")){throw 'Pfad mit Apostroph nicht unterstützt.'}
 $command="& '$node' '$dir\vault-sync.mjs' '$root' '$dir\cache.git' '$git'; exit "+'$LASTEXITCODE'
 $action=New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument ('-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command "'+$command+'"') -WorkingDirectory $dir
