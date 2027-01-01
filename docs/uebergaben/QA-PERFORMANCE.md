@@ -1,8 +1,8 @@
 # QA · Performance-Analyse QA01–QA06
 
-Branch: `freebuff/qa-performance` · Ausgangspunkt: `144d061acabb828f88a30f3b7b92994a921b8065` (`main`)
+Branch: `freebuff/qa-performance` · Arbeitsbeginn auf `144d061acabb828f88a30f3b7b92994a921b8065` (`main`); der GitHub-Branch zweigte beim ersten Commit von `main@8b316c2` ab und enthält die J11d-Integration aus `main`.
 Vorschlag für den Status: teilweise · Analyse und Messläufe abgeschlossen; Plattform-, Hardware-GPU- und Echt-CLI-Messungen stehen offen
-Bereit zur Integration: ja, Stand `0f39a2596fca246df83e82193a18b9fb26e38834` (Prüfstand und Messläufe); dieser Bericht folgt im nächsten Commit
+Bereit zur Integration: ja, Stand `e5f071a8c52ce6cac8db568ea9663d1d38ef8613` (Prüfstand, Messläufe und Bericht); Branchbasis-Korrektur im Folgecommit
 
 ## Änderungen für den Nutzer
 
@@ -24,7 +24,7 @@ Keine Änderung an der Anwendung. Neu sind ausschließlich der Performance-Prüf
 | 01.01.2027 | QA03 | Parallelität 1/2/4/8 | `b27fb7986897eb03b79e9e21011f9a8bb9c407cc` |
 | 01.01.2027 | QA04 | Planetenanimation auf `codex/n05-startseite` | `5cbb08632b349eb2b7380921b32b990f2897d529` |
 | 01.01.2027 | QA05 | Hintergrundprozesse, Timer, Ressourcenfreigabe | `0f39a2596fca246df83e82193a18b9fb26e38834` |
-| 01.01.2027 | QA06 | Gesamtbericht | Commit dieses Dokuments (siehe Git-Verlauf) |
+| 01.01.2027 | QA06 | Gesamtbericht | `e5f071a8c52ce6cac8db568ea9663d1d38ef8613` (Korrektur der Branchbasis im Folgecommit) |
 
 ## Messumgebung und Grenzen
 
@@ -202,7 +202,7 @@ Konkrete Optimierungen, nach erwartetem Nutzen:
 - `npm test` (Basis, vor und nach den QA-Dateien): 777 bestanden, 1 fehlgeschlagen, 5 übersprungen in 85 Dateien (ca. 117 s). Fehler: `tests/graph-texts.test.ts > liefert nur Texte, die der Graph selbst zeigt`, `TypeError` beim SQLite-Parameterbinden in `core/graph.ts:52`. Ursache nicht in diesem Auftrag untersucht; Test weder entfernt noch abgeschwächt. Nachweis: Der Fehler tritt auf `main@144d061` ohne QA-Änderungen auf.
 - `npm run build` erfolgreich; die QA-Skripte sind reine Node-/Playwright-Testdateien und nicht Teil des Builds.
 - `node --check tests/qa/*.mjs tests/qa/*.cjs` erfolgreich.
-- Keine Produktivdatei geändert; `git diff 144d061..HEAD` enthält nur `tests/qa/` und `docs/uebergaben/QA-PERFORMANCE.md`.
+- Keine Produktivdatei geändert. Die QA-Commits `179e1c2..e5f071a` ändern ausschließlich `tests/qa/` und `docs/uebergaben/QA-PERFORMANCE.md`; der Unterschied `8b316c2..HEAD` enthält zusätzlich die bereits auf `main` gemergte J11d-Integration, die beim Abzweig des Branches übernommen wurde.
 
 ## Gemeinsame Änderungen
 
