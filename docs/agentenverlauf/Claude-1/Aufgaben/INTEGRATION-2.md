@@ -45,4 +45,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 11:** M08 Langzeitstabilität. Graph mit nachgeladenen Texten und freier Prüferwahl aus K07 vereint.
 
+**Etappe 12:** L05a mit lesbaren Nachrichten. Die schon in M08 enthaltene Scrollkorrektur wurde nicht doppelt übernommen.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

@@ -1,5 +1,13 @@
 # Änderungen
 
+## Lesbare Nachrichten
+
+- Chats, Direktaufträge und der Teamchat zeigen Überschriften, Listen, Tabellen, Zitate und Hervorhebungen statt roher Zeichen. Das gilt auch für die Live-Vorschau.
+- Codeblöcke nennen die Sprache, lassen sich kopieren und seitlich scrollen.
+- **Kopieren** an jeder Nachricht übernimmt den vollständigen Originaltext.
+- Adressen erscheinen vollständig. Ein Klick kopiert sie, NEXUS öffnet sie nicht. Bilder werden nicht geladen.
+- Ergebnisse im Aufgabenboard und in der Arbeitsoberfläche bleiben vorerst reiner Text.
+
 ## Flüssiger bei großen Beständen
 
 - **Leitstand und Graph** bremsen NEXUS bei vielen Daten deutlich weniger. Lange Texte im Graph erscheinen gekürzt und werden geladen, sobald sie sichtbar sind. Der Export der Zeitleiste enthält weiterhin alle Texte.
