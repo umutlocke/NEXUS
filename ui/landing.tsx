@@ -323,22 +323,29 @@ const Planet = memo(function Planet() {
       </g>
     )
   })
+  // Separate layers: the graphics card turns the finished globe. In one drawing the browser
+  // painted every digit again for each frame and slowed down the whole window.
   return (
-    <svg aria-hidden="true" viewBox="0 0 360 220">
-      <defs>
-        <radialGradient id="sphere" cx="62%" cy="64%" r="67%">
-          <stop stopColor="#04182e" />
-          <stop offset=".76" stopColor="#0d3d56" />
-          <stop offset="1" stopColor="#46ebff" />
-        </radialGradient>
-      </defs>
-      <g transform="rotate(-21 180 110)" stroke="#82ddff" fill="none">
-        <ellipse cx="180" cy="110" rx="171" ry="40" opacity=".45" />
-        <ellipse cx="180" cy="110" rx="152" ry="33" opacity=".28" />
-      </g>
-      {stars(false)}
-      <circle cx="180" cy="110" r="94" fill="url(#sphere)" />
-      <g
+    <div className="planet" aria-hidden="true">
+      <svg viewBox="0 0 360 220">
+        <g transform="rotate(-21 180 110)" stroke="#82ddff">
+          <ellipse cx="180" cy="110" rx="171" ry="40" opacity=".45" />
+          <ellipse cx="180" cy="110" rx="152" ry="33" opacity=".28" />
+        </g>
+      </svg>
+      <svg viewBox="0 0 360 220">{stars(false)}</svg>
+      <svg viewBox="0 0 360 220" className="sphere">
+        <defs>
+          <radialGradient id="sphere" cx="62%" cy="64%" r="67%">
+            <stop stopColor="#04182e" />
+            <stop offset=".76" stopColor="#0d3d56" />
+            <stop offset="1" stopColor="#46ebff" />
+          </radialGradient>
+        </defs>
+        <circle cx="180" cy="110" r="94" fill="url(#sphere)" />
+      </svg>
+      <svg
+        viewBox="0 0 360 220"
         className="binaryGlobe"
         fontFamily="monospace"
         fontSize="2.25"
@@ -346,15 +353,16 @@ const Planet = memo(function Planet() {
         fill="#adffff"
       >
         {glyphs}
-      </g>
-      <path
-        d="M9 110a171 40 0 0 0 342 0"
-        transform="rotate(-21 180 110)"
-        stroke="#a7fbff"
-        strokeWidth="0.9"
-        fill="none"
-      />
-      {stars(true)}
-    </svg>
+      </svg>
+      <svg viewBox="0 0 360 220">
+        <path
+          d="M9 110a171 40 0 0 0 342 0"
+          transform="rotate(-21 180 110)"
+          stroke="#a7fbff"
+          strokeWidth="0.9"
+        />
+      </svg>
+      <svg viewBox="0 0 360 220">{stars(true)}</svg>
+    </div>
   )
 })

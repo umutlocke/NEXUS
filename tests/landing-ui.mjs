@@ -33,12 +33,9 @@ try {
   assert((await motion()).every((v, i) => v !== before[i]))
   await landing.getByLabel('Animation pausieren').click()
   await landing.locator('[data-paused=true]').waitFor()
-  await landing
-    .locator('.welcome > svg')
-    .first()
-    .evaluate(async (el) => {
-      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.ready))
-    })
+  await landing.locator('.planet').evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.ready))
+  })
   const still = await motion()
   await page.waitForTimeout(200)
   assert.deepEqual(await motion(), still)
