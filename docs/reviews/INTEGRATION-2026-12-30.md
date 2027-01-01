@@ -228,10 +228,28 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** echte Ausfälle, echte Kontingentgrenzen und die Bedienung auf macOS.
 
-## Offen nach Etappe 9
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 12](https://github.com/umutlocke/NEXUS/pull/12), Commit 0e5f1da. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53166555698) bestanden. Im Pull Request fehlte GitHub zuerst ein freier Rechner für Apple Silicon, die Wiederholung bestand.
 
-- **Zeitlimits lokaler Modelle:** Nächste Etappe, auf dem Branch bereit.
-- **M08e:** Danach. Konflikte in `tests/letters-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+## Etappe 10 · Lokale Modelle
+
+| Branch | Stand | Übernahme |
+|---|---|---|
+| `freebuff/local-routing-integration` | 92a83fe | direkt |
+| `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` | 0bd85b3, 0adbf6b | darin enthalten |
+| `codex/k08-modellwahl`, `codex/k09-ersatz` | 194244d, 7a71984 | darin enthalten, schon seit Etappe 9 in `main` |
+
+**Konflikte:** `core/runner.ts` und `tests/fallback.test.ts`. Freebuff 1 und die Integration hatten unabhängig voneinander denselben Fehler bei der Erkennung lokaler Zeitlimits behoben. Übernommen ist die Lösung von Freebuff 1 über die Fehlerklasse. Das Ausfallprofil bleibt nach einem Notstopp weiterhin erhalten, der Test dazu nutzt jetzt die echte Fehlerklasse und alle fünf Phasen.
+
+**Tests unter Windows, lokal:** Build, 623 von 623 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Grenze:** Denktext gilt nicht als Fortschritt. Denkt ein lokales Modell länger als drei Minuten ohne Antworttext, bricht NEXUS ab. Vorher lag die Grenze für den ganzen Aufruf bei drei Minuten.
+
+**Nicht geprüft:** echte Aufrufe an Ollama und LM Studio.
+
+## Offen nach Etappe 10
+
+- **M08e:** Nächste Etappe, danach L05a. Konflikte in `tests/letters-ui.mjs`, `tests/memory-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+- **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10 und K11 deshalb nicht zusätzlich übernehmen. OB03 braucht eine ausdrückliche Zustimmung der Entwickler oder muss vorher aus dem Branch heraus.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

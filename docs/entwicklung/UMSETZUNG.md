@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 10 · Lokale Modelle
+
+Stand vom 01.01.2027. Übernommen ist `freebuff/local-routing-integration` (92a83fe). Der Branch enthält bereits `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` sowie K08 und K09, die deshalb nicht einzeln übernommen werden. Kein neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Zeitlimits](../uebergaben/LOCAL-TIMEOUTS.md), [Modellkennungen](../uebergaben/LOCAL-MODELS.md) und [Routing](../uebergaben/LOCAL-ROUTING.md).
+
 ## Zweite Gesamtintegration · Etappe 9 · K08 und K09
 
 Stand vom 01.01.2027. Übernommen ist `codex/k09-ersatz` (7a71984) einschließlich `codex/k08-modellwahl` (194244d), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K08](../uebergaben/K08.md) und [K09](../uebergaben/K09.md).
