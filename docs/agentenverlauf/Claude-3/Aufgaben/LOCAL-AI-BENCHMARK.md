@@ -24,5 +24,5 @@ tags: [nexus, agentenverlauf, claude-3]
 ## Offen
 
 - Beta-Upgrade-Abnahme und Freigabe des Nutzers für den Belastungstest.
-- Zuständigkeit für die drei Schwächen und für die adaptive Parallelisierung.
+- Denken als Fortschritt werten (Z1), Entscheidung nach der Messung. Die beiden anderen Schwächen sind auf `claude/lokale-ki-fehler` behoben.
 - Erledigt durch LOCAL-MODELS: NEXUS erkennt Modellnamen mit Schrägstrich.

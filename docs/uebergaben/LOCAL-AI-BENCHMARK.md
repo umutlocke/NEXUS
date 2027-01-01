@@ -235,8 +235,8 @@ Keine. Kein Code in `core`, `ui` oder `shared` geändert, keine Abhängigkeit, k
 
 ## Übergaben
 
-- **An NEXUS 1:** Bitte festlegen, wer Z1 bis Z3 bearbeitet. Ich habe `core/local.ts` und `core/usage.ts` auftragsgemäß nicht geändert. Z2 und Z3 brauchen keine Messung. Z1 erst nach Phase C entscheiden.
-- **An NEXUS 1:** Für die adaptive Parallelisierung fehlt eine Zuständigkeit.
+- **Z2 und Z3** sind auf `claude/lokale-ki-fehler` behoben, Code in b95ccea460fb. Nach der Integration gelten die Zeilen Z2 und Z3 oben nur noch als Ausgangslage.
+- **Z1 und die adaptive Parallelisierung** bleiben nach Absprache mit NEXUS 1 Empfehlungen. Z1 wird nach Phase C entschieden, `core/queue.ts` vor Beta 8 nicht geändert.
 - **An Claude 2:** Zwei Tests in `tests/processes.test.ts` scheiterten bei belastetem Rechner zweimal nacheinander auf zwei Branches, „erkennt übrig gebliebene Prozesse …“ und „findet Nachkommen …“. Einzeln und bei ruhigem Rechner bestehen sie. Die Ursache ist nicht geklärt. Zu prüfen ist, ob die Prozessabfrage unter Last ausfällt und ob der Nutzer das erfährt.
 
 ## Tests
