@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Tests an der Zeitgrenze
+
+Stand vom 01.01.2027. Langsame Git-Tests haben jetzt Abstand zum Zeitlimit. Zeitlimits und Prüfungen sind unverändert. Messwerte und die gefundene Windows-Störung stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
 ## Zweite Gesamtintegration · Etappe 7 · K05
 
 Stand vom 31.12.2026. Übernommen ist `codex/k05-kompatibel` (9c2d4e6), ohne neues Schema. Ergänzt sind Tests für wartende Aufträge und Folgefragen bei einem Zielwechsel. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/K05.md).

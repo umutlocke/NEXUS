@@ -33,6 +33,8 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 6:** L03 und L11, dazu neun wirkungslose Wartestellen in Oberflächentests korrigiert. In `main` mit [Pull Request 8](https://github.com/umutlocke/NEXUS/pull/8).
 
-**Etappe 7:** K05 mit zusätzlichen Tests für Zielwechsel und wartende Aufträge.
+**Etappe 7:** K05 mit zusätzlichen Tests für Zielwechsel und wartende Aufträge. In `main` mit [Pull Request 9](https://github.com/umutlocke/NEXUS/pull/9).
+
+**Zwischenschritt:** Tests an der Zeitgrenze beschleunigt. Dabei fiel auf, dass Windows Prozessabfragen zeitweise verweigert, Einzelheiten im Integrationsbericht.
 
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

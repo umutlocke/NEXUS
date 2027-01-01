@@ -408,8 +408,7 @@ export class Worktrees {
         .prepare('SELECT id FROM worktrees WHERE project=? AND branch=?')
         .get(input.project, branch)
       if (assigned) throw Error('Branch ist bereits einem Worktree zugeordnet.')
-      await this.wt.checkpoint(root, 'writes')
-      const status = await this.wt.projectStatus(root)
+      const status = await this.wt.projectStatus(root, 'writes')
       if (!status.commit) throw Error('Zuerst einen Commit anlegen, dann Worktree erstellen.')
       const baseDir = join(dirname(root), basename(root) + '-nexus-worktrees')
       if (!exists(baseDir)) {
@@ -469,7 +468,6 @@ export class Worktrees {
             "UPDATE worktrees SET gitdir=?, common_dir=?, state='active', error=?, updated=? WHERE id=?",
           )
           .run(added.gitdir, added.commonDir, '', next.updated, id)
-        await this.refreshLocked(next)
         return this.listLocked(input.project)
       } catch (error) {
         if (!exists(target)) {
@@ -502,7 +500,6 @@ export class Worktrees {
         detached: boolean
       }
       if (input.to === null) {
-        await this.wt.checkpoint(root)
         const status = await this.wt.projectStatus(root)
         if (!status.commit) throw Error('Hauptstand hat noch keinen Commit.')
         target = {
@@ -614,8 +611,7 @@ export class Worktrees {
       let targetLink: WorktreeLink | null = null
       if (state.toId === null) {
         const targetRoot = this.projects.root(input.project)
-        await this.wt.checkpoint(targetRoot, 'writes')
-        const status = await this.wt.projectStatus(targetRoot)
+        const status = await this.wt.projectStatus(targetRoot, 'writes')
         if (
           status.detached ||
           status.branch !== state.targetBranch ||

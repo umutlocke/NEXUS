@@ -163,9 +163,29 @@ Ohne Konflikte übernommen, kein neues Schema und keine neue Abhängigkeit.
 
 **Messung dazu:** Die betroffenen Tests starten je 40 bis 58 Prozesse, fast alle davon Git. Während der Messung liefen Oberflächentests, ein Aufruf dauerte dabei rund 100 ms. Schon ein einfacher Prozessstart kostet auf diesem Rechner etwa 75 ms, auch ohne Git. Git selbst ist seit Oktober unverändert. Die Summe der Aufrufe liegt damit an der Grenze von fünf Sekunden. Warum Prozessstarts hier so lange dauern, ist nicht geklärt.
 
-## Offen nach Etappe 7
+**GitHub und Übernahme:** Seit dem 31.12.2026 in `main` mit [Pull Request 9](https://github.com/umutlocke/NEXUS/pull/9), Commit 6ef8df2. Der Pull Request bestand auf allen drei Plattformen. Auf `main` scheiterten zuerst neun Tests unter Windows auf einem langsamen Rechner, für Apple Silicon war keiner frei. Im zweiten Anlauf bestanden alle drei ([Lauf](https://github.com/umutlocke/NEXUS/actions/runs/52880613187)).
+
+## Zwischenschritt · Tests an der Zeitgrenze
+
+Zeitlimits sind unverändert, keine Prüfung ist entfallen.
+
+**Ursache:** Jeder betroffene Test startete bis zu 58 Prozesse. Ein Prozessstart dauert je nach Last des Rechners rund 45 bis 100 ms.
+
+**Geändert:**
+
+- `core/worktrees.ts` und `core/worktree-git.ts` prüften an vier Stellen zweimal direkt hintereinander dasselbe und fragten einen neuen Worktree doppelt ab. Jede Git-Aktion behält die Prüfung unmittelbar davor.
+- Tests kopieren fertige Vorlagen, lesen Commit-IDs aus Dateien und legen Worktrees in der Vorbereitung an. Drei lange Tests sind geteilt.
+
+**Ergebnis:** Sieben volle Läufe ohne Zeitüberschreitung, zwei davon im Wechsel mit dem alten Stand unter gleicher Last. Im siebten scheiterten die beiden unten genannten Prozesstests. Über drei Sekunden lagen vorher 16 und 17 Tests, danach 10 und 2. Gegenproben ohne Schreibprüfung, ohne Baumvergleich und ohne Schutz ignorierter Dateien schlagen wie erwartet fehl.
+
+**Dabei gefunden:** Windows bricht Prozessabfragen zeitweise selbst ab, mit „Aufruf wurde abgebrochen“ oder „Kontingentverletzung“. Dann scheitern zwei Tests in `processes.test.ts`. Denselben Prüffehler zeigte der rote Lauf von `main` auf GitHub, dort ist die Ursache nicht belegt. Welches Programm den Windows-Dienst auslastet, ist offen.
+
+- **Behoben:** Ein Klon lief weiter, wenn `taskkill` scheiterte. NEXUS beendet ihn jetzt direkt. Ein Test stellt das nach.
+- **Nicht behoben:** Der Notstopp erreicht in diesem Zustand keine Unterprozesse. Die beiden Tests bleiben unverändert und können weiter scheitern.
+
+## Offen nach dem Zwischenschritt
 
 - **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
-- **Langsame Git-Tests:** Vorbereitung verkürzen, ohne Prüfungen oder Zeitlimits zu ändern. In `core/worktree-git.ts` außerdem prüfen, ob sich die 17 bis 24 Konfigurationsabfragen je Test gefahrlos verringern lassen.
+- **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

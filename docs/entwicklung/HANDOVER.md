@@ -1,5 +1,9 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Git-Tests ohne Zeitnot
+
+Entscheidend ist die Zahl der gestarteten Prozesse, auf langsamen Rechnern kostet jeder rund 100 ms. Ein Test sollte unter 40 bleiben. Vorlagen in `beforeAll` bauen und kopieren, Commit-IDs mit `tests/commit-of.ts` lesen. `projectStatus(root, 'writes')` prüft Konfiguration und Status in einem Schritt, davor ist kein `checkpoint` nötig.
+
 ## Zweite Gesamtintegration · Etappe 7
 
 `provider` kennt jetzt sieben Werte. Weitere abgerechnete Anbieter in `paidApi` eintragen, `tests/openai.test.ts` um den Anbieter ergänzen. `Status.version` und `Status.label` enthalten bei `compatible` Modell und Ziel, dort nie den Schlüssel ablegen.

@@ -1,5 +1,10 @@
 # Änderungen
 
+## Schnellere Worktrees und Tests
+
+- Das Anlegen, Vergleichen und Übernehmen von Worktrees startet weniger Git-Prozesse. Die Sicherheitsprüfungen vor jeder Aktion bleiben.
+- Ein Klon lässt sich auch dann abbrechen, wenn Windows den Aufruf von `taskkill` verweigert. Bisher lief er in diesem Fall weiter.
+
 ## Kompatible APIs für Direktaufträge
 
 - Unter **Verbindungen → Kompatible API** lässt sich ein Dienst mit OpenAI-kompatibler Schnittstelle freigeben, lokal auf dem eigenen Rechner oder extern über HTTPS.
