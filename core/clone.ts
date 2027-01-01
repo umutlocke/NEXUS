@@ -1,5 +1,5 @@
-import { execFile, type ChildProcess } from 'node:child_process'
-import { processes } from './processes'
+import { type ChildProcess } from 'node:child_process'
+import { endTree, processes } from './processes'
 import { gitProgram } from './git-program'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, parse, resolve } from 'node:path'
@@ -140,14 +140,7 @@ export class Clones {
   private kill(child: ChildProcess) {
     if (child.pid === undefined) return
     if (process.platform === 'win32') {
-      try {
-        execFile(
-          'taskkill',
-          ['/pid', String(child.pid), '/T', '/F'],
-          { windowsHide: true },
-          () => {},
-        )
-      } catch {}
+      endTree(child.pid, () => child.kill())
     } else {
       try {
         process.kill(-child.pid, 'SIGTERM')

@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -22,6 +23,7 @@ import { Worktrees } from '../core/worktrees'
 import { WorktreeGit } from '../core/worktree-git'
 import { initialPolicy } from '../shared/api'
 import { schema, readSchema } from '../core/schema'
+import { commitOf } from './commit-of'
 
 let base: string
 let root: string
@@ -46,6 +48,9 @@ const raw = (cwd: string, ...args: string[]) =>
       'core.autocrlf=false',
       '-c',
       'commit.gpgsign=false',
+      '-c',
+      // Git would otherwise tidy up in the background while a template is being copied.
+      'maintenance.auto=false',
       '-c',
       'protocol.file.allow=always',
       ...args,
@@ -72,16 +77,25 @@ const attempt = (work: Promise<unknown>) =>
     () => '',
     (error: Error) => error.message,
   )
+// Built once and copied, as every Git call starts a process.
+let template = ''
+beforeAll(() => {
+  template = mkdtempSync(join(tmpdir(), 'nexus-worktrees-vorlage-'))
+  mkdirSync(join(template, 'src'))
+  raw(template, 'init', '-q', '-b', 'main')
+  raw(template, 'config', 'user.name', 'Test')
+  raw(template, 'config', 'user.email', 'test@example.invalid')
+  raw(template, 'config', 'core.autocrlf', 'false')
+  writeFileSync(join(template, 'src', 'gemeinsam.txt'), 'Zeile eins\nZeile zwei\n')
+  commitAll(template, 'Basis')
+}, 30000)
+afterAll(() => {
+  if (template) rmSync(template, { recursive: true, force: true, maxRetries: 5 })
+})
 beforeEach(() => {
   base = realpathSync.native(mkdtempSync(join(tmpdir(), 'nexus-worktrees-')))
   root = join(base, 'projekt')
-  mkdirSync(join(root, 'src'), { recursive: true })
-  raw(root, 'init', '-q', '-b', 'main')
-  raw(root, 'config', 'user.name', 'Test')
-  raw(root, 'config', 'user.email', 'test@example.invalid')
-  raw(root, 'config', 'core.autocrlf', 'false')
-  writeFileSync(join(root, 'src', 'gemeinsam.txt'), 'Zeile eins\nZeile zwei\n')
-  commitAll(root, 'Basis')
+  cpSync(template, root, { recursive: true, preserveTimestamps: true })
   db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys=ON')
   projects = new Projects(db)
@@ -325,7 +339,7 @@ it('zeigt abgebrochene Vorgänge nach einem Absturz und löscht nichts', async (
   expect(db.prepare("SELECT COUNT(*) AS n FROM worktrees WHERE branch='belegt'").get()?.n).toBe(0)
 })
 
-it('entfernt nur eigene saubere Worktrees nach Bestätigung und behält den Branch', async () => {
+it('entfernt keinen Worktree mit offenen oder neuen Dateien', async () => {
   const own = await create(ada, 'agent/ada')
   const file = join(own.path, 'src', 'gemeinsam.txt')
   writeFileSync(file, 'Geändert\n')
@@ -341,8 +355,11 @@ it('entfernt nur eigene saubere Worktrees nach Bestätigung und behält den Bran
     await attempt(worktrees.remove({ project, id: own.id, reference: first.reference })),
   ).toMatch(/offene Änderung|Stand hat sich geändert/)
   expect(existsSync(join(own.path, 'src', 'neu.txt'))).toBe(true)
-  rmSync(join(own.path, 'src', 'neu.txt'))
+})
 
+it('entfernt nur eigene saubere Worktrees nach Bestätigung und behält den Branch', async () => {
+  const own = await create(ada, 'agent/ada')
+  const file = join(own.path, 'src', 'gemeinsam.txt')
   const second = await worktrees.previewRemove({ project, id: own.id })
   writeFileSync(file, 'Sauber committet\n')
   commitAll(own.path, 'Änderung')
@@ -351,7 +368,7 @@ it('entfernt nur eigene saubere Worktrees nach Bestätigung und behält den Bran
   ).toMatch(/offene Änderung|Stand hat sich geändert/)
   expect(existsSync(own.path)).toBe(true)
 
-  const branchHead = raw(root, 'rev-parse', 'agent/ada')
+  const branchHead = commitOf(root, 'refs/heads/agent/ada')
   const third = await worktrees.previewRemove({ project, id: own.id })
   const result = await worktrees.remove({ project, id: own.id, reference: third.reference })
   expect(result.removed).toBe(own.id)
@@ -359,28 +376,7 @@ it('entfernt nur eigene saubere Worktrees nach Bestätigung und behält den Bran
   expect(existsSync(own.path)).toBe(false)
   expect(raw(root, 'branch', '--list', 'agent/ada')).toContain('agent/ada')
   expect(raw(root, 'worktree', 'list', '--porcelain')).not.toContain(posix(own.path))
-  expect(raw(root, 'rev-parse', 'agent/ada')).toBe(branchHead)
-})
-
-it('nennt ignorierte Dateien vor dem Entfernen und verlangt bei neuen eine neue Bestätigung', async () => {
-  writeFileSync(join(root, '.gitignore'), '*.local\ndaten/\n')
-  commitAll(root, 'Ausnahmen')
-  const own = await create(ada, 'agent/ada')
-  const request = { project, id: own.id }
-  expect((await worktrees.previewRemove(request)).ignored).toEqual([])
-  mkdirSync(join(own.path, 'daten'))
-  writeFileSync(join(own.path, 'daten', 'a.txt'), 'x')
-  const seen = await worktrees.previewRemove(request)
-  expect(seen.ignored).toEqual(['daten/'])
-  writeFileSync(join(own.path, 'zugang.local'), 'Nur hier')
-  expect(await attempt(worktrees.remove({ ...request, reference: seen.reference }))).toContain(
-    'geändert',
-  )
-  expect(readFileSync(join(own.path, 'zugang.local'), 'utf8')).toBe('Nur hier')
-  const { reference, ignored } = await worktrees.previewRemove(request)
-  expect(ignored.sort()).toEqual(['daten/', 'zugang.local'])
-  await worktrees.remove({ ...request, reference })
-  expect(existsSync(own.path)).toBe(false)
+  expect(commitOf(root, 'refs/heads/agent/ada')).toBe(branchHead)
 })
 
 it('wartet auf eine laufende Git-Aktion desselben Projekts', async () => {
@@ -459,35 +455,6 @@ it('nimmt Besitz, offene Dateien und Zustand nach einem Neustart wieder auf', as
   }
 })
 
-it('bricht bei Konflikt ab und erhält beide Stände ohne Konfliktauflösung', async () => {
-  const first = await create(ada, 'agent/ada')
-  const second = await create(beta, 'agent/beta')
-  const file = join('src', 'gemeinsam.txt')
-  writeFileSync(join(first.path, file), 'Ada oben\nZeile zwei\n')
-  commitAll(first.path, 'Ada ändert')
-  writeFileSync(join(second.path, file), 'Beta oben\nZeile zwei\n')
-  commitAll(second.path, 'Beta ändert')
-  const beforeAda = raw(root, 'rev-parse', 'agent/ada')
-  const beforeBeta = raw(root, 'rev-parse', 'agent/beta')
-  const comparison = await worktrees.compare({ project, from: first.id, to: second.id })
-  expect(comparison.conflict).toBe(true)
-  expect(comparison.conflictFiles).toContain('src/gemeinsam.txt')
-  expect(comparison.ready).toBe(false)
-  expect(comparison.reason).toContain('Konflikt')
-  expect(comparison.text).toContain('+Ada oben')
-  expect(comparison.files).toEqual([
-    expect.objectContaining({ path: 'src/gemeinsam.txt', deletions: 1, insertions: 1 }),
-  ])
-  const error = await attempt(worktrees.adopt({ project, reference: comparison.reference }))
-  expect(error).toContain('Konflikt')
-  expect(readFileSync(join(first.path, file), 'utf8')).toContain('Ada oben')
-  expect(readFileSync(join(second.path, file), 'utf8')).toContain('Beta oben')
-  expect(raw(root, 'rev-parse', 'agent/ada')).toBe(beforeAda)
-  expect(raw(root, 'rev-parse', 'agent/beta')).toBe(beforeBeta)
-  expect(raw(second.path, 'status', '--porcelain')).toBe('')
-  expect(raw(first.path, 'status', '--porcelain')).toBe('')
-})
-
 it('übernimmt nur nach geprüftem Vergleich in den Hauptstand', async () => {
   const first = await create(ada, 'agent/ada')
   const file = join('src', 'gemeinsam.txt')
@@ -515,22 +482,6 @@ it('übernimmt nur nach geprüftem Vergleich in den Hauptstand', async () => {
   expect(await attempt(worktrees.adopt({ project, reference: comparison.reference }))).toContain(
     'Bestätigung fehlt',
   )
-})
-
-it('übernimmt in einen zweiten Worktree, der Hauptstand bleibt unverändert', async () => {
-  const first = await create(ada, 'agent/ada')
-  const second = await create(beta, 'agent/beta')
-  writeFileSync(join(second.path, 'src', 'beta.txt'), 'Beta Datei\n')
-  commitAll(second.path, 'Beta Arbeit')
-  const toSecond = await worktrees.compare({ project, from: second.id, to: first.id })
-  expect(toSecond.ready).toBe(true)
-  expect(toSecond.conflict).toBe(false)
-  const intoWorktree = await worktrees.adopt({ project, reference: toSecond.reference })
-  expect(intoWorktree.to).toEqual({ kind: 'worktree', id: first.id })
-  expect(intoWorktree.branch).toBe('agent/ada')
-  expect(readFileSync(join(first.path, 'src', 'beta.txt'), 'utf8')).toBe('Beta Datei\n')
-  expect(existsSync(join(root, 'src', 'beta.txt'))).toBe(false)
-  expect(raw(root, 'status', '--porcelain')).toBe('')
 })
 
 it('übernimmt nichts bei offenen Änderungen und verwirft veraltete Vergleiche', async () => {
@@ -586,4 +537,80 @@ it('sperrt Worktree-Schreibaktionen bei unsicherer Projektkonfiguration', async 
   ).toContain('Bestätigung')
   expect(existsSync(marker)).toBe(false)
   expect(existsSync(own.path)).toBe(true)
+})
+
+// Creating worktrees has its own tests above. Here it is only preparation.
+describe('mit zwei Worktrees', () => {
+  let first: Awaited<ReturnType<typeof create>>
+  let second: typeof first
+  beforeEach(async () => {
+    first = await create(ada, 'agent/ada')
+    second = await create(beta, 'agent/beta')
+  })
+  it('bricht bei Konflikt ab und erhält beide Stände ohne Konfliktauflösung', async () => {
+    const file = join('src', 'gemeinsam.txt')
+    writeFileSync(join(first.path, file), 'Ada oben\nZeile zwei\n')
+    commitAll(first.path, 'Ada ändert')
+    writeFileSync(join(second.path, file), 'Beta oben\nZeile zwei\n')
+    commitAll(second.path, 'Beta ändert')
+    const beforeAda = commitOf(root, 'refs/heads/agent/ada')
+    const beforeBeta = commitOf(root, 'refs/heads/agent/beta')
+    const comparison = await worktrees.compare({ project, from: first.id, to: second.id })
+    expect(comparison.conflict).toBe(true)
+    expect(comparison.conflictFiles).toContain('src/gemeinsam.txt')
+    expect(comparison.ready).toBe(false)
+    expect(comparison.reason).toContain('Konflikt')
+    expect(comparison.text).toContain('+Ada oben')
+    expect(comparison.files).toEqual([
+      expect.objectContaining({ path: 'src/gemeinsam.txt', deletions: 1, insertions: 1 }),
+    ])
+    const error = await attempt(worktrees.adopt({ project, reference: comparison.reference }))
+    expect(error).toContain('Konflikt')
+    expect(readFileSync(join(first.path, file), 'utf8')).toContain('Ada oben')
+    expect(readFileSync(join(second.path, file), 'utf8')).toContain('Beta oben')
+    expect(commitOf(root, 'refs/heads/agent/ada')).toBe(beforeAda)
+    expect(commitOf(root, 'refs/heads/agent/beta')).toBe(beforeBeta)
+    expect(raw(second.path, 'status', '--porcelain')).toBe('')
+    expect(raw(first.path, 'status', '--porcelain')).toBe('')
+  })
+
+  it('übernimmt in einen zweiten Worktree, der Hauptstand bleibt unverändert', async () => {
+    writeFileSync(join(second.path, 'src', 'beta.txt'), 'Beta Datei\n')
+    commitAll(second.path, 'Beta Arbeit')
+    const toSecond = await worktrees.compare({ project, from: second.id, to: first.id })
+    expect(toSecond.ready).toBe(true)
+    expect(toSecond.conflict).toBe(false)
+    const intoWorktree = await worktrees.adopt({ project, reference: toSecond.reference })
+    expect(intoWorktree.to).toEqual({ kind: 'worktree', id: first.id })
+    expect(intoWorktree.branch).toBe('agent/ada')
+    expect(readFileSync(join(first.path, 'src', 'beta.txt'), 'utf8')).toBe('Beta Datei\n')
+    expect(existsSync(join(root, 'src', 'beta.txt'))).toBe(false)
+    expect(raw(root, 'status', '--porcelain')).toBe('')
+  })
+})
+
+describe('mit ignorierten Dateien', () => {
+  let own: Awaited<ReturnType<typeof create>>
+  beforeEach(async () => {
+    writeFileSync(join(root, '.gitignore'), '*.local\ndaten/\n')
+    commitAll(root, 'Ausnahmen')
+    own = await create(ada, 'agent/ada')
+  })
+  it('nennt ignorierte Dateien vor dem Entfernen und verlangt bei neuen eine neue Bestätigung', async () => {
+    const request = { project, id: own.id }
+    expect((await worktrees.previewRemove(request)).ignored).toEqual([])
+    mkdirSync(join(own.path, 'daten'))
+    writeFileSync(join(own.path, 'daten', 'a.txt'), 'x')
+    const seen = await worktrees.previewRemove(request)
+    expect(seen.ignored).toEqual(['daten/'])
+    writeFileSync(join(own.path, 'zugang.local'), 'Nur hier')
+    expect(await attempt(worktrees.remove({ ...request, reference: seen.reference }))).toContain(
+      'geändert',
+    )
+    expect(readFileSync(join(own.path, 'zugang.local'), 'utf8')).toBe('Nur hier')
+    const { reference, ignored } = await worktrees.previewRemove(request)
+    expect(ignored.sort()).toEqual(['daten/', 'zugang.local'])
+    await worktrees.remove({ ...request, reference })
+    expect(existsSync(own.path)).toBe(false)
+  })
 })

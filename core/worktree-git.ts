@@ -63,16 +63,21 @@ export class WorktreeGit {
     private options: { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] } = {},
   ) {}
 
-  async projectStatus(root: string): Promise<GitStatus> {
-    return this.status(root, null)
+  /** `needs` prüft die Konfiguration zusätzlich für eine folgende Schreibaktion. */
+  async projectStatus(root: string, ...needs: ('writes' | 'network')[]): Promise<GitStatus> {
+    return this.status(root, null, ...needs)
   }
 
   async worktreeStatus(link: WorktreeLink): Promise<GitStatus> {
     return this.status(link.root, link)
   }
 
-  private async status(root: string, link: WorktreeLink | null): Promise<GitStatus> {
-    await this.inspect(root, link)
+  private async status(
+    root: string,
+    link: WorktreeLink | null,
+    ...needs: ('writes' | 'network')[]
+  ): Promise<GitStatus> {
+    await this.inspect(root, link, ...needs)
     const { out, truncated } = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
     if (truncated) throw Error('Git-Status ist zu groß.')
     return parseStatus(decoder.decode(out))
@@ -114,8 +119,7 @@ export class WorktreeGit {
     branch: string,
     target: string,
   ): Promise<{ gitdir: string; commonDir: string; base: string }> {
-    await this.inspect(root, null, 'writes')
-    const status = await this.status(root, null)
+    const status = await this.status(root, null, 'writes')
     if (!status.commit) throw Error('Zuerst einen Commit anlegen, dann Worktree erstellen.')
     processes.guard()
     await this.run(
@@ -324,19 +328,17 @@ export class WorktreeGit {
       } catch {}
       throw error
     }
-    const verify = async (spec: string) => {
-      const { out, truncated } = await this.run(
-        root,
-        [...this.base(root), 'rev-parse', '--verify', spec],
-        4096,
-        'Übernahme',
-        'Übernahme nicht bestätigt.',
-      )
-      const value = decoder.decode(out).trim()
-      if (truncated || !/^[0-9a-f]{40,64}$/.test(value)) throw Error('Übernahme nicht bestätigt.')
-      return value
-    }
-    return { commit: await verify('HEAD^{commit}'), tree: await verify('HEAD^{tree}') }
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'rev-parse', 'HEAD^{commit}', 'HEAD^{tree}'],
+      4096,
+      'Übernahme',
+      'Übernahme nicht bestätigt.',
+    )
+    const ids = decoder.decode(out).trim().split(/\r?\n/)
+    if (truncated || ids.length !== 2 || !ids.every((id) => /^[0-9a-f]{40,64}$/.test(id)))
+      throw Error('Übernahme nicht bestätigt.')
+    return { commit: ids[0], tree: ids[1] }
   }
 
   private async inspect(
