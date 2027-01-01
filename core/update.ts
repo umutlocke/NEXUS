@@ -1,3 +1,4 @@
+import { signerPolicy } from './signer'
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -140,11 +141,12 @@ const ps = join(
 const args = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command']
 // Paths are data, never PowerShell source. Pin to the running signed installation.
 const validation = `
+${signerPolicy}
 $ErrorActionPreference='Stop'
 $source=Get-AuthenticodeSignature -LiteralPath $env:NEXUS_SOURCE
 if ($source.Status -ne 'Valid' -or !$source.SignerCertificate) { throw 'source' }
 $target=Get-AuthenticodeSignature -LiteralPath $env:NEXUS_SETUP
-if ($target.Status -ne 'Valid' -or $target.SignerCertificate.Thumbprint -ne $source.SignerCertificate.Thumbprint) { throw 'signer' }
+if (!(Test-NexusSigner $source $target)) { throw 'signer' }
 if ((Get-FileHash -LiteralPath $env:NEXUS_SETUP -Algorithm SHA256).Hash -ne $env:NEXUS_HASH) { throw 'digest' }
 $info=[Diagnostics.FileVersionInfo]::GetVersionInfo($env:NEXUS_SETUP)
 if ($info.ProductName -cne 'NEXUS' -or $info.FileDescription -cne 'NEXUS Multi-Agent Operating Workspace' -or $info.ProductVersion -cne $env:NEXUS_VERSION) { throw 'version' }
