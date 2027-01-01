@@ -1,17 +1,38 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import { FolderOpen, List, Pencil, Plus, TerminalSquare, X } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Columns2,
+  FolderOpen,
+  List,
+  Minimize2,
+  Pencil,
+  Plus,
+  Rows2,
+  Search,
+  TerminalSquare,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import '@xterm/xterm/css/xterm.css'
 import './console.css'
 import type { TerminalAction } from '../shared/api'
 import type { Project } from '../shared/project'
 import { MAX_TERMINAL_SESSIONS, type TerminalOptions } from '../shared/terminal'
 import {
+  changeFontSize,
   cleanSessionName,
+  DEFAULT_FONT_SIZE,
   emptyTerminalState,
+  findTextMatches,
+  MAX_FONT_SIZE,
+  MIN_FONT_SIZE,
   terminalReducer,
   type TerminalTab,
+  type TextMatch,
 } from './terminal-state'
 
 type Channel = { term: Terminal; fit: FitAddon }
@@ -21,12 +42,14 @@ function SessionView({
   visible,
   focused,
   ended,
+  fontSize,
   onActivate,
 }: {
   channel: Channel
   visible: boolean
   focused: boolean
   ended: boolean
+  fontSize: number
   onActivate: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -46,6 +69,11 @@ function SessionView({
   useEffect(() => {
     channel.term.options.disableStdin = ended
   }, [channel, ended])
+  useEffect(() => {
+    channel.term.options.fontSize = fontSize
+    const el = ref.current
+    if (visible && el?.clientWidth && el?.clientHeight) channel.fit.fit()
+  }, [channel, fontSize, visible])
   useEffect(() => {
     if (visible && focused) {
       channel.fit.fit()
@@ -77,8 +105,21 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
   const [choosing, setChoosing] = useState(false)
   const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null)
   const [showOverview, setShowOverview] = useState(false)
+  const [fontSize, setFontSize] = useState(DEFAULT_FONT_SIZE)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [matches, setMatches] = useState<TextMatch[]>([])
+  const [matchIndex, setMatchIndex] = useState(0)
+  const [searchVersion, setSearchVersion] = useState(0)
+  const searchOpenRef = useRef(false)
+  const searchKeyRef = useRef('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const sessions = useRef(new Map<string, Channel>())
   const fail = (e: unknown) => warn(String(e))
+
+  const active = tabs.find((t) => t.id === state.activeId)
+  const selectedProject = projects.find((p) => p.id === project)
+  const selectedCwd = selectedProject?.root || options.cwd
 
   useEffect(() => {
     const api = window.nexus
@@ -94,7 +135,10 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
     return api.listen((event) => {
       const channel = sessions.current.get(event.id)
       if (!channel) return
-      if ('data' in event) channel.term.write(event.data)
+      if ('data' in event)
+        channel.term.write(event.data, () => {
+          if (searchOpenRef.current) setSearchVersion((value) => value + 1)
+        })
       else {
         channel.term.options.disableStdin = true
         dispatch({ type: 'exit', id: event.id, exitCode: event.exitCode })
@@ -111,15 +155,65 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
     if (project && !projects.some((p) => p.id === project)) chooseProject('')
   }, [projects, project])
 
-  const active = tabs.find((t) => t.id === state.activeId)
-  const selectedProject = projects.find((p) => p.id === project)
-  const selectedCwd = selectedProject?.root || options.cwd
+  useEffect(() => {
+    if (active || !searchOpen) return
+    searchOpenRef.current = false
+    setSearchOpen(false)
+    setQuery('')
+    setMatches([])
+    setMatchIndex(0)
+    searchKeyRef.current = ''
+  }, [active, searchOpen])
+
+  useEffect(() => {
+    if (!searchOpen || !query) {
+      setMatches([])
+      setMatchIndex(0)
+      searchKeyRef.current = ''
+      return
+    }
+    const channel = sessions.current.get(state.activeId)
+    if (!channel) {
+      setMatches([])
+      setMatchIndex(0)
+      return
+    }
+    const buffer = channel.term.buffer.active
+    const lines: string[] = []
+    for (let line = 0; line < buffer.length; line++)
+      lines.push(buffer.getLine(line)?.translateToString(true) ?? '')
+    const found = findTextMatches(lines, query)
+    const key = query + '\0' + state.activeId
+    setMatches(found)
+    if (searchKeyRef.current !== key) {
+      searchKeyRef.current = key
+      setMatchIndex(0)
+    } else setMatchIndex((current) => (found.length ? Math.min(current, found.length - 1) : 0))
+  }, [searchOpen, query, state.activeId, searchVersion])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const channel = sessions.current.get(state.activeId)
+    if (!channel) return
+    const match =
+      query && matches.length ? matches[Math.min(matchIndex, matches.length - 1)] : undefined
+    if (!match) {
+      channel.term.clearSelection()
+      return
+    }
+    channel.term.scrollToLine(match.line)
+    channel.term.select(match.column, match.line, match.length)
+  }, [searchOpen, query, state.activeId, matches, matchIndex])
+
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus()
+  }, [searchOpen])
 
   function send(action: TerminalAction) {
     void window.nexus.terminal(action).catch(fail)
   }
 
-  async function create() {
+  async function create(split?: 'columns' | 'rows') {
     if (pending || !shell || tabs.length >= MAX_TERMINAL_SESSIONS) return
     warn('')
     setPending(true)
@@ -127,7 +221,7 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
     const term = new Terminal({
       cursorBlink: true,
       fontFamily: 'Consolas, Menlo, monospace',
-      fontSize: 14,
+      fontSize,
       scrollback: 5000,
       theme: { background: '#111110', foreground: '#f2f1e9', cursor: '#91bfe8' },
     })
@@ -143,6 +237,7 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
       shell,
       cwd: chosen?.root ?? options.cwd,
       ...(chosen ? { project: chosen.id } : {}),
+      ...(split ? { split } : {}),
     })
     try {
       await window.nexus.terminal({
@@ -209,6 +304,50 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
     warn('')
   }
 
+  function chooseLayout(layout: 'columns' | 'rows') {
+    if (!active || pending) return
+    if (state.layout === 'single') {
+      void create(layout)
+      return
+    }
+    dispatch({ type: 'layout', layout })
+  }
+
+  function collapseLayout() {
+    if (state.layout !== 'single') dispatch({ type: 'layout', layout: 'single' })
+  }
+
+  function openSearch() {
+    if (!active) return
+    searchOpenRef.current = true
+    setSearchOpen(true)
+  }
+
+  function closeSearch() {
+    const channel = sessions.current.get(state.activeId)
+    channel?.term.clearSelection()
+    searchOpenRef.current = false
+    setSearchOpen(false)
+    setQuery('')
+    setMatches([])
+    setMatchIndex(0)
+    searchKeyRef.current = ''
+    if (visible && state.panes.includes(state.activeId)) channel?.term.focus()
+  }
+
+  function toggleSearch() {
+    if (searchOpen) closeSearch()
+    else openSearch()
+  }
+
+  function stepMatch(delta: number) {
+    if (!matches.length) return
+    setMatchIndex(
+      (current) =>
+        (Math.min(current, matches.length - 1) + delta + matches.length) % matches.length,
+    )
+  }
+
   return (
     <div className="console" hidden={!visible}>
       <div className="tools" role="toolbar" aria-label="Terminalwerkzeuge">
@@ -259,6 +398,92 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
           onClick={() => active && beginRename(active)}
         >
           <Pencil />
+        </button>
+        <span className="toolGroup" role="group" aria-label="Terminal teilen">
+          <button
+            type="button"
+            className="iconButton"
+            title={
+              state.layout === 'single'
+                ? 'Vertikal teilen · neues Terminal nebeneinander'
+                : 'Nebeneinander anordnen'
+            }
+            aria-label="Vertikal teilen"
+            aria-pressed={state.layout === 'columns'}
+            disabled={
+              !active ||
+              pending ||
+              (state.layout === 'single' && (!shell || tabs.length >= MAX_TERMINAL_SESSIONS))
+            }
+            onClick={() => chooseLayout('columns')}
+          >
+            <Columns2 />
+          </button>
+          <button
+            type="button"
+            className="iconButton"
+            title={
+              state.layout === 'single'
+                ? 'Horizontal teilen · neues Terminal untereinander'
+                : 'Untereinander anordnen'
+            }
+            aria-label="Horizontal teilen"
+            aria-pressed={state.layout === 'rows'}
+            disabled={
+              !active ||
+              pending ||
+              (state.layout === 'single' && (!shell || tabs.length >= MAX_TERMINAL_SESSIONS))
+            }
+            onClick={() => chooseLayout('rows')}
+          >
+            <Rows2 />
+          </button>
+          <button
+            type="button"
+            className="iconButton"
+            title="Teilung aufheben"
+            aria-label="Einzelansicht anzeigen"
+            disabled={state.layout === 'single'}
+            onClick={collapseLayout}
+          >
+            <Minimize2 />
+          </button>
+        </span>
+        <span className="toolGroup" role="group" aria-label="Schriftgröße">
+          <button
+            type="button"
+            className="iconButton"
+            title="Schrift verkleinern"
+            aria-label="Schrift verkleinern"
+            disabled={fontSize <= MIN_FONT_SIZE}
+            onClick={() => setFontSize((size) => changeFontSize(size, -1))}
+          >
+            <ZoomOut />
+          </button>
+          <span className="fontSize" title="Schriftgröße">
+            {fontSize} px
+          </span>
+          <button
+            type="button"
+            className="iconButton"
+            title="Schrift vergrößern"
+            aria-label="Schrift vergrößern"
+            disabled={fontSize >= MAX_FONT_SIZE}
+            onClick={() => setFontSize((size) => changeFontSize(size, 1))}
+          >
+            <ZoomIn />
+          </button>
+        </span>
+        <button
+          type="button"
+          className="iconButton"
+          title="Im Terminal suchen"
+          aria-label="Im Terminal suchen"
+          aria-pressed={searchOpen}
+          disabled={!active}
+          onClick={toggleSearch}
+        >
+          <Search />
         </button>
         <button
           type="button"
@@ -409,6 +634,61 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
           )}
         </section>
       )}
+      {active && searchOpen && (
+        <div className="searchBar" role="search" aria-label="Suche im Terminalverlauf">
+          <Search aria-hidden />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label="Suchbegriff"
+            placeholder="Im Verlauf suchen …"
+            maxLength={100}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault()
+                e.stopPropagation()
+                closeSearch()
+              } else if (e.key === 'Enter') {
+                e.preventDefault()
+                stepMatch(e.shiftKey ? -1 : 1)
+              }
+            }}
+          />
+          <span className="matchCount" aria-live="polite">
+            {query
+              ? `${matches.length ? Math.min(matchIndex, matches.length - 1) + 1 : 0} / ${matches.length}`
+              : '0 / 0'}
+          </span>
+          <button
+            type="button"
+            title="Vorheriger Treffer"
+            aria-label="Vorheriger Treffer"
+            disabled={!matches.length}
+            onClick={() => stepMatch(-1)}
+          >
+            <ChevronUp />
+          </button>
+          <button
+            type="button"
+            title="Nächster Treffer"
+            aria-label="Nächster Treffer"
+            disabled={!matches.length}
+            onClick={() => stepMatch(1)}
+          >
+            <ChevronDown />
+          </button>
+          <button
+            type="button"
+            title="Suche schließen"
+            aria-label="Suche schließen"
+            onClick={closeSearch}
+          >
+            <X />
+          </button>
+        </div>
+      )}
       <div className={'terminalViews layout-' + state.layout}>
         {!tabs.length ? (
           <div className="emptyTerm">
@@ -437,6 +717,7 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
                 visible={shown}
                 focused={state.activeId === t.id}
                 ended={t.exit !== undefined}
+                fontSize={fontSize}
                 onActivate={() => dispatch({ type: 'select', id: t.id })}
               />
             )
@@ -445,7 +726,8 @@ export function ConsolePanel({ visible }: { visible: boolean }) {
       </div>
       <small className="shellNote">
         Von dir gestartet · Tabs laufen im Hintergrund weiter, auch nach einem Notstopp. × beendet
-        die Sitzung. Doppelklick auf einen Tab benennt ihn um.
+        die Sitzung. Doppelklick auf einen Tab benennt ihn um. Teilen öffnet ein neues Terminal
+        neben der aktiven Sitzung; ein Tabwechsel ersetzt die fokussierte Hälfte.
       </small>
     </div>
   )

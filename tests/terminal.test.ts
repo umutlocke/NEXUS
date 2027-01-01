@@ -5,9 +5,13 @@ import { terminalAction, type TerminalEvent } from '../shared/api'
 import { MAX_TERMINAL_SESSIONS } from '../shared/terminal'
 import { detectShells, shellArguments, Terminals, type TerminalDeps } from '../core/terminals'
 import {
+  changeFontSize,
   cleanSessionName,
+  DEFAULT_FONT_SIZE,
   emptyTerminalState,
   findTextMatches,
+  MAX_FONT_SIZE,
+  MIN_FONT_SIZE,
   terminalReducer,
   type TerminalStateAction,
 } from '../ui/terminal-state'
@@ -335,6 +339,23 @@ describe('Sitzungszustand und Umbenennen', () => {
     for (let i = 0; i < MAX_TERMINAL_SESSIONS + 2; i++)
       state = terminalReducer(state, open(randomUUID()))
     expect(state.tabs).toHaveLength(MAX_TERMINAL_SESSIONS)
+  })
+
+  it('öffnet ohne bestehende Sitzung auch mit Teilungswunsch einzeln', () => {
+    const state = terminalReducer(emptyTerminalState, open(id, 'columns'))
+    expect(state.layout).toBe('single')
+    expect(state.panes).toEqual([id])
+  })
+})
+
+describe('Schriftgröße im Terminal', () => {
+  it('ändert die Schriftgröße schrittweise und hält die Grenzen ein', () => {
+    expect(DEFAULT_FONT_SIZE).toBe(14)
+    expect(changeFontSize(DEFAULT_FONT_SIZE, 1)).toBe(15)
+    expect(changeFontSize(DEFAULT_FONT_SIZE, -1)).toBe(13)
+    expect(changeFontSize(MIN_FONT_SIZE, -1)).toBe(MIN_FONT_SIZE)
+    expect(changeFontSize(MAX_FONT_SIZE, 1)).toBe(MAX_FONT_SIZE)
+    expect(changeFontSize(23, 5)).toBe(MAX_FONT_SIZE)
   })
 })
 

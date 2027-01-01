@@ -3,6 +3,13 @@ import { clearName } from '../shared/text'
 
 export const MAX_SESSION_NAME = 40
 export const MAX_SEARCH_MATCHES = 1000
+export const DEFAULT_FONT_SIZE = 14
+export const MIN_FONT_SIZE = 10
+export const MAX_FONT_SIZE = 24
+
+export function changeFontSize(current: number, delta: number) {
+  return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, current + delta))
+}
 
 export type TerminalLayout = 'single' | 'columns' | 'rows'
 export type TerminalTab = {
