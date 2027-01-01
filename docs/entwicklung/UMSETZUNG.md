@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 8 · K06 und K07
+
+Stand vom 01.01.2027. Übernommen sind `codex/k06-anbieter` (88d3dd2) und `codex/k07-sitzungen` (819a41a), ohne neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [K06](../uebergaben/K06.md) und [K07](../uebergaben/K07.md).
+
 ## Tests an der Zeitgrenze
 
 Stand vom 01.01.2027. Langsame Git-Tests haben jetzt Abstand zum Zeitlimit. Zeitlimits und Prüfungen sind unverändert. Messwerte und die gefundene Windows-Störung stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
