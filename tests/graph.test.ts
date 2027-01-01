@@ -103,8 +103,8 @@ it('bündelt Gegenrichtungen ohne die Reihenfolge zu verlieren', () => {
   expect(scene.edges[0].weight).toBe(2)
   expect(scene.edges[0].items.map((f) => f.text)).toEqual(['Frage', 'Antwort'])
 })
-import { initial, view, display } from '../shared/views'
-import { point, user } from '../shared/graph'
+import { initial, view, display, modes } from '../shared/views'
+import { point, user, type Atlas, type Fact } from '../shared/graph'
 it('trennt Aufbau, Tags, Abhängigkeiten und lokale Umgebung', () => {
   const [a] = team()
   const card = db.tasks.save({
@@ -167,6 +167,200 @@ it('wiederholt chronologisch ohne aktuelle Beziehungen, spätere Antworten oder 
   expect(replay(tape, 1, false)).toEqual(first)
   expect(db.graph()).toEqual(atlas)
 })
+it('hält gleichnamige Knoten zweier Projekte getrennt und filtert Punkte mit dem Projekt', () => {
+  const atlasA = point('Agent', 'a1', 'Atlas'),
+    novaA = point('Agent', 'a2', 'Nova'),
+    atlasB = point('Agent', 'b1', 'Atlas'),
+    novaB = point('Agent', 'b2', 'Nova'),
+    docA = point('Dokument', 'a:Konzept.md', 'Konzept.md'),
+    docB = point('Dokument', 'b:Konzept.md', 'Konzept.md'),
+    projectA = point('Projekt', 'a', 'Projekt A'),
+    projectB = point('Projekt', 'b', 'Projekt B')
+  const data: Atlas = {
+    points: [user, projectA, projectB, atlasA, novaA, atlasB, novaB, docA, docB],
+    links: [
+      { id: 's0', at: 0, from: projectA, to: atlasA, relation: 'Enthält', text: '', project: 'a' },
+      { id: 's1', at: 0, from: projectA, to: docA, relation: 'Enthält', text: '', project: 'a' },
+      { id: 's2', at: 0, from: projectB, to: atlasB, relation: 'Enthält', text: '', project: 'b' },
+      { id: 's3', at: 0, from: projectB, to: docB, relation: 'Enthält', text: '', project: 'b' },
+    ],
+    facts: [
+      {
+        id: 'fa',
+        at: 1000,
+        from: atlasA,
+        to: novaA,
+        relation: 'Nachricht',
+        text: 'A',
+        project: 'a',
+      },
+      {
+        id: 'fb',
+        at: 2000,
+        from: atlasB,
+        to: novaB,
+        relation: 'Nachricht',
+        text: 'B',
+        project: 'b',
+      },
+    ],
+  }
+  const all = view(data, initial).scene.points
+  expect(
+    all
+      .filter((p) => p.name === 'Atlas')
+      .map((p) => p.id)
+      .sort(),
+  ).toEqual(['Agent:a1', 'Agent:b1'])
+  expect(
+    all
+      .filter((p) => p.name === 'Konzept.md')
+      .map((p) => p.id)
+      .sort(),
+  ).toEqual(['Dokument:a:Konzept.md', 'Dokument:b:Konzept.md'])
+  const a = view(data, { ...initial, project: 'a' })
+  expect(a.scene.points.map((p) => p.id).sort()).toEqual([
+    'Agent:a1',
+    'Agent:a2',
+    'Dokument:a:Konzept.md',
+    'Projekt:a',
+  ])
+  expect(a.facts.map((f) => f.id)).toEqual(['fa'])
+  const b = view(data, { ...initial, project: 'b' })
+  expect(b.scene.points.map((p) => p.id).sort()).toEqual([
+    'Agent:b1',
+    'Agent:b2',
+    'Dokument:b:Konzept.md',
+    'Projekt:b',
+  ])
+  expect(b.facts.map((f) => f.id)).toEqual(['fb'])
+  expect(modes).toEqual([
+    'Global',
+    'Agenten',
+    'Organisation',
+    'Aufgaben',
+    'Wissen',
+    'Live',
+    'Lokal',
+  ])
+  const agents = view(data, { ...initial, mode: 'Agenten' }).scene
+  expect(agents.points.every((p) => p.kind === 'Agent' || p.kind === 'Benutzer')).toBe(true)
+  expect(agents.points.map((p) => p.id).sort()).toEqual([
+    'Agent:a1',
+    'Agent:a2',
+    'Agent:b1',
+    'Agent:b2',
+    'Benutzer:user',
+  ])
+})
+
+it('zeigt Nachrichten- und Entscheidungsknoten ohne doppelte Ereignisse', () => {
+  const a = point('Agent', 'a', 'Atlas'),
+    b = point('Agent', 'b', 'Nova'),
+    task = { ...point('Aufgabe', 't', 'Planung'), state: 'Backlog' }
+  const data: Atlas = {
+    points: [a, b, task],
+    links: [],
+    facts: [
+      {
+        id: 'm1',
+        at: 10,
+        from: a,
+        to: b,
+        relation: 'Nachricht',
+        text: 'Eins',
+        project: 'a',
+        message: 'm1',
+      },
+      {
+        id: 'm2',
+        at: 20,
+        from: b,
+        to: a,
+        relation: 'Nachricht',
+        text: 'Zwei',
+        project: 'a',
+        message: 'm2',
+      },
+      {
+        id: 'd1',
+        at: 30,
+        from: b,
+        to: task,
+        relation: 'Entscheidung',
+        text: 'Benutzer · Freigeben · ok',
+        project: 'local',
+      },
+    ],
+  }
+  const plain = view(data, initial)
+  expect(plain.facts.map((f) => f.id)).toEqual(['m1', 'm2', 'd1'])
+  const decision = plain.scene.edges
+    .filter((e) => e.source === 'Aufgabe:t' || e.target === 'Aufgabe:t')
+    .flatMap((e) => e.items)
+    .filter((f) => f.text.includes('Freigeben'))
+  expect(decision).toHaveLength(1)
+  expect(decision[0].to.id).toBe('Aufgabe:t')
+  expect(decision[0].from.id).toBe('Entscheidung:d1')
+  const withNodes = view(data, { ...initial, messages: true })
+  expect(withNodes.facts.map((f) => f.id)).toEqual(['m1', 'm2', 'd1'])
+  const direct = withNodes.scene.edges.filter(
+    (e) => ['Agent:a', 'Agent:b'].includes(e.source) && ['Agent:a', 'Agent:b'].includes(e.target),
+  )
+  expect(direct).toHaveLength(0)
+  const items = withNodes.scene.edges.flatMap((e) => e.items)
+  expect(new Set(items.map((f) => f.id)).size).toBe(items.length)
+  expect(items.filter((f) => f.message === 'm1').map((f) => [f.from.id, f.to.id])).toEqual([
+    ['Agent:a', 'Nachricht:m1'],
+    ['Nachricht:m1', 'Agent:b'],
+  ])
+  const detail = withNodes.scene.edges
+    .filter((e) => e.source === 'Agent:a' || e.target === 'Agent:a')
+    .flatMap((e) => e.items)
+    .filter((f) => f.text === 'Eins' || f.text === 'Zwei')
+    .map((f) => f.text)
+    .sort()
+  expect(detail).toEqual(['Eins', 'Zwei'])
+  const tape = snapshot(withNodes.facts)
+  const scene = replay(tape, tape.length, true)
+  expect(scene.edges).toEqual(withNodes.scene.edges)
+  const ids = scene.edges.flatMap((e) => e.items.map((f) => f.id))
+  expect(new Set(ids).size).toBe(ids.length)
+})
+
+it('spielt vorwärts, rückwärts und nach einem Sprung identisch ab und erhält Richtungen', () => {
+  const a = point('Agent', 'a', 'Atlas'),
+    b = point('Agent', 'b', 'Nova'),
+    c = point('Agent', 'c', 'Iris')
+  const facts: Fact[] = [
+    { id: 'e1', at: 100, from: a, to: b, relation: 'Nachricht', text: 'eins' },
+    { id: 'e2', at: 100, from: b, to: a, relation: 'Nachricht', text: 'zwei' },
+    { id: 'e3', at: 200, from: b, to: c, relation: 'Nachricht', text: 'drei' },
+  ]
+  const tape = snapshot(facts)
+  expect(tape.map((f) => f.id)).toEqual(['e1', 'e2', 'e3'])
+  const one = replay(tape, 1, false),
+    two = replay(tape, 2, false),
+    three = replay(tape, 3, false)
+  expect(one.edges).toHaveLength(1)
+  expect(one.edges[0].items.map((f) => [f.from.id, f.to.id])).toEqual([['Agent:a', 'Agent:b']])
+  expect(two.edges).toHaveLength(1)
+  expect(two.edges[0].weight).toBe(2)
+  expect(two.edges[0].items.map((f) => [f.id, f.from.id, f.to.id])).toEqual([
+    ['e1', 'Agent:a', 'Agent:b'],
+    ['e2', 'Agent:b', 'Agent:a'],
+  ])
+  expect(three.edges).toHaveLength(2)
+  expect(replay(tape, 2, false)).toEqual(two)
+  expect(replay(tape, 1, false)).toEqual(one)
+  expect(replay(tape, 3, false)).toEqual(three)
+  expect(replay(tape, 2, false)).toEqual(two)
+  const ids = three.edges.flatMap((e) => e.items.map((f) => f.id))
+  expect(ids).toEqual(['e1', 'e2', 'e3'])
+  expect(new Set(ids).size).toBe(ids.length)
+  expect(facts.map((f) => f.id)).toEqual(['e1', 'e2', 'e3'])
+})
+
 it('exportiert nur gewählte Ereignisse und behandelt Fremdtext als Daten', () => {
   db.begin(
     { prompt: '=1+2\n<script>alert(1)</script>', author: 'claude', mode: 'direct' },

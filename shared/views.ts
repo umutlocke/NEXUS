@@ -61,26 +61,32 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
   if (!unrestricted) facts = facts.filter(match)
   const selectedLinks = unrestricted ? links : links.filter(match)
   const extras: Fact[] = []
+  const origin: string[] = []
+  const expanded = new Set<string>()
   for (const f of facts) {
     if ((q.messages && f.message) || f.relation === 'Entscheidung') {
       const mid = f.message
         ? point('Nachricht', f.message, f.text.slice(0, 40))
         : point('Entscheidung', f.id, f.text.split(' · ')[1] || 'Entscheidung')
+      expanded.add(f.id)
       extras.push({ ...f, id: f.id + '-a', to: mid }, { ...f, id: f.id + '-b', from: mid })
+      origin.push(f.id, f.id)
     }
   }
   const points =
     temporal || agent
       ? []
-      : mode === 'Wissen'
-        ? data.points.filter((p) => p.kind === 'Wissen')
-        : unrestricted
-          ? data.points
-          : data.points.filter(includes)
+      : q.project
+        ? data.points.filter((p) => p.kind === 'Projekt' && p.id === 'Projekt:' + q.project)
+        : mode === 'Wissen'
+          ? data.points.filter((p) => p.kind === 'Wissen')
+          : unrestricted
+            ? data.points
+            : data.points.filter(includes)
   const scene = network({
     points,
     links: selectedLinks,
-    facts: extras.length ? facts.concat(extras) : facts,
+    facts: expanded.size ? facts.filter((f) => !expanded.has(f.id)).concat(extras) : facts,
   })
   let edges = q.strength <= 1 ? scene.edges : scene.edges.filter((b) => b.weight >= q.strength)
   const keep = new Set<string>()
@@ -114,6 +120,8 @@ export function view(data: Atlas, q: Filters, now = Date.now()) {
   scene.edges = edges
   const visible = new Set<string>()
   for (const edge of edges) for (const f of edge.items) visible.add(f.id)
+  // Expanded events stay in the event list once, although the graph shows their split parts.
+  for (let i = 0; i < extras.length; i++) if (visible.has(extras[i].id)) visible.add(origin[i])
   return { scene, facts: facts.filter((f) => visible.has(f.id)) }
 }
 // Retain the full index for lookup. Only materialize a bounded neighbourhood in WebGL.

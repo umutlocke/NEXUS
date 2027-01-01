@@ -110,10 +110,24 @@ export function Network({
     (index ?? filtered.scene.points)
       .filter((p) => p.kind === k)
       .map((p) => (
-        <option key={p.id} value={k === 'Projekt' ? p.id.slice(8) : p.id}>
+        <option key={p.id} value={p.id}>
           {p.name}
         </option>
       ))
+  const projects = () => {
+    const found = new Map<string, string>()
+    for (const p of index ?? filtered.scene.points)
+      if (p.kind === 'Projekt') found.set(p.id.slice(8), p.name)
+    for (const f of data.facts) {
+      const id = f.project ?? 'local'
+      if (!found.has(id)) found.set(id, id)
+    }
+    return [...found].map(([value, label]) => (
+      <option key={value} value={value}>
+        {label}
+      </option>
+    ))
+  }
   const point = scene.points.find((p) => p.id === selection[0])
   const bundle = scene.edges.find((e) => e.id === edge)
   const detail =
@@ -226,6 +240,13 @@ export function Network({
   useEffect(() => {
     map.current?.update(scene, pins)
   }, [scene])
+  useEffect(() => {
+    const visible = new Set(scene.points.map((p) => p.id))
+    select((old) =>
+      old.every((id) => visible.has(id)) ? old : old.filter((id) => visible.has(id)),
+    )
+    if (edge && !scene.edges.some((e) => e.id === edge)) inspect('')
+  }, [scene, edge])
   useEffect(() => {
     if (tape) map.current?.pulse([tape[count - 1]])
   }, [tape, count])
@@ -343,7 +364,7 @@ export function Network({
             onChange={(e) => change({ project: e.target.value })}
           >
             <option value="">Alle Projekte</option>
-            {choices('Projekt')}
+            {projects()}
           </select>
           <select
             aria-label="Tagfilter"

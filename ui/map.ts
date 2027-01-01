@@ -51,8 +51,14 @@ export class NetworkMap {
         ctx.lineJoin = 'round'
         ctx.strokeStyle = paper
         ctx.fillStyle = ink
-        const x = d.x + d.size + 4,
-          y = d.y + 4
+        const width = ctx.measureText(d.label).width
+        let x = d.x + d.size + 4
+        const right = host.clientWidth - 6
+        if (right > 0 && x + width > right) {
+          const left = d.x - d.size - 4 - width
+          if (left >= 6) x = left
+        }
+        const y = host.clientHeight > 0 ? Math.min(d.y + 4, host.clientHeight - 4) : d.y + 4
         ctx.strokeText(d.label, x, y)
         ctx.fillText(d.label, x, y)
         ctx.restore()
@@ -108,14 +114,17 @@ export class NetworkMap {
     })
     window.addEventListener('mouseup', this.release)
     window.addEventListener('blur', this.release)
+    window.addEventListener('resize', this.resizeListener)
   }
   private release = () => {
     this.drag = ''
     this.sigma.getCamera().enable()
   }
+  private resizeListener = () => this.animate()
   dispose() {
     window.removeEventListener('mouseup', this.release)
     window.removeEventListener('blur', this.release)
+    window.removeEventListener('resize', this.resizeListener)
     cancelAnimationFrame(this.frame)
     this.themeChanges.disconnect()
     this.dots.remove()
@@ -195,9 +204,19 @@ export class NetworkMap {
     cancelAnimationFrame(this.frame)
     const c = this.dots,
       ctx = c.getContext('2d')!
-    if (c.width !== this.host.clientWidth) c.width = this.host.clientWidth
-    if (c.height !== this.host.clientHeight) c.height = this.host.clientHeight
-    ctx.clearRect(0, 0, c.width, c.height)
+    const ratio = window.devicePixelRatio || 1
+    const w = this.host.clientWidth,
+      h = this.host.clientHeight
+    const pw = Math.max(1, Math.floor(w * ratio)),
+      ph = Math.max(1, Math.floor(h * ratio))
+    if (w > 0 && h > 0 && (c.width !== pw || c.height !== ph)) {
+      c.width = pw
+      c.height = ph
+    }
+    const sx = w > 0 ? c.width / w : 1,
+      sy = h > 0 ? c.height / h : 1
+    ctx.setTransform(sx, 0, 0, sy, 0, 0)
+    ctx.clearRect(0, 0, w, h)
     if (this.paused) return
     const xy = (id: string) => {
       const d = this.sigma.getNodeDisplayData(id)
@@ -231,15 +250,19 @@ export class NetworkMap {
   }
   image() {
     this.sigma.refresh()
-    const canvas = document.createElement('canvas')
     const { clientWidth: w, clientHeight: h } = this.host
-    canvas.width = w * 2
-    canvas.height = h * 2
+    const nodes = this.host.querySelector<HTMLCanvasElement>('canvas.sigma-nodes')
+    const ratio = window.devicePixelRatio || 1
+    const width = nodes?.width || Math.max(1, Math.floor(w * ratio))
+    const height = nodes?.height || Math.max(1, Math.floor(h * ratio))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
     const ctx = canvas.getContext('2d')!
     ctx.fillStyle = getComputedStyle(this.host).getPropertyValue('--bg').trim()
-    ctx.fillRect(0, 0, w * 2, h * 2)
+    ctx.fillRect(0, 0, width, height)
     for (const layer of this.host.querySelectorAll('canvas'))
-      if (layer.width && layer.height) ctx.drawImage(layer, 0, 0, w * 2, h * 2)
+      if (layer.width && layer.height) ctx.drawImage(layer, 0, 0, width, height)
     return canvas.toDataURL('image/png')
   }
 }
