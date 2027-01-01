@@ -1,5 +1,6 @@
-import { snapshot, type Access } from '../shared/collab'
-export async function exchange(input: Access) {
+import { landed, snapshot, unconfirmed, type Access, type Space } from '../shared/collab'
+export async function exchange(input: Access): Promise<Space> {
+  const { action } = input.command
   const response = await fetch(new URL('/v1/team', input.origin), {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + input.token, 'Content-Type': 'application/json' },
@@ -7,10 +8,16 @@ export async function exchange(input: Access) {
     redirect: 'error',
     signal: AbortSignal.timeout(10000),
   }).catch(() => {
+    if (action !== 'read') throw Error(unconfirmed)
     throw Error('Teamserver nicht erreichbar. Adresse und Verbindung prüfen.')
   })
   if (!response.ok) {
     await response.body?.cancel()
+    // A repeated change is refused, although its first attempt was stored without an answer.
+    if (action !== 'read' && [409, 507].includes(response.status)) {
+      const space = await exchange({ ...input, command: { action: 'read' } }).catch(() => null)
+      if (space && landed(space, input.command)) return space
+    }
     throw Error(
       (
         {
@@ -40,7 +47,7 @@ export async function exchange(input: Access) {
     if (new Set(result.items.map((item) => item.id)).size !== result.items.length) throw Error()
     return result
   } catch {
-    throw Error('Ungültige Teamdaten.')
+    throw Error(action === 'read' ? 'Ungültige Teamdaten.' : unconfirmed)
   } finally {
     await reader.cancel().catch(() => {})
   }

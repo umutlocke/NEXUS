@@ -1,5 +1,60 @@
 # Sicherheitsgrenzen
 
+## Öffnen des Profils
+
+NEXUS prüft vor jedem Öffnen, ob die Datenbank zu NEXUS gehört, ihre Schemanummer bekannt ist und ihre Seiten unbeschädigt sind. Schlägt die Prüfung fehl, startet NEXUS nicht. Es löscht, ersetzt oder repariert dabei nichts. Eine leere Datei neben früheren Sicherungen gilt als Schaden und nicht als neues Profil.
+
+Bei einer Sperre versucht NEXUS es höchstens dreimal. Nach dem Wechsel auf diesen Stand das Profil nicht mehr mit Beta 7 oder älter öffnen. Diese Versionen prüfen die Schemanummer nicht und starten nicht oder zeigen nur einen Teil der Daten. Der sichere Rückweg ist die automatische Sicherung unter `backups`.
+
+## L05a · Darstellung von Nachrichten
+
+Nachrichten werden als Markdown gelesen und ausschließlich als React-Elemente ausgegeben. HTML aus Nachrichten erscheint als Text. Es gibt keine anklickbaren Verweise und keine Bildelemente, deshalb lädt und öffnet eine Nachricht nichts. Nur Adressen mit `http`, `https` und `mailto` werden hervorgehoben, in der Form, in der sie tatsächlich verwendet würden.
+
+Codeblöcke machen unsichtbare Zeichen und Zeichen sichtbar, die die Leserichtung umkehren. Kopiert wird der unveränderte Originaltext, er kann solche Zeichen weiterhin enthalten. Kopieren geschieht nur nach Klick oder Tastendruck. Die Sperre der Zwischenablage-Berechtigung und die Inhaltsrichtlinie der Seite sind unverändert. Die Verschachtelung ist auf acht Ebenen begrenzt.
+
+## M08 · Texte im Graph nachladen
+
+Der Kanal `graph-texts` nimmt 1 bis 200 Kennungen mit höchstens 160 Zeichen an und liefert nur Texte, die der Graph selbst zeigt. Ausgeblendete Nachrichten, Notizinhalte und unbekannte Kennungen fehlen in der Antwort. Der Test `tests/graph-texts.test.ts` prüft das.
+
+## Lokale Modelle · Kennungen und Zeitlimits
+
+Kennungen mit Schrägstrich sind nur für Ollama und LM Studio zulässig und folgen einem festen Muster mit höchstens 100 Zeichen. NEXUS sendet sie nur als Datenfeld an die festen lokalen Adressen, nie als Teil einer Adresse oder eines Befehls. Cloud-Modelle, entfernte Modelle und Umleitungen bleiben gesperrt, auch für einzelne geladene Instanzen in LM Studio.
+
+Ein lokaler Aufruf kann jetzt bis zu 30 Minuten statt drei Minuten laufen, solange Text ankommt. Kontrollzeichen ohne Text verlängern ihn nicht. Notstopp, Abbrechen und das Zeitlimit der Warteschlange beenden ihn weiterhin sofort. Die Grenzen lassen sich über Umgebungsvariablen nur innerhalb fester Höchstwerte ändern, keine Phase wird unbegrenzt.
+
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+Die automatische Modellwahl kann keine Empfänger hinzufügen. Zulässig sind nur die auf der Karte freigegebenen Profile, der feste Verantwortliche und das Prüfprofil. Lokale Bindung, Rollenrechte und USD-Limit gelten unverändert, kostenpflichtige APIs bleiben im Board gesperrt.
+
+Das Ausfallprofil muss ebenfalls freigegeben sein, ein anderes Modell haben und darf weder Prüfer noch Verantwortlicher sein. Der Freigabedialog nennt es mit Anbieter, Modell und möglichen Kosten. NEXUS wechselt nie unbeaufsichtigt:
+
+- Ist das Arbeitsprofil schon vor dem Start nicht erreichbar, springt der Ersatz erst nach der Freigabe ein.
+- Bricht ein begonnener Aufruf ab, pausiert die Karte. Der erste Versuch kann trotzdem etwas gekostet haben.
+- Nach einem Notstopp, einem Absturz oder normalen Beenden während des Ersatzlaufs bleibt der Ersatz für den offenen Schritt vorgesehen und wird erneut abgefragt.
+
+**Grenzen:** Ob ein Kontingent erschöpft war, leitet NEXUS aus der Fehlermeldung ab. Die Zeichenzahl ist nur ein Näherungswert für den Umfang. Preise stehen vorab nicht fest. NEXUS-Versionen vor K09 können Karten mit Ausfallprofil nicht lesen. Seit Schema 9 lehnen Zwischenstände ab Schema 1 ein solches Profil deshalb ganz ab.
+
+## K06 und K07 · Weitere Anbieter und gemischte Reviews
+
+**OpenRouter:** Nur die Adresse `https://openrouter.ai/api/v1` mit eigenem Schlüssel und einer Modell-ID im Format Anbieter/Modell. Die Freigabe bindet OpenRouter und das Modell. Welcher Anbieter den Auftrag ausführt, entscheidet OpenRouter und kann wechseln. Für vertrauliche Inhalte ist das nicht geeignet.
+
+**Gemini API CLI:**
+
+- Die Datei liegt unter `~/.nexus/bin` und wird vom Nutzer abgelegt. NEXUS lädt nichts herunter und startet nur Version 0.8.0 mit bekannter Prüfsumme, jeweils als Kopie in einem leeren Ordner.
+- Der Prozess erhält den Auftrag über die Standardeingabe und den Schlüssel über seine Umgebung. Suchpfad, Google-Anmeldungen und Proxy-Angaben des Systems erreichen ihn nicht.
+- NEXUS startet nur die Textausgabe ohne Werkzeuge. Antworten mit Werkzeugaufrufen oder mit dem Schlüssel im Text werden verworfen.
+- Der Prozess gehört zu den verwalteten Prozessen und endet beim Notstopp. Eine Betriebssystem-Sandbox gibt es nicht. Stürzt NEXUS während eines Aufrufs ab, kann die Programmkopie im temporären Ordner zurückbleiben. Sie enthält keinen Schlüssel.
+
+**Reviews:** Die gespeicherten Profile legen die Prüfseite fest, auch bei Folgefragen und nach einem Neustart. Kostenpflichtige APIs sind von Reviews ausgeschlossen. Rechte und Verfügbarkeit prüft NEXUS vor dem Start, beim Start aus der Warteschlange und noch einmal, bevor der Entwurf weitergeht. Nach einem Notstopp geht der Entwurf nicht weiter. Obsidian-Notizen bleiben auf lokale Direktaufträge beschränkt.
+
+**Grenze:** NEXUS kennt das angemeldete Konto einer CLI nicht und kann einen Kontowechsel nicht erkennen. Vor der Übertragung früherer Inhalte bestätigt der Nutzer das Konto selbst.
+
+## Grenze · Windows verweigert Prozessabfragen
+
+Windows kann Abfragen nach laufenden Prozessen minutenlang abbrechen, wenn andere Programme denselben Dienst auslasten. Davon sind auch `taskkill` und die Suche nach übrig gebliebenen Prozessen betroffen.
+
+Notstopp und Abbruch beenden dann nur den direkt gestarteten Prozess. Dessen Unterprozesse können weiterlaufen. Übrig gebliebene Prozesse findet NEXUS in dieser Zeit nicht, beendet nichts auf Verdacht und meldet, dass die Prüfung nicht möglich war. Ein zweiter Weg ohne diesen Windows-Dienst fehlt noch.
+
 ## K05 · Kompatible APIs
 
 Der Kanal `compatible-session` nimmt nur Basisadresse, Modell und die Schlüsseloption an und ist während des Notstopps gesperrt. Erlaubt sind `127.0.0.1` mit Port und ohne Schlüssel oder eine externe Domain über HTTPS mit Zertifikatsprüfung. Adressen mit Zugangsdaten, Parametern oder abweichender Schreibweise weist NEXUS ab.

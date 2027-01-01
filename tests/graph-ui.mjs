@@ -39,6 +39,8 @@ for (const [unit, roles] of [
     }
   }
 }
+// Longer than the shortened text in the graph.
+const long = 'Vorschlag 4 ' + 'mit langem Text '.repeat(40) + 'bis zum Ende'
 const room = db.bus.create('Projektgruppe', members)
 for (let i = 0; i < members.length; i++) {
   const a = members[i],
@@ -48,7 +50,7 @@ for (let i = 0; i < members.length; i++) {
     id,
     room,
     targets: [a.id, b.id],
-    body: 'Vorschlag ' + (i + 1),
+    body: i === 3 ? long : 'Vorschlag ' + (i + 1),
     priority: 'normal',
     chain: { maxCalls: 2, seconds: 90 },
   })
@@ -115,6 +117,23 @@ try {
   await page.getByTitle('Replay pausieren').click()
   await page.getByLabel('Zeitposition').press('End')
   await history.getByText('Antwort 7', { exact: true }).waitFor()
+  await history.getByText(long, { exact: true }).first().waitFor()
+  await page.evaluate(() => {
+    const original = URL.createObjectURL
+    URL.createObjectURL = (blob) => {
+      window.exported = blob.text()
+      URL.createObjectURL = original
+      return original(blob)
+    }
+  })
+  await click('Exportieren')
+  await page.waitForFunction(() => !!window.exported)
+  const saved = JSON.parse(await page.evaluate(() => window.exported))
+  assert.deepEqual(
+    saved.filter((f) => f.text.startsWith('Vorschlag 4')).map((f) => f.text),
+    [long],
+  )
+  assert.ok(saved.every((f) => !('cut' in f)))
   await click('Replay beenden')
   assert.deepEqual(await page.evaluate(() => window.nexus.graph()), before)
   const mode = page.getByLabel('Graphansicht')
@@ -134,6 +153,7 @@ try {
   await page.getByLabel('Knoten suchen').fill('Atlas')
   await page.locator('.lookup button').first().click()
   await page.locator('.inspector').getByText('Atlas', { exact: true }).first().waitFor()
+  await page.locator('.inspector').getByText(long, { exact: true }).first().waitFor()
   await click('Fixieren')
   await click('Lösen')
   await page.getByTitle('Animation pausieren').click()

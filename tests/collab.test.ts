@@ -5,8 +5,9 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { createTeamServer, setup } from '../core/team-server'
+import { createServer } from 'node:http'
 import { exchange } from '../core/collab'
-import { access, type Command, type Draft } from '../shared/collab'
+import { access, unconfirmed, type Command, type Draft } from '../shared/collab'
 const people = [
   { name: 'Ada', role: 'Inhaber' as const },
   { name: 'Bob', role: 'Mitglied' as const },
@@ -70,6 +71,61 @@ it('synchronisiert zwei Mitglieder, verhindert Überschreiben und hält gelösch
   expect((await send(0, remove)).items).toHaveLength(0)
   await expect(send(1, { action: 'write', item })).rejects.toThrow(/Versionskonflikt/)
 })
+it('erkennt nach verlorener Antwort die eigene Änderung, aber keine fremde', async () => {
+  root = mkdtempSync(join(tmpdir(), 'nexus-lost-'))
+  const dir = join(root, 'space')
+  const keys = setup(dir, 'Werkstatt', people)
+  const target = await start(dir)
+  let drop = false
+  const proxy = createServer(async (req, res) => {
+    const chunks: Buffer[] = []
+    for await (const part of req) chunks.push(part)
+    const answer = await fetch(target + req.url, {
+      method: 'POST',
+      headers: {
+        authorization: String(req.headers.authorization),
+        'content-type': 'application/json',
+      },
+      body: Buffer.concat(chunks),
+    })
+    const body = await answer.text()
+    if (drop) return req.socket.destroy()
+    res.writeHead(answer.status)
+    res.end(body)
+  })
+  proxy.listen(0, '127.0.0.1')
+  await once(proxy, 'listening')
+  try {
+    const { port } = proxy.address() as { port: number }
+    const send = (i: number, command: Command) =>
+      exchange({ origin: 'http://127.0.0.1:' + port, token: keys[i], command })
+    const lose = async (command: Command) => {
+      drop = true
+      await expect(send(0, command)).rejects.toThrow(unconfirmed)
+      drop = false
+    }
+    const item = draft()
+    await lose({ action: 'write', item })
+    expect((await send(0, { action: 'write', item })).items).toMatchObject([{ version: 1 }])
+    const next = { ...item, version: 1, body: 'Zweite Fassung' }
+    await lose({ action: 'write', item: next })
+    // Different content, another member and an even newer version stay real conflicts.
+    await expect(send(0, { action: 'write', item: { ...next, body: 'X' } })).rejects.toThrow(
+      /Versionskonflikt/,
+    )
+    await expect(send(1, { action: 'write', item: next })).rejects.toThrow(/Versionskonflikt/)
+    expect((await send(0, { action: 'write', item: next })).items[0].version).toBe(2)
+    await send(1, { action: 'write', item: { ...next, version: 2, body: 'Von Bob' } })
+    await expect(send(0, { action: 'write', item: next })).rejects.toThrow(/Versionskonflikt/)
+    await lose({ action: 'remove', id: item.id, version: 3 })
+    expect((await send(0, { action: 'remove', id: item.id, version: 3 })).items).toEqual([])
+    drop = true
+    await expect(send(0, { action: 'read' })).rejects.toThrow(/nicht erreichbar/)
+  } finally {
+    proxy.close()
+    proxy.closeAllConnections()
+  }
+})
 it('trennt Rollen, prüft Zuweisungen und widerruft Schlüssel ohne Neustart', async () => {
   root = mkdtempSync(join(tmpdir(), 'nexus-revoke-'))
   const dir = join(root, 'space')
@@ -95,7 +151,16 @@ it('prüft Absender und Schreibrechte des Teamchats und begrenzt den Verlauf', a
   const post = { action: 'post' as const, id: randomUUID(), text: 'Hallo' }
   await expect(send(2, post)).rejects.toThrow(/Berechtigung/)
   expect((await send(0, post)).messages[0].author).toBe('Ada')
-  await expect(send(0, post)).rejects.toThrow(/Versionskonflikt/)
+  // The server refuses the same id twice. The author sees the stored message, nobody else can use the id.
+  const again = await fetch(origin + '/v1/team', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + keys[0], 'Content-Type': 'application/json' },
+    body: JSON.stringify(post),
+  })
+  expect(again.status).toBe(409)
+  expect((await send(0, post)).messages).toHaveLength(1)
+  await expect(send(0, { ...post, text: 'Anders' })).rejects.toThrow(/Versionskonflikt/)
+  await expect(send(1, post)).rejects.toThrow(/Versionskonflikt/)
   expect(
     access.safeParse({ origin, token: keys[1], command: { ...post, author: 'Ada' } }).success,
   ).toBe(false)
