@@ -17,11 +17,11 @@ tags:
 
 # Offene Punkte
 
-## O1 · Vollständiger J08-Stand nicht per Git auf GitHub
+## O1 · J08 vollständig auf GitHub; `KOORDINATION.md` auf main veraltet (01.01.2027)
 
-Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Eltern: [[Git-Verlauf/1b2f06a08466]] und `e95676f25749`) in der lokalen Arbeitskopie; der ursprüngliche Stand ist [[Git-Verlauf/ee4e4b1be2a4]]. Ein direkter `git push` ist ohne Zugangsdaten weiter nicht möglich. Auf GitHub trägt der Branch `freebuff/j08-konflikte` (Stand `cf03828e5dd3`, Parent `d297d62de04e`) jetzt **8 der 10 Quelldateien direkt** im Baum; `core/git.ts` (66.233 B) und `tests/git.test.ts` (71.017 B) wurden von der GitHub-Integration wegen der Nutzlastgrenze abgewiesen und bleiben nur in der Patchbeilage. `j08-main.patch` hat SHA-256 `f9d42467cc1182036d96917dfe1cbc9f274c4dee60f6c1b8a2b25f73c574ad50`.
+Der vollständige J08-Stand liegt auf dem Branch `freebuff/j08-konflikte`: Branchspitze `1ebc57a7fdc764cc65c48dbca4fda65f37628a9c`, Code-Merge `8d9ee40a37374c5e41f316f10a1a64c43c9d40ed` (Tree `5d5432a1096b612a6017c7dc3f85ceee76b6987f`), Doku-Baum `b10803fc3068225a481b1a23313b85e3a3404bdd`. Alle **10 J08-Quelldateien** liegen direkt im Baum, darunter `core/git.ts` (Blob `0aa9d3f29117f4ee5c41649dcc77cfe4e4a12713`, 49.129 B) und `tests/git.test.ts` (Blob `b68cefa7b0fe821b9458dcaaaec846d4dc95cd58`, 71.952 B, 46 Tests mit Abbruchtest). `npx vitest run tests/git.test.ts` = **46/46 bestanden**. Die frühere Patchbeilage bleibt als Sicherung in [[Anhang/README]] erhalten. `main` steht auf `202e7b229778a3cb1c42a94b860448caa0e27a74` (PR #17, L05b); die dortige `KOORDINATION.md` nennt J08 noch veraltet als „wartet auf zwei fehlende Dateien“.
 
-**Nächster Schritt:** Für die fehlenden zwei Dateien die Anleitung in [[Anhang/README]] befolgen: `j08-main.patch*` auf `1b2f06a08466` anwenden, Quellbaum `859af091f5ab5132c615ddc85e9148b4bf16370e` und Blob-IDs `0aa9d3f2…`/`56235807…` prüfen, die beiden Dateien übernehmen und anschließend integrieren.
+**Nächster Schritt:** Claude NEXUS 1 pflegt `KOORDINATION.md` auf `main` und integriert den vollständigen J08-Branch; Freebuff 2 ändert keine zentralen Dokumente.
 
 ## O2 · Oberflächentest ausstehend
 
@@ -37,7 +37,7 @@ Der aktuelle J08-Stand liegt als Merge-Commit [[Git-Verlauf/3685adebc3a3]] (Elte
 
 ## O4 · Kein Pull Request, keine Integration
 
-Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen. Der GitHub-Branch trägt Dokumentation, Patchbeilage und 8 von 10 Quelldateien; dies wird in [docs/uebergaben/J08.md](../../uebergaben/J08.md) offen benannt.
+Es wurde kein Pull Request geöffnet und nichts nach `main` gepusht oder zusammengeführt. Der Branch bleibt bis zur Entscheidung der Verantwortlichen bestehen. Der GitHub-Branch trägt alle 10 Quelldateien, Dokumentation und Patchbeilage; dies ist in [docs/uebergaben/J08.md](../../uebergaben/J08.md) belegt.
 
 ## O5 · Grenzen der J08-Umsetzung
 
@@ -91,6 +91,7 @@ Das Manifest enthält Kennung, Name und relative Pfadliste, aber keine Dateiinha
 - **Integration:** Umsetzung, Tests und Matrix liegen auf `freebuff/j11d-skill-backup`; nach Bestätigung mit J11c zusammenführen und Format-2-Kompatibilität erneut prüfen. Kein Merge nach `main`, kein Force-Push.
 - **N05b-Teilaufgabe 1:** Abgeschlossen mit `tests/backup-skills-edge.test.ts` (21 Tests): verschachtelte Pfade/Umlaute, Dateilisten- und SHA-256-Vergleich, leere geschützte Dateien und unzulässige Manifestpfade; Build bestanden, Standardlauf 71 Dateien, 708 bestanden, 3 übersprungen. Keine neuen offenen Punkte, keine Änderung an Format oder Abstimmung mit Claude NEXUS 2.
 - **N05b-Teilaufgabe 2:** Abgeschlossen mit `tests/backup-skills-robust.test.ts` (20 Tests) und `tests/backup-skills-space.test.ts` (4 Tests): fehlerhafte Archive, Links in Quelle und Sicherung, Abbruch im isolierten Ziel mit unveränderten Bestandsdaten und Archivänderung während der Sicherung. Build bestanden, Standardlauf 72 Dateien, 729 bestanden, 3 übersprungen. Bestätigung der Grenzen durch Claude NEXUS 2 bleibt offen; `core/backup.ts` und Format unverändert.
+- **Beta-8-Prüfung (01.01.2027):** Abgeschlossen mit `tests/backup-profile-states.test.ts` (5 Tests): mehrere Projekt-/Profilzustände (Projekte mit Umlauten/Leerzeichen, Rechteausnahmen, Team, Notizen, Projekt-Skill), fehlende/verschobene Projektordner sowie unvollständige/beschädigte Sicherungen mit Seitendateien und bestehendem Ziel. Build bestanden; gezielt 7 Backup-Dateien 131/131; Standardlauf 73 Dateien, 734 bestanden, 3 übersprungen. J08 separat geprüft (46/46); keine Änderung an `core/backup.ts` oder Format.
 
 ## O13 · Offene Punkte aus J11c-Backup (01.01.2027)
 
