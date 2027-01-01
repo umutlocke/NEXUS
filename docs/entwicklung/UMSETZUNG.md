@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 12 · L05a
+
+Stand vom 01.01.2027. Übernommen ist `claude/l05a-nachrichten` (ba5a929). Kein neues Schema, kein neuer Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/L05.md).
+
 ## Zweite Gesamtintegration · Etappe 11 · M08
 
 Stand vom 01.01.2027. Übernommen ist `claude/m08e-abschlussmessung` (09d2b79) mit allen Teilphasen von M08. Kein neues Schema, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Messwerte im [Stabilitätsbericht](../reviews/M08-STABILITAET.md), Einzelheiten in der [Übergabe](../uebergaben/M08.md).

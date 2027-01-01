@@ -263,9 +263,22 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** Messungen auf macOS. Der mehrstündige Dauerlauf stammt vom Branch und wurde mit dem zusammengeführten Stand nicht wiederholt.
 
-## Offen nach Etappe 11
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 14](https://github.com/umutlocke/NEXUS/pull/14), Commit 34a7ed8. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53177928018) bestanden.
 
-- **L05a:** Nächste Etappe. Die Scrollkorrektur ist mit M08 bereits enthalten.
+## Etappe 12 · L05a Darstellung von Nachrichten
+
+`claude/l05a-nachrichten` (ba5a929) wurde nach M08 ohne Konflikte übernommen. Die Scrollkorrektur in `ui/letters.tsx` stand wortgleich auf beiden Branches und ist nur einmal enthalten.
+
+**Geprüft im Code:** Der Parser liefert nur Daten, und die Oberfläche setzt an keiner Stelle HTML oder anklickbare Verweise ein.
+
+**Tests unter Windows, lokal:** Build, 636 von 636 Tests, 31 Oberflächentests, darunter neu `message-ui`, dazu `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** macOS, gepacktes Programm, Vorleseprogramme, echte Modellantworten und das Schreiben in die echte Zwischenablage.
+
+## Offen nach Etappe 12
+
+- **Beta-Upgrade:** Nächste Etappe, ohne Konflikte. Danach die Upgrade-Prüfung mit K06 bis K09 wiederholen.
+- **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
 - **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
 - **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10 und K11 deshalb nicht zusätzlich übernehmen. OB03 braucht eine ausdrückliche Zustimmung der Entwickler oder muss vorher aus dem Branch heraus.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
