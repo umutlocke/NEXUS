@@ -122,6 +122,21 @@ Alle Meldungen sind am gebauten Programm aus dem Fenster gelesen und enthalten k
 | U3b | War eine frühere Sicherung in einem anderen Programm geöffnet, löschte NEXUS unter Windows deren `manifest.json` und brach dann ab | Die alte Sicherung wurde Datei für Datei gelöscht | behoben, sie wird als Ganzes umbenannt und erst nach dem Ersetzen gelöscht |
 | U4 | Versionen bis Beta 7 öffnen ein neueres Profil ohne Warnung | Die Prüfung der Schemanummer kam erst mit M03 | nicht nachträglich lösbar. Im Test ging nichts verloren. Nach der Rückkehr zur neuen Version entsteht keine weitere Sicherung |
 | U5 | In der ersten Wiederholung der Matrix schlugen zwei von 16 Läufen fehl (Schema 4 und 6) | Fehler im Test. Er verglich die Sicherung mit einem Stand vor dem letzten Start der alten Version. Dieser Start leert deren Liste beendeter Programme | behoben, verglichen wird jetzt mit dem Stand direkt vor dem Upgrade |
+| U6 | Seit K09 (`main` 0e5f1da) können ältere Stände Karten mit Ausfallprofil nicht lesen. Die Schemanummer 8 warnt davor nicht | `routing` lehnt unbekannte Felder ab, `fallback` kam ohne neue Schemanummer hinzu | dokumentiert, siehe [Rückweg](#rückweg-auf-eine-ältere-version). Gemeldet von Claude NEXUS 1, hier nachgemessen |
+
+### Rückweg auf eine ältere Version
+
+Gemessen am Lesepfad der Karten (`core/tasks.ts`) mit einer Testdatenbank, nicht am gebauten Programm:
+
+| Karte aus `main` 0e5f1da | Beta 7 (9a802fb) | Schema 8 vor K09 (728e667) |
+|---|---|---|
+| ohne Ausfallprofil | lesbar | lesbar |
+| mit Ausfallprofil | NEXUS startet nicht | NEXUS startet und zeigt das Board. Die Karte und die vollständige Aufgabenliste lassen sich nicht laden |
+| mit Ausfallprofil, Auftrag lief beim Beenden noch | NEXUS startet nicht | NEXUS startet nicht |
+
+In allen Fällen blieb die Karte mit Ausfallprofil unverändert. Mit der neueren Version ist sie wieder lesbar. Umgekehrt liest `main` 0e5f1da ältere Karten ohne Einschränkung.
+
+Für Beta 8 ist keine eigene Schemanummer für K09 nötig: Kein weitergegebenes Paket hat Schema 8 ohne K09. Beta 7 prüft die Nummer ohnehin nicht.
 
 ## Gemeinsame Änderungen
 
@@ -153,7 +168,7 @@ Windows 11 x64, Node 26, nur temporäre Profile, keine Modellaufrufe. Die Instal
 
 `tests/profile.test.ts` läuft in `npm test` mit und enthält 24 Tests: kurze, längere und bleibende Sperre, Zahl der Versuche, zehn Arten nicht zu öffnender Dateien mit Bytevergleich, erster Start, gesperrte und beiseitegelegte Sicherung, erlaubter Mehrbestand und Texte. Einer davon schlägt fehl, sobald ein neues Schema eine Spalte entfernt, auf die sich die Erkennung stützt.
 
-Vor der Übernahme von `main` überschritt `tests/clone.test.ts` („J07: bindet die Push-Bestätigung an HEAD“) in einem von zwei Gesamtläufen fünf Sekunden. Einzeln bestand die Datei dreimal. Pull Request 10 hat diese Tests inzwischen überarbeitet.
+Vor der Übernahme von `main` überschritt `tests/clone.test.ts` („J07: bindet die Push-Bestätigung an HEAD“) in einem von zwei Gesamtläufen fünf Sekunden. Einzeln bestand die Datei dreimal. Pull Request 10 hat diese Tests inzwischen überarbeitet. Danach überschritt „J07: pusht einen neuen Branch mit Upstream …“ in einem von drei Gesamtläufen dasselbe Limit mit 5151 ms. Einzeln bestand die Datei wieder dreimal. Die Git-Tests liegen unter Last also weiter nahe am Limit.
 
 ## Empfehlung zur Versionsvergabe
 
@@ -173,7 +188,7 @@ Seit dem Beta-7-Paket (9a802fb) steht `package.json` unverändert auf 0.9.0-beta
 
 ### Regeln
 
-1. **Eine Nummer, ein Schema.** Wer `schema` auf `main` erhöht, erhöht im selben Commit auch die Versionsnummer in `package.json` und `package-lock.json`. Das macht nur die Integration.
+1. **Eine Nummer, ein Schema.** Wer `schema` auf `main` erhöht, erhöht im selben Commit auch die Versionsnummer in `package.json` und `package-lock.json`. Das macht nur die Integration. Ab Beta 8 gilt das auch für neue Felder in gespeicherten Daten, wenn die zuletzt weitergegebene Version sie ablehnt. Ein optionales Feld genügt dafür, siehe U6.
 2. **Jedes weitergegebene Paket bekommt eine eigene Nummer.** Eine Nummer wird nie für einen zweiten Stand verwendet, auch nicht nach einem zurückgezogenen Paket.
 3. **Aufgabenbranches ändern die Nummer nicht.** Sonst entsteht bei jeder Integration ein Konflikt. Ihre Programme laufen ohnehin nur mit Testprofilen.
 4. **Nur die Form `0.9.0-beta.N` verwenden.** Ein Zusatz wie `.dev.1` erscheint im Beta-Bericht als „unbekannt“, weil `shared/beta.ts` ihn nicht kennt. `beta.8-dev` gilt nach den SemVer-Regeln sogar als neuer als `beta.10`.
@@ -221,6 +236,8 @@ Offene Frage an Freebuff 2: Die Datei enthält eine Kennung der Installation. Wi
 - Versionsnummer bei der Integration auf 0.9.0-beta.8 setzen, siehe [Ablauf](#ablauf-für-beta-8), [Empfehlung](#empfehlung-zur-versionsvergabe) und V3 in den [offenen Punkten](../reviews/BETA8-OFFENE-PUNKTE.md).
 - Fehlt `nexus.sqlite` ganz, legt NEXUS wie bisher ein neues Profil an, auch wenn daneben automatische Sicherungen liegen. Ob es dann warnen soll, ist eine Entscheidung zur Bedienung.
 - Eine Sperre während des Betriebs ist unverändert: `core/history.ts` wartet eine Sekunde.
+- Upgrade-Matrix auf dem Stand mit K06 bis K09 wiederholen, dabei eine Karte mit Ausfallprofil aufnehmen. Die bisherigen Läufe enthalten K09 nicht.
+- Hinweis zu K09, nicht Teil dieses Branches: Endet NEXUS während eines Ersatzlaufs unerwartet, entfernt der nächste Start `checkpoint.outage` (`core/tasks.ts`, Konstruktor). Nach dem Code beginnt das Fortsetzen dann wieder mit dem ausgefallenen Profil. Beim Notstopp bleibt der Ersatz dagegen vorgesehen.
 - Nach jeder neuen Schemanummer den letzten Stand von `main` als Ausgangsversion ergänzen.
 
 ## Übergaben
