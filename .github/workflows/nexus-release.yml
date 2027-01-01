@@ -1,5 +1,8 @@
 name: NEXUS Release
+# Nur für den Probelauf vor der Integration. Nicht nach main übernehmen.
 on:
+  push:
+    branches: [claude/n04-release-probe]
   workflow_dispatch:
     inputs:
       tag:
@@ -20,8 +23,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: ${{ inputs.tag }}
-  MODE: ${{ inputs.mode }}
+  TAG: v0.9.0-beta.7
+  MODE: probe
 
 jobs:
   prepare:
@@ -33,7 +36,7 @@ jobs:
       - run: node --test tests/release-plan.mjs
       - run: node scripts/nexus-release.mjs "$TAG"
       - name: Freigabe und unverbrauchter Tag
-        if: inputs.mode == 'draft'
+        if: 'probe' == 'draft'
         env:
           ENABLED: ${{ vars.NEXUS_SIGNING_ENABLED }}
           GH_TOKEN: ${{ github.token }}
@@ -47,7 +50,7 @@ jobs:
 
   build:
     needs: prepare
-    environment: ${{ inputs.mode == 'draft' && matrix.environment || 'nexus-probe' }}
+    environment: ${{ 'probe' == 'draft' && matrix.environment || 'nexus-probe' }}
     strategy:
       fail-fast: false
       matrix:
@@ -74,12 +77,12 @@ jobs:
       - if: runner.os == 'macOS'
         run: node tests/mac-preflight.mjs
       - name: Lokaler Paketbau ohne Signierdienst
-        if: inputs.mode == 'probe'
+        if: 'probe' == 'probe'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx --no-install electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
       - name: Windows signieren
-        if: inputs.mode == 'draft' && runner.os == 'Windows'
+        if: 'probe' == 'draft' && runner.os == 'Windows'
         env:
           NEXUS_PROFILE_OID: ${{ vars.NEXUS_PROFILE_OID }}
           NEXUS_PUBLISHER: ${{ vars.NEXUS_PUBLISHER }}
@@ -94,7 +97,7 @@ jobs:
           if (!$env:AZURE_CLIENT_ID -or !$env:AZURE_TENANT_ID -or !$env:AZURE_CLIENT_SECRET) { throw 'Azure-Zugang fehlt' }
           npx --no-install electron-builder --config scripts/nexus-signed.cjs --win nsis --x64 --publish never
       - name: Apple signieren und notarisierten Datenträger erstellen
-        if: inputs.mode == 'draft' && runner.os == 'macOS'
+        if: 'probe' == 'draft' && runner.os == 'macOS'
         env:
           NEXUS_MAC_IDENTITY: ${{ vars.NEXUS_MAC_IDENTITY }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
@@ -152,7 +155,7 @@ jobs:
           node tests/package.mjs "$app/Contents/MacOS/NEXUS"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: nexus-${{ inputs.mode }}-${{ matrix.platform }}-${{ matrix.arch }}
+          name: nexus-probe-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
             release/*.dmg
             release/*.exe
@@ -168,39 +171,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          pattern: nexus-${{ inputs.mode }}-*
+          pattern: nexus-probe-*
           path: packages
           merge-multiple: true
       - run: node scripts/nexus-release.mjs "$TAG" packages
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: verified-${{ inputs.mode }}
+          name: verified-probe
           path: packages/
           retention-days: 3
           if-no-files-found: error
-
-  draft:
-    if: inputs.mode == 'draft' && github.ref == 'refs/heads/main' && vars.NEXUS_SIGNING_ENABLED == 'true'
-    needs: verify
-    environment: nexus-release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
-        with:
-          name: verified-draft
-          path: packages
-      - name: Nur Release-Entwurf erstellen
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          cd packages
-          sha256sum --strict --check SHA256SUMS.txt
-          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq 'length')" = 0
-          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          args=()
-          if [[ "$TAG" == *-beta.* ]]; then args+=(--prerelease); fi
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "NEXUS $TAG" --generate-notes "${args[@]}" *.exe *.dmg SHA256SUMS.txt
