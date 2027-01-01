@@ -1,4 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { Reply } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { LetterRow, Member, Room, RoomPage } from '../shared/chat'
@@ -51,7 +52,7 @@ export const Letters = memo(function Letters({
   const [, redraw] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const goal = useRef<string | undefined>(place ?? 'end')
-  const spot = useRef<{ id: string; top: number }>(undefined)
+  const spot = useRef<{ id: string; top: number; scroll: number }>(undefined)
   const stick = useRef(!place)
   const loading = useRef(false)
   useEffect(() => {
@@ -62,7 +63,11 @@ export const Letters = memo(function Letters({
       .then((next) => {
         if (!valid) return
         loading.current = false
-        setPage((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next))
+        // The browser reports scrolling later. Without this the new letters would undo it.
+        if (spot.current && box.current?.scrollTop !== spot.current.scroll) note.current()
+        flushSync(() =>
+          setPage((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next)),
+        )
       })
       .catch((e) => {
         if (!valid) return
@@ -87,22 +92,34 @@ export const Letters = memo(function Letters({
     stick.current = true
     jump('end')
   }, [sent])
-  /** Remembers the first visible letter and reads on when an edge comes close. */
-  function follow() {
+  /** Remembers the first visible letter and whether the end of the room is in view. */
+  const note = useRef(() => {})
+  note.current = () => {
     const el = box.current
     if (!el || !page) return
     const top = el.getBoundingClientRect().top
     for (const row of el.querySelectorAll<HTMLElement>('.letter')) {
       const rect = row.getBoundingClientRect()
       if (rect.bottom > top) {
-        spot.current = { id: row.id.slice('letter-'.length), top: rect.top - top }
+        spot.current = {
+          id: row.id.slice('letter-'.length),
+          top: rect.top - top,
+          scroll: el.scrollTop,
+        }
         break
       }
     }
     const below = el.scrollHeight - el.scrollTop - el.clientHeight
     // The end of the loaded part is not the end of the room.
     stick.current = below < 40 && !page.newer
+  }
+  /** Reads on when an edge of the loaded part comes close. */
+  function follow() {
+    const el = box.current
+    if (!el || !page) return
+    note.current()
     settle(stick.current)
+    const below = el.scrollHeight - el.scrollTop - el.clientHeight
     if (loading.current || goal.current) return
     if ((page.older && el.scrollTop < margin) || (page.newer && below < margin))
       move(spot.current?.id)

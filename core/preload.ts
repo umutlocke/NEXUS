@@ -75,6 +75,7 @@ const api: Bridge = {
   geminiVersion: () => ipcRenderer.invoke('gemini-version'),
   dashboard: () => ipcRenderer.invoke('dashboard'),
   graph: () => ipcRenderer.invoke('graph'),
+  graphTexts: (ids) => ipcRenderer.invoke('graph-texts', ids),
   queueAction: (action) => ipcRenderer.invoke('queue-action', action),
   resumeJob: (id) => ipcRenderer.invoke('resume-job', id),
   pauseTask: (id) => ipcRenderer.invoke('pause-task', id),

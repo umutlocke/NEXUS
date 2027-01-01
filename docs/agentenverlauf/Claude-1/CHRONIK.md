@@ -113,4 +113,6 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | Etappe 8 mit K06 und K07 nach grüner Prüfung in `main` | [3b697b3](https://github.com/umutlocke/NEXUS/commit/3b697b379ad7914dd912fcb14966c77c8ebb86a9) · [[Git-Verlauf/3b697b379ad7]] |
 | K08 und K09 zusammengeführt, zwei Lücken beim Ausfallprofil behoben | [c0561f0](https://github.com/umutlocke/NEXUS/commit/c0561f06d750bc2ac28186f1f2eef6e28a4374f4) · [[Git-Verlauf/c0561f06d750]] |
 | Etappe 9 mit K08 und K09 nach grüner Prüfung in `main` | [0e5f1da](https://github.com/umutlocke/NEXUS/commit/0e5f1da3d9dbd0e4c0a6f2dea5249c2218216bc0) · [[Git-Verlauf/0e5f1da3d9db]] |
-| Lokales Routing mit Modellkennungen und Zeitlimits zusammengeführt | |
+| Lokales Routing mit Modellkennungen und Zeitlimits zusammengeführt | [6c13633](https://github.com/umutlocke/NEXUS/commit/6c13633df4468d7e062fcc4ac59668addfc3326e) · [[Git-Verlauf/6c13633df446]] |
+| Etappe 10 mit lokalen Modellen nach grüner Prüfung in `main` | [d9fe926](https://github.com/umutlocke/NEXUS/commit/d9fe926a45c055a83db05bf24bd9d5f34b640526) · [[Git-Verlauf/d9fe926a45c0]] |
+| M08 mit K07 im Graph zusammengeführt | |

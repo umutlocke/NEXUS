@@ -20,6 +20,7 @@ import { SlidersHorizontal, Focus } from 'lucide-react'
 import { NetworkMap, tint } from './map'
 import './network.css'
 import { Timeline } from './timeline'
+import { useTexts } from './fact-texts'
 import { snapshot, replay } from '../shared/replay'
 import { History } from 'lucide-react'
 const empty: Atlas = { points: [], links: [], facts: [] }
@@ -123,6 +124,8 @@ export function Network({
           .flatMap((e) => e.items)
           .sort((a, b) => a.at - b.at)
       : [])
+  const rows = detail.slice(-details).reverse()
+  const text = useTexts(rows)
   const results: Point[] = []
   if (query) {
     const term = query.toLowerCase()
@@ -160,10 +163,14 @@ export function Network({
     let seq = 0,
       previous: Set<string> | undefined
     let timer: number | undefined
+    // Large graphs take longer to read. The pause grows with it, so the app stays responsive.
+    let pause = 220
     const load = async () => {
       const key = ++seq
+      const start = performance.now()
       try {
         const next = await api.graph()
+        pause = Math.max(220, 4 * (performance.now() - start))
         if (key !== seq) return
         const ids = new Set<string>()
         const pulses: Fact[] = []
@@ -184,7 +191,7 @@ export function Network({
         timer = window.setTimeout(() => {
           timer = undefined
           void load()
-        }, 220)
+        }, pause)
     })
     void load()
     return () => {
@@ -259,7 +266,7 @@ export function Network({
           <button onClick={() => locate(f.to)}>{f.to.name}</button>
         </div>
         {f.channel && <small>{f.channel}</small>}
-        {f.text && <p>{f.text}</p>}
+        {f.text && <p>{text(f)}</p>}
       </div>
     )
   }
@@ -506,7 +513,7 @@ export function Network({
                   </div>
                 </>
               )}
-              {detail.slice(-details).reverse().map(row)}
+              {rows.map(row)}
               {detail.length > details && (
                 <button onClick={() => more(details + 60)}>Ältere Einträge</button>
               )}
