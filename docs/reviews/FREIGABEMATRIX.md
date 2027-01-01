@@ -161,7 +161,7 @@ Im Repository liegt kein ausgefüllter Bericht. Alle Punkte stehen in der [Arbei
 | A02 Echte CLI-Kette | Teilweise, L1 und L2 vom 25.12.2026 | Fehlt | Auf aktuellem Stand wiederholen |
 | A03 Lokale Modelle | Fehlt | Fehlt | `local.test.ts` mit simulierten Diensten |
 | A04 Abstimmung und Datei | Fehlt | Fehlt | `runner`, `rights` und `project-ui` mit Testdaten |
-| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows. 17 Ausgangsstände am 01.01.2027 mit Schema 8 geprüft, Wiederholung mit dem endgültigen Schema und persönliche Abnahme fehlen. Eigene Skill-Dateien fehlen bis J11d in der Sicherung |
+| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows. 17 Ausgangsstände am 01.01.2027 mit Schema 8 geprüft, Wiederholung mit dem endgültigen Schema und persönliche Abnahme fehlen. |
 | O05 Durchgängiger Praxistest | Fehlt | Fehlt | Planung und Zusammenfassung (O01, O02) offen |
 
 ## Berücksichtigte Vorarbeiten

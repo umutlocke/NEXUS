@@ -1,5 +1,14 @@
 # Sicherheitsgrenzen
 
+## J11d · Sicherung der Skills
+
+Die Sicherung übernimmt Skill-Dateien nur aus fest vorgegebenen Ordnern und prüft Größe, Aufbau und Prüfsumme jeder Datei. Namen aus dem Manifest verwendet NEXUS nie direkt als Pfad.
+
+- Junctions, symbolische und harte Links, fremde Dateien und beschädigte Skills brechen die Sicherung ab. Ein vorhandener Ordner wird nie überschrieben, ein halb geschriebener wird entfernt.
+- Dateien des Betriebssystems wie `desktop.ini` und `.DS_Store` sowie unfertige Zwischendateien von NEXUS werden übergangen und nicht gesichert.
+- Nach der Wiederherstellung bleiben abgeschaltete Skills abgeschaltet. NEXUS führt nichts aus und ändert keine Rechte.
+- **Grenzen:** höchstens 100 Skills, 20 Fassungen je Skill und 32 MiB Zusatzdateien. Ein Skill mit erkanntem Zugangsschlüssel verhindert Sicherung und Upgrade, bis er bereinigt ist. Die Sicherung ist nicht verschlüsselt und nicht signiert.
+
 ## K10, K11 und J11 · Skills und Austausch
 
 Skills sind geprüfte Textdaten. NEXUS führt sie nicht aus, sie ändern keine Rollen oder Rechte und lösen keine Werkzeuge aus.

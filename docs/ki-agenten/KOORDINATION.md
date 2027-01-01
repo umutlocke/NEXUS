@@ -11,7 +11,7 @@ Sieben Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zus
 | Claude 2 | `claude/m05b-prozesssicherheit` | M05 | Prozessbäume, Notstopp und verwaiste Prozesse. Davor die Upgrade-Matrix |
 | Claude 3 | `claude/local-ai-benchmark`, `claude/lokale-ki-fehler` | lokale KI | Benchmark mit LM Studio und Ollama, nur mit Freigabe. Dazu Wiederholung nach Zeitüberschreitung (Z2) und irreführende Meldungen (Z3) |
 | Freebuff 1 | `freebuff/l07a-terminal` | L07a | Terminalverwaltung und fensterlose Hintergrundaufgaben |
-| Freebuff 2 | `freebuff/j11d-skill-backup`, `freebuff/j08-konflikte` | J11d, J08 | Skill-Sicherung und Konfliktverwaltung |
+| Freebuff 2 | `freebuff/j08-konflikte` | J08 | Konfliktverwaltung. J11d ist integriert |
 | Codex | `codex/k12-werkzeuge` | K12 | K12a liegt vor, es folgen K12b bis K12d |
 
 Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, jeweils für eine Integration. Ohne diesen Auftrag führt kein Agent etwas nach `main` zusammen. Ein Agent beginnt erst, wenn ein Entwickler ihn startet.
@@ -40,7 +40,7 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J11, J13, J14, J15 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung. Nacheinander integrieren |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
-| `core/backup.ts` | J11d | Beta-Upgrade und J11c sind integriert. J11d übernimmt vorher `main` und behält die Fehlerursache (`cause`), sonst bricht das Upgrade bei einer kurzen Sperre ab |
+| `core/backup.ts` | N05c | J11c und J11d sind integriert. Fehler behalten ihre Ursache (`cause`), sonst bricht das Upgrade bei einer kurzen Sperre ab. Das Windows-Update aus N05c ruft `saveProfile` und `verifyProfile` auf und sichert damit denselben Umfang |
 | `core/history.ts` | J12 | M08 ist integriert. Änderungen nur auf diesem Branch |
 | `ui/app.tsx` | L05, J12 | L01, L03, L11, K05 und M08 sind integriert. Hier nur einbinden, Inhalte in eigene Dateien |
 | `core/tasks.ts` | M08 | D4 (lange Kartenverläufe) ist zurückgestellt |
@@ -52,16 +52,15 @@ Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise g
 
 | Nr. | Etappe | Branch | Konflikte im Code | Hinweis |
 |---|---|---|---|---|
-| 1 | J11d | `freebuff/j11d-skill-backup` | `core/backup.ts` inhaltlich | Zusammengeführt, Abschlusstest offen. Keine eigene Schemanummer |
-| 2 | L07a | `freebuff/l07a-terminal` | `core/terminals.ts`, `tests/terminal.test.ts` | Die WSL-Abfrage darf den Start nicht aufhalten |
-| 3 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 in Arbeit, dazu Prüfwerkzeuge ohne Programmcode |
-| 4 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Das Update sichert bisher nur die Datenbank und muss nach J11d die vollständige Sicherung verwenden |
-| 5 | M05 | `claude/m05b-prozesssicherheit` | offen | In Arbeit |
-| 6 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
-| 7 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
-| 8 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
-| 9 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
-| 10 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
+| 1 | L07a | `freebuff/l07a-terminal` | `core/terminals.ts`, `tests/terminal.test.ts` | Die WSL-Abfrage darf den Start nicht aufhalten |
+| 2 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 in Arbeit, dazu Prüfwerkzeuge ohne Programmcode |
+| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Desktop-Tests rufen danach zuerst `enterComposer` auf |
+| 4 | M05 | `claude/m05b-prozesssicherheit` | offen | In Arbeit |
+| 5 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
+| 6 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
+| 7 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
+| 8 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
+| 9 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
 
 **Nicht zusätzlich übernehmen:** `freebuff/local-model-discovery` und `freebuff/local-model-timeouts` sind seit Etappe 10 in `main`. `freebuff/k10-skill-editor`, `freebuff/k11-skill-auswahl`, `freebuff/j11-wissen-skills`, `freebuff/j11b-recovery` und `claude/ob03-projektgedaechtnis` stecken in J11c. `freebuff/skills-kombi-pruefstand` und `freebuff/skills-integrationspruefung` waren Prüfstände. `claude/n04-release-probe` ist ein Probelauf.
 

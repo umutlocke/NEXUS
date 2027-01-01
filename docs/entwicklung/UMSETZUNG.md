@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 16 · Sicherung der Skills
+
+Stand vom 01.01.2027. Übernommen ist `freebuff/j11d-skill-backup` (e270482). Das Format der Sicherung bleibt 2, das Schema 10. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).
+
 ## Zweite Gesamtintegration · Etappe 15 · Skills, Austausch und Projektgedächtnis
 
 Stand vom 01.01.2027. Übernommen ist `freebuff/j11c-backup` (267698a) mit K10, K11, J11, J11b, J11c und OB03. Das Profil verwendet **Schema 10**, die nächste freie Nummer ist 11. Sicherungen haben Format 2, Format 1 bleibt lesbar. Neu sind 14 IPC-Kanäle für Skills und Austausch. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md).

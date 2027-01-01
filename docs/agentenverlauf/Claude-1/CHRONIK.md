@@ -124,3 +124,5 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | L05b zusammengeführt, Rechte bei Zitaten geprüft | [476b428](https://github.com/umutlocke/NEXUS/commit/476b4288c14cc604ef7d4588308c618a6635f263) · [[Git-Verlauf/476b4288c14c]] |
 | Etappe 14 mit L05b nach bestandener Matrix und grüner Prüfung in `main` | [202e7b2](https://github.com/umutlocke/NEXUS/commit/202e7b229778a3cb1c42a94b860448caa0e27a74) · [[Git-Verlauf/202e7b229778]] |
 | J11c mit K10, K11 und OB03 zusammengeführt, Schema 10, fünf Fehler behoben | [9cb9e57](https://github.com/umutlocke/NEXUS/commit/9cb9e57b1712d017f08151a449384c043b11ac38) · [[Git-Verlauf/9cb9e57b1712]] |
+| Etappe 15 mit J11c, K10, K11 und OB03 nach grüner Prüfung in `main` | [144d061](https://github.com/umutlocke/NEXUS/commit/144d061acabb828f88a30f3b7b92994a921b8065) · [[Git-Verlauf/144d061acabb]] |
+| J11d zusammengeführt, Absturzreste und Windows-Sperren abgefangen | [5b53d54](https://github.com/umutlocke/NEXUS/commit/5b53d5462581b189317ba33e6a12b674ab82846e) · [[Git-Verlauf/5b53d5462581]] |

@@ -61,7 +61,7 @@ Unten in der Fußleiste **Daten** öffnen.
 2. Mit **Sicherung prüfen** kontrollieren, ob der Ordner vollständig und unbeschädigt ist.
 3. **In neuen Ordner** spielt eine Sicherung getrennt zurück. Das geöffnete Profil bleibt unverändert. Zum Öffnen der Kopie NEXUS mit dem angezeigten Startparameter `--user-data-dir="…"` aufrufen.
 
-Enthalten sind Aufträge, Chats, Aufgaben, Wissen, Agenten, Rechte und Projektpfade. Projektdateien, Entwürfe und Anmeldungen der CLI sind nicht enthalten. Die Sicherung ist nicht verschlüsselt. Vor einem Upgrade mit neuem Datenschema sichert NEXUS automatisch in den Ordner `backups` des Profils. Startet NEXUS mit dem bisherigen Profil nicht mehr, mit `--user-data-dir` und einem leeren Ordner starten und dort die Sicherung zurückspielen.
+Enthalten sind Aufträge, Chats, Aufgaben, Wissen, Agenten, Rechte, Projektpfade, eigene Skills und der Austauschbestand. Projektdateien, Entwürfe und Anmeldungen der CLI sind nicht enthalten. Die Sicherung ist nicht verschlüsselt. Vor einem Upgrade mit neuem Datenschema sichert NEXUS automatisch in den Ordner `backups` des Profils. Startet NEXUS mit dem bisherigen Profil nicht mehr, mit `--user-data-dir` und einem leeren Ordner starten und dort die Sicherung zurückspielen.
 
 ## Modell im Profil wechseln
 

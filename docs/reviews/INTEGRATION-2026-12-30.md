@@ -337,14 +337,38 @@ Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction s
 
 **Nicht geprüft:** macOS-Bedienung, Austausch zwischen zwei echten Rechnern und Skills mit echten Modellen.
 
-## Offen nach Etappe 15
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 18](https://github.com/umutlocke/NEXUS/pull/18), Commit 144d061. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53192378157) vor der Übernahme bestanden.
+
+## Etappe 16 · J11d Sicherung der Skills
+
+`freebuff/j11d-skill-backup` (e270482). Der einzige Konflikt in `ui/board.tsx` betraf nur die Formatierung.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Format | Bleibt 2. Format 1 und Sicherungen nur mit Austauschbestand bleiben lesbar. Keine neue Formatnummer nötig, weil ältere Stände Sicherungen mit Skills klar ablehnen |
+| Schema 10 | Keine weiteren gespeicherten Felder, daher keine neue Nummer |
+| Vollständigkeit | Eigene, archivierte und abgeschaltete Skills, Verlauf und Austauschbestand kommen bytegleich zurück, auch in der laufenden App geprüft |
+| Installationskennung | Bleibt erhalten, auch auf einem zweiten Rechner. Sie zeigt nur die Herkunft |
+| Windows-Sperre, Junctions, harte Links | Mit echter Sperre und echten Verknüpfungen geprüft |
+| Größter erlaubter Bestand | 2.101 Dateien in etwa 7 Sekunden, das Fenster steht dabei bis zu 1,3 Sekunden |
+
+**Bei der Integration behoben:**
+
+- Eine `desktop.ini` oder `.DS_Store` im Skill-Ordner blockierte jede Sicherung und damit das nächste Upgrade. Dasselbe galt für Reste nach einem Absturz beim Archivieren oder Speichern.
+- Eine kurze Windows-Sperre einer Skill-Datei ließ das Upgrade sofort scheitern, statt zu warten.
+- Meldungen nannten den betroffenen Skill nicht.
+
+**Tests unter Windows, lokal:** Build, 876 Tests, 34 Programmtests, Start, Neustart, Arbeitsspeicher, Last, zwölf RAM-Prüfungen und `upgrade-faults` bestanden. Zwei Läufe der Unit-Tests scheiterten vorher mit 29 und 23 Zeitüberschreitungen in Tests, die Git, Prozesse oder Dateisperren verwenden. Der Rechner war beim zweiten zu 100 % ausgelastet, weil andere Agenten gleichzeitig testeten. Bei 17 % Last bestand derselbe Stand vollständig. Kein Zeitlimit wurde geändert.
+
+**Nicht geprüft:** macOS-Bedienung und die Wiederherstellung auf einem echten zweiten Rechner.
+
+## Offen nach Etappe 16
 
 - **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
 - **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.
 - **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
 - **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
-- **J11d:** Eigene Skills, Archiv, Verlauf und `skill-state.json` fehlen noch in der Sicherung.
-- **Formatierung:** Dateien aus K10, K11 und J11 sind nicht mit Prettier formatiert. Das folgt nach J11d, damit dort keine unnötigen Konflikte entstehen.
+- **Formatierung:** Dateien aus K10, K11 und J11 sind nicht mit Prettier formatiert. Das folgt in einem eigenen Commit vor der Beta 8, damit laufende Branches keine unnötigen Konflikte bekommen.
 - **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
