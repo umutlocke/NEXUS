@@ -357,9 +357,20 @@ export async function refused(executable, dir) {
   const script = `
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
-    $p = Get-Process -Id ${child.pid} -ErrorAction Stop
-    if ($p.MainWindowHandle -eq 0) { exit 3 }
-    $w = [Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+    Add-Type -Namespace Nexus -Name Win -MemberDefinition '
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+      public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string name, string title);
+      [DllImport("user32.dll")]
+      public static extern uint GetWindowThreadProcessId(IntPtr window, out uint id);'
+    # The main window of the process may be a helper of Windows, so look for the dialog itself.
+    $h = [IntPtr]::Zero
+    $id = 0
+    do {
+      $h = [Nexus.Win]::FindWindowEx([IntPtr]::Zero, $h, '#32770', [NullString]::Value)
+      if ($h -eq [IntPtr]::Zero) { exit 3 }
+      [void][Nexus.Win]::GetWindowThreadProcessId($h, [ref]$id)
+    } while ($id -ne ${child.pid})
+    $w = [Windows.Automation.AutomationElement]::FromHandle($h)
     $w.Current.Name
     $w.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }`
   try {

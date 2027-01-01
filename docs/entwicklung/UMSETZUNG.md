@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Bereitschaft der Beta 8
+
+Stand 02.01.2027: Die Upgrade-Matrix mit Schema 10 ist unter Windows mit 20 Ausgangsständen bestanden. Nachweise, offene Entscheidungen und Risiken stehen im [Bereitschaftsbericht](../reviews/BETA8-BEREITSCHAFT.md).
+
 ## Zweite Gesamtintegration · Etappe 19 · Startseite, Updates und Werkzeugkern
 
 Stand vom 01.01.2027. Übernommen sind `claude/n03-n05-release-integration` (6593081) mit N03a, N04a und N05a bis N05c sowie `codex/k12-werkzeuge` (bc8a68c) mit K12a. Schema 10 bleibt, keine neue Abhängigkeit. Neu sind die Kanäle `releasePage`, `update-app` und `restartApp`. K12a hat noch keine Oberfläche. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/N03-N05-INTEGRATION.md).
