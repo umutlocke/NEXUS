@@ -23,11 +23,12 @@ try {
   await landing.waitFor()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const motion = () =>
-    landing
-      .locator('.binaryGlobe,.orbitStar.near')
-      .evaluateAll((nodes) =>
-        nodes.map((el) => [el.getScreenCTM().a, el.getScreenCTM().e].join(':')),
-      )
+    landing.locator('.binaryGlobe,.orbitStar.near').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const style = getComputedStyle(el)
+        return style.transform + style.offsetDistance
+      }),
+    )
   const before = await motion()
   await page.waitForTimeout(300)
   assert((await motion()).every((v, i) => v !== before[i]))

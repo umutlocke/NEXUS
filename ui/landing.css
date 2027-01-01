@@ -28,11 +28,13 @@
   height: 100%;
   z-index: -1;
 }
-.planet svg {
+.planet svg,
+.planet canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   fill: none;
   stroke-width: 0.8;
 }
@@ -155,7 +157,6 @@
 }
 
 .planet .binaryGlobe {
-  fill: #adffff;
   will-change: transform;
   animation: binarySpin 180s linear infinite;
 }

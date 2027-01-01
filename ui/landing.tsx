@@ -272,6 +272,35 @@ export function OrbitMark() {
     </svg>
   )
 }
+// Pixels per unit of the drawing. Sharp enough for large windows on a scaled display.
+const sharp = 4
+/** Paints the digits once. As text in the page they delayed the first picture by 0.7 s. */
+function drawGlobe(canvas: HTMLCanvasElement | null) {
+  const pen = canvas?.getContext('2d')
+  if (!pen) return
+  pen.fillStyle = '#adffff'
+  pen.font = '2.25px monospace'
+  pen.textAlign = 'center'
+  const stretch = 1.49 / pen.measureText('0').width
+  for (let j = 0; j < 79; j++) {
+    const y = (j - 39) * 2.36
+    const w = Math.sqrt(94 * 94 - y * y)
+    const bend = (24 * w * w) / (94 * 94)
+    const count = Math.floor((2 * w) / 1.49)
+    pen.globalAlpha = 0.71 + 0.24 * Math.cos(j * 2.7)
+    for (let i = 0; i < count; i++) {
+      // One curve per latitude, the digits follow its slope.
+      const t = (i + 0.5) / count
+      const slope = Math.atan((bend * (1 - 2 * t)) / w)
+      pen.setTransform(sharp, 0, 0, sharp, 0, 0)
+      pen.translate(180 - w + 2 * w * t, 111 + y + 2 * t * (1 - t) * bend)
+      pen.rotate(slope)
+      pen.scale(stretch, 1)
+      const one = Math.abs(Math.sin((j + 1) * 674.23 + i * 194.71) * 943.4) % 1 > 0.5
+      pen.fillText(one ? '1' : '0', 0, 0)
+    }
+  }
+}
 const Planet = memo(function Planet() {
   // Two layers let the far arc disappear behind the globe.
   const stars = (front: boolean) => (
@@ -287,42 +316,6 @@ const Planet = memo(function Planet() {
       ))}
     </g>
   )
-  // One curved text run per latitude. Keep thousands of digits out of the DOM as individual nodes.
-  const glyphs = Array.from({ length: 79 }, (_, j) => {
-    const y = (j - 39) * 2.36
-    const w = Math.sqrt(94 * 94 - y * y)
-    const count = Math.floor((2 * w) / 1.49)
-    const bits = Array.from({ length: count }, (_, i) =>
-      Math.abs(Math.sin((j + 1) * 674.23 + i * 194.71) * 943.4) % 1 > 0.5 ? '1' : '0',
-    ).join('')
-    return (
-      <g key={j} opacity={0.71 + 0.24 * Math.cos(j * 2.7)}>
-        <path
-          id={'latitude' + j}
-          fill="none"
-          stroke="none"
-          d={
-            'M' +
-            (180 - w) +
-            ' ' +
-            (111 + y) +
-            ' q' +
-            w +
-            ' ' +
-            (24 * w * w) / (94 * 94) +
-            ' ' +
-            2 * w +
-            ' 0'
-          }
-        />
-        <text>
-          <textPath href={'#latitude' + j} textLength={2 * w - 1} lengthAdjust="spacingAndGlyphs">
-            {bits}
-          </textPath>
-        </text>
-      </g>
-    )
-  })
   // Separate layers: the graphics card turns the finished globe. In one drawing the browser
   // painted every digit again for each frame and slowed down the whole window.
   return (
@@ -344,16 +337,7 @@ const Planet = memo(function Planet() {
         </defs>
         <circle cx="180" cy="110" r="94" fill="url(#sphere)" />
       </svg>
-      <svg
-        viewBox="0 0 360 220"
-        className="binaryGlobe"
-        fontFamily="monospace"
-        fontSize="2.25"
-        textAnchor="start"
-        fill="#adffff"
-      >
-        {glyphs}
-      </svg>
+      <canvas ref={drawGlobe} className="binaryGlobe" width={360 * sharp} height={220 * sharp} />
       <svg viewBox="0 0 360 220">
         <path
           d="M9 110a171 40 0 0 0 342 0"
