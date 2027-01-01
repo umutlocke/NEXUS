@@ -1,5 +1,21 @@
 # Sicherheitsgrenzen
 
+## K10, K11 und J11 · Skills und Austausch
+
+Skills sind geprüfte Textdaten. NEXUS führt sie nicht aus, sie ändern keine Rollen oder Rechte und lösen keine Werkzeuge aus.
+
+- Eigene Skills liegen im Profilordner. NEXUS weist Verknüpfungen, Junctions, harte Links und Sonderdateien ab.
+- Ein Skill ist auf 8.192 Byte und 4.000 Zeichen begrenzt, ein Paket auf 5 MiB und 500 Einträge. Unbekannte Felder und falsche Prüfsummen führen zur Ablehnung.
+- Importierte Skills bleiben bis zur ausdrücklichen Aktivierung ausgeschaltet. Importierte Wissenseinträge sind privat, ohne Freigaben und Verweise.
+- Export, Import und Sicherung brechen bei bekannten Formen von Zugangsschlüsseln ab. Andere Geheimnisse erkennt NEXUS nicht sicher.
+- Während eines laufenden Auftrags sind Änderungen an Skills und die Übernahme von Paketen gesperrt.
+- Vor jedem Aufruf vergleicht NEXUS Version und Prüfsumme des Skills mit der Freigabe.
+- Ist der gespeicherte Skill-Zustand beschädigt, bietet NEXUS keine Skills an. Sonst könnten deaktivierte Skills wieder aktiv werden.
+
+Die Installationskennung im Austauschbestand bleibt bei einer Wiederherstellung erhalten, auch auf einem zweiten Rechner. Sie zeigt nur die Herkunft an. Duplikate und Konflikte erkennt NEXUS am Inhalt.
+
+**Projektgedächtnis:** Es liest nur Dateien, die bereits auf GitHub liegen, und schreibt nur in `Projektgedächtnis/` im Vault. Chats und private Notizen liest es nicht, bearbeitete Notizen überschreibt es nicht.
+
 ## L05b · Suche im Chat und Zitate
 
 Die Suche liest nur Nachrichten des gewählten Chats, im geöffneten Thread nur dessen Nachrichten. NEXUS lehnt einen unbekannten Chat ab, bevor es liest. Der Worker öffnet die Datenbank nur lesend und liefert höchstens 1.000 Treffer. Suchtexte werden nicht gespeichert.

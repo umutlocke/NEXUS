@@ -3,7 +3,7 @@ import { History } from '../core/history'
 import { TaskRunner } from '../core/runner'
 import { catalog } from '../core/skills'
 import { plan } from '../shared/plan'
-import { calculation, decision, proposal } from '../shared/router'
+import { calculation, decision, demand, proposal } from '../shared/router'
 import { taskForm, fields } from '../shared/tasks'
 import type { Invoke } from '../core/harness'
 
@@ -296,4 +296,29 @@ it('plant Reviews nur mit zulässigen Rollen', () => {
   const team = db.team.list()
   team.positions[0].policy.contact = 'deny'
   expect(() => plan(task, team, () => true, runtime)).toThrow(/zulässiges Profil/)
+})
+it('wählt auch dann ein Modell, wenn mehr als fünf Skills zur Aufgabe passen', () => {
+  const { pool } = setup()
+  const [sample] = runtime.skills
+  const skills = Array.from({ length: 8 }, (_, i) => ({
+    ...sample,
+    id: 'passend-' + i,
+    keywords: ['bericht'],
+    body: 'x'.repeat(100),
+  }))
+  const form = (extra = {}) =>
+    taskForm.parse({
+      title: 'Bericht schreiben',
+      criteria: 'Fertig',
+      suggest: true,
+      routing: { localOnly: false, pool },
+      ...extra,
+    })
+  const demandOf = (extra = {}) => demand(form(extra), 'Bericht', false, { ...runtime, skills })
+  const text = 'Bericht schreiben Bericht  Fertig'.length
+  expect(demandOf().size).toBe(text + 500)
+  expect(demandOf({ skillExclusions: skills.slice(1).map((s) => s.id) }).size).toBe(text + 100)
+  expect(() => demandOf({ skillIds: ['fehlt'] })).toThrow('Skill fehlt')
+  const steps = plan(form(), db.team.list(), () => true, { ...runtime, skills })
+  expect(steps[0].skills?.length ?? 0).toBeLessThanOrEqual(5)
 })

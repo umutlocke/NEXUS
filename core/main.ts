@@ -12,7 +12,7 @@ import {
   safeStorage,
 } from 'electron'
 import { alertKind, alertTexts, limiter } from '../shared/alerts'
-import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, realpathSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
@@ -23,6 +23,12 @@ import { Proposals } from './proposals'
 import { Git } from './git'
 import { Worktrees } from './worktrees'
 import { Manifests } from './manifest'
+import { Exchange } from './exchange'
+import {
+  exchangeExportRequest,
+  exchangeImportApplyRequest,
+  exchangeImportPreviewRequest,
+} from '../shared/exchange'
 import { Clones, bindCloneTarget, type BoundTarget } from './clone'
 import {
   worktreeCreateRequest,
@@ -66,6 +72,18 @@ import { binary as geminiBinary } from './gemini'
 import { connection as compatibleConnection, endpoint } from './compatible'
 import { compatibleSettings } from '../shared/compatible'
 import { anthropicSession } from '../shared/anthropic'
+import { SkillLibrary } from './skill-library'
+import {
+  skillReadRequest,
+  skillSaveRequest,
+  skillDuplicateRequest,
+  skillStatusRequest,
+  skillHistoryRequest,
+  skillRestoreRequest,
+  skillExportRequest,
+  skillImportPreviewRequest,
+  skillImportApplyRequest,
+} from '../shared/skill-editor'
 import { openaiSession } from '../shared/openai'
 import { Providers } from './providers'
 import { processes } from './processes'
@@ -229,8 +247,24 @@ else
       approve,
       (p) => !paidApi(p) && providers[p].ready,
     )
+    const skillRoot = join(app.getAppPath(), 'skills')
+    const skillLibrary = new SkillLibrary(base, skillRoot)
+    const swaps = new Exchange(history.memory, base, () =>
+      catalog(skillRoot).skills.map((skill) => {
+        let updated = 0
+        try {
+          updated = Math.floor(lstatSync(join(skillRoot, skill.id, 'SKILL.md')).mtimeMs)
+        } catch {}
+        return { ...skill, updated }
+      }),
+    )
     const runtime = {
-      ...catalog(join(app.getAppPath(), 'skills')),
+      get skills() {
+        return skillLibrary.runtime().skills
+      },
+      get rejected() {
+        return skillLibrary.runtime().rejected
+      },
       get providers() {
         return providers
       },
@@ -507,6 +541,47 @@ else
     handle('edit-note', editNote, (input) => {
       if (active()) throw Error('Auftrag zuerst beenden.')
       const result = history.memory.edit(input)
+      notify()
+      return result
+    })
+    // K10: zentrale Skill-Verwaltung. Schreiben ist während laufender Aufträge gesperrt.
+    const skillsWrite = () => {
+      if (active()) throw Error('Vor einer Skill-Änderung den laufenden Auftrag beenden.')
+    }
+    handle('skill-library', z.undefined(), () => skillLibrary.inventory())
+    handle('skill-read', skillReadRequest, (input) => skillLibrary.read(input.id))
+    handle('skill-save', skillSaveRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.save(input)
+      notify()
+      return result
+    })
+    handle('skill-duplicate', skillDuplicateRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.duplicate(input)
+      notify()
+      return result
+    })
+    handle('skill-status', skillStatusRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.status(input)
+      notify()
+      return result
+    })
+    handle('skill-history', skillHistoryRequest, (input) => skillLibrary.history(input.id))
+    handle('skill-restore', skillRestoreRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.restore(input)
+      notify()
+      return result
+    })
+    handle('skill-export', skillExportRequest, (input) => skillLibrary.exportText(input))
+    handle('skill-import-preview', skillImportPreviewRequest, (input) =>
+      skillLibrary.importPreview(input),
+    )
+    handle('skill-import-apply', skillImportApplyRequest, (input) => {
+      skillsWrite()
+      const result = skillLibrary.importApply(input)
       notify()
       return result
     })
@@ -916,6 +991,42 @@ else
         throw Error('Vor Manifest-Aktionen den laufenden Auftrag abschließen oder stoppen.')
       return manifests.importApply(input)
     })
+    // J11: Austausch ausgewählter Wissenseinträge und Skills; Vorschau vor der Übernahme.
+    handle('exchange-inventory', z.undefined(), () => swaps.inventory())
+    handle('exchange-export', exchangeExportRequest, (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Austausch-Aktion.')
+      let projectStable: string | null = null
+      if (input.projectId !== undefined) {
+        projectStable = projects.stable(input.projectId)
+        if (!projectStable)
+          throw Error(
+            'Projekt hat noch keine Manifest-Kennung. Zuerst Manifest schreiben oder übernehmen.',
+          )
+      }
+      return swaps.exportText({ notes: input.notes, skills: input.skills, projectStable })
+    })
+    handle('exchange-import-preview', exchangeImportPreviewRequest, (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Austausch-Aktion.')
+      return swaps.importPreview(input.text, {
+        projectStable: input.projectId !== undefined ? projects.stable(input.projectId) : null,
+        projectContext: input.projectId !== undefined,
+      })
+    })
+    handle('exchange-import-apply', exchangeImportApplyRequest, (input) => {
+      if (clones.active) throw Error('Während ein Klon läuft, keine Austausch-Aktion.')
+      if (active())
+        throw Error('Vor Austausch-Aktionen den laufenden Auftrag abschließen oder stoppen.')
+      const result = swaps.importApply({
+        reference: input.reference,
+        decisions: input.decisions,
+        target: {
+          projectStable: input.projectId !== undefined ? projects.stable(input.projectId) : null,
+          projectContext: input.projectId !== undefined,
+        },
+      })
+      notify()
+      return result
+    })
     let reader: Worker | undefined
     handle('bookmark', bookmark, (input) => {
       history.bookmark(input)
@@ -1013,7 +1124,7 @@ else
       return result
     })
     handle('snapshot', z.undefined(), (): Snapshot => ({
-      ...runtime,
+      ...skillLibrary.runtime(),
       build: {
         version: app.getVersion(),
         platform: process.platform,

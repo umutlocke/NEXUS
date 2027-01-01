@@ -292,7 +292,9 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Upgrade-Matrix von Claude 2:** 17 Ausgangsstände mit K06 bis K09 und lokalen Zeitlimits bestanden, geprüft mit Schema 8. Schema 9 wurde dort mit sechs Ausgangsständen getrennt erprobt.
 
-**Nicht geprüft:** die vollständige Matrix mit Schema 9, M08 und L05a, dazu macOS und das Upgrade mit dem Installationsassistenten.
+**Matrix mit Schema 9:** Claude 2 hat sie am 01.01.2027 mit `main` 751d0c0 wiederholt. Alle 19 Ausgangsstände bestehen beide Prüfungen, `upgrade-faults` ebenfalls, [Protokoll](../uebergaben/K09C-UPGRADE.md).
+
+**Nicht geprüft:** die Matrix unter macOS und das Upgrade mit dem Installationsassistenten.
 
 **Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 16](https://github.com/umutlocke/NEXUS/pull/16), Commit 751d0c0. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53183499158) vor der Übernahme bestanden. Für Apple Silicon fehlte GitHub zuerst ein freier Rechner, die Wiederholung bestand.
 
@@ -306,13 +308,43 @@ Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-
 
 **Nicht geprüft:** Bedienung auf macOS, gepacktes Programm, Vorleseprogramme und echte Modelle.
 
-## Offen nach Etappe 14
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 17](https://github.com/umutlocke/NEXUS/pull/17), Commit 202e7b2. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53187286027) vor der Übernahme bestanden.
 
-- **Upgrade-Matrix:** Mit Schema 9, M08 und L05a vollständig wiederholen, zuständig ist Claude 2.
-- **Schema für J11d:** Der Branch ergänzt `skillExclusions` in gespeicherten Aufgaben und braucht bei der Integration eine eigene Nummer. J12 erhält die danach freie.
+## Etappe 15 · Skills, Austausch und Projektgedächtnis
+
+`freebuff/j11c-backup` (267698a) enthält K10, K11, J11, J11b, J11c und OB03 als zusammengehörigen Stand. Die Einzelbranches wurden nicht zusätzlich übernommen. Der einzige Konflikt lag in `ui/board.tsx`.
+
+**Schema 10:** K11 speichert ausgeschlossene Skills in Aufgaben. Ältere Stände scheitern an diesem Feld. Der Schutztest aus K09c hat das gemeldet.
+
+**Bei der Integration behoben:**
+
+| Fehler | Folge | Test |
+|---|---|---|
+| Kurze Windows-Sperre von `exchange-state.json` beim Upgrade | NEXUS startete nicht, statt zu warten | `backup-exchange` |
+| Beschädigte `skill-state.json` | Die gesamte Oberfläche blieb leer | `skill-library`, `skill-library-ui` |
+| Skill-Ordner bei jeder Aktualisierung zweimal gelesen | Mit 89 Skills rund 65 ms Stillstand | gemessen |
+| Mehr als fünf passende Skills | Die automatische Modellwahl brach ab | `router` |
+| Skill mit gleicher Version, aber anderem Text | Ein pausierter Auftrag hätte alte Ergebnisse weiterverwendet | `checkpoint` |
+| Bibliothek nur 650 Pixel breit | Versionsverlauf kaum lesbar | `skill-library-ui` |
+
+Vier Tests setzten Linux voraus. Sie prüfen unter Windows jetzt eine Junction statt eines symbolischen Links und schließen ihre Datenbanken. Die Prüfung der Unix-Dateirechte entfällt dort.
+
+**Sicherungen:** Format 1 bleibt lesbar. Junctions, harte Links und eine echte Windows-Sperre sind geprüft. Die Installationskennung bleibt auf einem zweiten Rechner erhalten, sie dient nur als Herkunftsangabe.
+
+**Vault:** Die Integration hat an den eingerichteten Windows-Aufgaben nichts geändert und `install-vault-sync.ps1` nicht ausgeführt.
+
+**Tests unter Windows, lokal:** Build, 781 Tests, 34 Oberflächentests, darunter neu `skill-library-ui`, dazu Start, Neustart, Arbeitsspeicher, Last, zwölf RAM-Prüfungen und `upgrade-faults` mit Schema 10 bestanden. `manual-ui` scheiterte zuerst, weil die Suche nach dem Feld „Rolle“ auch „Qualitätskontrolle“ traf. Die Suche im Test ist jetzt eindeutig.
+
+**Nicht geprüft:** macOS-Bedienung, Austausch zwischen zwei echten Rechnern und Skills mit echten Modellen.
+
+## Offen nach Etappe 15
+
+- **Upgrade-Matrix:** Mit der endgültigen Schemanummer der Beta 8 wiederholen.
+- **Schema:** Die nächste freie Nummer ist 11, voraussichtlich für J12.
 - **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
 - **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
-- **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10, K11 und OB03 deshalb nicht zusätzlich übernehmen. Die Integration von OB03 ist seit dem 01.01.2027 freigegeben.
+- **J11d:** Eigene Skills, Archiv, Verlauf und `skill-state.json` fehlen noch in der Sicherung.
+- **Formatierung:** Dateien aus K10, K11 und J11 sind nicht mit Prettier formatiert. Das folgt nach J11d, damit dort keine unnötigen Konflikte entstehen.
 - **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.

@@ -4,7 +4,8 @@ import type { Snapshot } from '../shared/api'
 import { blank, fields, scopes, inScope, type Entry, type Note, type Index } from '../shared/memory'
 import './library.css'
 import { maxBytes } from '../shared/memory'
-import { Download, Upload } from 'lucide-react'
+import { ArrowLeftRight, Download, Upload } from 'lucide-react'
+import { ExchangeDialog } from './exchange'
 const api = window.nexus
 export function Library({
   data,
@@ -31,6 +32,7 @@ export function Library({
   const [past, revision] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const [editing, setEditing] = useState(false)
+  const [exchangeOpen, setExchangeOpen] = useState(false)
   useEffect(() => {
     if (editing && !dialog.current?.open) dialog.current?.showModal()
   }, [editing])
@@ -214,6 +216,10 @@ export function Library({
         <button disabled={!shown.length || shown.length > 500} onClick={() => void exportNotes()}>
           <Download />
           Auswahl exportieren
+        </button>
+        <button onClick={() => setExchangeOpen(true)}>
+          <ArrowLeftRight />
+          Austausch
         </button>
         <small>{status || 'JSON · bis zu 500 Einträge und 5 MiB'}</small>
       </div>
@@ -473,6 +479,7 @@ export function Library({
           </div>
         </form>
       </dialog>
+      {exchangeOpen && <ExchangeDialog close={() => setExchangeOpen(false)} />}
     </div>
   )
 }
