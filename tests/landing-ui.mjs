@@ -21,6 +21,40 @@ try {
   page.setDefaultTimeout(7000)
   const landing = page.locator('.landing')
   await landing.waitFor()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const motion = () =>
+    landing
+      .locator('.binaryGlobe,.orbitStar.near')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => [el.getScreenCTM().a, el.getScreenCTM().e].join(':')),
+      )
+  const before = await motion()
+  await page.waitForTimeout(300)
+  assert((await motion()).every((v, i) => v !== before[i]))
+  await landing.getByLabel('Animation pausieren').click()
+  await landing.locator('[data-paused=true]').waitFor()
+  await landing
+    .locator('.welcome > svg')
+    .first()
+    .evaluate(async (el) => {
+      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.ready))
+    })
+  const still = await motion()
+  await page.waitForTimeout(200)
+  assert.deepEqual(await motion(), still)
+  await landing.getByLabel('Animation fortsetzen').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert(await landing.locator('.orbitToggle').isHidden())
+  assert(
+    await landing.locator('.binaryGlobe,.orbitStar').evaluateAll((nodes) =>
+      nodes.every((el) =>
+        getComputedStyle(el)
+          .animationName.split(',')
+          .every((s) => s.trim() === 'none'),
+      ),
+    ),
+  )
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await landing.getByText('Orion', { exact: true }).waitFor()
 
   for (const width of [930, 1380]) {

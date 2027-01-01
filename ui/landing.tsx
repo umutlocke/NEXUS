@@ -7,6 +7,8 @@ import {
   ListChecks,
   RotateCw,
   Download,
+  Pause,
+  Play,
   Plus,
   Folder,
   History,
@@ -56,11 +58,22 @@ export function Landing({
   const [channel, choose] = useState<'stable' | 'beta' | 'dev'>(
     build.version.includes('beta') ? 'beta' : 'stable',
   )
+  const [paused, pause] = useState(() => localStorage.getItem('nexus.orbit.paused') === '1')
   const [notice, set] = useState('')
   return (
     <div className="landing">
       <div>
-        <div className="welcome">
+        <div className="welcome" data-paused={paused}>
+          <button
+            className="orbitToggle"
+            aria-label={paused ? 'Animation fortsetzen' : 'Animation pausieren'}
+            onClick={() => {
+              localStorage.setItem('nexus.orbit.paused', paused ? '0' : '1')
+              pause(!paused)
+            }}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
           <Planet />
           <small>NEXUS / START</small>
           <h1>Was steht heute an?</h1>
@@ -221,6 +234,20 @@ export function OrbitMark() {
   )
 }
 const Planet = memo(function Planet() {
+  // Two layers let the far arc disappear behind the globe.
+  const stars = (front: boolean) => (
+    <g transform="rotate(-21 180 110)">
+      {[0, -12, -24].map((delay) => (
+        <path
+          key={delay}
+          className={'orbitStar ' + (front ? 'near' : 'far')}
+          style={{ animationDelay: delay + 's' }}
+          fill="white"
+          d="M0 -13 Q1 -1 11 0 Q1 1 0 13 Q-1 1 -11 0 Q-1 -1 0 -13"
+        />
+      ))}
+    </g>
+  )
   // One curved text run per latitude. Keep thousands of digits out of the DOM as individual nodes.
   const glyphs = Array.from({ length: 79 }, (_, j) => {
     const y = (j - 39) * 2.36
@@ -270,9 +297,10 @@ const Planet = memo(function Planet() {
         <ellipse cx="180" cy="110" rx="171" ry="40" opacity=".45" />
         <ellipse cx="180" cy="110" rx="152" ry="33" opacity=".28" />
       </g>
+      {stars(false)}
       <circle cx="180" cy="110" r="94" fill="url(#sphere)" />
       <g
-        transform="rotate(13 180 110)"
+        className="binaryGlobe"
         fontFamily="monospace"
         fontSize="2.25"
         textAnchor="start"
@@ -287,19 +315,7 @@ const Planet = memo(function Planet() {
         strokeWidth="0.9"
         fill="none"
       />
-      {[
-        [44, 179],
-        [308, 91],
-        [262, 47],
-      ].map(([x, y]) => (
-        <path
-          key={x}
-          transform={'translate(' + x + ' ' + y + ')'}
-          fill="white"
-          style={{ filter: 'drop-shadow(0 0 5px #5effff)' }}
-          d="M0 -15 Q1 -1 12 0 Q1 1 0 15 Q-1 1 -12 0 Q-1 -1 0 -15"
-        />
-      ))}
+      {stars(true)}
     </svg>
   )
 })

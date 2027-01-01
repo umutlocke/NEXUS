@@ -145,3 +145,74 @@
     padding: 20px;
   }
 }
+
+.binaryGlobe {
+  transform-origin: 180px 110px;
+  animation: binarySpin 180s linear infinite;
+}
+@keyframes binarySpin {
+  from {
+    transform: rotate(13deg);
+  }
+  to {
+    transform: rotate(373deg);
+  }
+}
+.orbitStar {
+  offset-path: path('M351 110 A171 40 0 1 1 9 110 A171 40 0 1 1 351 110 Z');
+  offset-rotate: 21deg;
+  offset-anchor: 0 0;
+  filter: drop-shadow(0 0 5px #5effff);
+  animation:
+    agentOrbit 36s linear infinite,
+    agentLayer 36s steps(1, end) infinite;
+}
+.orbitStar.far {
+  animation-direction: normal, reverse;
+}
+@keyframes agentOrbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes agentLayer {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.welcome .orbitToggle,
+.welcome .orbitToggle:hover:not(:disabled) {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 7px;
+  background: #07152899;
+  color: #bcf5ff;
+  border-radius: 50%;
+}
+.welcome[data-paused='true'] :is(.orbitStar, .binaryGlobe) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome :is(.orbitStar, .binaryGlobe) {
+    animation: none !important;
+  }
+  .welcome .binaryGlobe {
+    transform: rotate(13deg);
+  }
+  .welcome .orbitStar.far {
+    display: none;
+  }
+  .welcome .orbitStar.near:nth-child(2) {
+    offset-distance: 33%;
+  }
+  .welcome .orbitStar.near:nth-child(3) {
+    offset-distance: 67%;
+  }
+  .welcome .orbitToggle {
+    display: none;
+  }
+}
