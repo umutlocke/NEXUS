@@ -1,5 +1,6 @@
 import type { Local, Model, Level } from '../shared/models'
 import type { Usage } from '../shared/tasks'
+import { validLocalModelId } from '../shared/local-models'
 import {
   LocalTimeoutError,
   LocalTimeoutWatchdog,
@@ -10,8 +11,6 @@ import {
 
 const origins = { ollama: 'http://127.0.0.1:11434', studio: 'http://127.0.0.1:1234' }
 const labels = { ollama: 'Ollama', studio: 'LM Studio' } as const
-const valid = (s: unknown): s is string =>
-  typeof s === 'string' && /^[a-z0-9][a-z0-9_.:-]{0,99}$/i.test(s) && !/cloud/i.test(s)
 async function api(p: Local, path: string, signal: AbortSignal, body?: object) {
   let response: Response
   try {
@@ -80,6 +79,12 @@ export async function discover(
       await api(p, p === 'ollama' ? '/api/tags' : '/api/v1/models', active),
     )
     const models: Model[] = []
+    const seen = new Set<string>()
+    const add = (model: Model) => {
+      if (seen.has(model.name)) return
+      seen.add(model.name)
+      models.push(model)
+    }
     for (const m of json.models.slice(0, 100)) {
       if (p === 'studio') {
         if (
@@ -89,11 +94,22 @@ export async function discover(
           Array.isArray(m.loaded_instances)
         )
           for (const instance of m.loaded_instances)
-            if (valid(instance.id)) models.push({ name: instance.id, levels: [] })
-      } else if (valid(m.name) && !m.remote_host && !m.remote_model && m.size > 0) {
+            if (
+              instance &&
+              !instance.remote_host &&
+              !instance.remote_model &&
+              validLocalModelId('studio', instance.id)
+            )
+              add({ name: instance.id, levels: [] })
+      } else if (
+        validLocalModelId('ollama', m.name) &&
+        !m.remote_host &&
+        !m.remote_model &&
+        m.size > 0
+      ) {
         try {
           const item = await inspect(m.name, active)
-          if (item) models.push(item)
+          if (item) add(item)
         } catch {
           if (active.aborted) throw localAbortError(active)
         }
@@ -118,6 +134,7 @@ export async function localChat(
   timeouts?: Partial<LocalTimeoutConfig>,
 ) {
   if (abort.aborted) throw localAbortError(abort)
+  if (!name || !validLocalModelId(p, name)) throw Error('Ungültige lokale Modellkennung.')
   const config = resolveLocalTimeouts(timeouts)
   const watchdog = new LocalTimeoutWatchdog(abort, config)
   const label = labels[p]
@@ -170,7 +187,7 @@ export async function localChat(
   try {
     const signal = watchdog.signal
     const model = (await discover(p, signal)).find((m) => m.name === name)
-    if (!model || !name) throw Error('Lokales Modell nicht verfügbar. Profil und Modell prüfen.')
+    if (!model) throw Error('Lokales Modell nicht verfügbar. Profil und Modell prüfen.')
     if (level !== undefined && !model.levels.includes(level))
       throw Error('Denkstufe nicht verfügbar.')
     watchdog.restartConnect()
