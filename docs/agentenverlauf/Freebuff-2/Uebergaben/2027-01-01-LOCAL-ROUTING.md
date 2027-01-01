@@ -62,7 +62,7 @@ tags:
 ## Teilphase 4 · Dokumentation und Remote-Abgleich
 
 - `docs/uebergaben/LOCAL-ROUTING.md` und diese Obsidian-Notiz angelegt.
-- Remote-Branch über die GitHub-Git-Data-Schnittstelle erstellt, da der Terminal-Push keine Zugangsdaten hat: 31 Blobs bestehender Remote-Branches wiederverwendet, 5 neue Blobs (`core/runner.ts`, vier Testdateien) mit exakt passenden lokalen Blob-Hashes angelegt, Baum `41b1f7bc4ab0d55544f79c3e79468487c0c5fc70` erstellt und gegen den lokalen Baum geprüft; Commit `1cf1683` als Branch-Spitze gesetzt. Dokumentations-Commit folgt auf derselben Branch-Spitze.
+- Remote-Branch über die GitHub-Git-Data-Schnittstelle erstellt, da der Terminal-Push keine Zugangsdaten hat: 31 Blobs bestehender Remote-Branches wiederverwendet, 5 neue Blobs (`core/runner.ts`, vier Testdateien) mit exakt passenden lokalen Blob-Hashes angelegt, Baum `41b1f7bc4ab0d55544f79c3e79468487c0c5fc70` erstellt und gegen den lokalen Baum geprüft; Commit `1cf1683` als Branch-Spitze gesetzt. Abschlussdokumentation als weiterer Commit auf derselben Branch-Spitze abgelegt.
 - Kein Merge nach `main`, kein Force-Push.
 
 ## Grenzen
