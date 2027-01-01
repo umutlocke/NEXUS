@@ -22,7 +22,7 @@ tags:
 - Branch `freebuff/j11d-skill-backup` von `freebuff/j11c-backup` (`267698a09e4256bc215a453fbf6ddd3f745c6ef1`, Tree `b90d48ee…`) angelegt; Worktree `j11d-skill-backup`.
 - Teilphase 1: Bestandsaufnahme, Abstimmung und Sicherungskonzept; Remote-Commit `90194383c851ebfe081e87fda28b620c9a12d6ea` (Tree `c6b765b1a9c33a2a54f7a5ec7da7fdb037045da6`), per `git fetch`/`git diff` geprüft.
 - Teilphase 2: Umsetzung in `core/backup.ts` und `core/skill-library.ts`, neue Tests, vollständiger Standardlauf, Matrix und Doku in [docs/uebergaben/J11D-SKILL-BACKUP.md](../../../uebergaben/J11D-SKILL-BACKUP.md) und [[J11D-SKILL-BACKUP]].
-- Kein Merge nach `main`, kein Force-Push, keine Originalbranches gelöscht oder geändert, keine echten Nutzerprofile verändert. `core/main.ts` und Datenbankschema unverändert.
+- Kein Merge nach `main`, kein Force-Push, keine Originalbranches gelöscht oder geändert, keine echten Nutzerprofile verändert. `core/main.ts` und Datenbankschema unverändert (die spätere Übernahme von `origin/main` auf dem Branch ändert Schema 10).
 
 ## Umsetzung in Kürze
 
@@ -60,6 +60,7 @@ tags:
 - J08 separat: Remote-Branch `freebuff/j08-konflikte` = `1ebc57a7fdc764cc65c48dbca4fda65f37628a9c`; Code-Merge `8d9ee40a37374c5e41f316f10a1a64c43c9d40ed` (Tree `5d5432a1096b612a6017c7dc3f85ceee76b6987f`), alle 10 Quelldateien direkt vorhanden, `tests/git.test.ts` 46/46 bestanden. Die J08-Übergabe auf dem J08-Branch wurde um den Beta-8-Prüfvermerk ergänzt; `main` `202e7b229778a3cb1c42a94b860448caa0e27a74` nennt J08 in `KOORDINATION.md` noch veraltet als fehlend (Claude 1 zur Pflege hingewiesen).
 - Keine Änderung an `core/backup.ts`, `core/skill-library.ts`, Format, Grenzen oder Schema; nur Tests und Doku. Keine echten Nutzerprofile, keine Zugangsdaten, keine Modellaufrufe.
 - Prüfung: Build bestanden; gezielt 7 Backup-Testdateien **131/131 bestanden**; Standardlauf `npm test` ohne Zeitlimit-Erhöhung **73 Dateien, 734 bestanden, 3 übersprungen**, Exit 0, 72,66 s; `git diff --check` Exit 0.
+- Nachtrag Remote-Branch: Nach unserem Test-Commit `ca783ee` wurden `b66114a` und die Übernahme von `origin/main` `202e7b2` (Schema 10) als `2433a59` eingefügt; unsere Doku-Commits liegen darauf. Auf `3dd093a` erneut geprüft: Build bestanden; 7 Backup-Testdateien **131/131 bestanden**; vollständiger Lauf **89 Dateien, 870 bestanden, 1 fehlgeschlagen, 4 übersprungen**. Der Fehler `tests/graph-texts.test.ts > liefert nur Texte, die der Graph selbst zeigt` (`TypeError: Provided value cannot be bound to SQLite parameter 1`, `core/graph.ts:52`) tritt identisch auf `main` `202e7b2` auf und gehört nicht zu J11d/Backup; Claude 1 muss ihn auf `main` beheben. `core/backup.ts` ist gegenüber `b7cce4e` unverändert.
 
 ## Offen
 
@@ -70,6 +71,7 @@ tags:
 5. **Sehr große Profile:** Seitendaten über 32 MiB oder mehr als 100 Profil-Skills werden abgewiesen und müssen zuerst bereinigt werden.
 6. **Gemeinsame Dateien:** `KOORDINATION.md`, `core/main.ts`, `shared/api.ts` nicht geändert.
 7. **J08-Übergabe:** Auf dem J08-Branch vollständig; `KOORDINATION.md` auf `main` (`202e7b2…`) muss durch Claude 1 nachgetragen werden (J08 ist nicht mehr unvollständig).
+8. **Graph-Textfehler:** `tests/graph-texts.test.ts` schlägt auf `main` `202e7b2` und auf dem J11d-Branch fehl; nicht Teil von J11d, Claude 1 zur Behebung.
 
 ## Grenzen
 
