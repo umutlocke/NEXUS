@@ -33,6 +33,7 @@ Claude 3 ist der Chat „NEXUS 3“, eine Abzweigung des Hauptchats [NEXUS 1](..
 | [L01](Aufgaben/L01.md) | Erststart und Vorlagen | In `main` |
 | [L03](Aufgaben/L03.md) | Arbeitsoberfläche | Umgesetzt und eingebunden auf eigenem Branch, nicht in `main` |
 | [L11](Aufgaben/L11.md) | Bedienkomfort | Umgesetzt auf eigenem Branch, wartet auf L03 |
+| [LOKALE-KI-FEHLER](Aufgaben/LOKALE-KI-FEHLER.md) | Fehler der lokalen Modellanbindung | Auf eigenem Branch, bereit zur Integration |
 
 M04b, M05, J06 und J07 waren Nacharbeiten an bereits umgesetzten Aufgaben. Der verbindliche Status steht nur in der [Aufgabenliste](../../ki-agenten/FREEBUFF.md).
 
