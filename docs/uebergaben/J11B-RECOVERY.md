@@ -227,8 +227,8 @@ konfliktfrei (Ergebnisbaum `c9cb7333…`, siehe Nachtrag).
    `install-vault-sync.ps1`, `tests/project-memory.test.ts`, Doku unter `docs/agentenverlauf/Claude-2/`.
 4. **Dokumentation:** `docs/uebergaben/J11B-RECOVERY.md` und `docs/agentenverlauf/Freebuff-2/`
    (dieser Branch). Der frühere Prüfbericht liegt auf `freebuff/skills-integrationspruefung`
-   (`41f3f80`). Beide Doku-Stände ändern `CHRONIK.md`, `INDEX.md` und `OFFENE-PUNKTE.md`; bei
-   getrennter Übernahme Zeilen zusammenführen.
+   (Remote-Stand `1cd41202…`, lokaler Folgecommit `41f3f80`). Beide Doku-Stände ändern
+   `CHRONIK.md`, `INDEX.md` und `OFFENE-PUNKTE.md`; bei getrennter Übernahme Zeilen zusammenführen.
 
 **Nach der Integration offen (nicht Teil dieses Auftrags):**
 
