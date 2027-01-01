@@ -1133,6 +1133,8 @@ export class Git {
       let exitSignal: NodeJS.Signals | null = null
       let killTimer: NodeJS.Timeout | undefined
       const stop = () => {
+        // Git starts ssh and other helpers for the network. They have to end as well.
+        if (options?.network) return processes.terminate(child, 'SIGTERM')
         if (child.exitCode !== null || child.signalCode !== null) return
         try {
           child.kill()

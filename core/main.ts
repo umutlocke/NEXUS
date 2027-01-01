@@ -351,8 +351,7 @@ else
     })
     handle('halt-release', z.undefined(), async () => {
       if (processes.since === null) return
-      if (active() || processes.running)
-        throw Error('Es werden noch Prozesse beendet. Kurz warten.')
+      if (active() || processes.running) throw Error(processes.pending)
       const choice = dialog.showMessageBoxSync(win, {
         type: 'question',
         title: 'NEXUS · Notstopp',
@@ -360,7 +359,7 @@ else
         detail:
           'Neue Aufträge sind danach wieder möglich. Unterbrochene Arbeit startet nicht von selbst.' +
           (processes.left.length
-            ? '\n\nAus einer früheren Sitzung laufen noch Prozesse: ' + processes.left.length + '.'
+            ? '\n\nOhne Auftrag laufen noch Prozesse: ' + processes.left.length + '.'
             : ''),
         buttons: ['Abbrechen', 'Aufheben'],
         defaultId: 0,
@@ -378,8 +377,8 @@ else
       if (!left.length) return
       const choice = dialog.showMessageBoxSync(win, {
         type: 'warning',
-        title: 'NEXUS · Frühere Prozesse',
-        message: 'Diese Prozesse aus einer früheren Sitzung beenden?',
+        title: 'NEXUS · Übrige Prozesse',
+        message: 'Diese von NEXUS gestarteten Prozesse beenden?',
         detail: left
           .map(
             (p) =>
@@ -1076,7 +1075,7 @@ else
       } else if (copying) {
         e.preventDefault()
         quitting = true
-      } else if (processes.running && !forced) {
+      } else if (processes.busy && !forced) {
         // Ending them needs NEXUS for a moment. Do not wait forever for a stuck one.
         e.preventDefault()
         if (!quitting)

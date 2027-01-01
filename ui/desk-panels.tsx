@@ -263,7 +263,7 @@ export function Processes({
           <span>{emergency.terminals} offen · laufen auch nach einem Notstopp weiter</span>
         </li>
         <li>
-          <b>Frühere Sitzungen</b>
+          <b>Ohne Auftrag</b>
           <span className={emergency.left.length ? 'stopped' : ''}>
             {!emergency.checked
               ? 'Nicht prüfbar'
