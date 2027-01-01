@@ -340,3 +340,44 @@ export function inline(text: string, inCell = false): Inline[] {
   }
   return out
 }
+
+/** One line of plain words for a quote or a list, without the marks of Markdown. */
+export function excerpt(text: string, max = 160) {
+  const words = (list: Inline[]): string =>
+    list
+      .map((n) => {
+        if (typeof n === 'string') return n
+        if (n.type === 'code') return revealed(n.text)
+        if (n.type === 'break') return ' '
+        return 'children' in n ? words(n.children) : n.label || n.href
+      })
+      .join('')
+  const plain = (blocks: Block[]): string =>
+    blocks
+      .map((b) => {
+        switch (b.type) {
+          case 'text':
+          case 'heading':
+            return words(inline(b.text))
+          case 'code':
+            return revealed(b.text)
+          case 'quote':
+            return plain(b.blocks)
+          case 'list':
+            return b.items.map((item) => plain(item.blocks)).join(' ')
+          case 'table':
+            return [b.head, ...b.rows]
+              .map((row) => row.map((c) => words(inline(c))).join(' '))
+              .join(' ')
+          case 'line':
+            return ''
+        }
+      })
+      .join(' ')
+  // The source may be cut in the middle of a mark, so single leftovers go as well.
+  const line = plain(parse(text.slice(0, 4 * max)))
+    .replace(/\*\*|~~|`+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return line.length > max ? line.slice(0, max).trimEnd() + ' …' : line
+}

@@ -366,6 +366,8 @@ export interface Bridge extends ProjectApi, ManifestApi {
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
   readWindow(input: RoomWindow): Promise<RoomPage>
+  pinnedLetters(room: string): Promise<import('./chat').Pinned[]>
+  findLetters(input: import('./chat').Lookup): Promise<import('./chat').Found>
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>

@@ -48,6 +48,8 @@
   min-height: 0;
   padding: 16px clamp(14px, 2.4vw, 36px);
   overflow-wrap: anywhere;
+  /* In the smallest window with large text the view scrolls instead of covering letters. */
+  overflow-y: auto;
 }
 .chats {
   grid-template-rows: minmax(0, 1fr);
@@ -59,13 +61,17 @@
   flex: 1;
 }
 .letters {
-  padding: 10px 8px 10px 0;
+  /* The gutter on the left holds the mark of a match. */
+  margin-left: -10px;
+  padding: 10px 8px 10px 10px;
   /* Keeps focused parts out from under the fixed head of a letter. */
   scroll-padding-top: 52px;
   /* The list restores its position itself after reading on. */
   overflow-anchor: none;
+  min-height: 130px;
 }
 .jumps {
+  flex: none;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
@@ -86,6 +92,7 @@
   margin-bottom: 5px;
 }
 .letter {
+  position: relative;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -164,4 +171,130 @@
 }
 .letter .route {
   color: var(--accent);
+}
+.day {
+  margin: 14px 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.letter .pinned {
+  color: var(--steel);
+}
+.jumps small {
+  align-self: center;
+  color: var(--steel);
+}
+/* One line that leads to the quoted letter. */
+.chats .quoted {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 3px 8px;
+  border-left: 3px solid var(--line);
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.quoted span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chats .quoted small {
+  flex: none;
+  margin: 0;
+}
+.chats .quoted:hover {
+  border-color: var(--steel);
+  color: var(--ink);
+}
+.quoteDraft {
+  padding: 6px 0;
+}
+.quoteDraft .bar {
+  justify-content: space-between;
+}
+.quoteDraft label {
+  display: block;
+  padding: 6px 0 0 8px;
+}
+.quoteDraft label small {
+  display: block;
+  margin: 2px 0 0 22px;
+}
+.letterSearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.letterSearch input {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.letterSearch small {
+  white-space: nowrap;
+}
+.letterSearch button {
+  padding: 6px;
+}
+.letterSearch button:disabled {
+  opacity: 0.45;
+}
+.pinList {
+  flex: none;
+  max-height: min(210px, 24vh);
+  margin: 0;
+  padding: 6px 0;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.pinList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.pinList .pinShow {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.pinShow span {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Dark text on both colours is readable in either theme. */
+::highlight(chat-hit) {
+  color: #1b1c19;
+  background-color: #f3d27a;
+}
+::highlight(chat-hit-now) {
+  color: #1b1c19;
+  background-color: #ff9d4d;
+}
+.letter:is(.hitNow, .resultTarget)::before {
+  content: '';
+  position: absolute;
+  inset: 10px auto 10px -10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--steel);
 }
