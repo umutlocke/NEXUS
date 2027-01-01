@@ -55,4 +55,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 16:** Sicherung der Skills. Reste eines Absturzes und kurze Dateisperren blockieren Sicherung und Upgrade nicht mehr.
 
-**Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.
+**Etappe 17:** Terminalverwaltung. Die Ansicht war in der App kaum benutzbar und wurde korrigiert. Ein neuer Test bedient echte Shells.
+
+**Nicht integriert:** J08. Die zuerst fehlenden Quelldateien sind nachgereicht, die Prüfung steht aus.

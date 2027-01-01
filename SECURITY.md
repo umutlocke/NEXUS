@@ -1,5 +1,13 @@
 # Sicherheitsgrenzen
 
+## L07a · Terminalverwaltung
+
+Die Oberfläche übergibt nur den Namen einer erkannten Shell und die Kennung eines freigegebenen Projekts. Freie Pfade und Startargumente weist NEXUS ab. Den Ordner prüft NEXUS vor jedem Start erneut.
+
+- Terminals gehören dir und laufen mit deinen Rechten. Ein Projektordner ist nur der Startordner und keine Grenze. Agenten haben keinen Zugriff darauf, und NEXUS schreibt nichts hinein.
+- Der Notstopp beendet sie wie bisher nicht, nennt aber ihre Anzahl.
+- **Grenze bei WSL:** Die Shell startet mit deiner normalen Linux-Konfiguration, zum Beispiel `.bashrc`. Die anderen Shells starten ohne eigene Konfiguration.
+
 ## J11d · Sicherung der Skills
 
 Die Sicherung übernimmt Skill-Dateien nur aus fest vorgegebenen Ordnern und prüft Größe, Aufbau und Prüfsumme jeder Datei. Namen aus dem Manifest verwendet NEXUS nie direkt als Pfad.
