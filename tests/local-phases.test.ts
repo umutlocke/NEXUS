@@ -206,7 +206,10 @@ describe('lokale Zeitphasen mit simuliertem Server', () => {
     await settle()
     expect(result.done).toBe(true)
     expect(result.error).toBeInstanceOf(LocalTimeoutError)
-    expect(result.error).toMatchObject({ stage: 'connect', limitMs: LOCAL_TIMEOUT_DEFAULTS.connectMs })
+    expect(result.error).toMatchObject({
+      stage: 'connect',
+      limitMs: LOCAL_TIMEOUT_DEFAULTS.connectMs,
+    })
     expect((result.error as Error).message).toContain('Verbindungsaufbau')
     expect(session.locked).toBe(false)
     expect(vi.getTimerCount()).toBe(0)
@@ -380,14 +383,28 @@ describe('lokale Zeitphasen mit simuliertem Server', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('gibt den Stream frei, wenn direkt nach den Antwortheadern abgebrochen wird', async () => {
+    vi.useFakeTimers()
+    const server = fakeServer('ollama')
+    const controller = new AbortController()
+    const publish = vi.fn()
+    const result = observe(localChat('ollama', 'mini', 'Rand', controller.signal, publish))
+    const session = await server.chat('Rand')
+    session.open()
+    controller.abort()
+    await settle()
+    expect((result.error as Error).message).toBe('Lokaler Modellaufruf abgebrochen.')
+    expect(publish).not.toHaveBeenCalled()
+    expect(session.locked).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('erhält manuellen Abbruch und das übergeordnete Auftragslimit', async () => {
     vi.useFakeTimers()
     const server = fakeServer('ollama')
     const manual = new AbortController()
     const publish = vi.fn()
-    const aborted = observe(
-      localChat('ollama', 'mini', 'Hand', manual.signal, publish),
-    )
+    const aborted = observe(localChat('ollama', 'mini', 'Hand', manual.signal, publish))
     const abortedSession = await server.chat('Hand')
     abortedSession.open()
     await settle()
@@ -401,9 +418,7 @@ describe('lokale Zeitphasen mit simuliertem Server', () => {
     expect(abortedSession.locked).toBe(false)
 
     const limited = new AbortController()
-    const timedOut = observe(
-      localChat('ollama', 'mini', 'Zeit', limited.signal, () => {}),
-    )
+    const timedOut = observe(localChat('ollama', 'mini', 'Zeit', limited.signal, () => {}))
     const limitedSession = await server.chat('Zeit')
     limitedSession.open()
     await settle()
