@@ -53,4 +53,6 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Etappe 15:** Skills mit Austausch und Projektgedächtnis. Erste Prüfung unter Windows und in der App, dabei mehrere Fehler behoben. Schema 10 vergeben.
 
+**Etappe 16:** Sicherung der Skills. Reste eines Absturzes und kurze Dateisperren blockieren Sicherung und Upgrade nicht mehr.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.
