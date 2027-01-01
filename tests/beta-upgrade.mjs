@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 // Zwei bereits gebaute Programme, ein neuer lokaler Profilordner, kein Modellaufruf.
 import { _electron } from 'playwright'
 import { mkdtemp, readFile } from 'node:fs/promises'
@@ -36,6 +37,7 @@ async function run(path, expected, action) {
     assert.equal(await app.evaluate(({ app }) => app.getVersion()), expected)
     assert.equal(await app.evaluate(({ app }) => app.isPackaged), true)
     const page = await app.firstWindow()
+    await enterComposer(page)
     await page.locator('.composer textarea').waitFor()
     return await action(page)
   } finally {

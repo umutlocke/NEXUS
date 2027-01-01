@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { History } from '../dist/core/history.js'
 import { mkdtemp } from 'node:fs/promises'
@@ -42,6 +43,7 @@ const app = await _electron.launch({
 })
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   await page.locator('.composer textarea').waitFor()
   await page.locator('.flow .ok').nth(1).waitFor({ timeout: 30000 })
   await page.getByRole('button', { name: 'Chats', exact: true }).click()

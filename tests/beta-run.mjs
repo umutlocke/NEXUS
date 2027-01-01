@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 // Standardweg ohne Modellaufrufe. Der Live-Modus kostet Kontingent.
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
@@ -30,6 +31,7 @@ let before
 const app = await launch()
 try {
   const page = await app.firstWindow()
+  await enterComposer(page)
   page.setDefaultTimeout(25000)
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.locator('.composer textarea').waitFor()

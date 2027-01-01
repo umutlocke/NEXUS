@@ -404,6 +404,8 @@ export interface Bridge extends ProjectApi, ManifestApi {
   listen(fn: (event: TerminalEvent) => void): () => void
   snapshot(): Promise<Snapshot>
   messages(id: string): Promise<Message[]>
+  releasePage(channel: 'stable' | 'beta' | 'dev'): Promise<void>
+  restartApp(): Promise<boolean>
   refresh(): Promise<void>
   start(input: Request): Promise<string>
   stop(): Promise<void>

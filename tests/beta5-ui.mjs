@@ -1,3 +1,4 @@
+import { enterComposer } from './enter-composer.mjs'
 import { _electron } from 'playwright'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,6 +20,7 @@ const app = await _electron.launch({
 try {
   if (executablePath) assert.ok(await app.evaluate(({ app }) => app.isPackaged))
   const page = await app.firstWindow()
+  await enterComposer(page)
   page.setDefaultTimeout(20000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))

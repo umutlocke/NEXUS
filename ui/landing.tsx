@@ -1,0 +1,305 @@
+import type { Project } from '../shared/project'
+import { useEffect, useState, memo } from 'react'
+import {
+  ArrowUpRight,
+  ArrowRight,
+  PanelsTopLeft,
+  ListChecks,
+  RotateCw,
+  Download,
+  Plus,
+  Folder,
+  History,
+} from 'lucide-react'
+import type { Snapshot } from '../shared/api'
+import './landing.css'
+export function Landing({
+  data,
+  open,
+  desk,
+  visit,
+  setup,
+  draft,
+  project,
+  projectsOpen,
+}: {
+  data: Snapshot
+  open: (id: string) => void
+  desk: () => void
+  visit: (page: 'board' | 'setup') => void
+  setup: boolean
+  draft: boolean
+  project: (id?: string) => void
+  projectsOpen: boolean
+}) {
+  const [recent, show] = useState<Project[]>([])
+  const [missing, failed] = useState(false)
+  useEffect(() => {
+    if (projectsOpen) return
+    let live = true
+    void window.nexus.projects().then(
+      (rows) => {
+        if (live) {
+          show(rows.slice(0, 3))
+          failed(false)
+        }
+      },
+      () => {
+        if (live) failed(true)
+      },
+    )
+    return () => {
+      live = false
+    }
+  }, [projectsOpen])
+  const { build, runs } = data
+  const [channel, choose] = useState<'stable' | 'beta' | 'dev'>(
+    build.version.includes('beta') ? 'beta' : 'stable',
+  )
+  const [notice, set] = useState('')
+  return (
+    <div className="landing">
+      <div>
+        <div className="welcome">
+          <Planet />
+          <small>NEXUS / START</small>
+          <h1>Was steht heute an?</h1>
+          <button onClick={() => open('')}>
+            <Plus />
+            {draft ? 'Entwurf fortsetzen' : 'Auftrag erstellen'}
+          </button>
+        </div>
+        <div className="launchpad">
+          <button onClick={desk}>
+            <PanelsTopLeft />
+            Arbeitsbereich öffnen
+            <ArrowRight />
+          </button>
+          <button onClick={() => visit('board')}>
+            <ListChecks />
+            Aufgaben ansehen
+            <ArrowRight />
+          </button>
+        </div>
+        {setup && (
+          <button className="guideLink" onClick={() => visit('setup')}>
+            NEXUS einrichten <ArrowRight />
+          </button>
+        )}
+        <div className="startGrid">
+          <div>
+            <h3>
+              <Folder />
+              Letzte Projekte
+            </h3>
+            {missing ? (
+              <p>Projektliste nicht verfügbar.</p>
+            ) : (
+              recent.map((p) => (
+                <button key={p.id} title={p.root} onClick={() => project(p.id)}>
+                  <span dir="auto">{p.root.split(/[\\/]/).filter(Boolean).pop() || p.root}</span>
+                  <ArrowUpRight />
+                </button>
+              ))
+            )}
+            <button onClick={() => project()}>
+              {recent.length ? 'Projekte verwalten' : 'Projekt hinzufügen'}
+              <Plus />
+            </button>
+            <h3 style={{ marginTop: 24 }}>
+              <History />
+              Letzte Aufträge
+            </h3>
+            {runs.slice(0, 5).map((run) => (
+              <button key={run.id} onClick={() => open(run.id)}>
+                <span dir="auto">{run.title}</span>
+                <time>
+                  {new Date(run.created).toLocaleDateString('de-DE', {
+                    day: '2-digit',
+                    month: 'short',
+                  })}
+                </time>
+              </button>
+            ))}
+            {!runs.length && <p>Hier kannst du deinen ersten Auftrag später wieder öffnen.</p>}
+          </div>
+          <div>
+            <h3>
+              <Download />
+              Updates
+            </h3>
+            <p>
+              {build.packaged ? 'NEXUS ' + build.version : 'Entwicklung'} ·{' '}
+              {build.platform === 'win32'
+                ? 'Windows'
+                : build.platform === 'darwin'
+                  ? 'macOS'
+                  : build.platform}{' '}
+              / {build.arch}
+            </p>
+            <select
+              aria-label="Downloadquelle"
+              value={channel}
+              onChange={(e) => {
+                choose(e.target.value as typeof channel)
+                set('')
+              }}
+            >
+              <option value="stable">Stabile Version</option>
+              <option value="beta">Alle Releases inkl. Beta</option>
+              <option value="dev">Testpakete · main</option>
+            </select>
+            <p>
+              {channel === 'dev'
+                ? 'Nur für Tests. Grünen Lauf öffnen und Paket unter „Artifacts“ wählen.'
+                : 'Falls verfügbar, passendes Paket auf GitHub herunterladen und manuell installieren.'}
+            </p>
+            <button
+              onClick={() => {
+                set('')
+                void window.nexus
+                  .releasePage(channel)
+                  .catch(() => set('GitHub konnte nicht geöffnet werden.'))
+              }}
+            >
+              Auf GitHub öffnen
+              <ArrowUpRight />
+            </button>
+            {build.packaged ? (
+              <button
+                onClick={() => {
+                  set('')
+                  void window.nexus
+                    .restartApp()
+                    .then((ok) => {
+                      if (!ok) set('Zuerst laufende Vorgänge beenden und Terminals schließen.')
+                    })
+                    .catch(() => set('Neustart nicht möglich.'))
+                }}
+              >
+                App neu starten
+                <RotateCw />
+              </button>
+            ) : (
+              <p>Neustart nur in der installierten App.</p>
+            )}
+            <span role="status">{notice}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function OrbitMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="32"
+      height="32"
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <circle cx="20" cy="20" r="11" />
+      <ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-30 20 20)" />
+      {[
+        [6, 24],
+        [32, 9],
+        [26, 32],
+      ].map(([x, y]) => (
+        <path
+          key={x}
+          transform={'translate(' + x + ' ' + y + ')'}
+          stroke="none"
+          fill="currentColor"
+          d="M0 -5 1.5 -1.5 5 0 1.5 1.5 0 5 -1.5 1.5 -5 0 -1.5 -1.5Z"
+        />
+      ))}
+    </svg>
+  )
+}
+const Planet = memo(function Planet() {
+  // One curved text run per latitude. Keep thousands of digits out of the DOM as individual nodes.
+  const glyphs = Array.from({ length: 79 }, (_, j) => {
+    const y = (j - 39) * 2.36
+    const w = Math.sqrt(94 * 94 - y * y)
+    const count = Math.floor((2 * w) / 1.49)
+    const bits = Array.from({ length: count }, (_, i) =>
+      Math.abs(Math.sin((j + 1) * 674.23 + i * 194.71) * 943.4) % 1 > 0.5 ? '1' : '0',
+    ).join('')
+    return (
+      <g key={j} opacity={0.71 + 0.24 * Math.cos(j * 2.7)}>
+        <path
+          id={'latitude' + j}
+          fill="none"
+          stroke="none"
+          d={
+            'M' +
+            (180 - w) +
+            ' ' +
+            (111 + y) +
+            ' q' +
+            w +
+            ' ' +
+            (24 * w * w) / (94 * 94) +
+            ' ' +
+            2 * w +
+            ' 0'
+          }
+        />
+        <text>
+          <textPath href={'#latitude' + j} textLength={2 * w - 1} lengthAdjust="spacingAndGlyphs">
+            {bits}
+          </textPath>
+        </text>
+      </g>
+    )
+  })
+  return (
+    <svg aria-hidden="true" viewBox="0 0 360 220">
+      <defs>
+        <radialGradient id="sphere" cx="62%" cy="64%" r="67%">
+          <stop stopColor="#04182e" />
+          <stop offset=".76" stopColor="#0d3d56" />
+          <stop offset="1" stopColor="#46ebff" />
+        </radialGradient>
+      </defs>
+      <g transform="rotate(-21 180 110)" stroke="#82ddff" fill="none">
+        <ellipse cx="180" cy="110" rx="171" ry="40" opacity=".45" />
+        <ellipse cx="180" cy="110" rx="152" ry="33" opacity=".28" />
+      </g>
+      <circle cx="180" cy="110" r="94" fill="url(#sphere)" />
+      <g
+        transform="rotate(13 180 110)"
+        fontFamily="monospace"
+        fontSize="2.25"
+        textAnchor="start"
+        fill="#adffff"
+      >
+        {glyphs}
+      </g>
+      <path
+        d="M9 110a171 40 0 0 0 342 0"
+        transform="rotate(-21 180 110)"
+        stroke="#a7fbff"
+        strokeWidth="0.9"
+        fill="none"
+      />
+      {[
+        [44, 179],
+        [308, 91],
+        [262, 47],
+      ].map(([x, y]) => (
+        <path
+          key={x}
+          transform={'translate(' + x + ' ' + y + ')'}
+          fill="white"
+          style={{ filter: 'drop-shadow(0 0 5px #5effff)' }}
+          d="M0 -15 Q1 -1 12 0 Q1 1 0 15 Q-1 1 -12 0 Q-1 -1 0 -15"
+        />
+      ))}
+    </svg>
+  )
+})

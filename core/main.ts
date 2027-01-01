@@ -3,6 +3,7 @@ import { connection, command, type Login } from '../shared/collab'
 import { exchange } from './collab'
 import {
   app,
+  shell,
   BrowserWindow,
   ipcMain,
   session,
@@ -1070,6 +1071,46 @@ else
     )
     handle('stop', z.undefined(), stop)
     handle('refresh', z.undefined(), refresh)
+    handle('releasePage', z.enum(['stable', 'beta', 'dev']), async (channel) => {
+      const path = {
+        stable: 'releases/latest',
+        beta: 'releases',
+        dev: 'actions/workflows/packages.yml?query=branch%3Amain',
+      }[channel]
+      await shell.openExternal('https://github.com/umutlocke/NEXUS/' + path)
+    })
+    let restarting = false
+    handle('restartApp', z.undefined(), async () => {
+      const blocked = () =>
+        !app.isPackaged ||
+        quitting ||
+        copying ||
+        checking ||
+        !!active() ||
+        !!processes.running ||
+        !!terminals.open ||
+        clones.active
+      if (restarting || blocked()) return false
+      restarting = true
+      try {
+        const answer = await dialog.showMessageBox(win, {
+          type: 'question',
+          message: 'NEXUS neu starten?',
+          detail:
+            'Ungespeicherte Eingaben können verloren gehen. Der Neustart installiert kein Update.',
+          buttons: ['Abbrechen', 'Neu starten'],
+          defaultId: 0,
+          cancelId: 0,
+        })
+        if (answer.response !== 1) return true
+        if (win.isDestroyed() || blocked()) return false
+        app.relaunch()
+        win.close()
+        return true
+      } finally {
+        restarting = false
+      }
+    })
     let forced = false
     win.on('close', (e) => {
       if (clones.active) clones.cancel()

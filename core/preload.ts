@@ -102,6 +102,8 @@ const api: Bridge = {
     }
   },
   snapshot: () => ipcRenderer.invoke('snapshot'),
+  releasePage: (channel) => ipcRenderer.invoke('releasePage', channel),
+  restartApp: () => ipcRenderer.invoke('restartApp'),
   refresh: () => ipcRenderer.invoke('refresh'),
   messages: (id) => ipcRenderer.invoke('messages', id),
   start: (input) => ipcRenderer.invoke('start', input),

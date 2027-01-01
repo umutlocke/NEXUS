@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { KeyList } from './settings'
 
 type Page =
+  | 'start'
   | 'home'
   | 'dash'
   | 'chats'
@@ -15,6 +16,14 @@ type Page =
   | 'settings'
 /** Purpose first, then the steps in the order somebody needs them. */
 const topics: Record<Page, { title: string; what: string; steps: string[] }> = {
+  start: {
+    title: 'Startseite',
+    what: 'Öffne einen Auftrag oder lade ein Paket für dein Gerät herunter.',
+    steps: [
+      'Quelle unter Updates auswählen und GitHub öffnen.',
+      'Paket manuell installieren. Ein Neustart allein aktualisiert die App nicht.',
+    ],
+  },
   home: {
     title: 'Neuer Auftrag',
     what: 'Ein Auftrag ist eine einzelne Frage oder Aufgabe an ein KI-Modell. Beim Review prüft ein zweites Modell den Entwurf.',
