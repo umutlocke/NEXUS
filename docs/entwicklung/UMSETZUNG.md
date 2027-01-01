@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 11 · M08
+
+Stand vom 01.01.2027. Übernommen ist `claude/m08e-abschlussmessung` (09d2b79) mit allen Teilphasen von M08. Kein neues Schema, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Messwerte im [Stabilitätsbericht](../reviews/M08-STABILITAET.md), Einzelheiten in der [Übergabe](../uebergaben/M08.md).
+
 ## Zweite Gesamtintegration · Etappe 10 · Lokale Modelle
 
 Stand vom 01.01.2027. Übernommen ist `freebuff/local-routing-integration` (92a83fe). Der Branch enthält bereits `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` sowie K08 und K09, die deshalb nicht einzeln übernommen werden. Kein neues Schema. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [Zeitlimits](../uebergaben/LOCAL-TIMEOUTS.md), [Modellkennungen](../uebergaben/LOCAL-MODELS.md) und [Routing](../uebergaben/LOCAL-ROUTING.md).
