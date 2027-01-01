@@ -140,3 +140,19 @@ it('erhält mehrere Zweige beim Neustart ohne implizite Übernahme älterer Text
   expect(c.calls[0]).not.toContain('PRIVAT')
   expect(c.calls[0]).not.toContain('FREIGABE')
 })
+
+it('verlangt für jede Online-Folgefrage eine neue, empfängerbezogene Freigabe', () => {
+  const store = storage()
+  const source = seed(store)
+  const follow: Request = { ...input, context: { source, senders: ['codex'] } }
+  const questions: string[][] = []
+  const deny = (details: string[]) => {
+    questions.push(details)
+    return false
+  }
+  for (let i = 0; i < 2; i++) expect(() => store.begin(follow, deny)).toThrow('nicht freigegeben')
+  expect(questions).toHaveLength(2)
+  expect(questions[0].join(' ')).toContain('Auswahl: codex → codex')
+  expect(questions[0].join(' ')).not.toContain('PRIVAT')
+  expect(store.runs()).toHaveLength(1)
+})

@@ -123,13 +123,16 @@ it('erstellt neue inaktive Profile ohne Position und ohne Zugriff auf altes Wiss
     db.team.save({ type: 'agent', id: ids[0], ...a, name: 'Kopie', position })
     db.team.save({ type: 'state', id: ids[0], state: 'active' })
     expect(() =>
-      db.begin({
-        mode: 'direct',
-        author: 'codex',
-        prompt: 'Test',
-        agents: { codex: ids[0] },
-        knowledge: [{ id: note.id, version: 1, summary: false }],
-      }),
+      db.begin(
+        {
+          mode: 'direct',
+          author: 'codex',
+          prompt: 'Test',
+          agents: { codex: ids[0] },
+          knowledge: [{ id: note.id, version: 1, summary: false }],
+        },
+        () => true,
+      ),
     ).toThrow(/freigegeben/)
     expect(db.runs()).toEqual([])
   } finally {

@@ -79,8 +79,24 @@ try {
   await page.getByLabel('Nur Kurzfassung').check()
   await click('Fertig')
   await page.locator('.composer textarea').fill('Wissensprobe')
+  // Knowledge for an online provider needs a confirmation every time. The first one is declined.
+  await app.evaluate(({ dialog }) => {
+    globalThis.asked = []
+    dialog.showMessageBoxSync = (_win, options) =>
+      globalThis.asked.push([options.message, options.detail].join(' ')) > 1 ? 1 : 0
+  })
+  await click('Senden')
+  await page.getByText('Auftrag nicht freigegeben').first().waitFor()
+  assert.equal((await page.evaluate(() => window.nexus.snapshot())).runs.length, 0)
   await click('Senden')
   await page.getByText('Kurzfassung erfolgreich', { exact: true }).waitFor()
+  const asked = await app.evaluate(() => globalThis.asked)
+  assert.equal(asked.length, 2)
+  for (const text of asked) {
+    assert.match(text, /Ausgewähltes Wissen → codex · Atlas/)
+    assert.match(text, /Aktuelles Konto prüfen/)
+    assert.doesNotMatch(text, /Langtext|Kurztest/)
+  }
   assert.deepEqual(errors, [])
   console.log('Memory UI OK')
 } finally {

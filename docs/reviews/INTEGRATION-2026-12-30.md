@@ -187,9 +187,31 @@ Zeitlimits sind unverändert, keine Prüfung ist entfallen.
 
 Im [nächsten Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53150765124) brauchte `npm test` unter Windows 48 statt 111 Sekunden und bestand. Auf Apple Silicon scheiterte ein Test beim Kopieren einer Git-Vorlage: Git räumt nach einem Commit im Hintergrund auf und löscht dabei eine Sperrdatei. Der Fehler ließ sich lokal nachstellen. Die Testhilfen schalten dieses Aufräumen jetzt ab. NEXUS selbst ist davon nicht betroffen.
 
-## Offen nach dem Zwischenschritt
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 10](https://github.com/umutlocke/NEXUS/pull/10), Commit 74a51f6. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53153622046) bestanden.
 
-- **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+## Etappe 8 · K06 und K07
+
+Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Anbieterfähigkeiten | Verfügbarkeit wird jetzt je Modell geprüft. OpenRouter und Gemini bleiben Direktaufträge mit Online- und Kostenrecht |
+| Kontextfreigaben | Frühere Nachrichten und Wissen erfordern vor jeder Online-Übertragung eine Bestätigung. Obsidian-Notizen erreichen weder ein Review noch einen zweiten Empfänger |
+| Notstopp | Trennt OpenRouter und Gemini wie jede kompatible API. Während eines Entwurfs geht danach nichts an die Prüfseite |
+| Gemischte Reviews | Zwei Profile und Bestätigung nötig. Dritte Empfänger und kostenpflichtige APIs werden abgelehnt. Folgefrage und Neustart behalten die Prüfseite |
+
+**Ergänzte Tests:** Notstopp während des Entwurfs eines gemischten Reviews und Obsidian-Notizen mit Online-Empfänger.
+
+**Tests unter Windows, lokal:** Build, 545 von 545 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Angepasster Test:** `memory-ui` scheiterte nach der Übernahme von K07, auf `main` bestand er. NEXUS fragt jetzt auch bei dauerhaft erlaubter Rolle nach, bevor Wissen an einen Online-Anbieter geht. Der Test lehnt zuerst ab, bestätigt dann und prüft, dass der Dialog Empfänger und Konto nennt, aber keinen Inhalt.
+
+**Nicht geprüft:** echte Aufrufe über OpenRouter und Gemini, Abrechnung, Start der Gemini-CLI auf macOS.
+
+## Offen nach Etappe 8
+
+- **K08 und K09:** Nächste Etappe, auf Wunsch der Entwickler vor M08e.
+- **M08e:** Danach. Konflikte in `tests/letters-ui.mjs` und mit K07 in `core/graph.ts`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

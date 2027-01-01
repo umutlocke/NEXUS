@@ -1,5 +1,20 @@
 # Sicherheitsgrenzen
 
+## K06 und K07 · Weitere Anbieter und gemischte Reviews
+
+**OpenRouter:** Nur die Adresse `https://openrouter.ai/api/v1` mit eigenem Schlüssel und einer Modell-ID im Format Anbieter/Modell. Die Freigabe bindet OpenRouter und das Modell. Welcher Anbieter den Auftrag ausführt, entscheidet OpenRouter und kann wechseln. Für vertrauliche Inhalte ist das nicht geeignet.
+
+**Gemini API CLI:**
+
+- Die Datei liegt unter `~/.nexus/bin` und wird vom Nutzer abgelegt. NEXUS lädt nichts herunter und startet nur Version 0.8.0 mit bekannter Prüfsumme, jeweils als Kopie in einem leeren Ordner.
+- Der Prozess erhält den Auftrag über die Standardeingabe und den Schlüssel über seine Umgebung. Suchpfad, Google-Anmeldungen und Proxy-Angaben des Systems erreichen ihn nicht.
+- NEXUS startet nur die Textausgabe ohne Werkzeuge. Antworten mit Werkzeugaufrufen oder mit dem Schlüssel im Text werden verworfen.
+- Der Prozess gehört zu den verwalteten Prozessen und endet beim Notstopp. Eine Betriebssystem-Sandbox gibt es nicht. Stürzt NEXUS während eines Aufrufs ab, kann die Programmkopie im temporären Ordner zurückbleiben. Sie enthält keinen Schlüssel.
+
+**Reviews:** Die gespeicherten Profile legen die Prüfseite fest, auch bei Folgefragen und nach einem Neustart. Kostenpflichtige APIs sind von Reviews ausgeschlossen. Rechte und Verfügbarkeit prüft NEXUS vor dem Start, beim Start aus der Warteschlange und noch einmal, bevor der Entwurf weitergeht. Nach einem Notstopp geht der Entwurf nicht weiter. Obsidian-Notizen bleiben auf lokale Direktaufträge beschränkt.
+
+**Grenze:** NEXUS kennt das angemeldete Konto einer CLI nicht und kann einen Kontowechsel nicht erkennen. Vor der Übertragung früherer Inhalte bestätigt der Nutzer das Konto selbst.
+
 ## Grenze · Windows verweigert Prozessabfragen
 
 Windows kann Abfragen nach laufenden Prozessen minutenlang abbrechen, wenn andere Programme denselben Dienst auslasten. Davon sind auch `taskkill` und die Suche nach übrig gebliebenen Prozessen betroffen.
