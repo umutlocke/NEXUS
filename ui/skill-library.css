@@ -1,29 +1,29 @@
-.skill-library {
+.manual.skill-library {
   width: min(1180px, 96vw);
   max-height: 92vh;
   max-width: 96vw;
   padding: 18px 22px;
 }
-.skill-library h2 {
+.manual.skill-library h2 {
   margin: 0;
 }
-.skill-library h3 {
+.manual.skill-library h3 {
   margin: 6px 0 10px;
   font-size: 18px;
 }
-.skill-library h4 {
+.manual.skill-library h4 {
   margin: 12px 0 6px;
   font-size: 14px;
 }
-.skill-library p {
+.manual.skill-library p {
   margin: 6px 0;
   line-height: 1.5;
 }
-.skill-library small {
+.manual.skill-library small {
   margin: 0;
 }
-.skill-library input:not([type='checkbox']):not([type='radio']),
-.skill-library select {
+.manual.skill-library input:not([type='checkbox']):not([type='radio']),
+.manual.skill-library select {
   margin: 4px 0 8px;
   padding: 7px 9px;
   border-radius: 8px;
@@ -33,16 +33,16 @@
   font: inherit;
   max-width: 100%;
 }
-.skill-library textarea {
+.manual.skill-library textarea {
   margin: 4px 0 8px;
 }
-.skill-library .bar {
+.manual.skill-library .bar {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
 }
-.skill-library .bar .selected {
+.manual.skill-library .bar .selected {
   background: var(--wash);
   color: var(--accent);
 }
