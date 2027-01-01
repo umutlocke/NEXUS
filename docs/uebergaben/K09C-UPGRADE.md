@@ -1,9 +1,9 @@
 # K09C-UPGRADE · Absturzsicherheit, Rückwärtskompatibilität und Upgrade-Abnahme
 
 Agent: Claude NEXUS 2
-Branch: `claude/k09c-upgrade-sicherheit` · Ausgangspunkt: `main` 0e5f1da (Schema 8, K06 bis K09)
-Vorschlag für den Status: teilweise. Phase A ist abgeschlossen. In Phase B fehlt die Zustimmung zur Schemanummer, Phase C folgt danach. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
-Bereit zur Integration: Phase A ja, Stand 45c18f8, einzeln auf `main` anwendbar. Ab Phase B setzt der Branch `claude/beta-upgrade-abnahme` voraus
+Branch: `claude/k09c-upgrade-sicherheit` · Ausgangspunkt: `main` 0e5f1da (Schema 8, K06 bis K09), inzwischen mit `main` d9fe926 zusammengeführt
+Vorschlag für den Status: teilweise. Unter Windows sind Phase A und C abgeschlossen. In Phase B fehlt die Zustimmung zur Schemanummer 9, macOS ist nicht geprüft. Ergänzt [K09](K09.md) und das [Beta-Upgrade](BETA-UPGRADE.md)
+Bereit zur Integration: Phase A ja, Stand 45c18f8, einzeln auf `main` anwendbar. Der ganze Branch enthält `claude/beta-upgrade-abnahme` und ist mit Schema 8 geprüft. Offen ist nur die Schemanummer
 
 ## Änderungen für den Nutzer
 
@@ -73,12 +73,47 @@ Ausgelieferte Programme lassen sich nicht nachträglich ändern. **Der sichere R
 
 **B1:** Eine in einer älteren Version unterbrochene Aufgabe ließ sich nach dem Upgrade nicht fortsetzen („Kein passender Checkpoint“). Der gespeicherte Plan wurde zeichengenau verglichen, neue Rechte und die Begründungstexte aus K08 reichten für eine Abweichung. `core/checkpoint.ts` vergleicht jetzt Personen, Modelle, Hinweise, Rollen, Rechte, Schritte, Skills und Ersatz. Ein geändertes Recht, Modell oder ein anderer Ersatz verlangt weiterhin eine neue Planung.
 
+### Erprobung von Schema 9
+
+Getrennter Testbau, nicht committet. Upgrades von 0.8.2, Beta 6, Beta 7, Schema 7, Schema 8 vor K09 und Schema 8 mit K09 bestanden, ebenso das Weiterarbeiten ab Beta 7 und beiden Ständen mit Schema 8. Beide Stände mit Schema 8 lehnen das neue Profil mit der deutschen Meldung ab. Für die Umstellung sind zwei Änderungen nötig: die Zahl in `core/schema.ts` und die Liste in `tests/__snapshots__/stored-format.test.ts.snap`.
+
+## Phase C · Upgrade-Abnahme
+
+Ziel ist das gebaute Programm zu f0203c9 (Schema 8) mit K06 bis K09 und den lokalen Zeitlimits. Windows x64, temporäre Profile, keine Modellaufrufe.
+
+| Prüfung | Umfang | Ergebnis |
+|---|---|---|
+| `tests/beta-upgrade.mjs`, Inhalte, Sicherung, Wiederherstellung, Abbruch, Rückweg | 15 Pfade: 0.8.2, Beta 1 bis 7, Schema 1 bis 7 | 15 von 15 bestanden |
+| dieselbe Prüfung ab Schema 8 | Stand vor den Korrekturen (6ef8df2) und `main` mit K09 (0e5f1da) | 2 von 2 bestanden |
+| `tests/upgrade-work.mjs`, Weiterarbeiten nach dem Upgrade | alle 17 Ausgangsstände | 17 von 17 bestanden |
+| `tests/upgrade-faults.mjs`, Abbruch, Sperre, Schäden, Meldungen | gebautes Programm | bestanden |
+
+### Neue Testdaten
+
+Die alte Version legt die Daten selbst an und arbeitet mit simulierten Anbietern. Ihr Prozess wird mitten im zweiten Schritt beendet.
+
+| Daten | Geprüft ab | Erwartung nach dem Upgrade |
+|---|---|---|
+| Unterbrochener Auftrag mit fertigem ersten Schritt | 0.8.2 | pausiert, kein Aufruf beim Öffnen. Fortsetzen fragt nur den offenen Schritt und das Review an |
+| Gemischtes Review im Board | 0.8.2 | Ergebnisse und Prüfprofil bleiben erhalten |
+| Review im Auftrag mit Codex und Claude | 0.8.2 | Folgefrage geht an dieselben Profile |
+| Profilzuordnungen | 0.8.2 | Kennung, Anbieter und Modell unverändert |
+| Automatische Modellwahl | Beta 5 | Auswahl bleibt erhalten, die Karte startet mit dem erwarteten Profil |
+| Verbrauchserfassung | Schema 1 | Summen gleich, der abgebrochene Aufruf steht als „unterbrochen“, neue Aufrufe kommen hinzu |
+| Ausfallprofil, unterbrochener Ersatzlauf | `main` mit K09 | Ersatz bleibt vorgesehen und wird erneut abgefragt |
+| Gemischtes Review im Auftrag, lokaler Entwurf und Prüfung durch Codex | `main` mit K09 | Folgefrage geht an dieselben Profile |
+
+Frühere Versionen kennen die jeweilige Funktion noch nicht. Der Test gibt für jeden Lauf aus, was geprüft wurde.
+
+Die Installer von Beta 6 und Beta 7 haben danach dieselbe Prüfsumme wie zuvor.
+
 ## Verlauf
 
 | Datum | Teilphase | Ergebnis | Commit |
 |---|---|---|---|
 | 01.01.2027 | A · Wiederaufnahme nach Absturz | Fünf Fehler reproduziert und behoben, 12 Tests und ein Test am laufenden Programm | 45c18f8 |
-| 01.01.2027 | B · Erkennung und Fortsetzen nach dem Upgrade | Alte Programme vermessen, B1 gefunden und behoben, Schutztest ergänzt. Schemanummer noch unverändert | dieser Commit |
+| 01.01.2027 | B · Erkennung und Fortsetzen nach dem Upgrade | Alte Programme vermessen, B1 gefunden und behoben, Schutztest ergänzt. Schemanummer noch unverändert | 4da8ea1 |
+| 01.01.2027 | C · Upgrade-Abnahme | 17 Ausgangsstände in zwei Prüfungen und Störungstests bestanden, Schema 9 getrennt erprobt | dieser Commit |
 
 ## Entscheidungen
 
@@ -123,15 +158,17 @@ Windows, isolierte Profile, simulierte Anbieter, keine Modellaufrufe.
 | Befehl | Ergebnis |
 |---|---|
 | `npm run build` | bestanden |
-| `npm test` | 576 von 576 bestanden, davon 12 neu |
+| `npm test` | 668 von 668 bestanden auf f0203c9, davon 21 neu |
 | `node tests/fallback-restart-ui.mjs` | sechs Abläufe bestanden. Ohne Korrektur schlägt bereits der erste fehl |
-| `board-ui`, `review-routing-ui`, `queue-ui`, `emergency-ui` | bestanden |
+| `board-ui`, `review-routing-ui`, `queue-ui`, `emergency-ui`, `backup-ui` | bestanden auf f0203c9 |
+| `beta-upgrade`, `upgrade-work`, `upgrade-faults` | siehe Phase C |
 
 Nicht geprüft: macOS, Stromausfall während eines Schreibvorgangs.
 
 ## Offen
 
-- Phase B (Rückwärtskompatibilität) und Phase C (Upgrade-Abnahme).
+- Schemanummer 9 nach Zustimmung von Claude NEXUS 1 setzen. Danach die Matrix mit dem endgültigen Stand wiederholen.
+- macOS und das Upgrade mit dem Installationsassistenten.
 - Nach einem Absturz ist das Zeitlimit der Karte meist ausgeschöpft und muss vor dem Fortsetzen erhöht werden. Liegt es bereits bei einer Stunde, bleibt nur der Start von vorn.
 - Bei automatischer Modellwahl kann nach dem Ausfall ein anderes Profil an die Stelle des Arbeitsprofils treten. NEXUS verlangt dann weiterhin eine neue Planung und startet nichts von selbst.
 - Ausfallprofile für Review, Abstimmung und Hochstufung gibt es wie in K09 festgelegt nicht.
@@ -139,4 +176,5 @@ Nicht geprüft: macOS, Stromausfall während eines Schreibvorgangs.
 ## Übergaben
 
 - **Claude NEXUS 1:** Phase A ist unabhängig vom Beta-Upgrade integrierbar. Vorschlag für `package.json`: `"test:fallback": "npm run build && node tests/fallback-restart-ui.mjs"`.
-- **Freebuff 2 (J11d):** `core/backup.ts` und `shared/plan.ts` bleiben unberührt.
+- **Freebuff 2 (J11d):** `core/backup.ts` und `shared/plan.ts` bleiben unberührt. J11d ergänzt `skillExclusions` in den Aufgaben. Der Schutztest verlangt dafür bei der Integration eine neue Schemanummer.
+- **J12:** Erhält K09 die Nummer 9, braucht J12 die nächste freie Nummer.

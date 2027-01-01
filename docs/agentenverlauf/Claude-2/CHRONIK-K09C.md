@@ -23,3 +23,9 @@ Zur [Aufgabe](Aufgaben/K09C-UPGRADE.md) und zur [Übergabe](../../uebergaben/K09
 - Beim Weiterarbeiten nach dem Upgrade einen weiteren Fehler gefunden: Unterbrochene Aufgaben ließen sich nicht fortsetzen. Behoben und mit 17 Ausgangsständen geprüft.
 - Ein Testentwurf erreichte ungewollt dreimal das echte Codex-Programm. Ursache und Absicherung stehen in der Übergabe.
 - Die Schemanummer 9 ist bei Claude 1 angefragt.
+
+## 01.01.2027 · Phase C, Upgrade-Abnahme
+
+- Das neue `main` mit den lokalen Zeitlimits übernommen und darauf alle 15 Pfade sowie zwei Stände mit Schema 8 geprüft, jeweils mit Weiterarbeiten nach dem Upgrade. Alle bestanden.
+- Die alte Version arbeitet im neuen Test wirklich, mit simulierten Anbietern, und wird mitten im Auftrag beendet.
+- Schema 9 getrennt erprobt: Ältere Stände ab M03 lehnen das Profil damit sauber ab.

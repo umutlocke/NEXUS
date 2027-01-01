@@ -16,6 +16,7 @@ tags: [nexus, agentenverlauf, claude-2, k09, beta-upgrade]
 
 - Phase A · Wiederaufnahme nach Absturz: abgeschlossen unter Windows
 - Phase B · Rückwärtskompatibilität: weitgehend umgesetzt, Zustimmung zur Schemanummer steht aus
-- Phase C · Upgrade-Abnahme: offen
+- Phase C · Upgrade-Abnahme: abgeschlossen unter Windows mit Schema 8, 17 Ausgangsstände. Nach einer neuen Schemanummer zu wiederholen
+- Offen: macOS und das Upgrade mit dem Installationsassistenten
 
 Befunde, Entscheidungen und Tests stehen in der [Übergabe](../../../uebergaben/K09C-UPGRADE.md). Der Ablauf steht in der [Chronik](../CHRONIK-K09C.md).
