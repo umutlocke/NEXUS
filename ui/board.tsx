@@ -3,7 +3,7 @@ import { Plus, X, CalendarDays, Search } from 'lucide-react'
 import { taskForm, fields, stages, type Form, type Task, type TaskCard } from '../shared/tasks'
 import type { Snapshot } from '../shared/api'
 import './board.css'
-import { Routing } from './routing'
+import { Routing, RoutePreview } from './routing'
 import { SkillChoice } from './skills'
 import { plan, type Steps } from '../shared/plan'
 const columns = [
@@ -359,47 +359,32 @@ export function Board({
             ) : (
               !['Abgeschlossen', 'Abgebrochen'].includes(current.state) && (
                 <>
-                  <p>
-                    {reason ||
-                      (!steps.length
-                        ? 'Grundrechenarten · lokal · 0 Modellaufrufe'
-                        : steps
-                            .map(
-                              (s, i) =>
-                                i +
-                                1 +
-                                '. ' +
-                                s.agent.name +
-                                ' · ' +
-                                s.agent.provider +
-                                ' · ' +
-                                (s.agent.model || 'Standard') +
-                                (s.route
-                                  ? ' · ' +
-                                    s.route.reason +
-                                    ' · Stufe ' +
-                                    (s.route.level ?? 'Standard') +
-                                    (s.alternative
-                                      ? ' → nach Zustimmung an ' +
-                                        s.alternative.agent.name +
-                                        ' · ' +
-                                        s.alternative.agent.provider +
-                                        ' ' +
-                                        (s.alternative.agent.model || 'Standard') +
-                                        ' · Stufe ' +
-                                        (s.alternative.level ?? 'Standard')
-                                      : s.route.higher !== undefined &&
-                                          !(form.routing?.vote && s.review)
-                                        ? ' → optional ' + s.route.higher
-                                        : '')
-                                  : '') +
-                                ' · ' +
-                                s.line +
-                                (s.skills?.map((x) => ' · ' + x.id + ' v' + x.version).join('') ??
-                                  ''),
-                            )
-                            .join('\n'))}
-                  </p>
+                  {form.routing ? (
+                    <RoutePreview form={form} steps={steps} reason={reason} />
+                  ) : (
+                    <p>
+                      {reason ||
+                        (!steps.length
+                          ? 'Grundrechenarten · lokal · 0 Modellaufrufe'
+                          : steps
+                              .map(
+                                (s, i) =>
+                                  i +
+                                  1 +
+                                  '. ' +
+                                  s.agent.name +
+                                  ' · ' +
+                                  s.agent.provider +
+                                  ' · ' +
+                                  (s.agent.model || 'Standard') +
+                                  ' · ' +
+                                  s.line +
+                                  (s.skills?.map((x) => ' · ' + x.id + ' v' + x.version).join('') ??
+                                    ''),
+                              )
+                              .join('\n'))}
+                    </p>
+                  )}
                   <small>
                     {dirty
                       ? 'Änderungen zuerst speichern.'
@@ -407,17 +392,7 @@ export function Board({
                         ? 'Die Berechnung bleibt auf diesem Rechner.'
                         : 'Übertragen werden Titel, Beschreibung, Kriterien und der jeweilige Schritt. Das Prüfprofil erhält zusätzlich alle Beiträge. Online-Aufrufe können Kontingent verbrauchen.'}
                   </small>
-                  {form.routing?.vote && !reason && (
-                    <small>
-                      {steps.length} reguläre Aufrufe inklusive Review · bis zu{' '}
-                      {2 *
-                        steps.filter(
-                          (s) => !s.review && (s.alternative || s.route?.higher !== undefined),
-                        ).length}{' '}
-                      weitere für Abstimmung und Wechsel · Limit {form.calls}.
-                      {current.pendingVote && ' Prüfentscheidung ausstehend.'}
-                    </small>
-                  )}
+                  {current.pendingVote && <small>Prüfentscheidung ausstehend.</small>}
                   {current.checkpoint && (
                     <>
                       <small>
@@ -651,6 +626,7 @@ export function Board({
               {input('subtasks', 'Unteraufgaben · eine pro Zeile', 3000)}
               {input('criteria', 'Akzeptanzkriterien', 3000)}
             </div>
+            {!current && <RoutePreview form={form} steps={steps} reason={reason} />}
             {input('artifacts', 'Artefakte · Verweise', 4000)}
             {input('result', 'Ergebnis', 48000, 3)}
             {form.state === 'Abgeschlossen' && (

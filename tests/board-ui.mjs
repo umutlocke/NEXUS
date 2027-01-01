@@ -156,6 +156,10 @@ try {
   await page.getByLabel('Prüfprofil', { exact: true }).selectOption(reviewer)
   await page.getByLabel('Automatische Modellwahl').check()
   await page.getByLabel('Nur lokal').uncheck()
+  await page
+    .getByRole('region', { name: 'Vorschau der Modellwahl' })
+    .getByText(/noch kein Plan/)
+    .waitFor()
   await page.getByLabel('Abstimmung vor Erhöhung').selectOption('switch')
   for (const name of ['Atlas', 'Delta']) {
     await page
@@ -164,6 +168,10 @@ try {
       .check()
     await page.getByLabel('Leistung von ' + name).selectOption(name === 'Atlas' ? 'low' : 'high')
   }
+  const preview = page.getByRole('region', { name: 'Vorschau der Modellwahl' })
+  assert.match(await preview.innerText(), /2 reguläre Aufrufe · bis zu 2 zusätzliche/)
+  assert.match(await preview.innerText(), /Kosten unbekannt/)
+  assert.match(await preview.innerText(), /nach Zustimmung an Delta/)
   await click('Aufgabe speichern')
   await page.locator('.taskCard').filter({ hasText: 'Kurztext' }).click()
   await page

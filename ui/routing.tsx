@@ -1,7 +1,8 @@
 import type { Snapshot } from '../shared/api'
-import { labels, local } from '../shared/models'
+import { labels, local, paidApi } from '../shared/models'
 import type { Form } from '../shared/tasks'
 import { capabilities } from '../shared/capabilities'
+import type { Steps } from '../shared/plan'
 import { levelNames } from './connections'
 export function Routing({
   data,
@@ -33,7 +34,9 @@ export function Routing({
         <>
           <p>
             Wähle die erlaubten Profile und ordne sie nach Leistung ein. Feste Verantwortliche und
-            Prüfprofile gelten zusätzlich. Die lokale Grenze gilt auch für sie.
+            Prüfprofile gelten zusätzlich. Die lokale Grenze gilt auch für sie. Bei gleicher
+            Leistung und fachlicher Passung bevorzugt NEXUS lokale Profile. Danach zählt, ob ein
+            Dienst den USD-Verbrauch meldet. Preise stehen vorab nicht fest.
           </p>
           <label className="accept">
             <input
@@ -83,8 +86,18 @@ export function Routing({
             const others = config.pool.filter((x) => x.id !== a.id)
             const status = data.providers[a.provider]
             const { levels, available, usd } = capabilities(a.provider, status, a.model)
+            const role = data.team.positions.find((r) => r.id === a.position)
+            const denied =
+              !role ||
+              (!local(a.provider) && role.policy.online === 'deny') ||
+              (!!form.reviewer &&
+                (['review', 'context', 'contact'] as const).some((k) => role.policy[k] === 'deny'))
             const excluded =
-              (config.localOnly && !local(a.provider)) || !available || (!!form.usd && !usd)
+              paidApi(a.provider) ||
+              denied ||
+              (config.localOnly && !local(a.provider)) ||
+              !available ||
+              (!!form.usd && !usd)
             return (
               <div className="routeEntry" key={a.id}>
                 <label className="accept">
@@ -105,15 +118,19 @@ export function Routing({
                     }
                   />
                   {a.name} · {labels[a.provider]} · {a.model || 'Standard'} ·{' '}
-                  {!status.ready
-                    ? status.label
-                    : !available
-                      ? 'Modell fehlt'
-                      : form.usd && !usd
-                        ? 'Keine USD-Meldung'
-                        : excluded
-                          ? 'ausgeschlossen'
-                          : status.label}
+                  {paidApi(a.provider)
+                    ? 'Nur Direktaufträge'
+                    : denied
+                      ? 'Rollenrecht fehlt'
+                      : !status.ready
+                        ? status.label
+                        : !available
+                          ? 'Modell fehlt'
+                          : form.usd && !usd
+                            ? 'Keine USD-Meldung'
+                            : excluded
+                              ? 'ausgeschlossen'
+                              : status.label}
                 </label>
                 {entry && (
                   <div className="bar">
@@ -170,5 +187,95 @@ export function Routing({
         </>
       )}
     </div>
+  )
+}
+
+export function RoutePreview({
+  form,
+  steps,
+  reason,
+}: {
+  form: Form
+  steps: Steps
+  reason: string
+}) {
+  const config = form.routing
+  if (!config) return null
+  const extra =
+    steps.filter(
+      (s) => (!s.review || !config.vote) && (s.alternative || s.route?.higher !== undefined),
+    ).length * (config.vote ? 2 : 1)
+  const online = steps.some(
+    (s) => !local(s.agent.provider) || (s.alternative && !local(s.alternative.agent.provider)),
+  )
+  const level = (v?: string | boolean) =>
+    v === true ? 'an' : v === false ? 'aus' : (v ?? 'Standard')
+  return (
+    <section className="routePreview" aria-label="Vorschau der Modellwahl">
+      <strong>
+        Modellwahl ·{' '}
+        {config.localOnly
+          ? 'nur lokal'
+          : reason
+            ? 'noch kein Plan'
+            : online
+              ? 'Online-Übertragung möglich'
+              : 'lokal geplant'}
+      </strong>
+      {reason ? (
+        <p>{reason}</p>
+      ) : !steps.length ? (
+        <p>Grundrechenarten · lokal · 0 Modellaufrufe</p>
+      ) : (
+        <>
+          <ol>
+            {steps.map((s, i) => (
+              <li key={i}>
+                <strong>
+                  {s.agent.name} · {labels[s.agent.provider]} · {s.agent.model || 'Standard'}
+                </strong>
+                <div>{s.line}</div>
+                <small>
+                  {s.route?.reason} · Denkstufe {level(s.route?.level)}
+                </small>
+                {s.skills?.map((skill) => (
+                  <div key={skill.id}>
+                    {skill.id} v{skill.version}
+                  </div>
+                ))}
+                {s.alternative ? (
+                  <div>
+                    → nach Zustimmung an {s.alternative.agent.name} ·{' '}
+                    {labels[s.alternative.agent.provider]} ·{' '}
+                    {s.alternative.agent.model || 'Standard'} · Denkstufe{' '}
+                    {level(s.alternative.level)}
+                  </div>
+                ) : s.route?.higher !== undefined && !(config.vote && s.review) ? (
+                  <div>Optional höhere Stufe · {level(s.route.higher)}</div>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+          <p>
+            {steps.length} reguläre Aufrufe · bis zu {extra} zusätzliche · Limit {form.calls}
+          </p>
+          {steps.length + extra > form.calls && (
+            <strong>
+              {steps.length > form.calls
+                ? 'Das Limit reicht nicht für alle Schritte.'
+                : 'Bei einer Erhöhung kann der Plan pausieren.'}
+            </strong>
+          )}
+          <div>
+            {form.seconds} Sekunden · {form.tokens ? form.tokens + ' Token' : 'Kein Tokenlimit'} ·{' '}
+            {form.usd ? form.usd + ' USD' : 'Kein USD-Limit'}
+          </div>
+          <small>
+            Zeichen umfassen Aufgabeninhalt und Skills vor Rollenhinweisen und Antworten. Verbrauch
+            wird nach dem Aufruf geprüft. Ein Aufruf kann das Limit überschreiten.
+          </small>
+        </>
+      )}
+    </section>
   )
 }
