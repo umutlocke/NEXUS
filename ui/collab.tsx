@@ -1,3 +1,4 @@
+import { CopyButton, MessageText } from './message'
 import { useEffect, useRef, useState } from 'react'
 import { Users, RefreshCw, X, Plus } from 'lucide-react'
 import { kinds, type Space, type Entry, type Draft, type Command } from '../shared/collab'
@@ -303,7 +304,8 @@ export function Collab({
                   .map((m) => (
                     <article key={m.id}>
                       <b>{m.author}</b> <small>{new Date(m.created).toLocaleString('de-DE')}</small>
-                      <p>{m.text}</p>
+                      <CopyButton text={m.text} label="Nachricht kopieren" />
+                      <MessageText text={m.text} />
                       {!reader && (
                         <button
                           disabled={busy}

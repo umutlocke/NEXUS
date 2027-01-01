@@ -59,7 +59,9 @@
   flex: 1;
 }
 .letters {
-  padding: 10px 0;
+  padding: 10px 8px 10px 0;
+  /* Keeps focused parts out from under the fixed head of a letter. */
+  scroll-padding-top: 52px;
   /* The list restores its position itself after reading on. */
   overflow-anchor: none;
 }
@@ -87,13 +89,15 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.letter b {
-  color: var(--accent);
+.letter > .bar:first-child {
+  position: sticky;
+  /* Covers the padding of the list and a split pixel, otherwise older lines show above the head. */
+  top: -11px;
+  z-index: 1;
+  background: var(--bg);
 }
-.letter p {
-  white-space: pre-wrap;
-  line-height: 1.55;
-  margin: 7px 0;
+.letter > .bar:first-child b {
+  color: var(--accent);
 }
 .chats label {
   font-size: 13px;

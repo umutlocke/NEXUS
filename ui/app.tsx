@@ -68,6 +68,7 @@ import { askText, contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
+import { CopyButton, MessageText } from './message'
 import { Workspace } from './workspace'
 import { Skills } from './skills'
 import { Board } from './board'
@@ -1064,7 +1065,8 @@ function App() {
                             : names[m.sender]}
                         </b>{' '}
                         <small>{time(m.created)}</small>
-                        <p>{m.body}</p>
+                        <CopyButton text={m.body} label="Nachricht kopieren" />
+                        <MessageText text={m.body} />
                       </div>
                     </div>
                   ))}
@@ -1076,7 +1078,7 @@ function App() {
                         <Avatar id={working} />
                         <div>
                           <b>{names[working]}</b> <small>Live-Vorschau · unvollständig</small>
-                          <p>{preview}</p>
+                          <MessageText text={preview} />
                         </div>
                       </div>
                     )}
