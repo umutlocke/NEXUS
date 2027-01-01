@@ -1,5 +1,9 @@
 # Umsetzungsprotokoll
 
+## Zweite Gesamtintegration · Etappe 19 · Startseite, Updates und Werkzeugkern
+
+Stand vom 01.01.2027. Übernommen sind `claude/n03-n05-release-integration` (6593081) mit N03a, N04a und N05a bis N05c sowie `codex/k12-werkzeuge` (bc8a68c) mit K12a. Schema 10 bleibt, keine neue Abhängigkeit. Neu sind die Kanäle `releasePage`, `update-app` und `restartApp`. K12a hat noch keine Oberfläche. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in der [Übergabe](../uebergaben/N03-N05-INTEGRATION.md).
+
 ## Zweite Gesamtintegration · Etappe 18 · Lokale KI und Prozesssicherheit
 
 Stand vom 01.01.2027. Übernommen sind `claude/lokale-ki-fehler` (747dd61), `claude/local-ai-benchmark` (6142684) und `claude/m05b-prozesssicherheit` (9bb223a). Kein neues Schema, kein neuer IPC-Kanal, keine neue Abhängigkeit. Prüfergebnisse stehen im [Integrationsbericht](../reviews/INTEGRATION-2026-12-30.md), Einzelheiten in den Übergaben [M05b](../uebergaben/M05B.md) und [Lokale KI](../uebergaben/LOKALE-KI-FEHLER.md).

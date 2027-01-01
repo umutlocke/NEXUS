@@ -1,5 +1,27 @@
 # Sicherheitsgrenzen
 
+## N03 bis N05 · Updates und Veröffentlichung
+
+**Netzwerk und Browser:** NEXUS fragt nur nach einem Klick auf **Nach Updates suchen** die öffentlichen Releases von `umutlocke/NEXUS` bei GitHub ab, ohne Zugangsdaten. **Auf GitHub öffnen** startet den Browser mit einer von drei festen Adressen. Die Oberfläche kann keine eigene Adresse übergeben.
+
+**Prüfung vor der Installation:** Der Kanal `update-app` nimmt nur Aktion und Kanal an. NEXUS verlangt genau einen passenden Dateinamen, höchstens 512 MiB, die SHA-256 von GitHub und eine gültige Signatur desselben Herausgebers wie das laufende Programm. Eine unsignierte NEXUS-Version installiert deshalb nie etwas selbst. Nach dem Schließen prüft ein Hilfsprogramm das gesperrte Paket erneut.
+
+**Zustimmung und Sicherung:** Vor der Installation fragt NEXUS nach und sichert Datenbank, eigene Skills und Austauschbestand unverschlüsselt im Profil unter `backups`. NEXUS löscht diese Sicherungen nicht selbst. Laufende Arbeit, die Nachkontrolle beendeter Programme, Kopien und Terminals sperren Update und Neustart.
+
+**Notstopp:** Er bleibt während Download, Rückfrage und Sicherung bedienbar, bricht das Update ab und entfernt das geladene Paket. Bis zum Aufheben ist auch die Suche nach Updates gesperrt.
+
+**Release-Workflow:** Der Probelauf hat nur Leserechte und nutzt keine Schlüssel. Ein Entwurf verlangt `main`, die Variable `NEXUS_SIGNING_ENABLED` und eingerichtete Umgebungen. Nur der letzte Auftrag darf schreiben, und er veröffentlicht nichts.
+
+**Offen vor der ersten Signierung:** `electron-builder` lädt das PowerShell-Modul `TrustedSigning` erst beim Signieren aus der PowerShell Gallery und legt nur eine Mindestversion fest. In diesem Schritt liegen die Azure-Zugangsdaten in der Umgebung. Vorher eine feste, geprüfte Modulversion installieren.
+
+## K12a · Lokaler Werkzeugkatalog
+
+Der Kern kennt zwei lesende Werkzeuge, `project.list` und `project.stats`. Er ist noch an keine Oberfläche und kein Modell angeschlossen.
+
+- Jede Instanz gilt für genau ein Projekt und ein lokales Profil. Jedes Werkzeug ist einzeln freizugeben, Projektdateien schalten nichts frei.
+- Die Rechte prüft NEXUS bei jedem Aufruf. Auch „nachfragen“ sperrt, bis es einen Bestätigungsdialog gibt.
+- Ein laufender Dateizugriff lässt sich nicht unterbrechen. Ein verspätetes Ergebnis wird verworfen.
+
 ## L07a · Terminalverwaltung
 
 Die Oberfläche übergibt nur den Namen einer erkannten Shell und die Kennung eines freigegebenen Projekts. Freie Pfade und Startargumente weist NEXUS ab. Den Ordner prüft NEXUS vor jedem Start erneut.

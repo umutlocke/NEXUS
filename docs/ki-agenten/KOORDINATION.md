@@ -48,18 +48,14 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 
 ## Reihenfolge der nächsten Integrationen
 
-Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise gegen den Stand mit L07a ermittelt.
+Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Lokale KI, M05b, N03 bis N05 und K12a sind übernommen. Die Konflikte der übrigen Branches sind gegen den Stand mit L07a ermittelt und vor der Übernahme neu zu prüfen.
 
 | Nr. | Etappe | Branch | Konflikte im Code | Hinweis |
 |---|---|---|---|---|
-| 1 | Lokale KI | `claude/lokale-ki-fehler`, `claude/local-ai-benchmark` | keine | Z2 und Z3 sind fertig (747dd61), dazu Prüfwerkzeuge ohne Programmcode |
-| 2 | M05 | `claude/m05b-prozesssicherheit` | keine | Fertig (9bb223a), [auf drei Plattformen geprüft](https://github.com/umutlocke/NEXUS/actions/runs/53199363289). Mit der lokalen KI auf `claude/prozesse-lokale-ki` zusammengeführt |
-| 3 | N03a, N04a, N05 | `claude/n03-n05-release-integration` | `core/main.ts` | Enthält `codex/n05-startseite`. Fertig (6593081), mit dem neuen `main` erneut prüfen. Vor einem Update `processes.busy` statt `processes.running` prüfen. Desktop-Tests rufen danach zuerst `enterComposer` auf |
-| 4 | K12a | `codex/k12-werkzeuge` | keine | Kern ohne Oberfläche. K12b bis K12d folgen |
-| 5 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
-| 6 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
-| 7 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
-| 8 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
+| 1 | Upgrade-Matrix | – | – | Einmal mit der endgültigen Schemanummer der Beta 8 |
+| 2 | J13, J14, J15 | `freebuff/j13-editor` und folgende | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Nacheinander. Prüfung in der laufenden App fehlt |
+| 3 | J08 | `freebuff/j08-konflikte` | `ui/workspace.tsx` | Die fehlenden Dateien sind nachgereicht, Prüfung offen |
+| 4 | J12 | `freebuff/j12-projekttrennung` | 15 Dateien | Größter Eingriff, eigene Schemanummer |
 
 **Nicht zusätzlich übernehmen:** `freebuff/local-model-discovery` und `freebuff/local-model-timeouts` sind seit Etappe 10 in `main`. `freebuff/k10-skill-editor`, `freebuff/k11-skill-auswahl`, `freebuff/j11-wissen-skills`, `freebuff/j11b-recovery` und `claude/ob03-projektgedaechtnis` stecken in J11c. `freebuff/skills-kombi-pruefstand` und `freebuff/skills-integrationspruefung` waren Prüfstände. `claude/n04-release-probe` ist ein Probelauf.
 

@@ -89,6 +89,16 @@ Ausgenommen sind Benutzerterminals, kurze lokale Git-Schritte und die Windows-Ab
 
 `processes.busy` schließt diese Nachkontrolle ein, `processes.running` zählt nur laufende Programme. Vor Neustart oder Update gilt `busy`.
 
+## N03 bis N05 · Updates
+
+`core/update.ts` wählt ein Release aus, lädt es und übergibt es dem Installationsprogramm. `core/signer.ts` enthält die Regel für den Zertifikatswechsel, die auch `scripts/check-signed.cjs` nutzt. Den Ablauf mit Sperren, Sicherung und Notstopp steuert der Kanal `update-app` in `core/main.ts`. `scripts/nexus-signed.cjs` ist die getrennte Konfiguration für signierte Pakete.
+
+Dauerhafte Animationen gehören in eine eigene Ebene, sonst zeichnet das ganze Fenster langsamer. Oberflächentests, die die Eingabe brauchen, rufen zuerst `enterComposer` auf, weil neue Profile mit der Startseite beginnen.
+
+## K12a · Lokale Werkzeuge
+
+`shared/local-tools.ts` legt Schemas, Rechte und Zeitlimits fest, `core/local-tools.ts` führt aus. Projekt und Profil wählt nur der Hauptprozess.
+
 ## M04 · Geheimnisse
 
 core/secrets.ts verwaltet Referenzen in SQLite und verschlüsselte Dateien im Profilordner. Die Systemfunktion wird als `Vault` übergeben, Tests nutzen einen Ersatz. shared/secrets.ts enthält Anbieterliste, Statusform und Erkennung bekannter Schlüsselformate für Fehlertexte und Exporte.

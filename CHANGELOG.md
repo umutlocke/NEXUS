@@ -1,5 +1,14 @@
 # Änderungen
 
+## Startseite und Updates
+
+- **Startseite:** Neue Profile beginnen mit einer Startseite. Sie führt zu Aufträgen, Aufgaben, zuletzt hinzugefügten Projekten und Updates. Gespeicherte Ansichten bleiben erhalten.
+- **Bewegung:** Die Animation lässt sich anhalten. Bei reduzierter Bewegung im System erscheint ein stehendes Bild.
+- **Updates:** Die Startseite öffnet die Downloadseite auf GitHub für stabile Versionen, Beta-Versionen oder Testpakete.
+- **Direktes Update unter Windows:** NEXUS sucht erst nach deinem Klick, prüft Prüfsumme und Signatur, fragt nach und sichert Datenbank, eigene Skills und Austauschbestand. Nutzbar ist das ab der ersten signierten Veröffentlichung.
+- **Notstopp:** Ein Notstopp bricht auch ein laufendes Update ab. Danach startet keine Installation.
+- **App neu starten:** In der installierten App verfügbar, solange kein Auftrag und kein Terminal offen ist.
+
 ## Prozesssicherheit und lokale Modelle
 
 - Notstopp und Abbruch beenden auch Unterprozesse, wenn Windows den Aufruf von `taskkill` verweigert. Bisher liefen sie ohne Meldung weiter.

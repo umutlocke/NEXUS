@@ -141,13 +141,13 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Aufrufen nachweisen. K03 bis K05 sind mit Testadapter geprüft | 12 | Beide | M04, K03, K04 |
 | P0 | Manipulierte Inhalte auf macOS prüfen | 12 | Beide | M06, A05 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
-| P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
+| P0 | Signierung und Notarisierung vor öffentlicher Verteilung. Konfiguration vorbereitet, echte Signatur fehlt | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
 | P1 | Bedeutung von „gleichzeitig sichtbar“ festlegen, Ansicht mit echten Modellen testen | 4 | Beide | L03 |
 | P1 | Eingriff in einen laufenden Chat | 6 | Beide | Neu |
 | P1 | Gemeinsame Grenzen für Chat und Board auf macOS prüfen | 13 | macOS | M07 |
 | P1 | Lokale Modelle und durchgängiger Praxistest | 3, 9 | Beide | A03, O05 |
-| P1 | Beta-8-Version, Anleitung, Handbuch und dauerhafte Releases | 15 | Beide | Q5, N04, N06 |
+| P1 | Beta-8-Version, Anleitung, Handbuch und dauerhafte Releases. Probelauf des Release-Workflows bestanden, Entwurf fehlt | 15 | Beide | Q5, N04, N06 |
 | P2 | Abhängigkeiten festschreiben | 15 | Beide | Q6 |
 | P2 | Dokumentierte Restrisiken bei Dateien und Git verringern | 12 | Beide | S5 |
 
