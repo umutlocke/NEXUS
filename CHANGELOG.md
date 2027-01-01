@@ -1,5 +1,12 @@
 # Änderungen
 
+## Weitere Anbieter und freie Prüferwahl
+
+- **OpenRouter** lässt sich unter **Verbindungen → Kompatible API** als Adresse einsetzen. NEXUS verlangt dafür einen eigenen Schlüssel und weist darauf hin, dass OpenRouter Eingaben an wechselnde Anbieter weiterleitet.
+- **Gemini** funktioniert experimentell über die Gemini API CLI 0.8.0 mit eigenem Google-Schlüssel. Nur Text, nur Direktaufträge. Mit gesetztem USD-Limit ist Gemini gesperrt, weil die CLI keine Kosten meldet.
+- **Reviews:** Codex, Claude Code, Ollama und LM Studio lassen sich frei als Entwurf und Prüfung kombinieren. Mischt ein Review lokal und online, sind zwei Profile und eine Bestätigung nötig.
+- **Frühere Inhalte:** Gehen Nachrichten oder Wissen an einen Online-Anbieter, fragt NEXUS jetzt immer nach, auch bei dauerhaft erlaubter Rolle.
+
 ## Schnellere Worktrees und Tests
 
 - Das Anlegen, Vergleichen und Übernehmen von Worktrees startet weniger Git-Prozesse. Die Sicherheitsprüfungen vor jeder Aktion bleiben.
