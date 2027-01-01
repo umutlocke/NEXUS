@@ -1,4 +1,5 @@
 const { signerPolicy } = require('../dist/core/signer.js')
+const { systemModules } = require('../dist/core/update.js')
 const { execFileSync } = require('node:child_process')
 const { join } = require('node:path')
 const [app, setup] = process.argv.slice(2)
@@ -22,8 +23,7 @@ const result = execFileSync(ps, ['-NoProfile', '-NonInteractive', '-Command', sc
   windowsHide: true,
   encoding: 'utf8',
   env: {
-    ...process.env,
-    PSModulePath: join(ps, '..', 'Modules'),
+    ...systemModules(process.env),
     NEXUS_SOURCE: app,
     NEXUS_SETUP: setup,
   },

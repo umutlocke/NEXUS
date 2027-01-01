@@ -14,7 +14,7 @@ vi.mock('node:child_process', async (original) => ({
     return { unref() {} }
   },
 }))
-import { runInstaller, verifyInstaller } from '../core/update'
+import { runInstaller, systemModules, verifyInstaller } from '../core/update'
 import { signerPolicy } from '../core/signer'
 
 const windows = process.platform === 'win32'
@@ -22,7 +22,7 @@ const ps = join(
   process.env.SystemRoot ?? 'C:/Windows',
   'System32/WindowsPowerShell/v1.0/powershell.exe',
 )
-const env = { ...process.env, PSModulePath: join(ps, '..', 'Modules') }
+const env = systemModules(process.env)
 const run = (script: string, more = {}) =>
   execFileSync(ps, ['-NoProfile', '-NonInteractive', '-Command', script], {
     windowsHide: true,
@@ -33,6 +33,12 @@ const sha = async (file: string) =>
   createHash('sha256')
     .update(await readFile(file))
     .digest('hex')
+
+test('Geerbter Modulpfad von PowerShell 7 gewinnt in keiner Schreibweise', () => {
+  const env = systemModules({ PSMODULEPATH: 'fremd', PSModulePath: 'fremd', Path: 'bleibt' })
+  expect(Object.keys(env).sort()).toEqual(['PSModulePath', 'Path'])
+  expect(env.PSModulePath).not.toBe('fremd')
+})
 
 // Windows PowerShell starts several times here, each start takes one to two seconds on CI.
 test.runIf(windows)(
