@@ -159,3 +159,40 @@ it('übergibt nur den offenen Schritt und zählt alle bisherigen Versuche', asyn
   expect(current().meter?.calls).toBe(4)
 })
 import { fields as requireFields } from '../shared/tasks'
+it('bleibt nach einem Notstopp im Ersatzlauf beim Ausfallprofil', async () => {
+  const calls: string[] = []
+  const { start, current, approve } = setup(async (p, _prompt, signal) => {
+    calls.push(p)
+    if (calls.length === 1) throw Error('Timeout')
+    if (calls.length === 2)
+      await new Promise((_, reject) =>
+        signal.addEventListener('abort', () => reject(Error('beendet')), { once: true }),
+      )
+    return 'OK'
+  })
+  await start()
+  const second = start('resume')
+  await vi.waitFor(() => expect(calls).toEqual(['ollama', 'codex']))
+  db.queue.halt()
+  await second
+  expect(current().checkpoint?.outage).toBe('Zeitüberschreitung')
+  db.queue.release()
+  approve.mockClear()
+  await start('resume')
+  expect(approve.mock.calls[0][0].join(' ')).toContain('Ersatz jetzt einsetzen')
+  expect(calls).toEqual(['ollama', 'codex', 'codex'])
+  expect(current().outputs?.[0].name).toBe('codex')
+})
+it.each(['connect', 'first-content', 'idle', 'total'])(
+  'erkennt das Zeitlimit lokaler Modelle in der Phase %s als Zeitüberschreitung',
+  async (stage) => {
+    const { start, current } = setup(async () => {
+      throw Object.assign(Error('Antwort blieb ohne neue Textausgabe.'), {
+        name: 'LocalTimeoutError',
+        stage,
+      })
+    })
+    await start()
+    expect(current().checkpoint?.outage).toBe('Zeitüberschreitung')
+  },
+)

@@ -218,7 +218,8 @@ export class TaskRunner {
     const project = this.db.usage.project('Aufgabe', task.id)
     const planText = JSON.stringify(steps)
     const retryBackup = resume && !!task.checkpoint?.outage
-    let outage: string | undefined
+    // Kept until the open step is done, so a stop during the replacement does not lead back to the failed profile.
+    let outage = retryBackup ? task.checkpoint!.outage : undefined
     let awaitingResult = false
     let inFlight: number | undefined
     const save = (change: Partial<Task>, message: string, trace: Trace = {}) => {
@@ -443,6 +444,7 @@ export class TaskRunner {
           )
           return { state: 'fertig' }
         }
+        outage = undefined
         const outputs = [...(task.outputs ?? []), { id: agent.id, name: agent.name, line, text }]
         const result = outputs.map((o) => o.name + ' · ' + o.line + '\n' + o.text).join('\n\n')
         save(
@@ -483,7 +485,10 @@ export class TaskRunner {
       if (awaitingResult && (!signal.aborted || signal.reason === 'zeit')) {
         const msg = e instanceof Error ? e.message : ''
         outage =
-          signal.reason === 'zeit' || /timeout|zeitlimit|timed out/i.test(msg)
+          signal.reason === 'zeit' ||
+          // Time limits of local models, see LOCAL-TIMEOUTS.
+          (e instanceof Error && e.name === 'LocalTimeoutError') ||
+          /timeout|zeitlimit|timed out/i.test(msg)
             ? 'Zeitüberschreitung'
             : /kontingent|quota|rate limit|429/i.test(msg)
               ? 'Kontingentgrenze'
