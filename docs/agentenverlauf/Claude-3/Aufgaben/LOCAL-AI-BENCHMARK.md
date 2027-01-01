@@ -23,6 +23,6 @@ tags: [nexus, agentenverlauf, claude-3]
 
 ## Offen
 
-- Beta-Upgrade-Abnahme und Freigabe des Nutzers für den Belastungstest.
+- Belastungstest am 02.01.2027. Die Freigabe des Nutzers liegt vor, LM Studio und Modell müssen noch gestartet werden.
 - Denken als Fortschritt werten (Z1), Entscheidung nach der Messung. Die beiden anderen Schwächen sind auf `claude/lokale-ki-fehler` behoben.
 - Erledigt durch LOCAL-MODELS: NEXUS erkennt Modellnamen mit Schrägstrich.

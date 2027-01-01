@@ -156,8 +156,9 @@ Ohne Messung gibt es keine Empfehlung. Die Schwellen sind Startwerte und nach Ph
 1. Bionic öffnen und den lokalen Dienst auf Port 1234 starten. Ob Bionic dieselbe Schnittstelle wie LM Studio anbietet, ist noch zu bestätigen.
 2. Das Modell mit **16.384 Token Kontext** und **2 gleichzeitigen Anfragen** laden. Der Kontext kann zwischen den Agenten geteilt sein. Diese Werte gelten nur für das Laden, die Vorgaben bleiben unverändert.
 3. Prüfen, noch ohne Modellaufruf: `node tests/local-ai/run.mjs`
-4. Ein Agent: `node tests/local-ai/run.mjs --belastungstest-freigegeben`
-5. Zwei Agenten: `node tests/local-ai/run.mjs --agenten 2 --belastungstest-freigegeben`
+4. Kurze Runde zur Schätzung der Dauer: `node tests/local-ai/run.mjs --runden 1 --belastungstest-freigegeben`
+5. Ein Agent: `node tests/local-ai/run.mjs --belastungstest-freigegeben`
+6. Zwei Agenten: `node tests/local-ai/run.mjs --agenten 2 --belastungstest-freigegeben`
 
 Die Ergebnisse landen als JSON und Markdown in `tests/local-ai/ergebnisse/` und werden erst nach Durchsicht eingecheckt.
 
@@ -207,7 +208,8 @@ Gerechnet mit denselben Annahmen, ohne Messung und ohne Preise.
 | Voraussetzung | Stand |
 |---|---|
 | Beta-Upgrade-Abnahme bestanden | Teilweise. Unter Windows bestanden und in `main` 751d0c0. Offen sind macOS, der Installationsassistent und die Wiederholung mit dem aktuellen `main` durch Claude 2 |
-| Ausdrückliche Freigabe des Nutzers für den Belastungstest | Offen. Der Auftrag vom 01.01.2027 verlangt eine bestehende Freigabe, erteilt ist sie noch nicht |
+| Ausdrückliche Freigabe des Nutzers für den Belastungstest | Erteilt am 01.01.2027, auf Wunsch des Nutzers auf den 02.01.2027 verschoben |
+| Andere Agenten und große Programme pausieren | Offen. Beim Vorabcheck am 01.01.2027 war der Prozessor zu 64 % belegt, zusagbar waren 6,2 GiB Speicher |
 | LM-Studio-Dienst gestartet, Modell geladen | Offen, macht der Nutzer selbst |
 | Kein Spiel aktiv | Vor jedem Lauf zu prüfen |
 
