@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { Reply } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { LetterRow, Member, Room, RoomPage } from '../shared/chat'
+import { CopyButton, MessageText } from './message'
 
 const labels = {
   queued: 'Wartet',
@@ -189,6 +190,9 @@ export const Letters = memo(function Letters({
                 {m.priority === 'high' ? ' · Hoch' : ''} {m.model}
               </small>
               <div className="spacer" />
+              <CopyButton text={m.body} label="Nachricht kopieren">
+                Kopieren
+              </CopyButton>
               {!thread && <button onClick={() => actions.current.thread(m)}>Thread</button>}
               <button onClick={() => actions.current.reply(m)}>
                 <Reply />
@@ -203,7 +207,7 @@ export const Letters = memo(function Letters({
               </small>
             )}
             {m.kind === 'handoff' && <small className="route">Automatische Übergabe</small>}
-            <p>{m.body}</p>
+            <MessageText text={m.body} />
             <div className="mentions" aria-label="Lokale Reaktionen">
               {['👍', '❤️', '✅'].map((symbol) => {
                 const key = 'reaction:' + m.id

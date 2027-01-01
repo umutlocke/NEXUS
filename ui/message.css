@@ -1,0 +1,200 @@
+/* Loaded with ui/message.tsx. Everything stays below .md, other views keep their look. */
+.md {
+  min-width: 0;
+  max-width: 100%;
+  margin: 7px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.shell .md :where(p, ul, ol, blockquote, hr, .mdCode, .mdTable, .mdHead) {
+  margin: 0 0 10px;
+}
+.shell .md > :last-child,
+.shell .md :is(li, blockquote) > :last-child {
+  margin-bottom: 0;
+}
+/* Other views style these elements for their own cards. */
+.shell .md :is(strong, em, del) {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.shell .md.md p {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+}
+.shell .md .mdHead {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.shell .md .mdHead:not(:first-child) {
+  margin-top: 16px;
+}
+.shell .md .mdHead1 {
+  font-size: 19px;
+}
+.shell .md .mdHead2 {
+  font-size: 17px;
+}
+.shell .md .mdHead3 {
+  font-size: 15px;
+}
+.md :is(ul, ol) {
+  padding-left: 2em;
+}
+.shell .md li {
+  margin: 3px 0;
+}
+.shell .md li > :is(p, ul, ol) {
+  margin-bottom: 4px;
+}
+.md .mdTask {
+  position: relative;
+  list-style: none;
+}
+.md .mdTask > span:first-child {
+  position: absolute;
+  left: -1.6em;
+  top: 0.2em;
+}
+.md svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+.md blockquote {
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--steel);
+  color: var(--muted);
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.md code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.md :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--wash);
+}
+.mdCode {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--side);
+}
+.mdCodeBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.mdCodeBar > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.shell .mdCodeBar button {
+  order: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.md pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+}
+.mdTable {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.mdTable table {
+  border-collapse: collapse;
+  font-size: 13px;
+  /* "anywhere" would squeeze columns down to single letters instead of scrolling. */
+  overflow-wrap: break-word;
+}
+.mdTable :is(th, td) {
+  max-width: 320px;
+  padding: 6px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.mdTable .mdLink {
+  display: inline-block;
+  min-width: min(260px, 50vw);
+}
+.mdTable th {
+  background: var(--side);
+  font-weight: 600;
+}
+.mdTable tr > :not(:last-child) {
+  border-right: 1px solid var(--line);
+}
+.mdTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.md :is(pre, .mdTable):focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+.shell .mdAddress {
+  display: inline;
+  padding: 0 2px;
+  border-radius: 3px;
+  color: var(--steel);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.mdAddress span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mdAddress svg,
+.mdLink > svg {
+  margin-left: 4px;
+  vertical-align: -0.15em;
+}
+.mdLink > svg {
+  margin: 0 4px 0 0;
+}
+.copyState:not(:empty) {
+  margin: 0 4px;
+  color: var(--green);
+  font-size: 12px;
+}
+.copyState.failed {
+  color: var(--danger);
+}
+/* While messages are picked for a follow-up question, each one stays short. */
+.msg:has(input) .md {
+  max-height: 160px;
+  overflow: auto;
+}
+.shell .msg:has(input) .md p {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
