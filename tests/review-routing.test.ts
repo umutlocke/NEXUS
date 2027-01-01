@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest'
+import { it, expect, vi } from 'vitest'
 import { History } from '../core/history'
 import { Harness } from '../core/harness'
 import { reviewOptions, reviewer, type Request } from '../shared/api'
@@ -98,6 +98,53 @@ it('gibt nach Widerruf während des Entwurfs nichts an den Reviewer weiter', asy
     await done
     expect(db.messages(id).map((m) => m.sender)).toEqual(['user', 'ollama'])
     expect(db.runs()[0].state).toBe('failed')
+  } finally {
+    db.close()
+  }
+})
+it('übergibt nach einem Notstopp im Entwurf nichts an die Online-Prüfung', async () => {
+  const { db, input } = setup()
+  try {
+    const calls: string[] = []
+    const h = new Harness(
+      db,
+      (p, _prompt, signal) => {
+        calls.push(p)
+        return new Promise((_, reject) =>
+          signal.addEventListener('abort', () => reject(Error('beendet')), { once: true }),
+        )
+      },
+      () => {},
+      () => true,
+    )
+    const id = h.start(input, () => true)
+    await vi.waitFor(() => expect(calls).toEqual(['ollama']))
+    db.queue.halt()
+    await vi.waitFor(() => expect(db.runs()[0].state).toBe('stopped'))
+    expect(calls).toEqual(['ollama'])
+    expect(db.messages(id).map((m) => m.sender)).toEqual(['user'])
+  } finally {
+    db.close()
+  }
+})
+it('schickt Obsidian-Notizen weder in ein Review noch an einen zweiten Empfänger', () => {
+  const { db, input } = setup()
+  try {
+    const calls: string[] = []
+    const h = new Harness(
+      db,
+      async (p) => {
+        calls.push(p)
+        return 'Text'
+      },
+      () => {},
+      () => true,
+    )
+    const secret = { ...input, vault: 'Private Notiz' }
+    expect(() => h.start(secret, () => true)).toThrow('Obsidian nur')
+    expect(() => h.start({ ...secret, mode: 'direct' }, () => true)).toThrow()
+    expect(calls).toEqual([])
+    expect(db.runs()).toEqual([])
   } finally {
     db.close()
   }

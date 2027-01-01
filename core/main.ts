@@ -602,7 +602,7 @@ else
       if (active() || checking) throw Error('Laufende Prüfung oder Auftrag zuerst beenden.')
       if (config) {
         const target = endpoint(config)
-        if(target.gemini) await geminiBinary()
+        if (target.gemini) await geminiBinary()
         const copied = config.key ? await clipboard.readText() : ''
         const conn = compatibleConnection(config, copied.trim())
         const choice = dialog.showMessageBoxSync(win, {
@@ -614,7 +614,9 @@ else
               ? 'Lokaler Anschluss, Weiterleitung durch Dienst möglich'
               : (target.notice ?? 'Externer HTTPS-Dienst')) +
             '\n' +
-            (target.gemini ? 'https://generativelanguage.googleapis.com/v1beta/interactions' : target.base + '/chat/completions') +
+            (target.gemini
+              ? 'https://generativelanguage.googleapis.com/v1beta/interactions'
+              : target.base + '/chat/completions') +
             '\nModell: ' +
             target.model +
             '\nEingaben, Rollenhinweise und freigegebener Kontext werden übertragen. Kosten möglich. ' +

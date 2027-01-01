@@ -132,7 +132,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         id: base.message + ':review',
         at: m.reviewAt ?? m.created,
         from,
-        to: profile(reviewer(m.author,cast)),
+        to: profile(reviewer(m.author, cast)),
         status: m.state === 'running' ? 'running' : m.state === 'failed' ? 'failed' : undefined,
         relation: 'Zur Prüfung',
       })
