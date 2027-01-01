@@ -405,7 +405,8 @@ it('fragt bei Aufträgen ohne Profil vor jedem Anbieter und startet ohne Zustimm
   expect(() => db!.begin({ ...review, mode: 'direct', context }, decide(false))).toThrow(
     'nicht freigegeben',
   )
-  expect(asked[2].at(-1)).toContain(rules.context)
+  expect(asked[2]).toContainEqual(expect.stringContaining(rules.context))
+  expect(asked[2]).toContainEqual(expect.stringContaining('Aktuelles Konto'))
 })
 
 it('fragt im gemischten Review nur für den Anbieter ohne Profil', () => {

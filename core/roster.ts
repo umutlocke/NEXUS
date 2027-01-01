@@ -278,6 +278,27 @@ export class Roster {
           )
       }
     }
+    if (input.context || input.knowledge?.length) {
+      for (const p of input.mode === 'review'
+        ? [input.author, other(input.author)]
+        : [input.author]) {
+        if (local(p)) continue
+        const agent = cast[p]
+        const scope = input.context
+          ? 'Auswahl: ' + input.context.senders.join(', ')
+          : 'Ausgewähltes Wissen'
+        asks.push(
+          scope +
+            ' → ' +
+            p +
+            ' · ' +
+            (agent?.name ?? 'Ohne Profil') +
+            ' · ' +
+            (agent?.model || 'Standard') +
+            ' — Aktuelles Konto prüfen. Identität nicht bestätigt.',
+        )
+      }
+    }
     if (asks.length && !approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
   }
 }

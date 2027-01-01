@@ -74,7 +74,24 @@ export class Harness {
       granted = details
       return true
     })
-    const asks = [...granted, ...this.history.usage.warning(id)]
+    const recipients = draft
+      ? [other(input.author)]
+      : input.mode === 'review'
+        ? [input.author, other(input.author)]
+        : [input.author]
+    const renewed = recipients
+      .filter((p) => !local(p))
+      .map(
+        (p) =>
+          'Gespeicherter Auftrag → ' +
+          p +
+          ' · ' +
+          (cast[p]?.name ?? 'Ohne Profil') +
+          ' · ' +
+          (cast[p]?.model || 'Standard') +
+          ' — Aktuelles Konto prüfen. Identität nicht bestätigt.',
+      )
+    const asks = [...granted, ...renewed, ...this.history.usage.warning(id)]
     if (asks.length && !this.approve?.(asks)) throw Error('Auftrag nicht freigegeben.')
     this.history.restart(id)
     this.enqueue(id, input, compose(input, parts), cast, granted, ready, draft)

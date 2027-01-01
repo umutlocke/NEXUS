@@ -366,6 +366,7 @@ function App() {
     if (paidApi(p)) checks.push('paidModels')
     if (review) checks.push('review')
     if (following || vault || knowledge?.length) checks.push('context')
+    if (!local(p) && (following || knowledge?.length)) permissions.add('Aktuelles Konto für ' + names[p] + ' bestätigen')
     if (!wanted) {
       for (const key of checks) permissions.add(askText(key, following ? '' : vault))
       if (paidApi(p)) blocked = 'API-Profil mit Modell wählen.'
