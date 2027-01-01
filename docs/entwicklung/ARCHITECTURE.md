@@ -1,5 +1,17 @@
 # Architekturentscheidungen
 
+## K08 und K09 · Modellwahl und Ausfallprofil
+
+`demand` in `shared/router.ts` schätzt den Anspruch eines Schritts, `plan` in `shared/plan.ts` wählt daraus Profil, Alternative und Ersatz. Die Alternative dient der fachlichen Hochstufung, der Ersatz nur dem Ausfall. Beide dürfen nie dasselbe Profil sein.
+
+Der Grund eines Ausfalls steht als `outage` im Checkpoint der Karte, bis der offene Schritt erledigt ist. Zeitlimits lokaler Modelle erkennt `core/runner.ts` am Fehlernamen `LocalTimeoutError`.
+
+## K06 und K07 · Gemini und Prüferwahl
+
+`core/gemini.ts` startet die geprüfte Gemini API CLI. Die Verbindung belegt denselben Platz wie eine kompatible API in `core/compatible.ts`, es ist also höchstens eine davon aktiv. Zu jeder neuen CLI-Version gehören neue Prüfsummen und eine erneute Prüfung des Antwortformats.
+
+`reviewer(author, cast)` in `shared/api.ts` bestimmt die Prüfseite aus den gespeicherten Profilen. `other()` liefert nur noch die Vorgabe für ältere Aufträge ohne zweites Profil und darf nicht mehr direkt als Empfänger dienen.
+
 ## K05 · Kompatible APIs
 
 `core/compatible.ts` prüft das Ziel und sendet an Chat Completions. Die freigegebene Verbindung liegt nur in `Providers.compatible`, immer höchstens eine. Als Modell speichert ein Profil `compat:` und einen Hash aus Basisadresse und Modell. Damit braucht K05 weder ein neues Schema noch einen eigenen Speicherort.

@@ -30,6 +30,7 @@ function reason(rule: Rule, t: Totals) {
 }
 
 type Context = {
+  singleAttempt?: boolean
   source: Source
   item: string
   project?: string
@@ -175,7 +176,8 @@ export class UsageLog {
           return await this.once(context, invoke, p, prompt, signal, publish, model, report, level)
         } catch (error) {
           // An online call without a confirmed end may already have used quota. Only the user repeats it.
-          if (!local(p) || signal.aborted || attempt >= this.retries()) throw error
+          if (context.singleAttempt || !local(p) || signal.aborted || attempt >= this.retries())
+            throw error
           await delay(1000 * 2 ** attempt, signal)
         }
       }

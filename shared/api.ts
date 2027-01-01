@@ -1,4 +1,5 @@
-import { paidApi } from './models'
+import { local, paidApi } from './models'
+import { validLocalModelId } from './local-models'
 import { z } from 'zod'
 import { clearName, clearText, steeringCount } from './text'
 import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
@@ -25,6 +26,19 @@ export const modelId = z
   .trim()
   .max(100)
   .regex(/^(?:[a-zA-Z0-9][a-zA-Z0-9._:-]*(?:\[1m\])?)?$/)
+export const profileModelId = z.string().trim().max(100)
+/** Local providers accept their documented identifier formats; other providers keep modelId. */
+export function validProfileModel(provider: Provider, model: string) {
+  return local(provider)
+    ? model === '' || validLocalModelId(provider, model)
+    : modelId.safeParse(model).success
+}
+/** Validates and trims a model value for one provider outside the Zod profile schema. */
+export function parseProfileModel(provider: Provider, model = '') {
+  const value = profileModelId.parse(model)
+  if (!validProfileModel(provider, value)) throw Error('Ungültige Modellkennung.')
+  return value
+}
 export const permission = z.enum(['allow', 'ask', 'deny'])
 export type Permission = z.infer<typeof permission>
 export const rightKeys = [
@@ -120,7 +134,7 @@ export type Position = {
   policy: Policy
   brief?: string
 }
-export const profileData = z.strictObject({
+const profileBase = z.strictObject({
   name: label,
   provider,
   instructions: z
@@ -128,8 +142,20 @@ export const profileData = z.strictObject({
     .trim()
     .max(2000)
     .refine((value) => !value.includes('\0') && !steeringCount(value)),
-  model: modelId,
+  model: profileModelId,
 })
+const checkProfileModel = (
+  profile: { provider: Provider; model: string },
+  ctx: z.RefinementCtx,
+) => {
+  if (!validProfileModel(profile.provider, profile.model))
+    ctx.addIssue({ code: 'custom', path: ['model'], message: 'Ungültige Modellkennung.' })
+}
+export const profileData = profileBase.superRefine(checkProfileModel)
+/** Profile file entries may omit instructions; the provider rule stays identical. */
+export const profileFileData = z
+  .strictObject({ ...profileBase.shape, instructions: profileBase.shape.instructions.optional() })
+  .superRefine(checkProfileModel)
 export type ProfileData = z.infer<typeof profileData>
 export const maxProfiles = 50
 export const profileImport = z.strictObject({
@@ -159,7 +185,7 @@ export const teamAction = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('state'), id: z.uuid(), state: lifecycle }),
   z.strictObject({ type: z.literal('duplicate'), id: z.uuid(), name: label }),
-  profileData.extend({
+  profileData.safeExtend({
     type: z.literal('agent'),
     id: z.uuid().optional(),
     position: z.uuid().nullable(),
@@ -243,6 +269,13 @@ export const other = (p: Provider): Provider =>
       compatible: 'compatible',
     }) as const
   )[p]
+// An explicit second profile fixes the destination across follow-ups and restarts.
+// Legacy runs without a second profile retain their original default pair.
+export const reviewOptions = (author: Provider) =>
+  provider.options.filter((p) => p !== author && !paidApi(p) && !paidApi(author))
+export function reviewer(author: Provider, cast?: Cast) {
+  return reviewOptions(author).find((p) => cast?.[p]) ?? other(author)
+}
 export type Status = {
   effort?: boolean
   effortLevels?: Array<'low' | 'medium' | 'high'>

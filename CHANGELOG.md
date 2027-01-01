@@ -1,5 +1,20 @@
 # Änderungen
 
+## Sparsame Modellwahl und Ausfallprofil
+
+- **Automatische Modellwahl im Board:** NEXUS bezieht jetzt Titel, Kriterien und Umfang der Skills ein. Bei gleicher Eignung nimmt es zuerst lokale Profile, danach Anbieter mit Kostenmeldung.
+- **Vorschau vor dem Speichern:** Für jeden Schritt sind Profil, Modell, Grund und die möglichen zusätzlichen Aufrufe zu sehen.
+- **Ausfallprofil:** Je Karte lässt sich ein Ersatz für nicht erreichbare Modelle festlegen. Nach einem abgebrochenen Aufruf pausiert die Karte und fragt, bevor der Ersatz weiterarbeitet.
+- Mit Ausfallprofil wiederholt NEXUS keinen Aufruf von selbst. Jeder Versuch zählt zum Limit der Karte.
+- Ältere pausierte Karten mit automatischer Modellwahl können nach dem Update eine neue Planung verlangen.
+
+## Weitere Anbieter und freie Prüferwahl
+
+- **OpenRouter** lässt sich unter **Verbindungen → Kompatible API** als Adresse einsetzen. NEXUS verlangt dafür einen eigenen Schlüssel und weist darauf hin, dass OpenRouter Eingaben an wechselnde Anbieter weiterleitet.
+- **Gemini** funktioniert experimentell über die Gemini API CLI 0.8.0 mit eigenem Google-Schlüssel. Nur Text, nur Direktaufträge. Mit gesetztem USD-Limit ist Gemini gesperrt, weil die CLI keine Kosten meldet.
+- **Reviews:** Codex, Claude Code, Ollama und LM Studio lassen sich frei als Entwurf und Prüfung kombinieren. Mischt ein Review lokal und online, sind zwei Profile und eine Bestätigung nötig.
+- **Frühere Inhalte:** Gehen Nachrichten oder Wissen an einen Online-Anbieter, fragt NEXUS jetzt immer nach, auch bei dauerhaft erlaubter Rolle.
+
 ## Schnellere Worktrees und Tests
 
 - Das Anlegen, Vergleichen und Übernehmen von Worktrees startet weniger Git-Prozesse. Die Sicherheitsprüfungen vor jeder Aktion bleiben.

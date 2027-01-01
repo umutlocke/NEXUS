@@ -6,7 +6,7 @@ Sechs Agenten und zwei Entwickler arbeiten gleichzeitig. Diese Datei regelt Zust
 
 | Agent | Branch | Kennung | Auftrag |
 |---|---|---|---|
-| Codex | `codex/k06-anbieter`, `codex/k07-sitzungen` | K06, K07 | Nicht Teil der Verteilung vom 01.01.2027, beide Branches sind aber aktiv. K03 bis K05 sind integriert, [bisheriger Auftrag](AUFTRAG-CODEX.md) |
+| Codex | neuer Branch von `main` | Vergabe durch die Entwickler | K03 bis K09 sind integriert, [bisheriger Auftrag](AUFTRAG-CODEX.md) |
 | Freebuff 1 | `freebuff/local-model-timeouts` | Zeitlimits lokaler Modelle | J12 auf `freebuff/j12-projekttrennung` ruht |
 | Freebuff 2 | `freebuff/skills-integrationspruefung` | J11, K10, K11, OB03 | Vorbereitung der Integration. J13 bis J15 und J08 liegen auf eigenen Branches |
 | Claude 1 | `claude/…` je Etappe | Integration | Gesamtintegration und GitHub-Prüfungen, [Bericht](../reviews/INTEGRATION-2026-12-30.md) |
@@ -38,9 +38,9 @@ Den Integrationsverantwortlichen benennen die beiden Entwickler ausdrücklich, j
 | `core/projects.ts` | J10, J09 | J10 ist integriert und ergänzt die Projektkennung. J09 registriert Worktrees nicht als normales Projekt, ohne es abzustimmen |
 | `ui/workspace.tsx` | J11, J13, J14, J15 | Je ein eigener Bereich in eigener Datei, hier nur die Einbindung. Nacheinander integrieren |
 | `ui/vault.tsx`, `vault` in `shared/api.ts` und `core/harness.ts` | M07, K03 | Notizen gehen nur an lokale Modelle und werden nicht gespeichert. Das gilt auch für Warteschlange, Wiederholung und neue Anbieter |
-| `core/backup.ts` | Beta-Upgrade | Wartezeit bei gesperrter Datenbank ist mit Claude 1 abgestimmt |
-| `core/history.ts` | M08, K07, J12 | Änderungen nur auf diesen Branches |
-| `ui/app.tsx` | M08, K07, J12 | L01, L03, L11 und K05 sind integriert. Hier nur einbinden, Inhalte in eigene Dateien |
+| `core/backup.ts` | Beta-Upgrade | Wiederholung bei gesperrter Datenbank und Prüfung fremder Profile sind mit Claude 1 abgestimmt, dazu der Block zum Öffnen des Profils in `core/main.ts`. Die Dateien von J11 (`exchange-state.json`, Skill-Dateien) kommen erst mit J11 in die Sicherung, siehe Übergabe des Beta-Upgrades |
+| `core/history.ts` | M08, J12 | Änderungen nur auf diesen Branches |
+| `ui/app.tsx` | M08, J12 | L01, L03, L11 und K05 sind integriert. Hier nur einbinden, Inhalte in eigene Dateien |
 | `core/tasks.ts` | M08 | D4 (lange Kartenverläufe) ist zurückgestellt |
 | `core/schema.ts` | alle | Nummer nach der [Branch-Strategie](../entwicklung/BRANCH-STRATEGIE.md#gemeinsame-dateien) |
 
@@ -50,16 +50,14 @@ Stand 01.01.2027. Jede Zeile ist eine eigene Etappe. Konflikte sind probeweise g
 
 | Nr. | Etappe | Bereit | Konflikte im Code | Grund für den Platz |
 |---|---|---|---|---|
-| 1 | M08e | ja | `tests/letters-ui.mjs` | Ändert Graph und Anzeige, auf denen K07 und J12 aufbauen |
-| 2 | Zeitlimits lokaler Modelle | nach Übergabe | keine | Nur `core/local.ts` und eigene Dateien |
-| 3 | K06 | nach Übergabe | keine | Unabhängig von K07 |
-| 4 | K07 | nach Übergabe | mit M08e: `core/graph.ts` | Vor J12, weil beide Auftrag, Verlauf und Mitarbeiter ändern |
-| 5 | Beta-Upgrade | nach Übergabe | noch offen | Ändert `core/backup.ts`, vor der nächsten Schemanummer |
-| 6 | K11 mit K10, dann J11 | nein | `shared/api.ts`, J11 auch `core/main.ts` und Oberfläche | K11 enthält K10. J11b liegt nur als Patch vor, Einzelheiten in der Übergabe von Freebuff 2 |
-| 7 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
-| 8 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
-| 9 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
-| 10 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
+| 1 | Zeitlimits lokaler Modelle | ja | keine | K09 wertet die Meldungen aus |
+| 2 | M08e | ja | `tests/letters-ui.mjs`, `core/graph.ts` | Ändert Graph und Anzeige, auf denen J12 aufbaut |
+| 3 | Beta-Upgrade | nach Übergabe | noch offen | Ändert `core/backup.ts`, vor der nächsten Schemanummer |
+| 4 | K11 mit K10, dann J11 | nein | `shared/api.ts`, J11 auch `core/main.ts` und Oberfläche | K11 enthält K10. J11b liegt nur als Patch vor, Einzelheiten in der Übergabe von Freebuff 2 |
+| 5 | J13 | nein | `core/main.ts`, `core/preload.ts`, `shared/api.ts`, `ui/workspace.tsx` | Ersetzt den Editor, daher vor J14 und J15 |
+| 6 | J14 | nein | `core/main.ts`, `core/preload.ts`, `ui/workspace.tsx` | Fachlich unabhängig, trifft aber denselben Arbeitsbereich |
+| 7 | J15 | nein | `ui/workspace.tsx` | Setzt J13 voraus |
+| 8 | J12 | nein | zehn Dateien, darunter `core/schema.ts`, `core/runner.ts` und `ui/app.tsx` | Größter Eingriff, siehe unten |
 
 J08 wartet auf zwei fehlende Dateien. OB03 und die Markenstrategie kommen nur auf ausdrücklichen Wunsch der Entwickler nach `main`.
 

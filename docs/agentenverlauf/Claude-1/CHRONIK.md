@@ -106,4 +106,9 @@ Zurück zum [Index](INDEX.md). Zeiten in MEZ.
 | K05 geprüft, Tests für Zielwechsel und wartende Aufträge ergänzt | [14e700e](https://github.com/umutlocke/NEXUS/commit/14e700ecc56c984f2ffc717c55d5cd3c16e3baa1) · [[Git-Verlauf/14e700ecc56c]] |
 | Etappe 7 im zweiten Anlauf auf drei Plattformen grün in `main` | [6ef8df2](https://github.com/umutlocke/NEXUS/commit/6ef8df2984c9831c04b130f779a2e6e998a07d55) · [[Git-Verlauf/6ef8df2984c9]] |
 | Tests an der Zeitgrenze beschleunigt, Abbruch eines Klons bei Windows-Störung behoben | [bdb5490](https://github.com/umutlocke/NEXUS/commit/bdb54909767b6332c83e31ca201a1ee5e38b36d9) · [[Git-Verlauf/bdb54909767b]] |
-| Testdaten auf GitHub auf das schnelle Laufwerk gelegt, Reihenfolge der offenen Branches festgelegt | |
+| Testdaten auf GitHub auf das schnelle Laufwerk gelegt, Reihenfolge der offenen Branches festgelegt | [7a0d6a8](https://github.com/umutlocke/NEXUS/commit/7a0d6a8941fdfebc0699f094475c4a8c24b90fed) · [[Git-Verlauf/7a0d6a8941fd]] |
+| Aufräumen von Git im Hintergrund als Fehlerquelle gefunden und in Tests abgeschaltet | [34c59d8](https://github.com/umutlocke/NEXUS/commit/34c59d8f3cd495cde011eeffbcfa8c102b07c8b4) · [[Git-Verlauf/34c59d8f3cd4]] |
+| Schnellere Tests nach grüner Prüfung in `main` | [74a51f6](https://github.com/umutlocke/NEXUS/commit/74a51f6d1aa3aa0365713f795b19a98fa7593e9d) · [[Git-Verlauf/74a51f6d1aa3]] |
+| K06 und K07 zusammengeführt, Notstopp und Obsidian-Notizen bei gemischten Reviews geprüft | [5e41572](https://github.com/umutlocke/NEXUS/commit/5e415729a4f16af91f3f3b3fee1c74758cbd8fe7) · [[Git-Verlauf/5e415729a4f1]] |
+| Etappe 8 mit K06 und K07 nach grüner Prüfung in `main` | [3b697b3](https://github.com/umutlocke/NEXUS/commit/3b697b379ad7914dd912fcb14966c77c8ebb86a9) · [[Git-Verlauf/3b697b379ad7]] |
+| K08 und K09 zusammengeführt, zwei Lücken beim Ausfallprofil behoben | |

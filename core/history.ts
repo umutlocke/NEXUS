@@ -125,7 +125,11 @@ export class History {
   begin(input: Request, approve?: (details: string[]) => boolean) {
     return this.beginWithContext(input, approve).id
   }
-  beginWithContext(input: Request, approve?: (details: string[]) => boolean) {
+  beginWithContext(
+    input: Request,
+    approve?: (details: string[]) => boolean,
+    validate?: (cast: Cast) => void,
+  ) {
     const id = randomUUID()
     this.db.exec('BEGIN')
     try {
@@ -137,6 +141,7 @@ export class History {
       if (input.knowledge && input.context)
         throw Error('Wissen nur für einen neuen Auftrag auswählen.')
       const cast = this.team.capture(id, input, approve)
+      validate?.(cast)
       const inherited = input.context
         ? this.db.prepare('SELECT refs FROM run_notes WHERE run=?').get(input.context.source)
         : undefined

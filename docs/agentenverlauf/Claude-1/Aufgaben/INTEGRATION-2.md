@@ -37,4 +37,8 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Zwischenschritt:** Tests an der Zeitgrenze beschleunigt. Dabei fiel auf, dass Windows Prozessabfragen zeitweise verweigert, Einzelheiten im Integrationsbericht.
 
+**Etappe 8:** K06 und K07 mit zusätzlichen Tests für Notstopp und Obsidian-Notizen bei gemischten Reviews.
+
+**Etappe 9:** K08 und K09. Nach einem Notstopp bleibt das Ausfallprofil erhalten, lokale Zeitlimits werden erkannt.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

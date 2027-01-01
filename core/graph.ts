@@ -15,7 +15,7 @@ import type { Task } from '../shared/tasks'
 import type { Index } from '../shared/memory'
 import type { History } from './history'
 import type { Cast, Message, Provider, Run } from '../shared/api'
-import { other } from '../shared/api'
+import { reviewer } from '../shared/api'
 
 // Chats, runs and cards can hold megabytes of text. The view gets the beginning only.
 const shorten = (text: string) =>
@@ -205,7 +205,7 @@ export function collect(db: DatabaseSync, h: History): Atlas {
         id: base.message + ':review',
         at: m.reviewAt ?? m.created,
         from,
-        to: profile(other(m.author)),
+        to: profile(reviewer(m.author, cast)),
         status: m.state === 'running' ? 'running' : m.state === 'failed' ? 'failed' : undefined,
         relation: 'Zur Prüfung',
       })
