@@ -59,6 +59,26 @@ function inspect(file: string) {
     db.close()
   }
 }
+/** Foreign triggers would change data unnoticed as soon as the restored profile is used. */
+function requireKnownTriggers(file: string) {
+  const list = (db: DatabaseSync) =>
+    db
+      .prepare("SELECT type,sql FROM sqlite_schema WHERE type IN ('trigger','view')")
+      .all()
+      .map((r) => r.type + ' ' + String(r.sql).replace(/\s+/g, ' ').trim())
+  const read = (db: DatabaseSync) => {
+    try {
+      return list(db)
+    } finally {
+      db.close()
+    }
+  }
+  const own = new History(':memory:')
+  const known = new Set(own.inspect(list))
+  own.close()
+  if (read(new DatabaseSync(file, { readOnly: true })).some((entry) => !known.has(entry)))
+    throw Error('Die Sicherung enthält unbekannte Auslöser oder Sichten.')
+}
 function regular(file: string) {
   const stat = lstatSync(file, { throwIfNoEntry: false })
   if (!stat?.isFile()) throw Error('Sicherung unvollständig.')
@@ -118,6 +138,7 @@ export async function verifyProfile(dir: string): Promise<Manifest> {
   if (regular(file) !== data.bytes || (await checksum(file)) !== data.sha256)
     throw Error('Prüfsumme der Sicherung stimmt nicht.')
   if (inspect(file) !== data.schema) throw Error('Schemaversion der Sicherung stimmt nicht.')
+  requireKnownTriggers(file)
   return data
 }
 /** Restores into a new folder and upgrades that copy. The active profile is never a target. */

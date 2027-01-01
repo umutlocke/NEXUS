@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Plus, Reply, Users, MessageSquare, X } from 'lucide-react'
+import { ArrowUp, Plus, Users, MessageSquare, X } from 'lucide-react'
 import type { Snapshot } from '../shared/api'
 import type { Letter } from '../shared/chat'
 import './chats.css'
 import { Manual } from './manual'
-import { mention, route, threadRoots } from '../shared/routing'
-const labels = {
-  queued: 'Wartet',
-  running: 'Arbeitet …',
-  done: 'Beantwortet',
-  failed: 'Fehler',
-  stopped: 'Gestoppt',
-  paused: 'Unterbrochen',
-}
+import { Letters, type LetterActions } from './letters'
+import { mention, route } from '../shared/routing'
 
 export function Chats({
   initial,
@@ -37,15 +30,15 @@ export function Chats({
   const input = useRef<HTMLTextAreaElement>(null)
   const [error, warn] = useState('')
   const [busy, lock] = useState(false)
-  const [items, setItems] = useState<Letter[]>([])
+  const [place, goTo] = useState(target)
+  const [sent, follow] = useState(0)
+  const [loaded, load] = useState('')
   const [manual, showManual] = useState<{ request?: Letter }>()
   const [notice, info] = useState('')
-  const answered = new Set(items.filter((m) => m.kind === 'external').map((m) => m.reply))
   const [high, prioritize] = useState(false)
   const [chain, auto] = useState(false)
   const [maxCalls, limit] = useState(4)
   const [seconds, duration] = useState(180)
-  const end = useRef<HTMLDivElement>(null)
   const room = rooms.find((r) => r.id === id)
   const [query, search] = useState('')
   const [filter, show] = useState('')
@@ -74,44 +67,49 @@ export function Chats({
       )
     })
     .sort((a, b) => Number(pinned(b.id)) - Number(pinned(a.id)))
-  const last = items.at(-1)
+  const latest = loaded === id && !hidden ? room?.latest : undefined
   useEffect(() => {
-    if (last && last.room === id && !hidden) remember('read:' + id, last.id)
-  }, [id, last?.id, hidden])
+    if (latest) remember('read:' + id, latest)
+  }, [id, latest])
   const routing = route(text, room?.members ?? [])
   const conflict = chain && (routing.targets.length < 2 || routing.targets.length > maxCalls)
   const describe = (ids: string[]) =>
     ids.map((id) => room?.members.find((m) => m.id === id)?.name).join(' → ')
-  const roots = threadRoots(items)
-  const visible = thread ? items.filter((m) => roots.get(m.id) === thread) : items
   function address(name: string) {
     edit((previous) => previous.trimEnd() + (previous.trim() ? ' ' : '') + mention(name) + ' ')
     input.current?.focus()
   }
   const agents = team.agents.filter((a) => a.position && a.state === 'active')
   const fail = (e: unknown) => warn(String(e).split('Error: ').pop() || 'Fehler')
-  useEffect(() => {
-    let valid = true
-    if (id)
-      void window.nexus
-        .readRoom(id)
-        .then((rows) => {
-          if (valid) setItems(rows)
-        })
-        .catch(fail)
-    return () => {
-      valid = false
-    }
-  }, [id, data])
-  useEffect(() => {
-    if (target && id === initial && items.some((m) => m.id === target)) {
-      document.getElementById('letter-' + target)?.scrollIntoView({ block: 'center' })
-      return
-    }
-    end.current?.scrollIntoView({ block: 'nearest' })
-  }, [items.length, id, hidden])
+  const actions = useRef<LetterActions>(null!)
+  actions.current = {
+    loaded: () => load(id),
+    thread: (m) => {
+      goTo(m.id)
+      focus(m.id)
+    },
+    reply: (m) => {
+      respond(m)
+      input.current?.focus()
+    },
+    answer: (m) => showManual({ request: m }),
+    forward: (m, to) => {
+      respond(m)
+      auto(false)
+      edit(mention(to.name) + ' Bitte prüfe die weitergeleitete Antwort von ' + m.name + '.')
+      input.current?.focus()
+    },
+    fail,
+  }
+  /** Leaves a thread and shows the newest letter. */
+  function toEnd() {
+    goTo(undefined)
+    focus('')
+    follow((v) => v + 1)
+  }
   function open(next: string) {
-    if (next !== id) setItems([])
+    if (next !== id) load('')
+    goTo(undefined)
     info('')
     choose(next)
     focus('')
@@ -154,7 +152,8 @@ export function Chats({
       })
       edit('')
       auto(false)
-      if (thread && !reply) focus('')
+      if (thread && !reply) toEnd()
+      else follow((v) => v + 1)
       respond(undefined)
       prioritize(false)
     } catch (e) {
@@ -258,12 +257,11 @@ export function Chats({
               <Manual
                 catalog={data.skills ?? []}
                 room={room}
-                items={items}
                 team={team}
                 request={manual.request}
                 close={(message) => {
                   if (message) {
-                    focus('')
+                    toEnd()
                     info(message)
                   }
                   showManual(undefined)
@@ -308,103 +306,16 @@ export function Chats({
                 </button>
               </div>
             )}
-            <div className="letters">
-              {!items.length && (
-                <p>
-                  Noch keine Nachrichten. Mit „Antworten“ kannst du später eine einzelne Nachricht
-                  als Kontext mitsenden.
-                </p>
-              )}
-              {visible.map((m) => (
-                <div
-                  key={m.id}
-                  id={'letter-' + m.id}
-                  className={m.id === target ? 'letter resultTarget' : 'letter'}
-                >
-                  <div className="bar">
-                    <b>{m.name}</b>
-                    <small>
-                      {new Date(m.created).toLocaleString('de-DE')}{' '}
-                      {m.priority === 'high' ? ' · Hoch' : ''} {m.model}
-                    </small>
-                    <div className="spacer" />
-                    {!thread && <button onClick={() => focus(roots.get(m.id)!)}>Thread</button>}
-                    <button
-                      onClick={() => {
-                        respond(m)
-                        input.current?.focus()
-                      }}
-                    >
-                      <Reply />
-                      Antworten
-                    </button>
-                  </div>
-                  {m.reply && (
-                    <small>↳ {items.find((i) => i.id === m.reply)?.body.slice(0, 90)}</small>
-                  )}
-                  {m.plan && (
-                    <small className="route">
-                      Aufgabe · {describe(m.plan.targets)} · maximal {m.plan.maxCalls} Aufrufe ·{' '}
-                      {m.plan.seconds} s
-                    </small>
-                  )}
-                  {m.kind === 'handoff' && <small className="route">Automatische Übergabe</small>}
-                  <p>{m.body}</p>
-                  <div className="mentions" aria-label="Lokale Reaktionen">
-                    {['👍', '❤️', '✅'].map((symbol) => {
-                      const key = 'reaction:' + m.id
-                      const active = localStorage.getItem(key) === symbol
-                      return (
-                        <button
-                          key={symbol}
-                          title="Nur auf diesem Gerät"
-                          aria-pressed={active}
-                          onClick={() => remember(key, active ? '' : symbol)}
-                        >
-                          {symbol}
-                        </button>
-                      )
-                    })}
-                  </div>
-                  {m.kind === 'manual' && !answered.has(m.id) && (
-                    <button className="manualReply" onClick={() => showManual({ request: m })}>
-                      Antwort einfügen
-                    </button>
-                  )}
-                  {m.sender !== 'user' && room.members.length > 1 && (
-                    <div className="mentions">
-                      {room.members
-                        .filter((a) => a.id !== m.sender)
-                        .map((a) => (
-                          <button
-                            key={a.id}
-                            onClick={() => {
-                              respond(m)
-                              auto(false)
-                              edit(
-                                mention(a.name) +
-                                  ' Bitte prüfe die weitergeleitete Antwort von ' +
-                                  m.name +
-                                  '.',
-                              )
-                              input.current?.focus()
-                            }}
-                          >
-                            An {a.name} weitergeben
-                          </button>
-                        ))}
-                    </div>
-                  )}
-                  {m.receipts.map((r) => (
-                    <small key={r.target} className={r.state === 'failed' ? 'failed' : ''}>
-                      {room.members.find((p) => p.id === r.target)?.name} · {labels[r.state]}{' '}
-                      {r.error}
-                    </small>
-                  ))}
-                </div>
-              ))}
-              <div ref={end} />
-            </div>
+            <Letters
+              key={id + thread}
+              room={room}
+              thread={thread}
+              place={place}
+              target={id === initial ? target : undefined}
+              data={data}
+              sent={sent}
+              actions={actions}
+            />
             {reply && (
               <div className="bar">
                 <small>

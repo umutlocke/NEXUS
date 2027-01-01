@@ -29,7 +29,7 @@ In einem weiteren Prozess liefen Board und Graph 25-mal nacheinander. Nach jewei
 | 20 | 8,53 MiB | 9,86 MiB | 713,09 MiB | 253,45 MiB |
 | 25 | 8,53 MiB | 9,87 MiB | 713,17 MiB | 254,33 MiB |
 
-Der belegte JavaScript-Heap wuchs in keiner Fassung durchgehend an. Der Ausschlag bei Durchlauf 15 ging zurück. Der residente Prozessspeicher (RSS) enthält auch native Reserven, SQLite und von V8 bereits angeforderten Speicher. Ein steigender RSS allein belegt kein Leck. Ein längerer Test im laufenden Electron-Fenster steht aus.
+Der belegte JavaScript-Heap wuchs in keiner Fassung durchgehend an. Der Ausschlag bei Durchlauf 15 ging zurück. Der residente Prozessspeicher (RSS) enthält auch native Reserven, SQLite und von V8 bereits angeforderten Speicher. Ein steigender RSS allein belegt kein Leck. Messwerte aus dem laufenden Electron-Fenster stehen im [Bericht zu M08a](../reviews/M08-STABILITAET.md). Ein mehrstündiger Lauf steht aus.
 
 ## Änderungen und verbleibende Grenzen
 

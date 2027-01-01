@@ -1,4 +1,6 @@
-import { spawn, execFile, type ChildProcess } from 'node:child_process'
+import { execFile, type ChildProcess } from 'node:child_process'
+import { processes } from './processes'
+import { gitProgram } from './git-program'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, parse, resolve } from 'node:path'
 import type { CloneRequest, Project } from '../shared/project'
@@ -156,13 +158,14 @@ export class Clones {
     if (this.current) return Promise.reject(Error('Es läuft bereits ein Klon.'))
     let source: CloneSource
     let target: string
+    let executable: string
     try {
+      executable = this.options.executable ?? gitProgram(this.options.env)
       source = cloneSource(input.source)
       target = cloneTarget(input.target, expected)
     } catch (error) {
       return Promise.reject(error)
     }
-    const executable = this.options.executable ?? 'git'
     const args = [
       '-c',
       'protocol.allow=never',
@@ -190,18 +193,24 @@ export class Clones {
       PATH: base.PATH ?? process.env.PATH ?? '',
       GIT_TERMINAL_PROMPT: '0',
       GIT_OPTIONAL_LOCKS: '0',
+      NoDefaultCurrentDirectoryInExePath: '1',
       ...(process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec }
         : {}),
     }
     return new Promise<Project[]>((resolveRun, rejectRun) => {
-      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
-        env,
-        shell: false,
-        windowsHide: true,
-        stdio: ['ignore', 'ignore', 'pipe'],
-        detached: process.platform !== 'win32',
-      })
+      const child = processes.spawn(
+        executable,
+        [...(this.options.prefix ?? []), ...args],
+        {
+          env,
+          shell: false,
+          windowsHide: true,
+          stdio: ['ignore', 'ignore', 'pipe'],
+          detached: process.platform !== 'win32',
+        },
+        () => this.cancel(),
+      )
       this.current = child
       this.cancelling = false
       const errors: Buffer[] = []

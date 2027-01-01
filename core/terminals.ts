@@ -41,6 +41,9 @@ export class Terminals {
     private cwd: string,
     private emit: (e: TerminalEvent) => void,
   ) {}
+  get open() {
+    return this.sessions.size
+  }
   options() {
     return { names: this.shells.map((s) => s.name), cwd: this.cwd }
   }

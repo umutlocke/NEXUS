@@ -1,5 +1,17 @@
 # Architekturentscheidungen
 
+## M05 · Prozesse und Notstopp
+
+core/processes.ts startet alle Programme, die NEXUS selbst verantwortet. Die Tabelle `processes` speichert ID, Name und Startzeit sowie alle drei Sekunden ein Lebenszeichen. `emergency` speichert die Sperre. Der Notstopp sperrt zuerst, beendet dann und speichert zuletzt. Ein Speicherfehler hält den Stopp nicht auf.
+
+Nach einem Neustart vergleicht NEXUS ID, Name und Startzeit mit der Systemauskunft. Ein Nachkomme gilt nur als eigener Prozess, wenn er vor dem letzten Lebenszeichen seines Elternprozesses entstand. Bis dahin kann die ID niemand anderem gehört haben. Außerhalb von Windows zählt die Prozessgruppe. Startzeiten haben dort eine Toleranz von zwei Sekunden, weil `ps` sie auf ganze Sekunden kürzt.
+
+Ausgenommen sind Benutzerterminals, kurze lokale Git-Schritte und die Windows-Abfrage des Codex-Installationsorts. Die Abfrage endet nach höchstens sechs Sekunden.
+
+## M04 · Geheimnisse
+
+core/secrets.ts verwaltet Referenzen in SQLite und verschlüsselte Dateien im Profilordner. Die Systemfunktion wird als `Vault` übergeben, Tests nutzen einen Ersatz. shared/secrets.ts enthält Anbieterliste, Statusform und Erkennung bekannter Schlüsselformate für Fehlertexte und Exporte.
+
 ## M03 · Schema und Profilsicherung
 
 core/schema.ts hält die Schemaversion des lokalen Profils in `PRAGMA user_version`. core/history.ts richtet alle Speichermodule in einer Transaktion ein. core/backup.ts nutzt die Backup-Schnittstelle von SQLite, die einen konsistenten Stand liefert und Zeilennummern erhält. Darauf beruht die Reihenfolge in Listen. Das Manifest wird zuletzt geschrieben, eine abgebrochene Sicherung ist dadurch ungültig. Teamserver und Desktop-Profil haben getrennte Formate.
@@ -31,6 +43,10 @@ Ein NEXUS-Desktop bleibt mit seinem privaten Profil lokal. Der Teamserver läuft
 Die Kartenübersicht lädt über `task-cards` nur die benötigten Felder. Beim Öffnen und bei Versionswechseln lädt `read-task` die vollständige Aufgabe. Erst nach Übernahme der Formulardaten wird der Dialog sichtbar.
 
 `core/result-worker.ts` durchsucht die SQLite-Daten des lokalen Profils in Blöcken zu 64 Einträgen. Eine neue Suche beendet den bisherigen Worker. Der Cursor verwendet Zeitpunkt, Typ und ID. Die Oberfläche erhält höchstens 25 Vorschauen je Seite. Die Zuordnung in `result_projects` speichert Referenzen ohne Textkopien. Beim Vergessen eines Projekts entfernt SQLite seine Zuordnungen. Die Suche liest die Originaldaten erneut, weshalb die Laufzeit mit dem Bestand wachsen kann.
+
+## Beta J07 · Push
+
+core/git-remote.ts (Klasse GitRemote) bündelt die Netzlogik: syncInfo, fetch, pull, previewPush und push. core/git.ts delegiert diese Methoden und behält Status, Index, Commit, Branches und Diff. GitRemote nutzt einen Host für Projektprüfung, gesperrte Ausführung, Basisargumente, Status und gemeinsame Vorschau-Invalidierung. previewPush bindet eine einmalige Referenz an Projekt, Branch, HEAD, Remote, Adresse, Ziel-Branch, Remote-Tracking-Commit und Anzahl ausgehender Commits sowie bis zu 50 Commits mit Kurztext; ohne Upstream wird der gleichnamige Remote-Branch mit --set-upstream eingerichtet. push prüft die Bindung erneut, führt git push mit explizitem RefSpec ohne +, ohne --force, ohne Hooks, Submodule, Tags oder Signatur aus und bestätigt den Erfolg per ls-remote --refs durch Vergleich der Commit-ID; Abweisungen lassen den lokalen Commit unverändert. shared/project.ts beschreibt GitPushCommit, GitPushPreview, GitPushResult und gitPushRequest; core/preload.ts und core/main.ts verbinden git-push-preview (nur lesen) und git-push (Projects.requireWrite, gesperrt bei Klon oder aktivem Auftrag). ui/git-tab.tsx enthält den Git-Reiter mit Remote und Abgleich und der Push-Bestätigung; ui/workspace.tsx bettet ihn ein und zeigt weiterhin Editor und Diff.
 
 ## Beta J06 · Fetch und Pull
 

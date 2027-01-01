@@ -1,11 +1,28 @@
-import { execFile, spawn } from 'node:child_process'
+import { execFile, spawn, type SpawnOptions } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  closeSync,
+  fstatSync,
+  lstatSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
   sensitivePath,
   validBranchName,
+  type ConflictAction,
+  type ConflictResolution,
+  type ConflictResolutionSource,
   type GitBranch,
   type GitBranches,
   type GitBranchRequest,
@@ -13,29 +30,74 @@ import {
   type GitCommitPreview,
   type GitCommitRequest,
   type GitCommitResult,
+  type GitConflict,
+  type GitConflictRequest,
+  type GitConflictVersion,
+  type GitConflictWorktree,
   type GitDiff,
   type GitDiffRequest,
   type GitDiffSide,
   type GitFetchResult,
   type GitIndexDiff,
   type GitPullResult,
+  type GitResolvePreview,
+  type GitResolvePreviewRequest,
+  type GitResolveRequest,
+  type GitResolveResult,
+  type GitPushPreview,
+  type GitPushRequest,
+  type GitPushResult,
   type GitStageRequest,
   type GitStageResult,
   type GitStatus,
   type GitSyncInfo,
 } from '../shared/project'
-import { cloneSource } from './clone'
+import { GitRemote } from './git-remote'
+import { processes } from './processes'
+import { gitProgram, repositoryConfig } from './git-program'
 import type { Projects } from './projects'
 
 const maxOutput = 8 * 1024 * 1024
 const maxDiff = 512 * 1024
+const maxConflict = 256 * 1024
 const timeout = 10000
-const networkTimeout = 120000
 const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null'
 const decoder = new TextDecoder('utf-8')
 
 function samePath(a: string, b: string) {
   return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+}
+
+function decodeConflict(bytes: Buffer, truncated: boolean) {
+  if (bytes.includes(0)) return { binary: true, text: '' }
+  try {
+    return {
+      binary: false,
+      text: new TextDecoder('utf-8', { fatal: !truncated, ignoreBOM: true }).decode(bytes),
+    }
+  } catch {
+    return { binary: true, text: '' }
+  }
+}
+
+function readPrefix(target: string, limit: number) {
+  const fd = openSync(target, 'r')
+  try {
+    const stat = fstatSync(fd, { bigint: true })
+    if (!stat.isFile()) throw Error('Nur einzelne Dateien können gelesen werden.')
+    const size = Number(stat.size)
+    const length = Math.min(size, limit)
+    const buffer = Buffer.alloc(length)
+    let offset = 0
+    while (offset < length) {
+      const read = readSync(fd, buffer, offset, length - offset, offset)
+      if (read <= 0) break
+      offset += read
+    }
+    return { bytes: buffer.subarray(0, offset), size, truncated: size > limit }
+  } finally {
+    closeSync(fd)
+  }
 }
 
 /** Entfernt nur ein eigenes temporäres Verzeichnis; begrenzte Wiederholungen, klare Fehlermeldung. */
@@ -155,15 +217,7 @@ export function parseStatus(output: string): GitStatus {
 
 type Options = { executable?: string; env?: NodeJS.ProcessEnv; prefix?: string[] }
 type Result = { out: Buffer; truncated: boolean }
-type RunOptions = { timeoutMs?: number; userConfig?: boolean }
-type SyncState = {
-  info: GitSyncInfo
-  remote: string | null
-  address: string | null
-  remoteError: string | null
-  upstreamBranch: string | null
-  mergeRef: string | null
-}
+type RunOptions = { timeoutMs?: number; userConfig?: boolean; network?: boolean }
 
 const staged = (change: GitStatus['changes'][number]) =>
   (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
@@ -240,14 +294,54 @@ type PreviewState = {
   sensitive: string[]
 }
 
+type StageEntry = { mode: string; oid: string }
+
+type ConflictState = {
+  status: GitStatus
+  code: string
+  stages: Map<number, StageEntry>
+  worktree: { present: boolean; special: boolean; version: string | null; size: number; target: string }
+  signature: string
+}
+
+type ConflictPreviewState = {
+  id: string
+  root: string
+  path: string
+  signature: string
+  resolution: ConflictResolution
+  action: ConflictAction
+  source: ConflictResolutionSource
+  digest: string | null
+}
+
 export class Git {
   private own = new Map<string, Map<string, string>>()
   private previews = new Map<string, PreviewState>()
+  private conflictPreviews = new Map<string, ConflictPreviewState>()
+  private filters = new Map<string, string[]>()
   private locks = new Map<string, Promise<void>>()
+  private remote: GitRemote
   constructor(
     private projects: Projects,
     private options: Options = {},
-  ) {}
+  ) {
+    this.remote = new GitRemote({
+      project: (id) => this.projects.root(id),
+      inspect: (root, ...needs) => this.inspect(root, ...needs),
+      requireInsideTarget: (root, target) => this.requireInsideTarget(root, target),
+      base: (root) => this.base(root),
+      run: (root, args, max, label, difference, failure, input, extraEnv, options) =>
+        this.run(root, args, max, label, difference, failure, input, extraEnv, options),
+      statusOf: (root) => this.statusOf(root),
+      locked: (root, work) => this.locked(root, work),
+      forget: (id) => {
+        this.clearPreviews(id)
+        this.clearConflictPreviews(id)
+        this.own.delete(id)
+      },
+    })
+  }
 
   private async locked<T>(root: string, work: () => Promise<T>): Promise<T> {
     const previous = this.locks.get(root) ?? Promise.resolve()
@@ -269,6 +363,12 @@ export class Git {
   private clearPreviews(id: string) {
     for (const [reference, state] of this.previews)
       if (state.id === id) this.previews.delete(reference)
+    this.remote.clear(id)
+  }
+
+  private clearConflictPreviews(id: string) {
+    for (const [reference, state] of this.conflictPreviews)
+      if (state.id === id) this.conflictPreviews.delete(reference)
   }
 
   private async headOf(root: string, status: GitStatus): Promise<HeadState> {
@@ -384,7 +484,7 @@ export class Git {
 
   async status(id: string): Promise<GitStatus> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.statusOf(root)
     this.projects.root(id)
     return status
@@ -393,12 +493,13 @@ export class Git {
   /** Merkt nur Pfade aus dem aktuellen Arbeitsbaum oder neuen Dateien vor und vergleicht den Index. */
   async stage(input: GitStageRequest): Promise<GitStageResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'writes')
     return this.locked(root, () => this.stageLocked(input, root))
   }
 
   private async stageLocked(input: GitStageRequest, root: string): Promise<GitStageResult> {
     this.clearPreviews(input.id)
+    this.clearConflictPreviews(input.id)
     const current = await this.statusOf(root)
     this.projects.root(input.id)
     const allowed = new Set(
@@ -412,6 +513,7 @@ export class Git {
       if (!allowed.has(path))
         throw Error('Datei ist nicht mehr geändert oder nicht vormerkbar. Status aktualisieren.')
     }
+    this.requireInside(root, input.paths)
     const beforeEntries = await this.indexEntries(root)
     this.projects.root(input.id)
     const previousOwn = this.own.get(input.id) ?? new Map<string, string>()
@@ -478,7 +580,7 @@ export class Git {
   /** Listet lokale Branches ohne Änderungen an Dateien, Index oder Konfiguration. */
   async branches(id: string): Promise<GitBranches> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.statusOf(root)
     this.projects.root(id)
     const list = await this.branchList(root, status)
@@ -489,7 +591,7 @@ export class Git {
   /** Legt einen lokalen Branch am aktuellen HEAD an, ohne zu wechseln oder Dateien zu ändern. */
   async createBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.createBranchLocked(input, root))
   }
 
@@ -536,7 +638,7 @@ export class Git {
   /** Wechselt nur auf einen vorhandenen lokalen Branch, wenn Arbeitsbaum und Index sauber sind. */
   async switchBranch(input: GitBranchRequest): Promise<GitBranchResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root, 'writes')
     return this.locked(root, () => this.switchBranchLocked(input, root))
   }
 
@@ -545,6 +647,7 @@ export class Git {
     root: string,
   ): Promise<GitBranchResult> {
     this.clearPreviews(input.id)
+    this.clearConflictPreviews(input.id)
     if (!validBranchName(input.name)) throw Error('Ungültiger Branchname.')
     const current = await this.statusOf(root)
     this.projects.root(input.id)
@@ -561,6 +664,8 @@ export class Git {
           current.changes.length +
           '). Vor dem Branchwechsel Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
       )
+    await this.requireInsideTarget(root, 'refs/heads/' + input.name)
+    processes.guard()
     await this.run(
       root,
       [
@@ -615,318 +720,411 @@ export class Git {
   }
 
   /** Liest Remote, Upstream und Abweichung ohne Netzwerkzugriff. */
-  async syncInfo(id: string): Promise<GitSyncInfo> {
-    const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
-    const status = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, status)
-    this.projects.root(id)
-    return state.info
+  syncInfo(id: string): Promise<GitSyncInfo> {
+    return this.remote.syncInfo(id)
   }
 
-  private async syncState(root: string, status: GitStatus): Promise<SyncState> {
-    const branch = status.detached ? null : status.branch
-    let upstreamRemote: string | null = null
-    let upstreamBranch: string | null = null
-    let mergeRef: string | null = null
-    if (branch) {
-      const { out, truncated } = await this.run(
-        root,
-        [
-          ...this.base(root),
-          'for-each-ref',
-          '--format=%(refname)%00%(objectname)%00%(upstream:remotename)%00%(upstream:remoteref)',
-          'refs/heads',
-        ],
-        maxOutput,
-        'Branches',
-      )
-      if (truncated) throw Error('Branches-Liste ist zu groß.')
-      const records = decoder.decode(out).split('\n')
-      if (records.at(-1) === '') records.pop()
-      const target = 'refs/heads/' + branch
-      for (const record of records) {
-        const parts = record.split('\0')
-        if (parts.length !== 4 || !parts[0].startsWith('refs/heads/'))
-          throw Error('Git-Ausgabe unverständlich.')
-        if (!validBranchName(parts[0].slice('refs/heads/'.length)))
-          throw Error('Git-Ausgabe unverständlich.')
-        if (parts[0] !== target) continue
-        const [, , name, ref] = parts
-        if (!name && !ref) break
-        if (!validBranchName(name) || !ref.startsWith('refs/heads/')) break
-        const upstreamName = ref.slice('refs/heads/'.length)
-        if (!validBranchName(upstreamName)) break
-        upstreamRemote = name
-        upstreamBranch = upstreamName
-        mergeRef = ref
-        break
+  /** Ruft vom konfigurierten Remote ab. Arbeitsbaum und Index bleiben unverändert. */
+  fetch(id: string): Promise<GitFetchResult> {
+    return this.remote.fetch(id)
+  }
+
+  /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward. */
+  pull(id: string): Promise<GitPullResult> {
+    return this.remote.pull(id)
+  }
+
+  /** Erstellt eine an Projekt, Branch, HEAD, Remote und ausgehende Commits gebundene Push-Vorschau. */
+  previewPush(id: string): Promise<GitPushPreview> {
+    return this.remote.previewPush(id)
+  }
+
+  /** Pusht nur bestätigte Commits ohne Zwang und vergleicht die Remote-Commit-ID. */
+  push(input: GitPushRequest): Promise<GitPushResult> {
+    return this.remote.push(input)
+  }
+
+  /** Zeigt Basis-, lokale, fremde und Arbeitsstandsfassung eines Konflikts getrennt. */
+  async conflict(input: GitConflictRequest): Promise<GitConflict> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const state = await this.conflictState(input.id, root, input.path)
+    const version = async (stage: number): Promise<GitConflictVersion> => {
+      const entry = state.stages.get(stage)
+      if (!entry)
+        return { present: false, oid: null, size: 0, binary: false, text: '', truncated: false }
+      const blob = await this.readBlob(input.id, root, entry.oid)
+      const decoded = decodeConflict(blob.bytes, blob.truncated)
+      return {
+        present: true,
+        oid: entry.oid,
+        size: blob.size,
+        binary: decoded.binary,
+        text: decoded.text,
+        truncated: blob.truncated,
       }
     }
-    const remotesRun = await this.run(root, [...this.base(root), 'remote'], 64 * 1024, 'Remotes')
-    if (remotesRun.truncated) throw Error('Remote-Liste ist zu groß.')
-    const remotes = decoder.decode(remotesRun.out).split('\n').filter(Boolean)
-    if (remotes.some((name) => !validBranchName(name))) throw Error('Git-Ausgabe unverständlich.')
-    const hasUpstream =
-      !!upstreamRemote && !!upstreamBranch && !!mergeRef && remotes.includes(upstreamRemote)
-    let remote: string | null = null
-    if (hasUpstream) remote = upstreamRemote
-    else if (remotes.includes('origin')) remote = 'origin'
-    else if (remotes.length === 1) remote = remotes[0]
-    let url: string | null = null
-    let address: string | null = null
-    let remoteError: string | null = null
-    if (remote) {
-      const urlRun = await this.run(
-        root,
-        [...this.base(root), 'remote', 'get-url', '--', remote],
-        8192,
-        'Remote',
-      )
-      if (urlRun.truncated) throw Error('Remote-Adresse unzulässig.')
-      const raw = decoder.decode(urlRun.out).trim()
-      if (!raw || /[\0\r\n]/.test(raw)) throw Error('Remote-Adresse ungültig.')
-      try {
-        address = cloneSource(raw).address
-        url = raw
-      } catch (error) {
-        remoteError = error instanceof Error ? error.message : 'Remote-Adresse ungültig.'
+    const base = await version(1)
+    const local = await version(2)
+    const remote = await version(3)
+    let worktree: GitConflictWorktree = {
+      present: state.worktree.present,
+      special: state.worktree.special,
+      size: state.worktree.size,
+      binary: false,
+      text: '',
+      truncated: false,
+      version: state.worktree.version,
+    }
+    if (state.worktree.present && !state.worktree.special) {
+      const prefix = readPrefix(state.worktree.target, maxConflict)
+      const decoded = decodeConflict(prefix.bytes, prefix.truncated)
+      worktree = {
+        ...worktree,
+        size: prefix.size,
+        binary: decoded.binary,
+        text: decoded.text,
+        truncated: prefix.truncated,
       }
     }
-    const upstream =
-      hasUpstream && upstreamRemote && upstreamBranch ? upstreamRemote + '/' + upstreamBranch : null
-    const info: GitSyncInfo = {
-      branch,
-      detached: status.detached,
-      commit: status.commit,
-      remote,
-      url,
-      remoteError,
-      upstream,
-      upstreamBranch: upstream ? upstreamBranch : null,
-      hasUpstream: !!upstream,
-      ahead: upstream ? status.ahead : 0,
-      behind: upstream ? status.behind : 0,
-      clean: status.changes.length === 0,
-      fastForward:
-        !status.detached &&
-        !!upstream &&
-        !!address &&
-        status.changes.length === 0 &&
-        status.behind > 0 &&
-        status.ahead === 0,
+    this.projects.root(input.id)
+    return { path: input.path, code: state.code, base, local, remote, worktree }
+  }
+
+  private async conflictState(id: string, root: string, path: string): Promise<ConflictState> {
+    const status = await this.statusOf(root)
+    this.projects.root(id)
+    const change = status.changes.find((item) => item.kind === 'unmerged' && item.path === path)
+    if (!change) throw Error('Kein offener Konflikt für diese Datei.')
+    const entries = await this.indexEntries(root)
+    this.projects.root(id)
+    const stages = new Map<number, StageEntry>()
+    for (const meta of entries.get(path) ?? []) {
+      const match = /^([0-7]{6}) ([0-9a-f]{40,64}) ([0-3])$/.exec(meta)
+      if (!match) throw Error('Git-Ausgabe unverständlich.')
+      const stage = Number(match[3])
+      if (stage > 0) stages.set(stage, { mode: match[1], oid: match[2] })
     }
+    if (!stages.size) throw Error('Kein offener Konflikt für diese Datei.')
+    const worktree = this.worktreeVersion(root, path)
+    const code = change.index + change.worktree
+    const stagePart = Array.from(stages.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([stage, entry]) => `${stage}:${entry.mode}:${entry.oid}`)
+    const worktreePart = worktree.special ? 'special' : (worktree.version ?? 'missing')
     return {
-      info,
-      remote,
-      address,
-      remoteError,
-      upstreamBranch: upstream ? upstreamBranch : null,
-      mergeRef: upstream ? mergeRef : null,
+      status,
+      code,
+      stages,
+      worktree,
+      signature: [code, ...stagePart, 'worktree:' + worktreePart].join('|'),
     }
   }
 
-  /** Ruft vom konfigurierten Remote ab; mit Upstream nur den Upstream-Branch. Arbeitsbaum und Index bleiben unverändert. */
-  async fetch(id: string): Promise<GitFetchResult> {
-    const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
-    return this.locked(root, () => this.fetchLocked(id, root))
-  }
-
-  private async fetchLocked(id: string, root: string): Promise<GitFetchResult> {
-    const before = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, before)
-    this.projects.root(id)
-    if (!state.remote) throw Error('Kein Remote eingerichtet.')
-    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
-    await this.run(
-      root,
-      [
-        ...this.base(root),
-        '-c',
-        'protocol.https.allow=always',
-        '-c',
-        'protocol.ssh.allow=always',
-        '-c',
-        'protocol.file.allow=always',
-        '-c',
-        'submodule.recurse=false',
-        '-c',
-        'gc.auto=0',
-        '-c',
-        'maintenance.auto=false',
-        'fetch',
-        '--no-tags',
-        '--no-recurse-submodules',
-        '--no-prune',
-        state.remote,
-        ...(state.mergeRef && state.upstreamBranch
-          ? [`+${state.mergeRef}:refs/remotes/${state.remote}/${state.upstreamBranch}`]
-          : []),
-      ],
-      maxOutput,
-      'Abrufen',
-      false,
-      'Abrufen nicht möglich.',
-      undefined,
-      undefined,
-      { timeoutMs: networkTimeout, userConfig: true },
-    )
-    this.projects.root(id)
-    const status = await this.statusOf(root)
-    this.projects.root(id)
-    const after = await this.syncState(root, status)
-    this.projects.root(id)
-    return { status, info: after.info }
-  }
-
-  /** Holt den Remote-Stand und übernimmt nur einen sauberen Fast-forward ohne Zusammenführung. */
-  async pull(id: string): Promise<GitPullResult> {
-    const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
-    return this.locked(root, () => this.pullLocked(id, root))
-  }
-
-  private async pullLocked(id: string, root: string): Promise<GitPullResult> {
-    const initial = await this.statusOf(root)
-    this.projects.root(id)
-    const state = await this.syncState(root, initial)
-    this.projects.root(id)
-    if (initial.detached || !initial.branch)
-      throw Error('Losgelöster Stand. Zum Aktualisieren zuerst einen Branch wählen.')
-    if (!state.info.hasUpstream || !state.remote || !state.upstreamBranch || !state.mergeRef)
-      throw Error('Kein Upstream für diesen Branch eingerichtet. Fast-forward nicht möglich.')
-    if (!state.address) throw Error(state.remoteError ?? 'Remote-Adresse ungültig.')
-    this.requireClean(initial)
-    const fetched = await this.fetchLocked(id, root)
-    const current = fetched.status
-    if (current.detached || current.branch !== initial.branch)
-      throw Error(
-        'Branch hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
-      )
-    this.requireClean(current)
-    const head = current.commit
-    if (!head) throw Error('Zuerst einen Commit anlegen. Fast-forward nicht möglich.')
-    const upstreamRef = `refs/remotes/${state.remote}/${state.upstreamBranch}`
-    const remoteCommit = await this.resolveCommit(root, upstreamRef)
-    this.projects.root(id)
-    const behind = await this.countRange(root, head + '..' + remoteCommit)
-    this.projects.root(id)
-    const ahead = await this.countRange(root, remoteCommit + '..' + head)
-    this.projects.root(id)
-    if (behind === 0) {
-      const after = await this.statusOf(root)
-      this.projects.root(id)
-      const info = (await this.syncState(root, after)).info
-      this.projects.root(id)
-      return { status: after, info, updated: false, previous: head, commit: head }
-    }
-    if (ahead > 0)
-      throw Error(
-        'Branch ist auseinandergelaufen. Keine automatische Zusammenführung. Der lokale Stand bleibt erhalten.',
-      )
-    const fresh = await this.statusOf(root)
-    this.projects.root(id)
-    if (fresh.detached || fresh.branch !== initial.branch || fresh.commit !== head)
-      throw Error(
-        'Stand hat sich geändert. Aktualisierung abgebrochen. Der aktive Stand bleibt erhalten.',
-      )
-    this.requireClean(fresh)
-    await this.run(
-      root,
-      [
-        ...this.base(root),
-        '-c',
-        'submodule.recurse=false',
-        '-c',
-        'merge.autoStash=false',
-        '-c',
-        'rebase.autoStash=false',
-        '-c',
-        'commit.gpgsign=false',
-        '-c',
-        'gc.auto=0',
-        '-c',
-        'maintenance.auto=false',
-        'merge',
-        '--ff-only',
-        '--no-edit',
-        '--no-verify',
-        '--no-autostash',
-        '--no-overwrite-ignore',
-        remoteCommit,
-      ],
-      maxOutput,
-      'Fast-forward',
-      false,
-      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
-    )
-    this.projects.root(id)
-    const after = await this.statusOf(root)
-    this.projects.root(id)
+  private worktreeVersion(
+    root: string,
+    path: string,
+  ): { present: boolean; special: boolean; version: string | null; size: number; target: string } {
+    if (!path || path.length > 4096 || path.includes('\0')) throw Error('Pfad nicht zugelassen.')
+    const parts = path.split('/')
     if (
-      after.detached ||
-      after.branch !== initial.branch ||
-      after.commit !== remoteCommit ||
-      after.changes.length
+      parts.some(
+        (part) =>
+          !part ||
+          part === '.' ||
+          part === '..' ||
+          part.includes('\\') ||
+          /[\x00-\x1f\x7f]/.test(part),
+      )
     )
-      throw Error('Fast-forward nicht bestätigt. Status prüfen.')
-    this.clearPreviews(id)
-    this.own.delete(id)
-    const info = (await this.syncState(root, after)).info
+      throw Error('Pfad nicht zugelassen.')
+    let current = root
+    for (let index = 0; index < parts.length; index++) {
+      current = join(current, parts[index])
+      if (resolve(current) !== current || !current.startsWith(root + sep))
+        throw Error('Pfad nicht zugelassen.')
+      const entry = lstatSync(current, { throwIfNoEntry: false })
+      if (!entry) {
+        if (index < parts.length - 1) throw Error('Pfad nicht zugelassen.')
+        return { present: false, special: false, version: null, size: 0, target: current }
+      }
+      if (entry.isSymbolicLink()) {
+        if (index < parts.length - 1) throw Error('Pfad nicht zugelassen.')
+        return { present: true, special: true, version: null, size: 0, target: current }
+      }
+      if (index < parts.length - 1) {
+        if (!entry.isDirectory()) throw Error('Pfad nicht zugelassen.')
+        continue
+      }
+      if (!entry.isFile() || entry.nlink !== 1)
+        return { present: true, special: true, version: null, size: 0, target: current }
+      const hash = createHash('sha256')
+      const fd = openSync(current, 'r')
+      try {
+        const stat = fstatSync(fd, { bigint: true })
+        if (!stat.isFile() || stat.nlink !== 1n || Number(stat.size) !== entry.size)
+          throw Error('Datei ändert sich während der Prüfung.')
+        const buffer = Buffer.alloc(64 * 1024)
+        let total = 0
+        for (;;) {
+          const read = readSync(fd, buffer, 0, buffer.length, null)
+          if (read <= 0) break
+          hash.update(buffer.subarray(0, read))
+          total += read
+        }
+        if (total !== entry.size) throw Error('Datei ändert sich während der Prüfung.')
+        return {
+          present: true,
+          special: false,
+          version: hash.digest('hex'),
+          size: total,
+          target: current,
+        }
+      } finally {
+        closeSync(fd)
+      }
+    }
+    throw Error('Pfad nicht zugelassen.')
+  }
+
+  private async readBlob(id: string, root: string, oid: string) {
+    const sizeRun = await this.run(
+      root,
+      [...this.base(root), 'cat-file', '-s', oid],
+      4096,
+      'Konflikt',
+      false,
+      'Konflikt nicht lesbar.',
+    )
     this.projects.root(id)
-    return { status: after, info, updated: true, previous: head, commit: remoteCommit }
-  }
-
-  private requireClean(status: GitStatus) {
-    if (status.changes.some((change) => change.kind === 'unmerged'))
-      throw Error(
-        'Ungelöste Konflikte zuerst lösen. Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
-      )
-    if (status.changes.length)
-      throw Error(
-        'Ungesicherte Änderungen (' +
-          status.changes.length +
-          '). Vor dem Aktualisieren Änderungen committen oder verwerfen. Der aktive Stand bleibt erhalten.',
-      )
-  }
-
-  private async resolveCommit(root: string, ref: string): Promise<string> {
-    const { out, truncated } = await this.run(
+    if (sizeRun.truncated) throw Error('Konflikt nicht lesbar.')
+    const sizeText = decoder.decode(sizeRun.out).trim()
+    if (!/^\d+$/.test(sizeText)) throw Error('Git-Ausgabe unverständlich.')
+    const size = Number(sizeText)
+    const truncated = size > maxConflict
+    const { out, truncated: cut } = await this.run(
       root,
-      [...this.base(root), 'rev-parse', '--verify', '--quiet', ref + '^{commit}'],
-      4096,
-      'Remote-Branch',
+      [...this.base(root), 'cat-file', 'blob', oid],
+      truncated ? maxConflict : size + 16,
+      'Konflikt',
       false,
-      'Remote-Branch nicht gefunden.',
+      'Konflikt nicht lesbar.',
     )
-    if (truncated) throw Error('Remote-Branch nicht gefunden.')
-    const commit = decoder.decode(out).trim()
-    if (!/^[0-9a-f]{40,64}$/.test(commit)) throw Error('Git-Ausgabe unverständlich.')
-    return commit
+    this.projects.root(id)
+    return { bytes: out, size, truncated: truncated || cut }
   }
 
-  private async countRange(root: string, range: string): Promise<number> {
-    const { out, truncated } = await this.run(
+  private async resolutionData(
+    id: string,
+    root: string,
+    stages: Map<number, StageEntry>,
+    resolution: ConflictResolution,
+  ): Promise<{
+    action: ConflictAction
+    source: ConflictResolutionSource
+    bytes: Buffer | null
+    mode: number
+  }> {
+    if (resolution.type === 'delete')
+      return { action: 'delete', source: 'delete', bytes: null, mode: 0o644 }
+    if (resolution.type === 'text') {
+      const bytes = Buffer.from(resolution.text, 'utf8')
+      if (
+        resolution.text.includes('\0') ||
+        bytes.length > maxConflict ||
+        bytes.toString('utf8') !== resolution.text
+      )
+        throw Error('Kein gültiger Text oder zu groß (Grenze 256 KiB).')
+      return { action: 'write', source: 'text', bytes, mode: 0o644 }
+    }
+    const entry = stages.get(resolution.side === 'local' ? 2 : 3)
+    if (!entry) return { action: 'delete', source: resolution.side, bytes: null, mode: 0o644 }
+    if (entry.mode !== '100644' && entry.mode !== '100755')
+      throw Error('Nur einzelne Text- oder Binärdateien können übernommen werden.')
+    const blob = await this.readBlob(id, root, entry.oid)
+    if (blob.truncated || blob.bytes.length !== blob.size)
+      throw Error('Datei ist für die Auflösung zu groß (Grenze 256 KiB).')
+    return {
+      action: 'write',
+      source: resolution.side,
+      bytes: blob.bytes,
+      mode: entry.mode === '100755' ? 0o755 : 0o644,
+    }
+  }
+
+  /** Prüft eine manuelle Auflösung und bindet sie an den aktuellen Konfliktstand. */
+  async previewResolve(input: GitResolvePreviewRequest): Promise<GitResolvePreview> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.previewResolveLocked(input, root))
+  }
+
+  private async previewResolveLocked(
+    input: GitResolvePreviewRequest,
+    root: string,
+  ): Promise<GitResolvePreview> {
+    this.clearConflictPreviews(input.id)
+    if (sensitivePath(input.path))
+      throw Error('Sensible Namen bleiben für die Auflösung gesperrt.')
+    const state = await this.conflictState(input.id, root, input.path)
+    const data = await this.resolutionData(input.id, root, state.stages, input.resolution)
+    this.projects.root(input.id)
+    const digest = data.bytes ? createHash('sha256').update(data.bytes).digest('hex') : null
+    const decoded = data.bytes ? decodeConflict(data.bytes, false) : { binary: false, text: '' }
+    const reference = randomUUID()
+    this.conflictPreviews.set(reference, {
+      id: input.id,
       root,
-      [...this.base(root), 'rev-list', '--count', range],
-      4096,
-      'Abgleich',
-      false,
-      'Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.',
+      path: input.path,
+      signature: state.signature,
+      resolution: input.resolution,
+      action: data.action,
+      source: data.source,
+      digest,
+    })
+    return {
+      reference,
+      path: input.path,
+      action: data.action,
+      source: data.source,
+      size: data.bytes?.length ?? 0,
+      binary: decoded.binary,
+      text: decoded.text,
+      truncated: false,
+      version: digest,
+    }
+  }
+
+  /** Schreibt die bestätigte Auflösung, prüft den Stand erneut und merkt sie vor. */
+  async resolve(input: GitResolveRequest): Promise<GitResolveResult> {
+    const root = this.projects.root(input.id)
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    return this.locked(root, () => this.resolveLocked(input, root))
+  }
+
+  private async resolveLocked(input: GitResolveRequest, root: string): Promise<GitResolveResult> {
+    const state = this.conflictPreviews.get(input.reference)
+    if (!state) throw Error('Bestätigung fehlt oder ist abgelaufen. Auflösung erneut prüfen.')
+    const invalidate = (message: string): never => {
+      this.conflictPreviews.delete(input.reference)
+      this.clearConflictPreviews(input.id)
+      throw Error(message)
+    }
+    if (state.id !== input.id || state.root !== root || state.path !== input.path)
+      invalidate('Bestätigung passt nicht zu Projekt oder Datei. Auflösung erneut prüfen.')
+    if (sensitivePath(input.path))
+      invalidate('Sensible Namen bleiben für die Auflösung gesperrt.')
+    let current: ConflictState
+    try {
+      current = await this.conflictState(input.id, root, input.path)
+    } catch (error) {
+      this.conflictPreviews.delete(input.reference)
+      this.clearConflictPreviews(input.id)
+      if (error instanceof Error && /Kein offener Konflikt/.test(error.message))
+        throw Error('Konflikt hat sich geändert. Auflösung erneut prüfen.')
+      throw error
+    }
+    if (current.signature !== state.signature)
+      return invalidate('Konflikt oder Datei hat sich geändert. Auflösung erneut prüfen.')
+    const data = await this.resolutionData(input.id, root, current.stages, state.resolution)
+    this.projects.root(input.id)
+    const digest = data.bytes ? createHash('sha256').update(data.bytes).digest('hex') : null
+    if (data.action !== state.action || data.source !== state.source || digest !== state.digest)
+      return invalidate('Auflösung hat sich geändert. Auflösung erneut prüfen.')
+    this.conflictPreviews.delete(input.reference)
+    this.clearConflictPreviews(input.id)
+    const info = this.worktreeVersion(root, input.path)
+    const target = info.target
+    if (data.action === 'delete') {
+      if (info.present) {
+        if (info.special) throw Error('Sonderdateien können nicht gelöscht werden.')
+        const check = this.worktreeVersion(root, input.path)
+        if (
+          check.present !== current.worktree.present ||
+          check.special !== current.worktree.special ||
+          check.version !== current.worktree.version
+        )
+          invalidate('Datei hat sich geändert. Auflösung erneut prüfen.')
+        unlinkSync(target)
+      }
+    } else {
+      const bytes = data.bytes!
+      let mode = data.mode
+      if (info.present) {
+        if (info.special) throw Error('Sonderdateien können nicht ersetzt werden.')
+        const stat = lstatSync(target)
+        if (stat.mode & 0o7000) throw Error('Datei hat besondere Rechte und bleibt gesperrt.')
+        if (!(stat.mode & 0o222)) throw Error('Datei ist schreibgeschützt.')
+        mode = stat.mode & 0o777
+      }
+      const tmp = join(dirname(target), '.nexus-' + randomUUID())
+      const fd = openSync(tmp, 'wx', 0o600)
+      try {
+        try {
+          writeFileSync(fd, bytes)
+        } finally {
+          closeSync(fd)
+        }
+        chmodSync(tmp, mode)
+        const check = this.worktreeVersion(root, input.path)
+        if (
+          check.present !== current.worktree.present ||
+          check.special !== current.worktree.special ||
+          check.version !== current.worktree.version
+        )
+          invalidate('Datei hat sich geändert. Auflösung erneut prüfen.')
+        renameSync(tmp, target)
+      } catch (error) {
+        try {
+          unlinkSync(tmp)
+        } catch {}
+        throw error
+      }
+    }
+    const written = this.worktreeVersion(root, input.path)
+    if (
+      data.action === 'delete'
+        ? written.present
+        : written.special || written.version !== state.digest
     )
-    if (truncated) throw Error('Fast-forward nicht möglich. Der aktive Stand bleibt erhalten.')
-    const text = decoder.decode(out).trim()
-    if (!/^\d+$/.test(text)) throw Error('Git-Ausgabe unverständlich.')
-    return Number(text)
+      throw Error('Auflösung nicht bestätigt. Datei erneut prüfen.')
+    await this.run(
+      root,
+      [...this.base(root), 'add', '-A', '--', input.path],
+      maxOutput,
+      'Konflikt',
+      false,
+      'Konflikt konnte nicht vorgemerkt werden. Der Arbeitsstand bleibt erhalten.',
+    )
+    this.projects.root(input.id)
+    const after = await this.statusOf(root)
+    this.projects.root(input.id)
+    if (after.changes.some((change) => change.kind === 'unmerged' && change.path === input.path))
+      throw Error('Konflikt nicht aufgelöst. Status prüfen.')
+    const afterEntries = await this.indexEntries(root)
+    this.projects.root(input.id)
+    const remaining = afterEntries.get(input.path) ?? []
+    if (data.action === 'delete') {
+      if (remaining.length) throw Error('Löschung nicht vorgemerkt. Status prüfen.')
+    } else if (
+      remaining.length !== 1 ||
+      !/^[0-7]{6} [0-9a-f]{40,64} 0$/.test(remaining[0])
+    )
+      throw Error('Auflösung nicht vorgemerkt. Status prüfen.')
+    const own = new Map(this.own.get(input.id) ?? [])
+    own.set(
+      input.path,
+      data.action === 'delete' ? noneEntry : indexSignature(afterEntries, input.path),
+    )
+    this.own.set(input.id, own)
+    this.clearPreviews(input.id)
+    return { status: after, path: input.path, action: data.action }
   }
 
   /** Erstellt im Hauptprozess eine Vorschau, gebunden an Projekt, HEAD und exakten Indexstand. */
   async previewCommit(id: string): Promise<GitCommitPreview> {
     const root = this.projects.root(id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.previewCommitLocked(id, root))
   }
 
@@ -961,7 +1159,7 @@ export class Git {
   /** Committet den bestätigten Baum per CAS und lässt den echten Index unangetastet. */
   async commit(input: GitCommitRequest): Promise<GitCommitResult> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     return this.locked(root, () => this.commitLocked(input, root))
   }
 
@@ -1019,6 +1217,7 @@ export class Git {
     if (foreign.length && !input.foreign)
       throw Error('Fremde vorgemerkte Dateien bestätigen: ' + foreign.join(', '))
     const { name, email } = await this.identity(root)
+    processes.guard()
     const { out, truncated } = await this.run(
       root,
       [
@@ -1091,6 +1290,7 @@ export class Git {
     this.projects.root(input.id)
     this.previews.delete(input.reference)
     this.clearPreviews(input.id)
+    this.clearConflictPreviews(input.id)
     this.own.delete(input.id)
     const after = await this.statusOf(root)
     this.projects.root(input.id)
@@ -1109,7 +1309,7 @@ export class Git {
 
   /** Liest Name und E-Mail aus der Git-Konfiguration des Benutzers, ohne sie zu verändern. */
   private identity(root: string): Promise<{ name: string; email: string }> {
-    const executable = this.options.executable ?? 'git'
+    const executable = this.options.executable ?? gitProgram(this.options.env)
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       ...this.options.env,
@@ -1154,7 +1354,7 @@ export class Git {
   /** Liefert den Textdiff einer gemeldeten Änderung, ohne externe Helfer oder Textkonverter. */
   async diff(input: GitDiffRequest): Promise<GitDiff> {
     const root = this.projects.root(input.id)
-    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    await this.inspect(root)
     const status = await this.run(root, this.statusArgs(root), maxOutput, 'Git-Status')
     this.projects.root(input.id)
     if (status.truncated) throw Error('Git-Status ist zu groß.')
@@ -1169,6 +1369,7 @@ export class Git {
           ? (change.kind === 'changed' || change.kind === 'renamed') && change.index !== '.'
           : change.kind !== 'untracked' && change.worktree !== '.'
     if (!allowed) throw Error('Diese Änderungsart gibt es für die Datei nicht.')
+    this.requireInside(root, [change.path])
     const paths =
       change.kind === 'renamed' && change.original ? [change.original, change.path] : [change.path]
     const spec = input.side === 'new' ? ['/dev/null', ...paths] : paths
@@ -1206,11 +1407,63 @@ export class Git {
     return { path: input.path, side: input.side, text, binary: false, truncated: patch.truncated }
   }
 
+  /**
+   * Ein fremder Projektordner bringt eine eigene Git-Konfiguration mit, und die kann Programme
+   * nennen. Lesen bleibt möglich, Schreiben und Netzwerk nur ohne solche Einträge.
+   */
+  private async inspect(root: string, ...needs: ('writes' | 'network')[]) {
+    if (!this.repository(root)) throw Error('Kein Git-Repository in diesem Projekt.')
+    const { out, truncated } = await this.run(
+      root,
+      ['-C', root, 'config', '--list', '--show-scope', '-z'],
+      1024 * 1024,
+      'Git-Konfiguration',
+    )
+    if (truncated) throw Error('Git-Konfiguration des Projekts ist zu groß.')
+    const config = repositoryConfig(decoder.decode(out))
+    this.filters.set(
+      root,
+      config.filters.flatMap((name) => [
+        ...['clean', 'smudge', 'process'].flatMap((key) => ['-c', `filter.${name}.${key}=`]),
+        '-c',
+        `filter.${name}.required=false`,
+      ]),
+    )
+    if (needs.some((need) => !config[need]))
+      throw Error(
+        'Die Git-Konfiguration dieses Projekts legt eigene Programme oder Verbindungseinstellungen fest. NEXUS führt sie nicht aus. Diese Aktion im eigenen Terminal ausführen.',
+      )
+  }
+
+  /** Windows behandelt Ordnerverknüpfungen wie Ordner. Git würde dahinter lesen und schreiben. */
+  private requireInside(root: string, paths: string[]) {
+    const seen = new Set<string>()
+    for (const path of paths)
+      for (let dir = dirname(path); dir !== '.' && !seen.has(dir); dir = dirname(dir)) {
+        seen.add(dir)
+        if (lstatSync(join(root, dir), { throwIfNoEntry: false })?.isSymbolicLink())
+          throw Error('Verknüpfte Ordner gesperrt: ' + dir)
+      }
+  }
+  private async requireInsideTarget(root: string, target: string) {
+    const { out, truncated } = await this.run(
+      root,
+      [...this.base(root), 'diff-tree', '-r', '--name-only', '-z', 'HEAD', target, '--'],
+      maxOutput,
+      'Git-Stand',
+    )
+    if (truncated) throw Error('Zu viele Änderungen. Diese Aktion im eigenen Terminal ausführen.')
+    this.requireInside(root, decoder.decode(out).split('\0').filter(Boolean))
+  }
+
   /** Eigenes Repository im Projektstamm; eine .git-Datei muss im Projekt bleiben. */
   private repository(root: string) {
     const marker = lstatSync(join(root, '.git'), { throwIfNoEntry: false })
     if (!marker || marker.isSymbolicLink()) return false
-    if (marker.isDirectory()) return realpathSync.native(join(root, '.git')) === join(root, '.git')
+    if (marker.isDirectory()) {
+      this.requireOwnData(root, join(root, '.git'))
+      return realpathSync.native(join(root, '.git')) === join(root, '.git')
+    }
     if (!marker.isFile()) return false
     const invalid = () =>
       Error('Git-Verweis in .git ist ungültig oder zeigt aus dem Projekt heraus.')
@@ -1224,16 +1477,30 @@ export class Git {
       if (target === root || !target.startsWith(root + sep)) throw invalid()
       if (realpathSync.native(target) !== target || !lstatSync(target).isDirectory())
         throw invalid()
+      this.requireOwnData(root, target)
     } catch {
       throw invalid()
     }
     return true
   }
 
+  /** `commondir` verlegt Branches, Objekte und Konfiguration, bei Fremden auch nach außen. */
+  private requireOwnData(root: string, dir: string) {
+    const file = join(dir, 'commondir')
+    const entry = lstatSync(file, { throwIfNoEntry: false })
+    if (!entry) return
+    const target =
+      entry.isFile() && entry.size < 8192 ? resolve(dir, readFileSync(file, 'utf8').trim()) : ''
+    if (!target.startsWith(root + sep) || realpathSync.native(target) !== target)
+      throw Error('Git-Daten dieses Projekts liegen außerhalb des Projektordners.')
+  }
+
   private base(root: string) {
     return [
       '-C',
       root,
+      // Sonst könnte core.worktree auf einen anderen Ordner zeigen.
+      '--work-tree=' + root,
       '--no-optional-locks',
       '--no-pager',
       '-c',
@@ -1256,6 +1523,7 @@ export class Git {
       '--porcelain=v2',
       '--branch',
       '--untracked-files=all',
+      '--ignore-submodules=dirty',
       '-z',
     ]
   }
@@ -1265,6 +1533,7 @@ export class Git {
     if (side === 'index') args.push('--cached')
     if (side === 'new') args.push('--no-index')
     args.push('--no-ext-diff', '--no-textconv', '--no-color', '--unified=3')
+    args.push('--submodule=short', '--ignore-submodules=dirty')
     if (stat) args.push('--numstat', '-z')
     args.push('--', ...paths)
     return args
@@ -1281,7 +1550,7 @@ export class Git {
     extraEnv?: NodeJS.ProcessEnv,
     options?: RunOptions,
   ): Promise<Result> {
-    const executable = this.options.executable ?? 'git'
+    const executable = this.options.executable ?? gitProgram(this.options.env)
     const baseEnv = options?.userConfig ? (this.options.env ?? process.env) : this.options.env
     const env: NodeJS.ProcessEnv = {
       ...baseEnv,
@@ -1291,6 +1560,9 @@ export class Git {
       ...(options?.userConfig ? {} : { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: nullDevice }),
       GIT_CEILING_DIRECTORIES: dirname(root),
       GIT_LITERAL_PATHSPECS: '1',
+      GIT_NO_LAZY_FETCH: '1',
+      GIT_ALLOW_PROTOCOL: options?.network ? 'https:ssh:file' : 'none',
+      NoDefaultCurrentDirectoryInExePath: '1',
       ...(process.platform === 'win32'
         ? { SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec }
         : {}),
@@ -1298,13 +1570,21 @@ export class Git {
     }
     const maxError = 64 * 1024
     return new Promise<Result>((resolveRun, rejectRun) => {
-      const child = spawn(executable, [...(this.options.prefix ?? []), ...args], {
+      const command = [...(this.options.prefix ?? []), ...(this.filters.get(root) ?? []), ...args]
+      const settings: SpawnOptions = {
         cwd: root,
         env,
         shell: false,
         windowsHide: true,
         stdio: ['pipe', 'pipe', 'pipe'],
-      })
+      }
+      // Local steps take moments. Cutting them off could leave a half-written working tree.
+      const child = options?.network
+        ? processes.spawn(executable, command, {
+            ...settings,
+            detached: process.platform !== 'win32',
+          })
+        : spawn(executable, command, settings)
       const out: Buffer[] = []
       const err: Buffer[] = []
       let outLength = 0
@@ -1345,6 +1625,8 @@ export class Git {
         finish(() => {
           const stdout = Buffer.concat(out)
           const stderr = Buffer.concat(err)
+          if (options?.network && processes.since !== null)
+            return rejectRun(Error('Durch Notstopp beendet.'))
           if (timedOut) return rejectRun(Error(label + ' dauert zu lange.'))
           if (truncated) return resolveRun({ out: stdout, truncated: true })
           if (exitCode === 0) return resolveRun({ out: stdout, truncated: false })
@@ -1387,6 +1669,32 @@ export class Git {
             return rejectRun(
               Error(
                 'Fast-forward würde lokale Dateien überschreiben. Dateien sichern oder entfernen. Der aktive Stand bleibt erhalten.',
+              ),
+            )
+          if (/non-fast-forward|fetch first|\[rejected\]/i.test(message))
+            return rejectRun(
+              Error(
+                label === 'Push'
+                  ? 'Push abgewiesen: Remote hat neuere Commits. Zuerst abrufen. Der lokale Commit bleibt erhalten.'
+                  : failure,
+              ),
+            )
+          if (
+            /\[remote rejected\]|remote: error:|hook declined|protected branch|remote unpack failed|unpacker error/i.test(
+              message,
+            )
+          )
+            return rejectRun(
+              Error(
+                label === 'Push'
+                  ? 'Push vom Remote abgewiesen. Der lokale Commit bleibt erhalten.'
+                  : failure,
+              ),
+            )
+          if (/failed to push some refs/i.test(message))
+            return rejectRun(
+              Error(
+                label === 'Push' ? 'Push abgewiesen. Der lokale Commit bleibt erhalten.' : failure,
               ),
             )
           if (

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { Room, Letter, Post } from './chat'
+import { clearName, clearText, steeringCount } from './text'
+import type { Room, Letter, Post, RoomPage, RoomWindow } from './chat'
 
 export const provider = z.enum(['codex', 'claude', 'ollama', 'studio'])
 export type Provider = z.infer<typeof provider>
@@ -9,7 +10,7 @@ const label = z
   .min(1)
   .max(48)
   .regex(/^[^\r\n\t\0]+$/)
-  .refine((value) => !/[\uD800-\uDFFF]/u.test(value))
+  .refine((value) => !/[\uD800-\uDFFF]/u.test(value) && clearName(value))
 export const modelId = z
   .string()
   .trim()
@@ -118,7 +119,7 @@ export const profileData = z.strictObject({
     .string()
     .trim()
     .max(2000)
-    .refine((value) => !value.includes('\0')),
+    .refine((value) => !value.includes('\0') && !steeringCount(value)),
   model: modelId,
 })
 export type ProfileData = z.infer<typeof profileData>
@@ -185,6 +186,14 @@ export const request = z.strictObject({
   mode: z.enum(['direct', 'review']),
   context: selection.optional(),
   knowledge: contextNotes.optional(),
+  vault: z
+    .string()
+    .trim()
+    .min(1)
+    .max(24000)
+    // Only what the picker can show may be sent.
+    .refine(clearText)
+    .optional(),
   agents: z
     .strictObject({
       codex: z.uuid().optional(),
@@ -195,6 +204,9 @@ export const request = z.strictObject({
     .optional(),
 })
 export type Request = z.infer<typeof request>
+/** The same right covers earlier messages and notes. The question names what is sent. */
+export const askText = (check: keyof Policy, vault?: string) =>
+  check === 'context' && vault ? 'Obsidian-Notiz an lokales Modell übertragen' : rules[check]
 export const other = (p: Provider): Provider =>
   (({ codex: 'claude', claude: 'codex', ollama: 'studio', studio: 'ollama' }) as const)[p]
 export type Status = {
@@ -223,6 +235,7 @@ export type Snapshot = import('./skills').Runtime & {
   team: Team
   runs: Run[]
   activeTask?: string
+  emergency: import('./emergency').Emergency
   active: Provider | null
   preview: string
   providers: Record<Provider, Status>
@@ -248,6 +261,18 @@ export interface Bridge extends ProjectApi {
   teamConnect(login: import('./collab').Login): Promise<import('./collab').Space>
   teamExchange(command: import('./collab').Command): Promise<import('./collab').Space | null>
   teamDisconnect(): Promise<void>
+  halt(): Promise<void>
+  releaseHalt(): Promise<void>
+  inspectProcesses(): Promise<void>
+  endLeftovers(): Promise<void>
+  previewRemoval(days: import('./retention').Age): Promise<import('./retention').Removal>
+  removeHistory(days: import('./retention').Age): Promise<import('./retention').Removal | null>
+  secretStates(): Promise<import('./secrets').SecretState[]>
+  saveSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>
+  removeSecret(slot: import('./secrets').Slot): Promise<import('./secrets').SecretState[]>
+  profileBackup(
+    action: import('./backup').ProfileAction,
+  ): Promise<import('./backup').ProfileResult | null>
   onPreview(callback: (text: string) => void): () => void
   importNotes(text: string): Promise<number>
   exportNotes(refs: { id: string; version: number }[]): Promise<string>
@@ -272,6 +297,7 @@ export interface Bridge extends ProjectApi {
   saveTask(input: Save): Promise<Task>
   createRoom(input: { title: string; members: string[] }): Promise<string>
   readRoom(id: string): Promise<Letter[]>
+  readWindow(input: RoomWindow): Promise<RoomPage>
   manualChat(input: import('./chat').ManualInput): Promise<{ id: string; copied: boolean }>
   post(input: Post): Promise<void>
   saveTeam(action: TeamAction): Promise<void>

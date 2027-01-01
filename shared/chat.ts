@@ -30,6 +30,15 @@ export const manualInput = z.discriminatedUnion('type', [
     body: manualText,
   }),
 ])
+/** `anchor` keeps one letter in the middle of the window. Without it the newest letters are read. */
+export const roomWindow = z.strictObject({
+  room: z.uuid(),
+  thread: z.uuid().optional(),
+  anchor: z.union([z.uuid(), z.literal('start')]).optional(),
+})
+export type RoomWindow = z.infer<typeof roomWindow>
+/** Letters read on each side of the anchor. */
+export const windowSide = 60
 export type ManualInput = z.infer<typeof manualInput>
 export type Post = z.infer<typeof chatInput>
 export type Member = Pick<Agent, 'id' | 'name' | 'position' | 'provider'>
@@ -63,3 +72,6 @@ export type Letter = {
   attachments: string[]
   receipts: Receipt[]
 }
+/** A letter with everything its row needs, so the rest of the room can stay in the database. */
+export type LetterRow = Letter & { quote: string | null; answered: boolean }
+export type RoomPage = { room: string; letters: LetterRow[]; older: boolean; newer: boolean }

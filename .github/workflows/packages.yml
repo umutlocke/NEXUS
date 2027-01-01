@@ -1,14 +1,22 @@
 name: NEXUS packages
 on:
   workflow_dispatch:
-  push:
+  # Every change to the app is checked on all three platforms before it reaches main.
+  pull_request:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - docs/**
+  push:
+    branches: [main, 'integration/**']
     paths:
       - package.json
       - package-lock.json
       - electron-builder.yml
-      - tests/project-ui.mjs
-      - tests/results-ui.mjs
+      - tests/**
+      - core/**
+      - shared/**
+      - ui/**
       - .github/workflows/packages.yml
 
 permissions:

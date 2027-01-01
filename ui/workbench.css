@@ -473,6 +473,38 @@
   padding: 8px 14px;
   border-top: 1px solid var(--line);
 }
+.keys > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.keys span {
+  min-width: 110px;
+}
+.keys button {
+  border: 1px solid var(--line);
+}
+.backupInfo {
+  max-height: 36vh;
+  overflow: auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.backupInfo > div {
+  align-content: start;
+  justify-items: start;
+}
+.backupInfo button {
+  border: 1px solid var(--line);
+}
+.backupInfo .providerNote {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+.backupInfo code {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .dockInfo b {
   white-space: nowrap;
   overflow: hidden;
@@ -536,4 +568,34 @@
     transition: none !important;
     animation: none !important;
   }
+}
+.shell .emergency {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  flex: none;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--danger);
+  background: var(--panel);
+}
+.emergency > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+}
+.emergency p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.emergency p small {
+  display: block;
+}
+.emergency button {
+  flex: none;
+  border: 1px solid var(--line);
 }

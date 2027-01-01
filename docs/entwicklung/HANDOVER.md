@@ -1,5 +1,134 @@
 # Übergabe für die gemeinsame Entwicklung
 
+## Obsidian · Automatischer GitHub-Abgleich
+
+Ab 0f908d6 liest vault-sync.mjs die GitHub-Branches über einen separaten lokalen Git-Speicher. Geänderte Branchspitzen erhalten Dokumentation, Chronik und Links im Vault. GitHub-Status.md zeigt den Überblick. Build und 368 Tests bestanden. Windows-Aufgabe bei Anmeldung und alle 15 Minuten erfolgreich getestet. Keine Übertragung lokaler Notizen. Für weitere Rechner den Abgleich separat einrichten.
+
+## Obsidian · Lokale Projektnotizen
+
+Basis bf5146a. Separater Branch codex/obsidian mit lokalem Export der Dokumentation und verknüpfter Git-Chronik. Einzelne geprüfte Notizausschnitte für lokale Direktaufträge. Build, 367 Tests und tests/vault-ui.mjs bestanden. Keine echten Modellaufrufe. Anleitung in README.md. Mit dem Integrationsbranch zusammengeführt, siehe [Integrationsbericht](../reviews/INTEGRATION-2026-12-29.md#obsidian). Bei der Zusammenführung kamen Schutz vor versteckten Zeichen, eine eindeutige Rückfrage und die Ablehnung eines Vaults im Git-Ordner hinzu. Zusammen mit J07 bestanden unter Windows Build, 381 Tests, 12 RAM-Prüfungen und 23 Oberflächenläufe. Die geräteübergreifende Synchronisierung ist offen (OB08).
+
+## Integration · J07 mit M06 zusammengeführt
+
+Basis bf5146a und 97caa6b. Netzwerkfunktionen für Git liegen jetzt in `core/git-remote.ts`, alles andere bleibt in `core/git.ts`.
+
+- Jede neue öffentliche Git-Funktion ruft zuerst `inspect(root, …)` auf, mit `'writes'` oder `'network'` je nach Wirkung. In `GitRemote` geschieht das über `this.host.inspect`.
+- Neue Einträge der Git-Konfiguration, die Programme oder Ziele festlegen, in `core/git-program.ts` ergänzen und in `tests/hostile-git.test.ts` angreifen.
+- `descends` in `core/processes.ts` ist die Fassung aus 9337191. Der ältere Eintrag zu J07 beschreibt eine andere Fassung, die nicht übernommen wurde.
+- J09 stößt auf eine bewusste Sperre: `repository` und `requireOwnData` lehnen Git-Daten außerhalb des Projektordners ab, und genau so arbeitet `git worktree`.
+
+## J07 · Push
+
+Der Remote-Stand 973d799 (M05, D1a; zuvor 7889220 mit M08a; davor 72ec82b mit K06a, K13a, K15a, M03c, M04a, M04b; davor 474c7d2 mit K02a–c und M03a–b; 323 Tests in 42 Dateien) wurde über GitHub geladen und in den Arbeitsordner übernommen; K02, K06, K13, K15, M03, M04, PR #1 und alle früheren Stände blieben erhalten. Die Änderungen an core/main.ts, core/preload.ts und den gemeinsamen Dokumenten wurden mit J07 zusammengeführt; alle Handler- und Dokumentgruppen stehen nebeneinander. Die Netzlogik von core/git.ts wurde nach core/git-remote.ts (Klasse GitRemote) ausgelagert; Git delegiert syncInfo, fetch, pull, previewPush und push und behält Status, Index, Commit, Branches und Diff. Der Git-Reiter wurde nach ui/git-tab.tsx ausgelagert; ui/workspace.tsx bettet ihn ein und behält Editor und Diff. Die Aufteilung hält beide Dateien unter der Upload-Grenze; Verhalten und DOM-Struktur des Reiters bleiben gleich.
+
+git.previewPush(id) liest ohne Netz Ziel-Remote, Adresse, Branch, Ziel-Branch und Upstream. Mit Upstream ist der Ziel-Branch der Upstream-Branch; ohne Upstream wird der gleichnamige Remote-Branch als Ziel bestimmt und beim Push mit --set-upstream eingerichtet. Ausgehende Commits werden als Bereich Remote-Tracking-Commit..HEAD bestimmt (ohne Remote-Tracking-Ref: HEAD); geliefert werden bis zu 50 Commits mit Commit-ID und Kurztext sowie die Gesamtzahl ahead und behind. Ungelöste Konflikte, losgelöster Stand, fehlender Commit, fehlender Remote oder ungültige Adresse (ohne Adressausgabe) brechen ab; ohne ausgehende Commits und ohne einzurichtenden Upstream meldet die Vorschau „Keine ausgehenden Commits“. Die einmalige Referenz bindet Projekt-ID, Root, Branch, HEAD-Commit, Remote, Adresse, Ziel-Branch, RefSpec, Remote-Tracking-Commit und Anzahl ausgehender Commits.
+
+git.push(input) ist an Projects.requireWrite gebunden, während Klon oder aktivem Agentenauftrag gesperrt und je Repository serialisiert. Es prüft die Bestätigung gegen den frischen Status und die frische Remote-Konfiguration und verwirft sie bei jeder Abweichung (Projekt, Branch, HEAD, Remote, Adresse, Ziel-Branch, Remote-Tracking-Commit oder Anzahl). Der Push nutzt die Systemanmeldung (globale Konfiguration, GIT_TERMINAL_PROMPT=0), nur HTTPS, SSH und lokale Pfade, ohne Hooks (core.hooksPath auf dem Nullgerät und --no-verify), ohne Submodule (--recurse-submodules=no), ohne Tags (push.followTags=false), ohne Signatur (push.gpgSign=false), ohne Wartung, mit 120-s-Limit und explizitem RefSpec refs/heads/<branch>:refs/heads/<ziel> ohne führendes + und ohne --force. Neuere Commits im Remote oder eine Remote-Ablehnung lassen den lokalen Commit, Index, Arbeitsbaum und ungesicherte Entwürfe unverändert; die Meldung nennt den Grund. Nach Erfolg liest git ls-remote --refs <remote> refs/heads/<ziel> die Remote-Commit-ID und vergleicht sie mit dem gepushten Commit; erst bei Gleichheit gilt der Push als bestätigt. Bei neu eingerichtetem Upstream prüft NEXUS zusätzlich den Upstream-Eintrag im Status.
+
+Die Oberfläche bietet im Bereich Remote und Abgleich die Schaltfläche Push prüfen. Das Bestätigungsfeld zeigt Ziel, Branch und Ziel-Branch, den Upstream-Hinweis, die Anzahl und Liste der ausgehenden Commits sowie den Hinweis, dass kein erzwungener Push stattfindet; ist der Remote nach lokalem Stand voraus, bleibt Push ausführen gesperrt. Push ausführen sendet erst nach dieser Bestätigung. Erfolg meldet „Push ausgeführt: <branch> → <remote>/<ziel> · <commit7>“ und aktualisiert Status, Branches und Abweichung; Fehler erscheinen als Meldung im Reiter. Nach Push werden Diff, Auswahl, Index- und Commit-Zustand zurückgesetzt. Schreibgeschützte Projekte sperren Push prüfen und Push ausführen; der Hauptprozess weist gitPush vor der Freigabe als schreibgeschützt ab.
+
+Build und 345 Tests in 44 Dateien bestanden, davon 23 in tests/clone.test.ts (6 neue zu J07): Vorschau und erfolgreicher Push mit Vergleich der Remote- und lokalen Commit-ID, kein Tag und kein Hook; Abweisung bei neueren Remote-Commits vor und nach Fetch mit erhaltenem lokalem Commit, Index, Arbeitsbaum, Entwurf, ohne Ablage und ohne Merge-Überreste; Bindung der Bestätigung an Projekt, Branch und HEAD; neuer Branch mit Upstream und Vorschau ohne ausgehende Commits; Fehlerfälle mit Zugangsdaten ohne Adressausgabe, fehlendem Remote, losgelöstem Stand, Konflikten und leerem Repository; strenge Prüfung von gitPushRequest. tests/project-ui.mjs lief unter Xvfb vollständig durch, einschließlich abgewiesenem gitPush vor Freigabe, Push prüfen mit Ziel, Branch und ausgehendem Commit, Push ausführen mit Remote-ID-Vergleich, abgewiesenem Push mit Alert und erhaltenem lokalem Commit sowie der bisherigen Abläufe. Keine Modell- oder Live-Aufrufe; nur lokales Bare-Repository.
+
+Fehlversuch: Der erste Push-Lauf in tests/project-ui.mjs fand die Schaltfläche Push prüfen nicht, weil sie beim Auslagern des Git-Reiters in ui/git-tab.tsx nicht mit übernommen worden war; Schaltfläche ergänzt, Build und UI-Test bestanden. npm ci scheitert weiterhin im nativen node-pty-Build (node-gyp/tar: extract needs input or file); für Build und Tests wurde npm ci --ignore-scripts verwendet, Electron und Xvfb nur temporär außerhalb des Repos für tests/project-ui.mjs bereitgestellt.
+
+Beim Zusammenführen mit M05 und D1a wurden die Notstopp-Wächter und die Prozessverwaltung für Netzwerkbefehle auch in die ausgelagerten Git-Netzfunktionen übernommen: git-fetch, git-pull, git-push und ls-remote laufen mit network-Option über processes.spawn, git-push steht in starting in core/main.ts, und vor Branchwechsel, Pull-Merge, Commit und Push prüft processes.guard(). In core/processes.ts vergleicht descends den Sekundenwert aus ps mit began auf vollem Sekundenboden; sonst wurden Nachkommen auf Linux und macOS nicht erkannt. tests/processes.test.ts besteht damit.
+
+Offen: Mehrfachprüfung R7 unter macOS; R7 bleibt teilweise. Grenzen: kein erzwungener Push, keine Konfliktlösung, keine Remote-Branchliste, kein Prune und keine Tags; der Remote-Tracking-Stand wird lokal gelesen, die endgültige Prüfung erfolgt über ls-remote. Nächster Schritt: J08 (Konflikte).
+
+## J06 · Git-Tests unter Windows beschleunigen
+
+Zusammengeführt mit M06 (30a831e) und D1b (4828aea). core/git.ts ist unverändert. Für neue Git-Tests `remoteFixture()` in tests/clone.test.ts sowie `init()` und `branched()` in tests/git.test.ts verwenden. Sie kopieren fertige Repositories. Zeitlimits nicht für ganze Dateien erhöhen.
+
+**Für J07 (Branch freebuff/j07-push, Stand 97caa6b):**
+
+- Die neuen Tests in tests/clone.test.ts lassen sich ohne Konflikt übernehmen. Mit dem J07-Code und der neuen Vorlage geprüft.
+- J07 ändert ebenfalls `descends` in core/processes.ts. Beim Zusammenführen die Fassung von main behalten. Die J07-Fassung rundet auch unter Windows ab, wo die Startzeit genau ist, und schwächt dort den Schutz wiederverwendeter IDs. Unter Linux lag `ps` in 2 von 20 Fällen mehr als eine Sekunde zurück, das Abrunden allein reicht dafür nicht.
+- J07 verschiebt Teile von core/git.ts nach core/git-remote.ts. Dabei die Prüfungen aus M06 (`inspect`, `requireInside`, `gitProgram`) erhalten.
+
+**Vorschlag, nicht umgesetzt:** `syncState` startet je Aufruf vier Prozesse, `fetch` und `pull` rufen es mehrfach auf. Weniger Aufrufe würden auch die App unter Windows beschleunigen. Erst nach J07 angehen.
+
+## M05 · Übrig gebliebene Prozesse auf macOS erkennen
+
+Geändert sind `descends` in core/processes.ts, tests/processes.test.ts und tests/emergency-ui.mjs. Der Schutz setzt voraus, dass jeder Aufruf von `processes.spawn` außerhalb von Windows `detached` setzt. Oberflächentests müssen native Rückfragen selbst beantworten, sonst hängen sie.
+
+## D1b · Lange Chats ohne Verzögerung
+
+Mit M05 (973d799) und M06 (30a831e) zusammengeführt, keine Konflikte. Geändert sind ui/chats.tsx, ui/manual.tsx, die Auftragsliste in ui/app.tsx und neu ui/letters.tsx. Dateien von J07 und J08 sind nicht betroffen.
+
+Wer den Chat erweitert: `Letters` ist mit `memo` abgeschirmt. Aktionen laufen über die Referenz `actions`, sonst zeichnet jedes Zeichen im Eingabefeld die Liste neu. Der vollständige Verlauf ist nur noch über `readRoom` verfügbar und nicht mehr im Zustand von `Chats`.
+
+Gefundene Fehler im eigenen Entwurf: Wer schneller scrollte als nachgeladen wurde, galt am Ende des geladenen Teils als „am Ende“ und sprang. letters-ui deckt das ab. Bei Messungen beachten: Ein verstecktes Fenster zeichnet nur etwa einmal je Sekunde. Das verfälschte Zeiten um bis zu eine Sekunde. tests/stress/ui.mjs zeigt das Fenster deshalb außerhalb des Bildschirms.
+
+## M06 · Manipulierte Inhalte
+
+Basis 973d799. Neu sind core/git-program.ts und shared/text.ts. Schema und IPC-Kanäle sind unverändert.
+
+- Neue Git-Aktionen beginnen mit `inspect(root, …)`. `'writes'` angeben, wenn Git Dateien in den Index oder Arbeitsbaum schreibt, `'network'` bei Verbindungen. Git nie über den bloßen Namen `git` starten, sondern über `gitProgram`.
+- Neue Namen, die in Freigaben erscheinen, mit `clearName` prüfen. Neue Importe mit `clearText`. Texte in nativen Dialogen durch `plain` führen.
+- Neue Auslöser oder Sichten in der Datenbank erkennt die Sicherungsprüfung selbst, solange `History` sie anlegt. Wer einen Auslöser später ändert oder entfernt, muss ältere Fassungen in core/backup.ts weiter zulassen.
+- K03, K04, K05: Antworten fremder Dienste mit Obergrenze lesen, siehe `limited` in core/local.ts.
+- Werkzeuge und MCP: Eine Modellantwort darf nie selbst eine Freigabe sein. Neue Wege in tests/hostile-ui.mjs ergänzen.
+
+Offen für die Verantwortlichen ist, ob Projekte mit Git LFS eine ausdrückliche Freigabe je Projekt erhalten sollen. Als Nächstes folgt M07.
+
+Die Übergabe der Testzeitlimits ist abgeschlossen. Ergebnis unter J06.
+
+## M04b · Löschtest unter Windows in GitHub Actions
+
+Basis 973d799. Geändert ist nur tests/retention.test.ts. Größere Testdaten in einer Transaktion anlegen, da jeder einzelne Schreibvorgang auf den Windows-Rechnern von GitHub ein Vielfaches kostet.
+
+Actions startet nur bei Änderungen an den in packages.yml genannten Dateien. Dieser Commit löst keinen Lauf aus. Den nächsten Lauf auf den Löschtest prüfen oder den Workflow von Hand starten. Zwei weitere Fehler aus Lauf 19 stehen in UMSETZUNG.md und sind nicht behoben.
+
+## M05 · Globaler Notstopp
+
+Basis 72ec82b. core/processes.ts hält Sperre und Prozessverzeichnis.
+
+- Neue Programme nur über `processes.spawn` starten, sonst erfasst der Notstopp sie nicht. Das gilt besonders für Werkzeuge, MCP und weitere Adapter.
+- Netzaufrufe ohne eigenen Prozess (K03, K04) laufen über `Providers.invoke` und prüfen dort `processes.guard()`. Das Abbruchsignal weiterreichen.
+- Neue IPC-Kanäle, die Arbeit starten, in `starting` in core/main.ts eintragen.
+- M07: `signal.reason === 'halt'` kennzeichnet den Notstopp. Eine spätere automatische Wiederaufnahme darf solche Arbeit nicht von selbst starten und muss vor jedem Start `guard()` aufrufen.
+
+Als Nächstes folgt M06.
+
+## D1a · Chatverlauf in Ausschnitten lesen
+
+Basis 7889220. Neu sind `window` in core/bus.ts, der Kanal `read-window` und tests/window.test.ts. In core/main.ts kam nur eine Zeile hinzu, damit M05, J07 und J08 kaum berührt werden. Schema unverändert. Bezugspunkte sind Nachrichten-IDs und keine Zeilennummern, weil das Löschen von Verläufen die Datenbank neu aufbaut. Weiter mit D1b in ui/chats.tsx.
+## M08a · Belastungstests und erster Stabilitätsbericht
+
+Basis 72ec82b. Nur neue Dateien unter `tests/stress/`, das Skript `test:stress` und Dokumentation. Die Tests laufen nicht in `npm test`. Der [Bericht](../reviews/M08-STABILITAET.md) nennt die Befunde D1 bis D5 mit Empfehlungen. Nächster Schritt für M08 ist D1 in ui/chats.tsx, danach D2. Vorher mit allen abstimmen, die am Chat arbeiten.
+
+Beim Schreiben weiterer Fenstertests beachten: Unter Windows ist `app.process()` von Playwright nur die Shell um Electron. Für einen Absturz die Prozess-ID aus `app.evaluate(() => process.pid)` beenden. `waitForSelector` und `waitForFunction` können Elementverweise halten und ein Speicherleck vortäuschen. Lokale Modelldienste nutzen feste Ports, der Test leitet `fetch` deshalb auf einen eigenen Server um und erreicht nie ein echtes Ollama.
+
+## M04b · Aufbewahrung, Löschung und Exportregeln
+
+Basis af55618. core/retention.ts wählt und löscht in einer Transaktion. Neue Tabellen mit Bezug auf Aufträge, Chats oder Aufgaben dort in Auswahl und Löschreihenfolge ergänzen, sonst verhindert der Fremdschlüssel das Löschen oder es bleiben Inhalte zurück. Das gilt besonders für J12 und K07. Nach dem Löschen läuft `VACUUM`. Zeilennummern (`rowid`) können sich dabei ändern, ihre Reihenfolge nicht. Deshalb keine `rowid` als dauerhafte Referenz speichern.
+
+Eine automatische Löschfrist gibt es bewusst nicht. Sie wäre eine Entscheidung der Verantwortlichen. Als Nächstes folgt M05.
+
+## M04a · API-Schlüssel im Systemspeicher
+
+Basis b94a94f. **Schnittstelle für K03 und K04:** `history.secrets(...)` wird in core/main.ts einmal erzeugt. Ein Adapter erreicht den Schlüssel nur über
+
+```ts
+await secrets.use('openai', (key) => fetch(url, { headers: { Authorization: 'Bearer ' + key }, redirect: 'error', signal }))
+```
+
+- `use` bricht vor dem Aufruf ab, wenn der Speicher gesperrt, die Datei defekt oder kein Schlüssel hinterlegt ist. Den vollständigen Abruf samt Lesen des Datenstroms innerhalb von `use` ausführen, damit auch späte Fehler bereinigt werden.
+- Den Schlüssel nicht zurückgeben, nicht in Feldern halten und nicht an `command` oder Umgebungsvariablen weiterreichen.
+- `secrets.list()` liefert den Zustand für die Verbindungsprüfung. `hinterlegt` heißt nur, dass die Datei vorhanden ist, nicht dass der Anbieter den Schlüssel akzeptiert.
+- `connections.api.enabled` bleibt `false`, bis K03 die ausdrückliche Aktivierung umsetzt.
+- K05 braucht eine Bindung an die Zieladresse. Dafür `slot` erweitern und das Ziel in den verschlüsselten Inhalt aufnehmen, so wie heute den Anbieter.
+
+Neue Exporte über `saveText` in ui/beta-download.ts oder `safeExport` führen. Zwischenablage und `safeStorage` sind in Electron 45 asynchron, die synchronen Varianten von `safeStorage` sind veraltet.
+
+## M03c · Profilsicherung in der App bedienen
+
+Basis a18dc69. K13a hat die Schemaversion bereits auf 2 erhöht, der Desktop-Test liest die Nummer deshalb aus core/schema.ts. Der Kanal `profile-backup` nimmt nur `save`, `verify` oder `restore` an. Pfade wählt allein der Hauptprozess über native Dialoge. Während eines Auftrags ist der Bereich gesperrt. NEXUS wechselt nach dem Zurückspielen nicht selbst das Profil, sondern zeigt den Startparameter `--user-data-dir`. Ein dauerhafter Wechsel des aktiven Profils ist nicht vorgesehen und wäre eine eigene Entscheidung.
+
+Ein erster Testweg schloss das Fenster mit `window.close()` aus der Oberfläche. Das umgeht das Schließereignis und hinterließ eine Sicherung ohne Manifest, die NEXUS später abweist. Die App nutzt diesen Weg nicht, der Test schließt jetzt wie die Titelleiste.
+
+J12 kann auf M03 aufbauen: Schemaänderung in core/history.ts innerhalb der Transaktion ergänzen, `schema` erhöhen und tests/schema.test.ts erweitern. Als Nächstes folgt M04. K03 wartet darauf.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.
@@ -176,34 +305,8 @@ Ausgangspunkt 675ff5e (R1). Regressionstests zuerst: Nach einer Vormerkung wurde
 
 Ausgangspunkt a87c844 und Prüfbericht zur Gegenprüfung J01 bis J05. Regressionstest zuerst: Auf main lag eine ignorierte lokale privat.txt, während der Zielbranch dieselbe Datei versioniert enthielt; der bisherige Wechsel ersetzte den lokalen Inhalt ohne Warnung. core/git.ts übergibt git switch jetzt --no-overwrite-ignore. Kollisionen werden vor jeder Änderung mit klarer Meldung abgebrochen; eine Git-Version ohne diese Option bricht ebenfalls sicher ab. Lokale Datei, HEAD, Branch und Index bleiben erhalten, es gibt keine Ablage. Zwei neue Tests in tests/git.test.ts prüfen Kollision und fehlende Option mit einer Git-Attrappe, außerdem einen sauberen Wechsel ohne Kollision. Build und 209 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt: R2.
 
-## J05 · Branches
-
-Ausgangspunkt f53e7ed. core/git.ts ergänzt branches, createBranch und switchBranch. branches liest den Status und lokale Branches per for-each-ref (Name, Commit, Upstream, aktiv) ohne Dateien, Index oder Konfiguration zu ändern. createBranch prüft Namen und vorhandenen Commit und legt den Branch mit git branch --no-track -- <name> HEAD am aktuellen Stand an, ohne zu wechseln; bei leerem Repository erscheint eine klare Meldung. switchBranch akzeptiert nur vorhandene lokale Branches und nur bei sauberem Stand: ungelöste Konflikte, vorgemerkte, geänderte oder neue Dateien werden vor Git abgewiesen; der aktive Branch und alle Änderungen bleiben erhalten. git switch läuft mit --no-guess, submodule.recurse=false, rebase.autoStash=false und deaktivierten Hooks (core.hooksPath auf dem Nullgerät). Es gibt kein stash, kein autostash und keine automatische Bereinigung. Branchnamen validiert shared/project.ts (validBranchName, gitBranchRequest): 1 bis 200 Zeichen, keine Steuerzeichen, Leerzeichen, ~ ^ : ? * [ \, kein .., //, @{, führender Strich, Punkt am Ende, .lock-Komponenten, @ oder HEAD sowie keine Bidi-Steuerzeichen; Unicode bleibt erlaubt. Kanäle git-branches, git-create-branch und git-switch-branch; Schreibkanäle sind während Klon oder Agentenauftrag gesperrt. Der Reiter Git zeigt eine Branchliste mit Markierung aktiv, ein Formular Branch anlegen mit Ungültig-Hinweis und Wechseln-Knöpfe je Branch. Die Oberfläche prüft vor dem Wechseln offene Editorentwürfe und bricht mit Hinweis ohne Git-Aufruf ab; nach erfolgreichem Wechsel werden Editor, Diff und Commit-Bestätigung zurückgesetzt. Fünf neue Tests in tests/git.test.ts (Liste und Anlage ohne Wechsel, Namensprüfung, Wechsel nur bei sauberem Stand ohne Ablage, Konflikte, Hooks). tests/project-ui.mjs prüft Anlage, ungültigen Namen, blockierten Wechsel durch nicht versionierte Datei und durch ungespeicherten Entwurf, sauberen Wechsel hin und zurück sowie unveränderten Stand; lief lokal unter Xvfb durch. Fehlversuche im UI-Test: Die neue Branch-Sektion wuchs durch die globale section-Regel und ließ Statusgruppen überlappen; workspace.css setzt Gruppen und Branch-Sektion jetzt auf natürliche Höhe. Außerdem war ein Text-Selektor mehrdeutig und ist jetzt auf role alert eingegrenzt. Build und 207 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt ist J06.
-
-## J04 · Gezielt vormerken und committen
-
-Ausgangspunkt 16f7a11. core/git.ts ergänzt stage und commit. stage nimmt nur Pfade, die im aktuellen Status als Arbeitsbaumänderung oder neue Datei stehen; ungelöste Konflikte sind nicht vormerkbar. git add läuft ohne Shell mit fester Argumentliste und wörtlichen Pfaden nach --. Vor und nach dem Vormerken liest das Modul den Index und vergleicht ihn: neu vorgemerkte und entfernte Pfade, fremd vorgemerkte Pfade (nicht in dieser Sitzung ausgewählt) und sensible Namen (gleiches Muster wie im Editor, ausgelagert nach shared/project.ts). commit verlangt die exakt bestätigte Indexliste und weist jede Abweichung ab, ohne den Index zu verändern; fremde Vormerkungen und sensible Namen brauchen je eine ausdrückliche Bestätigung. Hooks werden als Codeausführung behandelt: core.hooksPath zeigt auf das Nullgerät, --no-verify ist gesetzt, Signaturprogramme sind aus (commit.gpgsign=false), Wartungsjobs aus. Name und E-Mail liest das Modul nur lesend aus der Git-Konfiguration des Benutzers und übergibt sie als -c-Argumente; fehlt beides, erscheint eine klare Meldung. Kanäle git-stage und git-commit mit strikten Schemas (maximal 1000 eindeutige Pfade, Nachricht bis 4000 Zeichen, keine Steuerzeichen), gesperrt während Klon oder Agentenauftrag. Der Reiter Git hat Auswahlkästchen, Knopf Vormerken, Anzeige des Indexvergleichs, Marken fremd und sensibel sowie das Commitformular mit zweistufiger Bestätigung; Abbrechen ruft kein Git auf und lässt Vormerkungen und Index unverändert. Sechs neue Tests in tests/git.test.ts (Auswahl und Indexvergleich, fremde und sensible Meldungen, Bestätigungsliste und Indexänderung, Hooks mit .git/hooks und core.hooksPath, fehlende Identität, ungültige Eingaben). tests/project-ui.mjs prüft Vormerken, Indexvergleich, Abbruch, fremde Bestätigung, sensiblen Commit und die Commit-Inhalte und lief lokal unter Xvfb (virtuelles Display) durch. Fehlversuch im UI-Test: Das Test-Repository hatte keine Git-Identität und die Diff-Basis war HEAD~2 statt HEAD~1; beides im Test korrigiert (lokale Identität im Test-Repository, Vergleich gegen HEAD~1). Build und 202 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt ist J05.
-
-## J03 · Repository öffnen und klonen
-
-Ausgangspunkt bdd0426. Die Klon-Logik liegt in core/clone.ts. cloneSource erlaubt nur HTTPS ohne Zugangsdaten, SSH (ssh://… und git@host:pfad) und absolute lokale Pfade; http, file, git, ext, führende Striche, Steuerzeichen, Abfrage- oder Anhangdaten und eingebettete Passwörter oder Token werden abgewiesen. Bei HTTPS wird auch ein Benutzername abgewiesen, weil dort häufig Token stehen. Die Anmeldung übernimmt das System: Der Klonprozess lädt weiterhin die globale und System-Konfiguration von Git (Credential Helper, SSH-Agent), setzt aber GIT_TERMINAL_PROMPT=0. Mit protocol.allow=never, Freigaben nur für https, ssh und file, --no-recurse-submodules und -c submodule.recurse=false entstehen keine automatischen Submodule; ein Test mit submodule.recurse=true in der Konfiguration bestätigt das. Ziel muss ein vorhandener, leerer Ordner ohne Verknüpfung sein; belegte, fehlende, relative oder verlinkte Ziele, Dateisystemstamm und UNC-Pfade werden vor dem Start abgewiesen. Nach Erfolg meldet Clones den Zielordner über Projects.add als Projekt an; es startet schreibgeschützt. Abbrechen beendet die eigene Prozessgruppe (POSIX) oder den Prozessbaum (taskkill unter Windows) und meldet „Klonen abgebrochen.“; ein Zeitlimit von fünf Minuten beendet hängende Läufe. Unvollständige Zielordner werden nicht automatisch gelöscht. Das Schließen des Fensters bricht einen laufenden Klon ab. Kanäle pick-clone-target, clone-repo und cancel-clone; clone-repo ist während eines laufenden Klons oder Agentenauftrags gesperrt. Das Projektfenster hat im Kopf den Knopf Klonen mit Formular für Adresse und Zielordner. Lokale Repository-Ordner öffnet weiterhin „Ordner öffnen“ mit Identitätsprüfung. Acht neue Tests in tests/clone.test.ts (Quellenprüfung, lokaler Klon, belegte Ziele, Nicht-Repositories, Submodule mit Systemkonfiguration, fehlendes Git, Abbruch, Zeitlimit); tests/project-ui.mjs prüft das Klonen und ein belegtes Ziel, lief lokal mangels Display aber nicht. Fehlversuch: https://host/team sollte zunächst als ungültig abgewiesen werden; ein Pfad mit einem Abschnitt ist zulässig und bleibt erlaubt. Build und 196 Tests in 29 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt ist J04.
-
-## M01/M02 · Zentrale Rechteprüfung und Datei- und Prozessgrenzen
-
-Ausgangspunkt 15e85e6. shared/api.ts führt 15 Rechte in der Positionsrichtlinie: online, review, context, contact sowie filesRead, filesCreate, filesEdit, filesDelete, terminal, processes, git, installation, delegation, knowledge und paidModels. Die elf neuen Rechte beginnen bei „verboten“; alte Positionsdaten werden vom Parser ohne neue Freigaben ergänzt. core/rights.ts ist die zentrale Entscheidung: je Position gilt role.policy, zusätzlich kann project_rights je Projekt und Rolle eine abweichende Regel (allow, ask, deny) speichern; ohne Freigabe bleibt ein Recht verboten. Roster.capture, Chat, TaskRunner und Proposals fragen nur noch über Rights.level. Proposals prüft Dateien lesen, Dateien bearbeiten, Kontext und bei Online-Anbietern den Internetzugriff; ein Verbot sperrt auch den direkten Aufruf, „Vorher fragen“ erscheint im bestehenden Bestätigungsdialog. Agentenantworten gelten nur als JSON mit genau dem Feld text; weitere Felder werden verworfen. Rechte ändert nur der Benutzer über save-team, save-project-right und die strikten Schemas. Die neuen Kanäle project-rights und save-project-right liefern und ändern Abweichungen; das Projektfenster hat dafür den Reiter Rechte. Beim Vergessen eines Projekts entfallen seine Abweichungen. Ein Versuch, Agenten den Reiter oder die Kanäle ändern zu lassen, besteht nicht; das Modell hat keinen Zugriff auf IPC.
-
-M02: Projects.resolve prüft die Ordneridentität weiter vor jeder Operation; neue Tests ersetzen den Projektordner und erwarten eine Sperre. id_ecdsa, id_dsa, .ppk und .kdbx sind zusätzlich gesperrt; Dateien mit Setuid-, Setgid- oder Sticky-Bit bleiben gesperrt. Git akzeptiert eine .git-Datei nur, wenn ihr Ziel ohne Verknüpfungen im Projekt bleibt; Symlinks und ungültige Inhalte werden abgewiesen. Git prüft die Projektidentität vor und nach jedem Aufruf. Die Benutzer-Shell bleibt von den Agentenprozessen getrennt; Agenten starten weiterhin nur die festen CLI-Aufrufe. Neun neue Tests in tests/rights.test.ts, tests/projects.test.ts und tests/git.test.ts; tests/chat.test.ts und tests/profiles-ui.mjs an die neuen Bezeichnungen angepasst. Build und 188 Tests in 28 Dateien bestanden. Die Electron-UI-Tests wurden angepasst, liefen lokal mangels Display aber nicht. Keine Modellaufrufe. Nächster Schritt ist J03.
-
-## J02 · Git-Ansicht und Diff
-
-Ausgangspunkt 09bd4ad. core/git.ts liest Diffs einer gemeldeten Änderung: Index gegen HEAD (--cached), Arbeitsbaum gegen Index und neue Dateien gegen /dev/null (--no-index). Bei Umbenennungen gehen alter und neuer Pfad an Git, damit die Umbenennung sichtbar bleibt. --no-ext-diff, --no-textconv, --no-color, --no-pager, GIT_LITERAL_PATHSPECS=1, GIT_OPTIONAL_LOCKS=0 und --no-optional-locks halten Hilfsprogramme, Pfadmagie und Schreibzugriffe fern; die Umgebung enthält keine Trace- oder Helfervariablen. --numstat trennt Binärdateien, für die kein Text zurückkommt; Textdiffs enden bei 512 KiB mit truncated. Nur Pfade aus dem aktuellen Status sind zugelassen. ui/workspace.tsx zeigt im Reiter Git Branch, Abstand, Gruppen (Konflikte, Index, Arbeitsbaum, Neu) und einen Aktualisieren-Knopf; ein Klick öffnet den Diff rechts, Binärdateien und Kürzung werden benannt. Status und Diff werden nicht protokolliert. Vier neue Diff-Tests in tests/git.test.ts samt Index- und Dateischutz; tests/project-ui.mjs prüft Reiter, Gruppen, Aktualisieren, Umbenennung, Binärdatei und Diff, lief lokal aber mangels Display nicht. Build und 179 Tests in 27 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Nächster Schritt ist J03 nach M01/M02.
-
-## J01 · Git-Status lesen
-
-Ausgangspunkt 427f21e. Neues Hauptprozessmodul core/git.ts liest den Status mit fester Git-Argumentliste ohne Shell. Der IPC-Kanal git-status nimmt nur eine registrierte Projekt-ID an; Projects.root prüft Registrierung und Ordneridentität. Im Projektstamm muss .git als Ordner oder Datei liegen, damit auch ein Unterordner eines anderen Repositories abgewiesen wird. GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL auf das Nullgerät, GIT_CEILING_DIRECTORIES, GIT_OPTIONAL_LOCKS=0 und --no-optional-locks halten fremde Konfiguration, Netzzugriffe und Indexschreibzugriffe fern; protocol.allow=never und core.fsmonitor=false sperren Transporte und Monitor-Hooks. Porcelain v2 wird mit NUL-Trennung ausgewertet: Branch, Commit, Upstream, Abstand sowie geänderte, umbenannte, ungelöste und neue Einträge. J01 enthält keine Oberfläche und keine Schreibaktionen. Acht neue Tests in tests/git.test.ts decken fehlendes Git, unbekannte IDs, Nicht-Repository, leeres Repository, lokale Änderungen, Umbenennung, Konflikt, Leerzeichen, Unicode und unveränderten Index ab. Build und 175 Tests in 27 Dateien bestanden. Keine Modell- oder Live-Aufrufe. Die Arbeitskopie war ohne Git-Zugang; der Stand wurde über die GitHub-Schnittstelle auf main gesichert. Nächster Schritt ist J02 mit der Git-Ansicht.
-
 ## Arbeitsliste nach Beta 7
 
 Ausgangsstand 3827584. [FREEBUFF.md](../ki-agenten/FREEBUFF.md) ordnet die bekannten offenen Punkte aus Spezifikation, Code und Abnahmeprotokollen. Beim Abgleich keine offenen GitHub-Issues oder Pull Requests. Die Reihenfolge ist ein Vorschlag. Das Repository bleibt die gemeinsame Quelle. Freebuff wird von Hand gestartet und begleitet. Noch keine Implementierung von Beta 8.
 
-Ältere Einträge ab Beta I4 stehen im [Übergabearchiv](HANDOVER-ARCHIV.md), darunter „Welche Version auschecken?“, „Arbeitsablauf auf beiden Rechnern“ und „Freebuff“.
+Ältere Einträge von J05 bis J01 stehen im [zweiten Übergabearchiv](HANDOVER-ARCHIV-2.md); ältere ab Beta I4 im [Übergabearchiv](HANDOVER-ARCHIV.md), darunter „Welche Version auschecken?“, „Arbeitsablauf auf beiden Rechnern“ und „Freebuff“. 

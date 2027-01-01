@@ -1,5 +1,39 @@
 # NEXUS
 
+## GitHub nach Obsidian unter Windows
+
+Nach dem ersten manuellen Export mit scripts-vault.mjs den vorhandenen Vault im Dokumente-Ordner unter NEXUS Vault öffnen. Aus dem geprüften Repository einmalig `./install-vault-sync.ps1` in PowerShell ausführen. Voraussetzung sind Node, Git und ein bestehender GitHub-Lesezugang. Die Windows-Aufgabe NEXUS-Obsidian-GitHub läuft bei Anmeldung und alle 15 Minuten unter dem eigenen Konto. In der Aufgabenplanung lässt sie sich ausführen, deaktivieren oder entfernen.
+
+GitHub-Status.md verlinkt die Branches, Projektindex.md sammelt die Stände. Das Skript erfasst Commit-Titel und Eltern sowie die Markdown-Dokumentation des jeweils abgerufenen Branchstands. Schnell aufeinanderfolgende Commits teilen sich einen Dokumentationsstand. Lokale Notizen, externe Chats, Issues und Pull-Request-Kommentare werden nicht übertragen. Ausgelassene Zeiträume werden beim nächsten erfolgreichen Abruf anhand der dann erreichbaren Historie nachgeholt.
+
+Letztes Prüfergebnis unter `%LOCALAPPDATA%\NEXUS-VaultSync\cache.git\status.txt`. Bei lokal geändertem GitHub-Status.md eigene Fassung umbenennen und erneut starten. Quellcode wird aus einer festen lokalen Kopie ausgeführt. Aktualisierte Skripte nach Prüfung manuell in den Installationsordner kopieren.
+
+## Obsidian · Lokale Projektnotizen
+
+Mit `node scripts-vault.mjs "C:\Pfad\NEXUS Vault"` einen lokalen Stand aus HEAD anlegen. Optional als letztes Argument origin/main oder einen abgerufenen Branch angeben. Ordner in Obsidian als Vault öffnen. Start.md führt zum Projektindex mit Chronik, Aufgaben und Projektunterlagen. Ohne den automatischen Abgleich jeden Stand von Hand ergänzen, bestehende abweichende Dokumente werden nicht überschrieben. Der Vault muss außerhalb eines Git-Ordners liegen. Mehr dazu im [Projektgedächtnis](docs/entwicklung/PROJEKTGEDAECHTNIS.md). Bearbeitungen in Eigene Notizen ablegen. Keine Chatarchivierung oder Synchronisierung zwischen Geräten.
+
+In einem neuen Direktauftrag mit Ollama oder LM Studio ein lokales Profil wählen, Obsidian anklicken und eine UTF-8-Datei mit Endung .md bis 1 MiB auswählen. Den Text auf höchstens 24.000 Zeichen kürzen, prüfen und übernehmen. Der Text ist eine Momentaufnahme. Keine automatische Auflösung von Links. Antworten können Inhalte der Notiz wiedergeben.
+
+## Notstopp
+
+**Notstopp** oben rechts oder Strg/Cmd+Umschalt+X beendet alle laufenden Aufträge und die dafür gestarteten Programme. Eigene Terminals laufen weiter. Neue Aufträge bleiben gesperrt, auch nach einem Neustart, bis du **Notstopp aufheben** wählst. Pausierte Aufgaben setzt du danach selbst fort.
+
+## API-Schlüssel und Verläufe
+
+Unter **Verbindungen → API-Schlüssel** einen beim Anbieter kopierten Schlüssel mit **Aus Zwischenablage** übernehmen. NEXUS verschlüsselt ihn mit dem Schlüsselspeicher des Systems und zeigt ihn nicht an. API-Aufträge sind noch nicht verfügbar.
+
+Unter **Daten → Verläufe löschen** das Alter wählen und die angezeigte Anzahl prüfen. NEXUS löscht nichts von selbst. Gemerktes, offene Aufgaben, Wissen und Verbrauchswerte bleiben erhalten.
+
+## Profil sichern und wiederherstellen
+
+Unten in der Fußleiste **Daten** öffnen.
+
+1. **Jetzt sichern** wählen und einen Speicherort außerhalb von Projekten und geteilten Ordnern angeben. NEXUS legt dort einen Ordner `NEXUS-Sicherung-…` an.
+2. Mit **Sicherung prüfen** kontrollieren, ob der Ordner vollständig und unbeschädigt ist.
+3. **In neuen Ordner** spielt eine Sicherung getrennt zurück. Das geöffnete Profil bleibt unverändert. Zum Öffnen der Kopie NEXUS mit dem angezeigten Startparameter `--user-data-dir="…"` aufrufen.
+
+Enthalten sind Aufträge, Chats, Aufgaben, Wissen, Agenten, Rechte und Projektpfade. Projektdateien, Entwürfe und Anmeldungen der CLI sind nicht enthalten. Die Sicherung ist nicht verschlüsselt. Vor einem Upgrade mit neuem Datenschema sichert NEXUS automatisch in den Ordner `backups` des Profils. Startet NEXUS mit dem bisherigen Profil nicht mehr, mit `--user-data-dir` und einem leeren Ordner starten und dort die Sicherung zurückspielen.
+
 ## Modell im Profil wechseln
 
 Öffne **Agenten verwalten**, wähle das Profil und ändere Anbieter oder Modellkennung. Prüfe den Empfänger und bestätige den Wechsel vor dem Speichern. „Modelländerung verwerfen“ behält die übrigen Eingaben. Für eine Rücknahme öffne das Profil innerhalb desselben Verwaltungsfensters erneut, wähle „Vorheriges Modell wieder einsetzen“, bestätige und speichere. Nur der letzte Wechsel in diesem Fenster ist dafür verfügbar.
@@ -46,7 +80,7 @@ Multi-Agent Operating Workspace
 
 ## Neu in Beta 8
 
-Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Vormerken, Commit, Branches sowie Abrufen und Fast-forward setzen die Sitzungsfreigabe **Bearbeiten erlauben** voraus, die Editor und Git-Schreiben im Hauptprozess umfasst; Agenten liefern weiterhin nur Vorschläge. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen wie `.env`, `.env.production`, `.npmrc` oder Schlüsseldateien, auch in Unterordnern und bei Umbenennungen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Namensfilter ist kein vollständiger Geheimnisschutz. Die Bestätigung ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand gebunden; fremde Teilvormerkungen bleiben erhalten, der echte Index wird nie zurückgesetzt. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe, Änderungen und ignorierte lokale Dateien blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. Der Bereich **Remote und Abgleich** zeigt Remote-Adresse, Upstream und Abweichung vor jedem Netzwerkzugriff. **Abrufen** holt den konfigurierten Remote-Stand; **Fast-forward** übernimmt ihn nur bei sauberem Stand ohne Zusammenführung, Merge-Commit oder Ablage. Divergenz, ungesicherte Änderungen und Kollisionen mit ignorierten Dateien stoppen ohne Verlust. Push folgt mit J07. [Git-Ansicht, Explorer und Grenzen](docs/beta/BETA7.md)
+Im Projektfenster zeigt der Reiter **Git** Branch, Änderungen und Diff. Index, Arbeitsbaum und neue Dateien stehen getrennt; Umbenennungen nennen alten und neuen Namen, Binärdateien und gekürzte Diffs sind markiert. Einzelne Änderungen lassen sich auswählen, mit **Vormerken** in den Index übernehmen und mit Nachricht committen. Vormerken, Commit, Branches sowie Abrufen, Fast-forward und Push setzen die Sitzungsfreigabe **Bearbeiten erlauben** voraus, die Editor und Git-Schreiben im Hauptprozess umfasst; Agenten liefern weiterhin nur Vorschläge. Der Indexvergleich meldet fremd vorgemerkte Dateien und sensible Namen wie `.env`, `.env.production`, `.npmrc` oder Schlüsseldateien, auch in Unterordnern und bei Umbenennungen; beide brauchen vor dem Commit eine eigene Bestätigung. Der Namensfilter ist kein vollständiger Geheimnisschutz. Die Bestätigung ist im Hauptprozess an Projekt, Referenz, HEAD und den exakten Indexstand gebunden; fremde Teilvormerkungen bleiben erhalten, der echte Index wird nie zurückgesetzt. Der Bereich **Branches** zeigt lokale Branches, legt neue an und wechselt nur bei sauberem Stand; ungespeicherte Editorentwürfe, Änderungen und ignorierte lokale Dateien blockieren den Wechsel ohne Datenverlust, es gibt keine versteckte Ablage. Der Bereich **Remote und Abgleich** zeigt Remote-Adresse, Upstream und Abweichung vor jedem Netzwerkzugriff. **Abrufen** holt den konfigurierten Remote-Stand; **Fast-forward** übernimmt ihn nur bei sauberem Stand ohne Zusammenführung, Merge-Commit oder Ablage. Divergenz, ungesicherte Änderungen und Kollisionen mit ignorierten Dateien stoppen ohne Verlust. **Push prüfen** zeigt Ziel, Branch und ausgehende Commits; erst **Push ausführen** sendet sie ohne Zwang. Ein neuer Branch ohne Upstream wird auf den gleichnamigen Remote-Branch gepusht und mit Upstream eingerichtet. Weist der Remote ab, bleibt der lokale Commit erhalten. Legt die Git-Konfiguration des Projekts eigene Programme fest, zum Beispiel Git LFS, führt NEXUS sie nicht aus. Vormerken, Branchwechsel, Abgleich und Push dann im eigenen Terminal erledigen. [Git-Ansicht, Explorer und Grenzen](docs/beta/BETA7.md)
 
 Die zentrale Rechteprüfung (vorgezogen aus Beta 11) ergänzt 15 Einzelrechte je Position und Projekt. Die neuen Rechte sind ohne Freigabe verboten; Agentenvorschläge benötigen **Dateien lesen** und **Dateien bearbeiten**. Abweichende Regeln je Projekt stehen im Projektfenster unter **Rechte**. [Rechte und Grenzen](docs/beta/BETA7.md)
 
@@ -78,7 +112,7 @@ Unter **Skills** gemeinsame Anleitungen auswählen. In **Aufgaben** die **Automa
 
 Unter **Ergebnisse** Aufträge, Aufgaben, Chats und Wissen lokal durchsuchen. Über **Ursprung öffnen** direkt zum Treffer wechseln. Eine Projektzuordnung dient als Filter. Aufgaben lassen sich als Board oder kompakte Liste anzeigen. Details stehen in der [Bedienungsanleitung](docs/entwicklung/WORKBENCH.md).
 
-`npm run test:results` prüft die vier Sprungziele mit Testdaten. `npm run test:ram` führt zwölf Prüfungen und eine lokale Messreihe aus.
+`npm run test:results` prüft die vier Sprungziele mit Testdaten. `npm run test:ram` führt zwölf Prüfungen und eine lokale Messreihe aus. `npm run test:stress` prüft große Datenmengen, Abbrüche und das Fenster mit künstlichen Daten.
 
 ## Leitstand
 

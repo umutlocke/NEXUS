@@ -1,6 +1,6 @@
 # N01 · Freigabematrix für Version 1.0
 
-Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
+Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien aus [PROJECT_SPEC.md §19](../planung/PROJECT_SPEC.md#19-definition-of-done). Nachgetragen am 29.12.2026 für den integrierten Stand 0e35539 (Kürzel I). Dieses Dokument sammelt Nachweise. Die Freigabe erteilen die Verantwortlichen.
 
 ## Ergebnis
 
@@ -8,7 +8,7 @@ Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien 
 
 | Bewertung | Windows x64 | macOS arm64 und x64 |
 |---|---|---|
-| Erfüllt | 9 Kriterien (1, 2, 7, 8, 9, 10, 13, 14, 15) | 6 Kriterien (1, 2, 7, 9, 10, 13), belegt nur bis b1f76a6 |
+| Erfüllt | 9 Kriterien (1, 2, 7, 8, 9, 10, 13, 14, 15) | 6 Kriterien (1, 2, 7, 9, 10, 13), auf dem aktuellen Stand nur für x64 belegt |
 | Teilweise | 6 Kriterien (3, 4, 5, 6, 11, 12) | 5 Kriterien (4, 11, 12, 14, 15) |
 | Nachweis fehlt | keines | 4 Kriterien (3, 5, 6, 8) |
 
@@ -17,9 +17,9 @@ Geprüft am 28.12.2026 auf Stand 7736f94 (T4b). Grundlage sind die 15 Kriterien 
 Die wichtigsten Gründe gegen eine Freigabe:
 
 1. **Rechte sind nur unter Windows und mit simuliertem Modell nachgewiesen.** S1 bis S3 sind behoben. Offen sind die Prüfung auf macOS und der Lauf mit echten Modellen.
-2. **Für macOS fehlt der aktuelle Stand.** Seit b1f76a6 kamen T1 bis T4b hinzu. Der letzte versuchte Paketlauf startete laut Übergabe wegen des GitHub-Abrechnungslimits nicht (Q1).
+2. **Für macOS arm64 fehlt der aktuelle Stand.** Auf macOS x64 bestand der Paketlauf am 29.12.2026 erstmals wieder (Q1).
 3. **Echte Anbieter sind auf macOS nie und unter Windows zuletzt am 25.12.2026 dokumentiert geprüft** (A02).
-4. **Verbrauch, Sicherung und Notstopp sind offen** (K02, M03, M05).
+4. **Notstopp (M05), Verbrauch (K02) und Sicherung (M03)** sind umgesetzt, auf macOS aber nicht geprüft.
 
 ## Lesart
 
@@ -35,6 +35,7 @@ Die wichtigsten Gründe gegen eine Freigabe:
 |---|---|---|---|---|
 | W | 7736f94, 28.12.2026 | Windows 11 x64 | Eigener Lauf, siehe [Prüfprotokoll](#prüfprotokoll-vom-28122026) | Selbst ausgeführt |
 | C | b1f76a6, 28.12.2026 | Windows x64, macOS arm64, macOS x64 | [Paketlauf 52280106443](https://github.com/umutlocke/NEXUS/actions/runs/52280106443) mit 230 Tests, 12 RAM-Prüfungen, Last, Beta-Ablauf und Pakettests | Aus [UMSETZUNG.md](../entwicklung/UMSETZUNG.md) übernommen, Protokolle nicht selbst eingesehen |
+| I | 0e35539, 29.12.2026 | Windows x64, macOS x64 | [Paketlauf 52606241271](https://github.com/umutlocke/NEXUS/actions/runs/52606241271) mit 376 Tests, 12 RAM-Prüfungen, Last, Beta-Ablauf und sechs Oberflächentests am installierten Paket. Unter Windows zusätzlich 22 lokale Läufe | Selbst ausgelöst und geprüft |
 | L1 | 112cd4b, 25.12.2026 | Windows | Vier echte Modellaufrufe: Direktauftrag, Review, Stopp während der Ausgabe, Neustart (Beta A) | Dokumentiert, nicht wiederholt |
 | L2 | 771f4e5, 25.12.2026 | Windows | Echte Übergabe Codex an Claude Code mit zufälliger Prüfkennung (`chat-live`) | Dokumentiert, nicht wiederholt |
 
@@ -44,19 +45,19 @@ Bei L1 und L2 ist das Datum das des jeweiligen Commits.
 
 | Nr. | Kriterium | Windows | macOS | Automatische Tests | Fehlt |
 |---|---|---|---|---|---|
-| 1 | Start auf Windows und macOS | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `package.mjs` startet das Paket zweimal | macOS ab T1, frische Systeme, Upgrade und Deinstallation (N02) |
-| 2 | Beliebige Positionen | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `positions`, `roster`, `phase3b`, `profiles-ui` | Persönliche Abnahme A01 |
+| 1 | Start auf Windows und macOS | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `package.mjs` startet das Paket zweimal | macOS arm64 ab T1, frische Systeme, Upgrade und Deinstallation (N02) |
+| 2 | Beliebige Positionen | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `positions`, `roster`, `phase3b`, `profiles-ui` | Persönliche Abnahme A01 |
 | 3 | Zwei echte KI-Agenten | **Teilweise** · L1, L2 | **Nachweis fehlt** | `harness` und `local` mit simulierten Anbietern | Live-Lauf auf aktuellem Stand (A02), Ollama und LM Studio (A03) |
 | 4 | Codex und Claude Code gleichzeitig sichtbar | **Teilweise** · Code | **Teilweise** · Code | Kein Test für „Nebeneinander“ | Beide laufen nacheinander, nie parallel. Geteilte Panels L03 offen |
 | 5 | Automatische Kommunikation beider Agenten | **Teilweise** · W simuliert, L1, L2 | **Nachweis fehlt** · C nur simuliert | `chat`, `bus`, `harness`, `runner` | Live-Lauf auf aktuellem Stand (A02) |
 | 6 | Eingriff über gemeinsamen Chat | **Teilweise** · W | **Nachweis fehlt** | `chat`, `chat-ui` | Nachricht in einen laufenden Ablauf. `chat-ui` lief nie dokumentiert auf macOS |
-| 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
+| 7 | Terminalbefehle werden ausgeführt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `terminal`, `package.mjs` rechnet im Terminal | Weitere Shells, WSL. Gilt für das Benutzerterminal, Agenten führen keine Befehle aus |
 | 8 | Graph zeigt tatsächliche Kommunikation | **Erfüllt** · W | **Nachweis fehlt** · C nur Logik | `graph`, `graph-ui` | `graph-ui` auf macOS |
-| 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
-| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt bis b1f76a6** · C | `bus`, `harness`, `beta-run`, `package.mjs` | Sicherung und Wiederherstellung (M03, A05) |
-| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui` | Pause nur auf dem Board. Globaler Notstopp M05 offen |
-| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
-| 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt bis b1f76a6** · C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
+| 9 | Positionen mit anderen Modellen besetzbar | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `roster`, `profiles`, `local`, `profiles-ui` | Lokale Modelle echt prüfen (A03) |
+| 10 | Nachrichten überstehen Neustart | **Erfüllt** · W, C, L1 | **Erfüllt** · I nur x64, C | `bus`, `harness`, `beta-run`, `package.mjs`, `backup`, `schema`, `backup-ui` | Sicherung unter Windows geprüft (M03, 29.12.2026). Offen: macOS und Störfälle aus A05 |
+| 11 | Prozesse pausieren oder stoppen | **Teilweise** · W, C, L1 | **Teilweise** · C | `harness`, `chat`, `runner`, `beta-run`, `board-ui`, `processes`, `emergency-ui` | Notstopp seit 29.12.2026 unter Windows mit Testprozessen geprüft. Erkennung nach Absturz auf macOS x64 bestätigt (I). Offen: macOS arm64, Bedienung des Notstopps auf macOS, Stopp echter Modellaufrufe. Pause nur auf dem Board |
+| 12 | Berechtigungen werden durchgesetzt | **Teilweise** · W | **Teilweise** · C | `rights`, `runner`, `chat`, `project-ui`, `hostile`, `hostile-git`, `hostile-ui` | Codex-Sperre auf macOS und mit echten Modellen prüfen (S2) |
+| 13 | Agentenschleifen begrenzt | **Erfüllt** · W, C | **Erfüllt** · I nur x64, C | `chat`, `runner`, `router` | Gemeinsame Grenze für Chat und Board (M07), Verbrauch in Chats (K02) |
 | 14 | Fehler transparent | **Erfüllt** · W | **Teilweise** · C | `harness`, `chat`, `beta-run`, `cli-contract` | Echte Ausfälle live prüfen (A02) |
 | 15 | Tests und Installationsanleitungen | **Erfüllt mit Mangel** · W | **Teilweise** · C | 237 Unit-Tests, 15 Oberflächen- und Ablaufskripte | Handbuch N06, Anleitung zu Beta 8 |
 
@@ -102,15 +103,17 @@ Stand auf 7736f94: Codex startet mit `--sandbox read-only`. SECURITY.md nennt se
 
 **S3 · P1 · Aufträge ohne Profil. Behoben am 28.12.2026.** NEXUS fragt jetzt vor jedem Start ohne Profil nach. Auf 7736f94 startete ein Review über die Auswahl „Standard“ ohne Freigabedialog.
 
-**S4 · P0 · Lokale Daten.** Die SQLite-Daten sind unverschlüsselt. Sicherung und Migration (M03), Umgang mit Geheimnissen (M04) und manipulierte Inhalte (M06) sind offen.
+**S4 · P0 · Lokale Daten.** Die SQLite-Daten und ihre Sicherungen sind unverschlüsselt. Sicherung und Migration sind seit dem 29.12.2026 unter Windows umgesetzt (M03). API-Schlüssel liegen seit dem 29.12.2026 verschlüsselt im Systemspeicher, Verläufe sind löschbar (M04, unter Windows geprüft). Der Umgang mit manipulierten Inhalten ist seit dem 29.12.2026 unter Windows geprüft (M06).
 
-**S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts können beim Vormerken laufen.
+**S5 · P2 · Dokumentierte Restrisiken.** Die Pfadprüfung schützt nicht vor gleichzeitigem Austausch durch andere lokale Prozesse. Lokale Git-Filter eines Projekts führt NEXUS seit dem 29.12.2026 nicht mehr aus (M06).
 
 Positiv geprüft: Prozessisolation und Sandbox von Electron, strikte Prüfung der IPC-Daten und Absender, gesperrte Navigation und Fenster sowie eine Content Security Policy sind vorhanden. `npm audit` meldete keine Schwachstelle.
 
 ### Qualität
 
-**Q1 · P0 · Keine aktuelle macOS-Prüfung.** Seit b1f76a6 änderten sich mit T1 bis T4b 47 Dateien. Der Lauf 52285653515 zu T1 startete laut [Übergabe](../entwicklung/HANDOVER.md) wegen des Abrechnungslimits nicht. Der Paketworkflow reagiert zudem nur auf wenige Pfade. Änderungen allein in `core/`, `ui/` oder `shared/` lösen ihn nicht aus.
+**Q1 · P0 · Keine aktuelle macOS-Prüfung. Für x64 behoben am 29.12.2026.** Der Paketlauf 52606241271 bestand auf macOS x64 und Windows. Für arm64 stellte GitHub keinen Rechner bereit. Der Workflow startet jetzt auch bei Änderungen am Code und bei Pull Requests.
+
+Stand auf 7736f94: Seit b1f76a6 änderten sich mit T1 bis T4b 47 Dateien. Der Lauf 52285653515 zu T1 startete laut [Übergabe](../entwicklung/HANDOVER.md) wegen des Abrechnungslimits nicht. Der Paketworkflow reagiert zudem nur auf wenige Pfade. Änderungen allein in `core/`, `ui/` oder `shared/` lösen ihn nicht aus.
 
 **Q2 · P1 · `smoke` schlug auf 7736f94 fehl. Behoben mit f54082e.** Der Test brach in [tests/smoke.mjs](../../tests/smoke.mjs) Zeile 46 mit Zeitüberschreitung ab. Seit T3 (7378ec6) steht das Feld für Profilvorlagen vor der Positionsauswahl, der Test griff auf das erste Feld zu. Es war ein veralteter Test, kein App-Fehler. Er wählt die Position jetzt über ihre Beschriftung. `smoke` und `npm run test:desktop` bestanden danach unter Windows.
 
@@ -133,9 +136,10 @@ P0 blockiert die Freigabe. P1 gehört vor die Version 1.0, P2 kann folgen.
 | P0 | Echte CLI-Kette nach Kontingentfreigabe abnehmen | 3, 5, 11, 14 | Beide | A02 |
 | P0 | Zwei Praxisberichte, Abstimmung und Dateivorschlag persönlich abnehmen | 2, 6, 12 | Beide | A01, A04 |
 | P0 | Verbrauch aller Aufrufe erfassen und begrenzen | 13 | Beide | K02 |
-| P0 | Sicherung, Migration und Wiederherstellung | 10 | Beide | M03, A05 |
-| P0 | Globaler Notstopp für alle verwalteten Prozesse | 11 | Beide | M05 |
-| P0 | Geheimnisse und manipulierte Inhalte | 12 | Beide | M04, M06 |
+| P0 | Sicherung und Wiederherstellung auf macOS prüfen, Störfälle auf beiden Plattformen abnehmen | 10 | Beide | M03, A05 |
+| P0 | Notstopp auf macOS und mit echten Modellaufrufen prüfen | 11 | Beide | M05, A02 |
+| P0 | Schlüsselbund auf macOS prüfen, Schlüsselsperre mit echten API-Adaptern nachweisen | 12 | Beide | M04, K03, K04 |
+| P0 | Manipulierte Inhalte auf macOS prüfen | 12 | Beide | M06, A05 |
 | P0 | Installation, Upgrade und Deinstallation auf frischen Systemen | 1, 15 | Beide | N02 |
 | P0 | Signierung und Notarisierung vor öffentlicher Verteilung | 1 | Beide | N03 |
 | P1 | Fehlende Oberflächentests und Pfade in den Paketworkflow aufnehmen | 6, 8, 15 | Vor allem macOS | Q1, Q4 |
@@ -157,7 +161,7 @@ Im Repository liegt kein ausgefüllter Bericht. Alle Punkte stehen in der [Arbei
 | A02 Echte CLI-Kette | Teilweise, L1 und L2 vom 25.12.2026 | Fehlt | Auf aktuellem Stand wiederholen |
 | A03 Lokale Modelle | Fehlt | Fehlt | `local.test.ts` mit simulierten Diensten |
 | A04 Abstimmung und Datei | Fehlt | Fehlt | `runner`, `rights` und `project-ui` mit Testdaten |
-| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. M03 fehlt |
+| A05 Upgrade und Wiederherstellung | Fehlt | Fehlt | Früherer Windows-Umstieg von Beta 6 auf 7 dokumentiert. `test:backup` mit künstlichem Altprofil unter Windows, persönliche Abnahme fehlt |
 | O05 Durchgängiger Praxistest | Fehlt | Fehlt | Planung und Zusammenfassung (O01, O02) offen |
 
 ## Berücksichtigte Vorarbeiten

@@ -9,6 +9,10 @@ import {
   type Post,
   type Receipt,
   type Letter,
+  type LetterRow,
+  type RoomPage,
+  type RoomWindow,
+  windowSide,
 } from '../shared/chat'
 import type { Agent } from '../shared/api'
 
@@ -24,6 +28,7 @@ export class MessageBus {
     attachments TEXT NOT NULL DEFAULT '[]');
    CREATE INDEX IF NOT EXISTS chat_room ON letters(room);
    CREATE INDEX IF NOT EXISTS chat_task ON letters(task);
+   CREATE INDEX IF NOT EXISTS chat_reply ON letters(reply);
    CREATE TABLE IF NOT EXISTS chat_plans(task TEXT PRIMARY KEY REFERENCES letters(id),plan TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS deliveries(
     message TEXT NOT NULL REFERENCES letters(id),target TEXT NOT NULL,
@@ -204,18 +209,23 @@ export class MessageBus {
       )
       .run(state, error, task)
   }
-  read(room: string): Letter[] {
+  private group(receipts: Iterable<Receipt>) {
     const groups = new Map<string, Receipt[]>()
-    const receipts = this.db
-      .prepare(
-        'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.room=? ORDER BY d.rowid',
-      )
-      .iterate(room) as Iterable<Receipt>
     for (const r of receipts) {
       const list = groups.get(r.message) ?? []
       list.push(r)
       groups.set(r.message, list)
     }
+    return groups
+  }
+  read(room: string): Letter[] {
+    const groups = this.group(
+      this.db
+        .prepare(
+          'SELECT d.* FROM deliveries d JOIN letters l ON l.id=d.message WHERE l.room=? ORDER BY d.rowid',
+        )
+        .iterate(room) as Iterable<Receipt>,
+    )
     const letters = this.db
       .prepare(
         'SELECT l.*,p.plan FROM letters l LEFT JOIN chat_plans p ON p.task=l.id WHERE l.room=? ORDER BY l.rowid',
@@ -227,5 +237,73 @@ export class MessageBus {
       attachments: JSON.parse(String(row.attachments)),
       receipts: groups.get(String(row.id)) ?? [],
     })) as Letter[]
+  }
+  /** Reads a bounded part of a room or thread. The cost does not depend on the room's length. */
+  window({ room, thread, anchor }: RoomWindow): RoomPage {
+    const root = thread && this.root(room, thread)
+    const scope = root
+      ? `l.id IN (WITH RECURSIVE t(id) AS (SELECT :scope UNION ALL
+          SELECT c.id FROM letters c JOIN t ON c.reply=t.id) SELECT id FROM t)`
+      : 'l.room=:scope'
+    const pivot =
+      anchor === 'start'
+        ? 0
+        : anchor &&
+          this.db.prepare('SELECT rowid seq FROM letters WHERE room=? AND id=?').get(room, anchor)
+            ?.seq
+    const select = (range: string, limit: number) =>
+      this.db
+        .prepare(
+          `SELECT l.*,p.plan,substr(q.body,1,90) quote,
+            EXISTS(SELECT 1 FROM letters x WHERE x.reply=l.id AND x.kind='external') answered
+          FROM letters l LEFT JOIN chat_plans p ON p.task=l.id LEFT JOIN letters q ON q.id=l.reply
+          WHERE ${scope} ${range} LIMIT ${limit}`,
+        )
+        .all({ ':scope': root || room, ...(pivot === undefined ? {} : { ':pivot': pivot }) })
+    // One row more than shown tells whether there is anything beyond the window.
+    let before: Record<string, unknown>[] = []
+    let after: Record<string, unknown>[] = []
+    let older = false
+    let newer = false
+    if (pivot === undefined) before = select('ORDER BY l.rowid DESC', 2 * windowSide + 1)
+    else {
+      const ahead = anchor === 'start' ? 2 * windowSide : windowSide + 1
+      if (anchor !== 'start')
+        before = select('AND l.rowid<:pivot ORDER BY l.rowid DESC', windowSide + 1)
+      after = select('AND l.rowid>=:pivot ORDER BY l.rowid', ahead + 1)
+      newer = after.length > ahead
+      if (newer) after.pop()
+    }
+    older = before.length > (pivot === undefined ? 2 * windowSide : windowSide)
+    if (older) before.pop()
+    const rows = [...before.reverse(), ...after]
+    const receipts = this.group(
+      this.db
+        .prepare(
+          'SELECT * FROM deliveries WHERE message IN (SELECT value FROM json_each(?)) ORDER BY rowid',
+        )
+        .iterate(JSON.stringify(rows.map((row) => row.id))) as Iterable<Receipt>,
+    )
+    const letters = rows.map((row) => ({
+      ...row,
+      plan: row.plan ? JSON.parse(String(row.plan)) : undefined,
+      attachments: JSON.parse(String(row.attachments)),
+      answered: !!row.answered,
+      receipts: receipts.get(String(row.id)) ?? [],
+    })) as unknown as LetterRow[]
+    return { room, letters, older, newer }
+  }
+  /** First letter of the thread that contains the given letter. */
+  private root(room: string, id: string) {
+    const row = this.db
+      .prepare(
+        `WITH RECURSIVE up(id,reply) AS (
+          SELECT id,reply FROM letters WHERE room=? AND id=?
+          UNION ALL SELECT l.id,l.reply FROM letters l JOIN up ON l.id=up.reply)
+        SELECT id FROM up WHERE reply IS NULL`,
+      )
+      .get(room, id)
+    if (!row) throw Error('Nachricht gehört nicht zum Chat.')
+    return String(row.id)
   }
 }

@@ -1,3 +1,4 @@
+import { saveText } from './beta-download'
 import { labels } from '../shared/models'
 import { useRef, useState } from 'react'
 import { ArrowDownToLine, FileUp, ShieldCheck } from 'lucide-react'
@@ -28,11 +29,7 @@ function ExportProfiles({ agents }: { agents: Agent[] }) {
     }
   }
   function save() {
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-    link.download = 'NEXUS-Profile.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+    saveText(text, 'NEXUS-Profile.json', 'application/json')
   }
   return (
     <div className="transferGrid">

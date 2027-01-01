@@ -1,6 +1,7 @@
-import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterAll, afterEach } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -13,6 +14,7 @@ import {
   realpathSync,
   symlinkSync,
   chmodSync,
+  unlinkSync,
 } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
@@ -66,12 +68,43 @@ function open() {
   db = new History(':memory:')
   return db.projects
 }
-function init() {
+/** Builds a repository once and copies it for each test, as every Git call starts a process. */
+const templates = new Map<string, string>()
+function copyOf(name: string, build: (folder: string) => void) {
+  let source = templates.get(name)
+  if (!source) {
+    source = mkdtempSync(join(tmpdir(), 'nexus-git-'))
+    templates.set(name, source)
+    build(source)
+  }
   const folder = temp()
-  git(folder, 'init', '-q', '-b', 'main')
-  git(folder, 'config', 'user.name', 'Test')
-  git(folder, 'config', 'user.email', 'test@example.invalid')
+  cpSync(source, folder, { recursive: true, preserveTimestamps: true })
   return folder
+}
+afterAll(async () => {
+  for (const folder of templates.values()) await removeOwnTemp(folder)
+})
+function init() {
+  return copyOf('leer', (folder) => {
+    git(folder, 'init', '-q', '-b', 'main')
+    git(folder, 'config', 'user.name', 'Test')
+    git(folder, 'config', 'user.email', 'test@example.invalid')
+  })
+}
+/** Branches main and zweig with different content, main checked out. */
+function branched() {
+  return copyOf('zweig', (folder) => {
+    cpSync(init(), folder, { recursive: true, preserveTimestamps: true })
+    writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
+    git(folder, 'add', '-A')
+    git(folder, 'commit', '-q', '-m', 'Basis')
+    git(folder, 'checkout', '-q', '-b', 'zweig')
+    writeFileSync(join(folder, 'gemeinsam.txt'), 'zweig\n')
+    writeFileSync(join(folder, 'nur-zweig.txt'), 'zweig\n')
+    git(folder, 'add', '-A')
+    git(folder, 'commit', '-q', '-m', 'Zweig')
+    git(folder, 'checkout', '-q', 'main')
+  })
 }
 function snapshot(folder: string) {
   const files: Record<string, string> = {}
@@ -644,9 +677,8 @@ it('committet nur die bestätigte Indexliste und verliert keine Vormerkung', asy
   ])
 })
 
-it('führt keine Hooks beim Vormerken und Committen aus', async () => {
-  const projects = open()
-  const folder = init()
+/** Every hook of a commit leaves a mark if it runs. */
+function hooks() {
   const marker = join(temp(), 'hook-lief')
   const script = '#!/bin/sh\nprintf x >> ' + JSON.stringify(marker.replace(/\\/g, '/')) + '\n'
   const names = [
@@ -667,6 +699,12 @@ it('führt keine Hooks beim Vormerken und Committen aus', async () => {
       } catch {}
     }
   }
+  return { marker, install }
+}
+it('führt keine Hooks beim Vormerken und Committen aus', async () => {
+  const projects = open()
+  const folder = init()
+  const { marker, install } = hooks()
   install(join(folder, '.git', 'hooks'))
   writeFileSync(join(folder, 'eins.txt'), 'eins\n')
   const id = projects.add(folder)[0].id
@@ -683,6 +721,14 @@ it('führt keine Hooks beim Vormerken und Committen aus', async () => {
   })
   expect(done.status.changes).toEqual([])
   expect(existsSync(marker)).toBe(false)
+})
+
+it('führt keine Hooks aus einem fremden Hook-Ordner aus', async () => {
+  const projects = open()
+  const folder = init()
+  const { marker, install } = hooks()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
   const custom = join(temp(), 'hooks-fremd')
   install(custom)
   git(folder, 'config', 'core.hooksPath', custom)
@@ -863,18 +909,9 @@ it('prüft Branchnamen vor Anlegen und Wechseln', async () => {
   )
 })
 
-it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async () => {
+it('wechselt bei sauberem Stand und zurück', async () => {
   const projects = open()
-  const folder = init()
-  writeFileSync(join(folder, 'gemeinsam.txt'), 'main\n')
-  git(folder, 'add', '-A')
-  git(folder, 'commit', '-q', '-m', 'Basis')
-  git(folder, 'checkout', '-q', '-b', 'zweig')
-  writeFileSync(join(folder, 'gemeinsam.txt'), 'zweig\n')
-  writeFileSync(join(folder, 'nur-zweig.txt'), 'zweig\n')
-  git(folder, 'add', '-A')
-  git(folder, 'commit', '-q', '-m', 'Zweig')
-  git(folder, 'checkout', '-q', 'main')
+  const folder = branched()
   const id = projects.add(folder)[0].id
   const module = new Git(projects)
   const switched = await module.switchBranch({ id, name: 'zweig' })
@@ -887,6 +924,14 @@ it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async 
   expect(back.status.branch).toBe('main')
   expect(existsSync(join(folder, 'nur-zweig.txt'))).toBe(false)
   expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('main\n')
+  expect(git(folder, 'stash', 'list')).toBe('')
+})
+
+it('wechselt nicht bei ungesicherten Änderungen und erhält sie ohne Ablage', async () => {
+  const projects = open()
+  const folder = branched()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
   writeFileSync(join(folder, 'gemeinsam.txt'), 'lokal\n')
   const index = readFileSync(join(folder, '.git', 'index'))
   await expect(module.switchBranch({ id, name: 'zweig' })).rejects.toThrow(
@@ -916,7 +961,14 @@ it('wechselt nur bei sauberem Stand und erhält Änderungen ohne Ablage', async 
   const clean = await module.switchBranch({ id, name: 'zweig' })
   expect(clean.status.branch).toBe('zweig')
   expect(readFileSync(join(folder, 'gemeinsam.txt'), 'utf8')).toBe('zweig\n')
-  git(folder, 'checkout', '-q', '--detach')
+})
+
+it('wechselt aus dem losgelösten Stand auf einen Branch', async () => {
+  const projects = open()
+  const folder = branched()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  git(folder, 'checkout', '-q', '--detach', 'zweig')
   const detached = await module.branches(id)
   expect(detached).toMatchObject({ current: null, detached: true })
   const attached = await module.switchBranch({ id, name: 'main' })
@@ -1513,3 +1565,272 @@ it('R7: beendet den Git-Prozess nach dem Ausgabelimit und wartet auf sein Ende',
   await new Promise((done) => setTimeout(done, 400))
   expect(existsSync(marker)).toBe(false)
 }, 10000)
+
+function conflictRepo() {
+  const folder = init()
+  writeFileSync(join(folder, 'text.txt'), 'Basis\n')
+  writeFileSync(join(folder, 'geloescht.txt'), 'Basis\n')
+  writeFileSync(join(folder, 'bild.bin'), Buffer.from([0, 1, 2]))
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Basis')
+  git(folder, 'switch', '-q', '-c', 'fremd')
+  writeFileSync(join(folder, 'text.txt'), 'Fremd\n')
+  unlinkSync(join(folder, 'geloescht.txt'))
+  writeFileSync(join(folder, 'bild.bin'), Buffer.from([0, 9, 2]))
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Fremd')
+  git(folder, 'switch', '-q', 'main')
+  writeFileSync(join(folder, 'text.txt'), 'Lokal\n')
+  writeFileSync(join(folder, 'geloescht.txt'), 'Lokal geändert\n')
+  writeFileSync(join(folder, 'bild.bin'), Buffer.from([0, 7, 2]))
+  git(folder, 'add', '-A')
+  git(folder, 'commit', '-q', '-m', 'Lokal')
+  let failed = false
+  try {
+    git(folder, 'merge', 'fremd')
+  } catch {
+    failed = true
+  }
+  expect(failed).toBe(true)
+  return folder
+}
+
+it('J08: zeigt Basis, lokale und fremde Fassung für Text-, Lösch- und Binärkonflikt', async () => {
+  const projects = open()
+  const folder = conflictRepo()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const text = await module.conflict({ id, path: 'text.txt' })
+  expect(text.code).toBe('UU')
+  expect(text.base).toMatchObject({
+    present: true,
+    binary: false,
+    text: 'Basis\n',
+    size: 6,
+    truncated: false,
+  })
+  expect(text.base.oid).toBe(git(folder, 'rev-parse', ':1:text.txt').trim())
+  expect(text.local).toMatchObject({ present: true, binary: false, text: 'Lokal\n', size: 6 })
+  expect(text.local.oid).toBe(git(folder, 'rev-parse', ':2:text.txt').trim())
+  expect(text.remote).toMatchObject({ present: true, binary: false, text: 'Fremd\n', size: 6 })
+  expect(text.remote.oid).toBe(git(folder, 'rev-parse', ':3:text.txt').trim())
+  expect(text.worktree.present).toBe(true)
+  expect(text.worktree.special).toBe(false)
+  expect(text.worktree.text).toContain('<<<<<<<')
+  expect(text.worktree.version).toMatch(/^[0-9a-f]{64}$/)
+  const deleted = await module.conflict({ id, path: 'geloescht.txt' })
+  expect(deleted.code).toBe('UD')
+  expect(deleted.base).toMatchObject({ present: true, text: 'Basis\n' })
+  expect(deleted.local).toMatchObject({ present: true, text: 'Lokal geändert\n' })
+  expect(deleted.remote).toMatchObject({
+    present: false,
+    oid: null,
+    size: 0,
+    text: '',
+    binary: false,
+  })
+  expect(deleted.worktree).toMatchObject({
+    present: true,
+    binary: false,
+    text: 'Lokal geändert\n',
+  })
+  const binary = await module.conflict({ id, path: 'bild.bin' })
+  expect(binary.code).toBe('UU')
+  expect(binary.base).toMatchObject({ present: true, binary: true, text: '', size: 3 })
+  expect(binary.local).toMatchObject({ present: true, binary: true, text: '', size: 3 })
+  expect(binary.remote).toMatchObject({ present: true, binary: true, text: '', size: 3 })
+  expect(binary.worktree.present).toBe(true)
+  expect(binary.worktree.binary).toBe(true)
+  expect(binary.worktree.text).toBe('')
+  expect(binary.worktree.size).toBe(3)
+  await expect(module.conflict({ id, path: 'fehlt.txt' })).rejects.toThrow(/Kein offener Konflikt/)
+  await expect(module.resolve({ id, path: 'text.txt', reference: randomUUID() })).rejects.toThrow(
+    /Bestätigung fehlt/,
+  )
+})
+
+it('J08: löst einen Textkonflikt erst nach bestätigter Vorschau und erneuter Prüfung auf', async () => {
+  const projects = open()
+  const folder = conflictRepo()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const before = readFileSync(join(folder, 'text.txt'), 'utf8')
+  const preview = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'text', text: 'Manuell gelöst\n' },
+  })
+  expect(preview.action).toBe('write')
+  expect(preview.source).toBe('text')
+  expect(preview.binary).toBe(false)
+  expect(preview.text).toBe('Manuell gelöst\n')
+  expect(preview.size).toBe(Buffer.byteLength('Manuell gelöst\n'))
+  expect(preview.version).toBe(createHash('sha256').update('Manuell gelöst\n').digest('hex'))
+  expect(readFileSync(join(folder, 'text.txt'), 'utf8')).toBe(before)
+  expect(git(folder, 'ls-files', '-u')).toContain('text.txt')
+  const stale = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'text', text: 'Manuell gelöst\n' },
+  })
+  writeFileSync(join(folder, 'text.txt'), 'extern geändert\n')
+  await expect(module.resolve({ id, path: 'text.txt', reference: stale.reference })).rejects.toThrow(
+    /geändert|Auflösung erneut prüfen/,
+  )
+  expect(readFileSync(join(folder, 'text.txt'), 'utf8')).toBe('extern geändert\n')
+  expect(git(folder, 'ls-files', '-u')).toContain('text.txt')
+  await expect(module.resolve({ id, path: 'text.txt', reference: stale.reference })).rejects.toThrow(
+    /Bestätigung fehlt/,
+  )
+  const wrong = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'text', text: 'Manuell gelöst\n' },
+  })
+  await expect(
+    module.resolve({ id, path: 'geloescht.txt', reference: wrong.reference }),
+  ).rejects.toThrow(/passt nicht zu Projekt oder Datei/)
+  const confirmed = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'text', text: 'Manuell gelöst\n' },
+  })
+  const resolved = await module.resolve({ id, path: 'text.txt', reference: confirmed.reference })
+  expect(resolved.action).toBe('write')
+  expect(resolved.path).toBe('text.txt')
+  expect(readFileSync(join(folder, 'text.txt'), 'utf8')).toBe('Manuell gelöst\n')
+  expect(git(folder, 'show', ':text.txt')).toBe('Manuell gelöst\n')
+  expect(git(folder, 'ls-files', '-u')).not.toContain('text.txt')
+  expect(git(folder, 'ls-files', '--stage', 'text.txt').trim()).toMatch(/ 0\ttext\.txt$/)
+  expect(
+    resolved.status.changes.some(
+      (change) => change.path === 'text.txt' && change.kind === 'unmerged',
+    ),
+  ).toBe(false)
+  await expect(module.resolve({ id, path: 'text.txt', reference: confirmed.reference })).rejects.toThrow(
+    /Bestätigung fehlt/,
+  )
+  await expect(
+    module.previewResolve({
+      id,
+      path: 'text.txt',
+      resolution: { type: 'side', side: 'local' },
+    }),
+  ).rejects.toThrow(/Kein offener Konflikt/)
+})
+
+it('J08: löst Lösch- und Binärkonflikt ohne automatische Seitenwahl auf', async () => {
+  const projects = open()
+  const folder = conflictRepo()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const binary = await module.conflict({ id, path: 'bild.bin' })
+  const localBytes = readFileSync(join(folder, 'bild.bin'))
+  expect(createHash('sha256').update(localBytes).digest('hex')).toBe(binary.worktree.version)
+  const remotePreview = await module.previewResolve({
+    id,
+    path: 'bild.bin',
+    resolution: { type: 'side', side: 'remote' },
+  })
+  expect(remotePreview).toMatchObject({
+    action: 'write',
+    source: 'remote',
+    binary: true,
+    text: '',
+    size: 3,
+  })
+  expect(remotePreview.version).toBe(
+    createHash('sha256').update(Buffer.from([0, 9, 2])).digest('hex'),
+  )
+  expect(readFileSync(join(folder, 'bild.bin')).equals(localBytes)).toBe(true)
+  expect(git(folder, 'ls-files', '-u', 'bild.bin').trim().split('\n')).toHaveLength(3)
+  const binaryStale = await module.previewResolve({
+    id,
+    path: 'bild.bin',
+    resolution: { type: 'side', side: 'remote' },
+  })
+  writeFileSync(join(folder, 'bild.bin'), Buffer.from([0, 5, 5]))
+  await expect(
+    module.resolve({ id, path: 'bild.bin', reference: binaryStale.reference }),
+  ).rejects.toThrow(/geändert|Auflösung erneut prüfen/)
+  expect(readFileSync(join(folder, 'bild.bin')).equals(Buffer.from([0, 5, 5]))).toBe(true)
+  const binaryFresh = await module.previewResolve({
+    id,
+    path: 'bild.bin',
+    resolution: { type: 'side', side: 'remote' },
+  })
+  const binaryResult = await module.resolve({
+    id,
+    path: 'bild.bin',
+    reference: binaryFresh.reference,
+  })
+  expect(binaryResult.action).toBe('write')
+  expect(readFileSync(join(folder, 'bild.bin')).equals(Buffer.from([0, 9, 2]))).toBe(true)
+  expect(git(folder, 'ls-files', '-u', 'bild.bin').trim()).toBe('')
+  expect(git(folder, 'ls-files', '--stage', 'bild.bin').trim()).toBe(
+    `100644 ${binary.remote.oid} 0\tbild.bin`,
+  )
+  const deletion = await module.conflict({ id, path: 'geloescht.txt' })
+  expect(deletion.remote.present).toBe(false)
+  const deletePreview = await module.previewResolve({
+    id,
+    path: 'geloescht.txt',
+    resolution: { type: 'side', side: 'remote' },
+  })
+  expect(deletePreview).toMatchObject({
+    action: 'delete',
+    source: 'remote',
+    binary: false,
+    text: '',
+    size: 0,
+    version: null,
+  })
+  expect(existsSync(join(folder, 'geloescht.txt'))).toBe(true)
+  const deleted = await module.resolve({
+    id,
+    path: 'geloescht.txt',
+    reference: deletePreview.reference,
+  })
+  expect(deleted.action).toBe('delete')
+  expect(existsSync(join(folder, 'geloescht.txt'))).toBe(false)
+  expect(git(folder, 'ls-files', 'geloescht.txt').trim()).toBe('')
+  expect(git(folder, 'ls-files', '-u', 'geloescht.txt').trim()).toBe('')
+  expect(git(folder, 'diff', '--cached', '--name-status', '--', 'geloescht.txt').trim()).toBe(
+    'D\tgeloescht.txt',
+  )
+  const textDelete = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'delete' },
+  })
+  expect(textDelete).toMatchObject({ action: 'delete', source: 'delete', version: null })
+  const textResult = await module.resolve({
+    id,
+    path: 'text.txt',
+    reference: textDelete.reference,
+  })
+  expect(textResult.action).toBe('delete')
+  expect(existsSync(join(folder, 'text.txt'))).toBe(false)
+  expect(git(folder, 'ls-files', 'text.txt').trim()).toBe('')
+})
+
+it('J08: bricht nach merge --abort sicher ab und erhält den lokalen Stand', async () => {
+  const projects = open()
+  const folder = conflictRepo()
+  const id = projects.add(folder)[0].id
+  const module = new Git(projects)
+  const preview = await module.previewResolve({
+    id,
+    path: 'text.txt',
+    resolution: { type: 'text', text: 'Nicht geschrieben\n' },
+  })
+  git(folder, 'merge', '--abort')
+  expect(git(folder, 'ls-files', '-u').trim()).toBe('')
+  expect(readFileSync(join(folder, 'text.txt'), 'utf8')).toBe('Lokal\n')
+  await expect(module.resolve({ id, path: 'text.txt', reference: preview.reference })).rejects.toThrow(
+    /geändert|Bestätigung fehlt|Auflösung erneut prüfen/,
+  )
+  expect(readFileSync(join(folder, 'text.txt'), 'utf8')).toBe('Lokal\n')
+  expect(git(folder, 'ls-files', '-u').trim()).toBe('')
+  await expect(module.conflict({ id, path: 'text.txt' })).rejects.toThrow(/Kein offener Konflikt/)
+})

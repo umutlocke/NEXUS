@@ -1,11 +1,14 @@
 import { Connections } from './connections'
+import { Backup } from './backup'
+import { EmergencyBar, HaltButton } from './emergency'
 import { capabilities } from '../shared/capabilities'
+import { VaultPicker } from './vault'
 import { Collab } from './collab'
 import { Results } from './results'
 import { Files } from 'lucide-react'
 import { local, labels } from '../shared/models'
 import { other } from '../shared/api'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Blocks,
@@ -42,7 +45,7 @@ import {
   MessageSquare,
 } from 'lucide-react'
 import type { Bridge, Message, Provider, Snapshot, Request } from '../shared/api'
-import { contextLimit, rules, type Policy } from '../shared/api'
+import { askText, contextLimit, rules, type Policy } from '../shared/api'
 import './style.css'
 import { TeamEditor } from './team'
 import { Chats } from './chats'
@@ -111,6 +114,45 @@ function Avatar({ id }: { id: Message['sender'] }) {
   )
 }
 
+/** Drawn only when runs, search or selection change, not with every chat message. */
+const Runs = memo(function Runs({
+  runs,
+  term,
+  selected,
+  open,
+}: {
+  runs: Snapshot['runs']
+  term: string
+  selected: string
+  open: RefObject<(id: string) => void>
+}) {
+  const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
+  return (
+    <>
+      {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
+      {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
+      {history.map((r) => {
+        const Icon = indicators[r.state]
+        return (
+          <button
+            key={r.id}
+            className={selected === r.id ? 'selected' : ''}
+            onClick={() => open.current(r.id)}
+          >
+            <Icon className={r.state} />
+            <div>
+              <b>{r.title}</b>
+              <small>
+                {r.context ? '↳ Folgefrage · ' : ''}
+                {new Date(r.created).toLocaleDateString('de-DE')} · {time(r.created)}
+              </small>
+            </div>
+          </button>
+        )
+      })}
+    </>
+  )
+})
 function App() {
   const [preview, stream] = useState('')
   const [data, setData] = useState<Snapshot>()
@@ -133,10 +175,11 @@ function App() {
   const [skillOpen, openSkills] = useState(false)
   const [beta, showBeta] = useState(false)
   const [agents, pick] = useState<NonNullable<Request['agents']>>({})
-  const [dock, setDock] = useState<'terminal' | 'links' | 'events' | null>(null)
+  const [dock, setDock] = useState<'terminal' | 'links' | 'events' | 'backup' | null>(null)
   const terminal = dock === 'terminal'
   const [search, setSearch] = useState('')
   const [split, setSplit] = useState(false)
+  const [vault, setVault] = useState('')
   const [knowledge, attach] = useState<Request['knowledge']>()
   const [page, navigate] = useState<
     'home' | 'dash' | 'chats' | 'board' | 'graph' | 'library' | 'results'
@@ -170,7 +213,12 @@ function App() {
       const items = id ? await api.messages(id) : []
       if (token === seq) {
         if (packet === packets) stream(next.preview)
-        setData(next)
+        // Keeping the same list avoids drawing the whole history after every message.
+        setData((old) =>
+          old && JSON.stringify(old.runs) === JSON.stringify(next.runs)
+            ? { ...next, runs: old.runs }
+            : next,
+        )
         setMessages(items)
       }
     }
@@ -188,6 +236,8 @@ function App() {
   useEffect(() => {
     bottom.current?.scrollIntoView()
   }, [messages])
+  const openRun = useRef<(id: string) => void>(null!)
+  openRun.current = open
   if (!data) return <main>{error || 'NEXUS wird geladen …'}</main>
   const { providers, active, runs } = data
   const run = runs.find((r) => r.id === id)
@@ -200,16 +250,15 @@ function App() {
   const participants: Provider[] = review ? [first, second] : [first]
   const permissions = new Set<string>()
   const term = search.trim().toLowerCase()
-  const history = term ? runs.filter((r) => r.title.toLowerCase().includes(term)) : runs
   let blocked = ''
   for (const p of participants) {
     const saved = run?.cast?.[p]
     const wanted = run ? saved?.id : agents[p]
     const checks: (keyof Policy)[] = local(p) ? [] : ['online']
     if (review) checks.push('review')
-    if (following || knowledge?.length) checks.push('context')
+    if (following || vault || knowledge?.length) checks.push('context')
     if (!wanted) {
-      for (const key of checks) permissions.add(rules[key])
+      for (const key of checks) permissions.add(askText(key, following ? '' : vault))
       if (local(p)) blocked = 'Lokales Profil mit Modellkennung auswählen.'
       continue
     }
@@ -232,7 +281,8 @@ function App() {
       blocked = local(p)
         ? 'Lokales Modell nicht verfügbar. Modellkennung im Profil prüfen.'
         : 'Diese CLI unterstützt nur das Standardmodell. Profil prüfen.'
-    for (const key of checks) if (role?.policy[key] === 'ask') permissions.add(rules[key])
+    for (const key of checks)
+      if (role?.policy[key] === 'ask') permissions.add(askText(key, following ? '' : vault))
     const denied = checks.find((key) => role?.policy[key] === 'deny')
     if (denied) {
       blocked = role?.name + ' verbietet die Aktion „' + rules[denied] + '“.'
@@ -241,6 +291,9 @@ function App() {
   }
   const unavailable = participants.find((p) => !providers[p].ready)
   function startIssue() {
+    if (data?.emergency.since) return 'Notstopp aktiv.'
+    if (!following && vault && (!local(author) || mode !== 'direct' || knowledge?.length))
+      return 'Obsidian entfernen oder lokalen Direktauftrag ohne weiteres Wissen wählen.'
     if (blocked) return blocked
     if (checking) return 'Verbindungen werden geprüft …'
     if (unavailable)
@@ -279,6 +332,7 @@ function App() {
     visit('chats', key)
   }
   function open(key: string) {
+    setVault('')
     attach(undefined)
     visit('home')
     if (key !== id) resetContext()
@@ -304,6 +358,7 @@ function App() {
               mode,
               author,
               knowledge,
+              vault: vault || undefined,
               agents:
                 mode === 'review'
                   ? { [author]: agents[author], [second]: agents[second] }
@@ -493,27 +548,7 @@ function App() {
             />
           )}
           <nav>
-            {!runs.length && <p>Hier erscheinen deine Aufträge.</p>}
-            {runs.length > 0 && !history.length && <p>Keine Treffer.</p>}
-            {history.map((r) => {
-              const Icon = indicators[r.state]
-              return (
-                <button
-                  key={r.id}
-                  className={id === r.id ? 'selected' : ''}
-                  onClick={() => open(r.id)}
-                >
-                  <Icon className={r.state} />
-                  <div>
-                    <b>{r.title}</b>
-                    <small>
-                      {r.context ? '↳ Folgefrage · ' : ''}
-                      {new Date(r.created).toLocaleDateString('de-DE')} · {time(r.created)}
-                    </small>
-                  </div>
-                </button>
-              )
-            })}
+            <Runs runs={runs} term={term} selected={id} open={openRun} />
           </nav>
           <div className="local">
             <Database />
@@ -549,6 +584,7 @@ function App() {
             <RefreshCw className={checking ? 'spin' : ''} />
             Verbindungen prüfen
           </button>
+          <HaltButton fail={fail} />
           <button
             title="Darstellung wechseln"
             onClick={() => {
@@ -559,6 +595,7 @@ function App() {
             {light ? <Moon /> : <Sun />}
           </button>
         </header>
+        <EmergencyBar state={data.emergency} />
         {page === 'results' && (
           <Results
             share={(hit) => share({ title: hit.title.slice(0, 140), body: hit.snippet })}
@@ -803,6 +840,11 @@ function App() {
                   </div>
                   {!following && (
                     <div className="tray">
+                      <VaultPicker
+                        value={vault}
+                        change={setVault}
+                        enabled={local(author) && mode === 'direct' && !knowledge?.length}
+                      />
                       <MemoryPicker
                         team={data.team}
                         ids={participants.map((p) => agents[p])}
@@ -898,7 +940,8 @@ function App() {
             </div>
           </div>
         </section>
-        {dock === 'links' && <Connections providers={providers} />}
+        {dock === 'links' && <Connections providers={providers} active={!!active} />}
+        {dock === 'backup' && <Backup active={!!active} />}
         {dock === 'events' && (
           <div className="dockInfo">
             {!runs.length && <small>Noch keine Einzelaufträge.</small>}
@@ -939,6 +982,12 @@ function App() {
             onClick={() => setDock(dock === 'events' ? null : 'events')}
           >
             Verlauf
+          </button>
+          <button
+            aria-pressed={dock === 'backup'}
+            onClick={() => setDock(dock === 'backup' ? null : 'backup')}
+          >
+            Daten
           </button>
           <i className={active ? 'live' : ''} />
           {active ? names[active] + ' aktiv' : 'Leerlauf'}

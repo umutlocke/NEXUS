@@ -2,6 +2,8 @@ import type { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { editNote, lookup, inScope, type Note, type Index, type Entry } from '../shared/memory'
 import type { Roster } from './roster'
+import { clearText, plain } from '../shared/text'
+import { safeExport } from '../shared/secrets'
 
 import { fileSchema, exportRefs, maxBytes, fields } from '../shared/memory'
 export class Memory {
@@ -13,6 +15,7 @@ export class Memory {
    CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY,version INTEGER NOT NULL,updated INTEGER NOT NULL,archived INTEGER NOT NULL,meta TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS revisions(id TEXT REFERENCES notes(id) ON DELETE CASCADE,version INTEGER,updated INTEGER,content TEXT NOT NULL,PRIMARY KEY(id,version));
    CREATE VIRTUAL TABLE IF NOT EXISTS note_index USING fts5(id UNINDEXED,title,body,summary,source,tags,tokenize='unicode61 remove_diacritics 2');
+   INSERT INTO note_index(note_index,rank) VALUES('secure-delete',1);
   `)
   }
   list(input: unknown = {}): Index[] {
@@ -125,13 +128,16 @@ export class Memory {
       parts.push(part)
     }
     parts.push(footer)
-    return parts.join('')
+    return safeExport(parts.join(''))
   }
   importFile(text: string) {
     if (Buffer.byteLength(text) > maxBytes) throw Error('Maximal 5 MiB.')
     const { items } = fileSchema.parse(JSON.parse(text))
     const ids = new Map(items.map((n) => [n.id, randomUUID()]))
     if (ids.size !== items.length) throw Error('Doppelte Kennung.')
+    for (const { title, body, summary, source, tags } of items)
+      if (![title, body, summary, source, ...tags].every(clearText))
+        throw Error('„' + plain(title) + '“ enthält unsichtbare Steuerzeichen. Nichts importiert.')
     return this.atomic(() => {
       for (const n of items) {
         const links = n.links.map((id) => {

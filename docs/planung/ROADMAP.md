@@ -1,5 +1,13 @@
 # Entwicklungsplan
 
+## Obsidian als Projektgedächtnis
+
+Der Export der Projektdokumente und die Notizauswahl für lokale Modelle sind umgesetzt (OB01). Unter Windows aktualisiert sich der Vault automatisch (Teil von OB02). Geplant sind gemeinsame Protokolle, lokale semantische Suche, kontrollierter Lese- und Schreibzugriff, Verknüpfungen, Synchronisierung sowie Schutz und Wiederherstellung (OB03 bis OB09). Kriterien und Voraussetzungen stehen in der [Aufgabenliste](../ki-agenten/FREEBUFF.md#obsidian-als-projektgedächtnis).
+
+## Parallele Entwicklung ab 29.12.2026
+
+Als Nächstes laufen K03, J09, J10, M07, M08 und L01 gleichzeitig auf getrennten Branches. Zuständigkeiten, Abhängigkeiten und die Reihenfolge der Integration stehen in der [Koordination](../ki-agenten/KOORDINATION.md). J08 bleibt offen und ist keinem Agenten zugewiesen.
+
 ## K15a · Modellwechsel im bestehenden Profil
 
 Ab 8387ac6 zeigt der Editor Empfänger und Verfügbarkeit, verlangt Bestätigung und bietet eine Rücknahme des letzten Wechsels im selben Verwaltungsfenster. Profil-ID und Aufgabenzuordnung bleiben erhalten. Folgefragen mit geänderter Modellkennung werden auch im Hauptprozess gesperrt. Build, 313 Tests, capabilities-ui und profiles-ui bestanden. Keine Modellaufträge. Dauerhafte Wechselhistorie, Kontowechsel und umfassende Freigaben für Wissen und Chats folgen nach K07 und L02.
@@ -26,11 +34,11 @@ K01 ist für die vier vorhandenen Adapter umgesetzt. Unter Verbindungen sind Det
 
 Die Windows-Erkennung der Codex-CLI wurde am installierten Paket beim Start und nach erneutem Verbindungscheck geprüft. Der Test mit zwei gleichzeitig vorhandenen Versionspfaden ist automatisiert. Die Live-Modellabnahme A02 bleibt separat.
 
-J06 ergänzt den Git-Reiter um die Anzeige von Remote, Upstream und Abweichung vor jedem Netzwerkzugriff sowie um Abrufen und Fast-forward ohne automatische Zusammenführung. Divergenz und ungesicherte Änderungen stoppen ohne Verlust. Als Nächstes folgt J07 (Push). R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.
+J07 ergänzt den Git-Reiter um die Bestätigung von Ziel, Branch und ausgehenden Commits vor dem Push. Push läuft ohne Zwang, ein neuer Branch erhält einen Upstream, und bei abgewiesenem Push bleibt der lokale Commit erhalten. Als Nächstes folgt J08 (Konflikte). R7 bleibt bis zur macOS-Wiederholungsprüfung teilweise.
 
 T4b bereitet ein eigenständiges Serverpaket für Ubuntu x64 mit HTTPS und täglicher Sicherung vor. Die nächste Abnahme T4c setzt einen tatsächlich bereitgestellten Host und eine passende Domain voraus. Bis dahin bleibt der öffentliche Betrieb aus.
 
-T4a ergänzt Sicherung, Wiederherstellung und Schlüsselwechsel des Teamservers. T4b bündelt den separaten Dienst für einen Server. Der lokale Profilumzug M03 bleibt getrennt.
+T4a ergänzt Sicherung, Wiederherstellung und Schlüsselwechsel des Teamservers. T4b bündelt den separaten Dienst für einen Server. Der lokale Profilumzug M03 bleibt getrennt und ist unter Windows umgesetzt.
 
 T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textbereich. Für den Betrieb über das Internet sind Host, HTTPS-Endpunkt und ein Abnahmetest zwischen zwei Geräten offen. Weitere Schritte sind die Übernahme gemeinsamer Agentenvorlagen und die Zusammenarbeit an Dokumenten.
 
@@ -38,7 +46,7 @@ T2 liefert einen separat betreibbaren Teamserver und einen gemeinsamen Textberei
 
 T3 ergänzt den Austausch im Team und die geprüfte Übernahme lokaler Agentenvorlagen. Vor der Abnahme auf zwei Geräten denselben Server- und Desktopstand verwenden.
 
-T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau wird mit J07 fortgesetzt.
+T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen getrennten Teamarbeitsbereich für zwei Personen mit vorbereiteter Cloud-Synchronisierung. Weitere Module sind über ihre Katalog-IDs in der [gemeinsamen Arbeitsliste](../ki-agenten/FREEBUFF.md) erfasst. Der Git-Ausbau wird mit J08 fortgesetzt.
 
 ## Ergänzung zur internen Beta 7
 
@@ -46,11 +54,11 @@ T1 erweitert die lokalen Chats und die Ergebnisbibliothek. T2 priorisiert einen 
 
 ## Beta 8 · Git und Zusammenarbeit
 
-J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. J05 zeigt lokale Branches, legt sie an und wechselt nur bei sauberem Stand ohne versteckte Ablage. J06 zeigt Remote, Upstream und Abweichung vor jedem Abruf, holt den Remote-Stand und erlaubt nur sauberen Fast-forward ohne Zusammenführung; Divergenz stoppt ohne Verlust. 277 Tests in 34 Dateien sichern den Stand. Als Nächstes folgt J07.
+J01 liest den lokalen Git-Status registrierter Projekte im Hauptprozess. J02 zeigt im Projektfenster Branch, Änderungen nach Index, Arbeitsbaum und neuen Dateien sowie den Diff. M01 und M02 sichern Rechte sowie Datei- und Prozessgrenzen (15 Einzelrechte je Rolle und Projekt, Standard verboten). J03 klont HTTPS-, SSH- und lokale Quellen ohne Zugangsdaten in leere Zielordner, lädt keine Submodule und bricht laufende Klone ab. J04 merkt einzelne Pfade vor, vergleicht den Index, meldet fremde und sensible Einträge und committet nur die bestätigte Liste; Hooks bleiben aus. J05 zeigt lokale Branches, legt sie an und wechselt nur bei sauberem Stand ohne versteckte Ablage. J06 zeigt Remote, Upstream und Abweichung vor jedem Abruf, holt den Remote-Stand und erlaubt nur sauberen Fast-forward ohne Zusammenführung; Divergenz stoppt ohne Verlust. J07 bestätigt Ziel, Branch und ausgehende Commits, pusht ohne Zwang, richtet für neue Branches einen Upstream ein, vergleicht die Remote-Commit-ID und behält bei Abweisung den lokalen Commit. 345 Tests in 44 Dateien sichern den Stand. Als Nächstes folgt J08.
 
 ## Übergabe nach Beta 7
 
-[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Starttext für einen einzelnen Auftrag](../ki-agenten/FREEBUFF-START.txt). Die Kennungen beschreiben geplante Arbeit. J01 bis J06 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
+[Arbeitsliste mit Prioritäten und Abnahme](../ki-agenten/FREEBUFF.md) · [Koordination der Agenten](../ki-agenten/KOORDINATION.md). Die Kennungen beschreiben geplante Arbeit. J01 bis J07 sind umgesetzt, der aktuelle Stand steht in der Arbeitsliste.
 
 ## Beta I4 · Geprüfte Beta 7 und Anleitung für beide Rechner verlinken
 
