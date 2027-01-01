@@ -33,13 +33,16 @@ function setup(count: number) {
 it('liefert beim Blättern in beide Richtungen jede Nachricht unverändert und in Reihenfolge', () => {
   const { room } = setup(400)
   const all = db.bus.read(room)
-  const body = new Map(all.map((l) => [l.id, l.body]))
   const strip = (input: RoomWindow) => {
     const page = db.bus.window(input)
     expect(page.letters.length).toBeLessThanOrEqual(2 * windowSide + 1)
-    for (const { quote, answered, ...letter } of page.letters) {
+    for (const { quote, quoteName, quoteTime, answered, pinned, ...letter } of page.letters) {
       expect(letter).toEqual(all.find((l) => l.id === letter.id))
-      expect(quote).toBe(letter.reply ? body.get(letter.reply)!.slice(0, 90) : null)
+      const source = all.find((l) => l.id === letter.reply)
+      expect([quote, quoteName, quoteTime]).toEqual(
+        source ? [source.body.slice(0, 300), source.name, source.created] : [null, null, null],
+      )
+      expect(pinned).toBe(false)
       expect(answered).toBe(false)
     }
     return page

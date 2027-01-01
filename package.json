@@ -24,8 +24,10 @@
     "test:hostile": "npm run build && vitest run tests/hostile.test.ts tests/hostile-git.test.ts && node tests/hostile-ui.mjs",
     "test:secrets": "npm run build && node tests/secrets-ui.mjs",
     "test:backup": "npm run build && node tests/backup-ui.mjs",
+    "test:fallback": "npm run build && node tests/fallback-restart-ui.mjs",
+    "test:upgrade": "npm run build && node tests/upgrade-faults.mjs",
     "test:load": "npm run build && node tests/load.mjs",
-    "test:stress": "npm run build && node tests/stress/scale.mjs && node --expose-gc tests/stress/recovery.mjs && node tests/stress/ui.mjs",
+    "test:stress": "npm run build && node tests/stress/scale.mjs && node --expose-gc tests/stress/recovery.mjs && node tests/stress/ui.mjs && node tests/stress/queue.mjs",
     "start": "npm run build && electron .",
     "smoke": "npm run build && node tests/smoke.mjs",
     "test:codex-tools": "npm run build && node tests/codex-tools.mjs"

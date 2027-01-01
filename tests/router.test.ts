@@ -256,3 +256,44 @@ it('prüft Limits vor Eskalation und führt sie nach Fortsetzen höchstens einma
   })
   expect(proposal('{"nexus":"raise","reason":"x","provider":"extern"}')).toBeUndefined()
 })
+
+it('bezieht Titel, Kriterien und Skill-Umfang je Schritt ein', () => {
+  const { create, steps } = setup()
+  expect(
+    steps(create({ title: 'Sicherheitskonzept', subtasks: 'Kurz zusammenfassen' }))[0].agent
+      .provider,
+  ).toBe('claude')
+  expect(steps(create({ criteria: 'A'.repeat(650) }))[0].agent.provider).toBe('codex')
+  const skill = { ...runtime.skills[0], body: 'X'.repeat(3100) }
+  const task = create({ skillIds: [skill.id] })
+  const step = plan(task, db.team.list(), () => true, { ...runtime, skills: [skill] })[0]
+  expect(step.agent.provider).toBe('claude')
+  expect(step.route?.reason).toContain('Großer Kontext')
+  expect(step.route?.reason).not.toContain('XXXX')
+})
+it('bevorzugt bei gleicher Passung lokal, danach nachvollziehbaren Verbrauch', () => {
+  const { create, pool, steps } = setup()
+  const routing = { localOnly: false, pool: pool.map((x) => ({ ...x, tier: 'low' })) }
+  const task = create({ routing })
+  const team = db.team.list()
+  team.agents.reverse()
+  expect(plan(task, team, () => true, runtime)[0].agent.provider).toBe('ollama')
+  expect(plan(task, team, (p) => p !== 'ollama', runtime)[0].agent.provider).toBe('claude')
+  expect(steps({ ...task, usd: 1 })[0].agent.provider).toBe('claude')
+  expect(() => steps({ ...task, usd: 1, routing: { ...task.routing!, localOnly: true } })).toThrow()
+  expect(steps({ ...task, owner: pool[1].id })[0].route?.reason).toContain('Kosten unbekannt')
+})
+it('lässt reine Direktanbieter auch bei scheinbarer Verfügbarkeit aus dem Board', () => {
+  const { create, pool } = setup()
+  const task = create({ owner: pool[0].id })
+  const team = db.team.list()
+  team.agents.find((a) => a.id === pool[0].id)!.provider = 'openai'
+  expect(() => plan(task, team, () => true)).toThrow(/zulässiges Profil/)
+})
+it('plant Reviews nur mit zulässigen Rollen', () => {
+  const { create, pool } = setup()
+  const task = create({ reviewer: pool[2].id })
+  const team = db.team.list()
+  team.positions[0].policy.contact = 'deny'
+  expect(() => plan(task, team, () => true, runtime)).toThrow(/zulässiges Profil/)
+})

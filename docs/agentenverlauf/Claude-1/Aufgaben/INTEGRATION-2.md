@@ -37,4 +37,18 @@ Zurück zum [Index](../INDEX.md). Prüfungen, Testergebnisse und offene Punkte s
 
 **Zwischenschritt:** Tests an der Zeitgrenze beschleunigt. Dabei fiel auf, dass Windows Prozessabfragen zeitweise verweigert, Einzelheiten im Integrationsbericht.
 
+**Etappe 8:** K06 und K07 mit zusätzlichen Tests für Notstopp und Obsidian-Notizen bei gemischten Reviews.
+
+**Etappe 9:** K08 und K09. Nach einem Notstopp bleibt das Ausfallprofil erhalten, lokale Zeitlimits werden erkannt.
+
+**Etappe 10:** Lokale Modelle mit Herstellernamen, getrennten Zeitlimits und geprüftem Routing. Vorgängerbranches waren enthalten und wurden nicht doppelt übernommen.
+
+**Etappe 11:** M08 Langzeitstabilität. Graph mit nachgeladenen Texten und freier Prüferwahl aus K07 vereint.
+
+**Etappe 12:** L05a mit lesbaren Nachrichten. Die schon in M08 enthaltene Scrollkorrektur wurde nicht doppelt übernommen.
+
+**Etappe 13:** Beta-Upgrade mit U2 und U3 und K09c. Claude 2 hatte den Absturz im Ersatzlauf gründlicher behoben, diese Fassung gilt. Schema 9 vergeben.
+
+**Etappe 14:** L05b mit Suche, Anheften und Zitaten. Zitate gehen ohne Auswahl nur an Profile, die den Text schon kennen.
+
 **Nicht integriert:** J08. Auf dem Branch fehlen zwei von zehn Quelldateien.

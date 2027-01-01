@@ -34,6 +34,18 @@ function available(): Shell[] {
   return list.filter((s) => existsSync(s.file))
 }
 
+// node-pty 1.1.0 keeps the input pipe open on Windows, and the output thread as well when the shell ends itself.
+type Agent = {
+  inSocket?: { destroy(): void }
+  _conoutSocketWorker?: { dispose(): void }
+}
+function release(child: IPty) {
+  if (process.platform !== 'win32') return
+  const agent = (child as unknown as { _agent?: Agent })._agent
+  agent?._conoutSocketWorker?.dispose()
+  agent?.inSocket?.destroy()
+}
+
 export class Terminals {
   private sessions = new Map<string, IPty>()
   private shells = available()
@@ -68,6 +80,7 @@ export class Terminals {
         if (this.sessions.get(id) === child) this.emit({ id, data })
       })
       child.onExit(({ exitCode }) => {
+        release(child)
         if (this.sessions.get(id) !== child) return
         this.sessions.delete(id)
         this.emit({ id, exitCode })

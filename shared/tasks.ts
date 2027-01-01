@@ -66,7 +66,7 @@ export type Trace = {
 export type Task = Form & {
   id: string
   version: number
-  checkpoint?: { plan: string; active: boolean; inFlight?: number }
+  checkpoint?: { plan: string; active: boolean; inFlight?: number; outage?: string }
   pendingVote?: string
   retryStep?: number
   meter?: Meter

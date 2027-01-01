@@ -1,5 +1,64 @@
 # Änderungen
 
+## Nachrichten verwalten
+
+- **Anheften:** Das Nadelsymbol heftet eine Nachricht an. Die Liste oben im Chat führt zu ihr zurück. Angeheftete Nachrichten stehen auch unter **Ergebnisse**, ihr Chat bleibt beim Aufräumen erhalten.
+- **Suche im Chat:** Über das Lupensymbol oder Strg+F. NEXUS markiert die Treffer farbig und springt auf Wunsch zur vorherigen Stelle zurück.
+- **Zitieren:** Über jeder Antwort stehen Auszug, Verfasser und Zeit des Zitats. Ein Klick führt zum Original.
+- **Zitate bleiben beim Empfänger:** Ein Zitat geht nur an Profile, die den Text schon kennen, außer du wählst weitere ausdrücklich aus.
+- **Absender und Zeit:** Nachrichten nennen Anbieter und Modell. Datumszeilen trennen die Tage.
+- **Leseposition:** Beim Wechsel von Chat, Ansicht oder Fenstergröße bleibt die Stelle erhalten, bis NEXUS beendet wird.
+
+## Sicherer Start und Upgrade
+
+- NEXUS startet auch dann, wenn ein anderes Programm das Profil kurz sperrt. Es versucht es höchstens dreimal und bricht danach ab.
+- Lässt sich das Profil nicht öffnen, nennt die Meldung den Grund auf Deutsch: gesperrt, schreibgeschützt, beschädigt, keine NEXUS-Datenbank, neuere Version oder kein Speicherplatz.
+- NEXUS öffnet keine fremden oder beschädigten Datenbanken mehr. Bisher fiel das nicht auf, wenn die Datei schon die aktuelle Schemanummer trug.
+- Die automatische Sicherung vor einer Umstellung wird nur noch als Ganzes ersetzt.
+- **Aufgaben fortsetzen:** Endet NEXUS unerwartet, während ein Ausfallprofil arbeitet, bleibt der offene Schritt beim Ausfallprofil. Das gelingt auch, wenn das Arbeitsprofil nicht mehr erreichbar ist.
+- Unterbrochene Aufgaben lassen sich auch nach einem Upgrade fortsetzen. Fertige Teilergebnisse werden nicht erneut angefragt.
+- Wer nach einem Ausfall von vorn beginnt, sieht in der Freigabe, welches Profil ausgefallen ist.
+- Kann NEXUS eine einzelne Aufgabe nicht lesen, nennt die Meldung die Aufgabe und die vermutliche Ursache.
+- Die Zeit nach einem Absturz zählt höchstens bis zum Zeitlimit der Aufgabe als Laufzeit.
+- Das Profil verwendet Schema 9. Ältere Zwischenstände ab Schema 1 lehnen es ab. NEXUS legt vor der Umstellung eine Sicherung an.
+
+## Lesbare Nachrichten
+
+- Chats, Direktaufträge und der Teamchat zeigen Überschriften, Listen, Tabellen, Zitate und Hervorhebungen statt roher Zeichen. Das gilt auch für die Live-Vorschau.
+- Codeblöcke nennen die Sprache, lassen sich kopieren und seitlich scrollen.
+- **Kopieren** an jeder Nachricht übernimmt den vollständigen Originaltext.
+- Adressen erscheinen vollständig. Ein Klick kopiert sie, NEXUS öffnet sie nicht. Bilder werden nicht geladen.
+- Ergebnisse im Aufgabenboard und in der Arbeitsoberfläche bleiben vorerst reiner Text.
+
+## Flüssiger bei großen Beständen
+
+- **Leitstand und Graph** bremsen NEXUS bei vielen Daten deutlich weniger. Lange Texte im Graph erscheinen gekürzt und werden geladen, sobald sie sichtbar sind. Der Export der Zeitleiste enthält weiterhin alle Texte.
+- **Wissen und Seitenleiste** zeigen große Bestände in Schritten: 200 Einträge beim Wissen, 100 Aufträge in der Seitenleiste. Weitere folgen auf Klick, die Suche findet weiterhin alle.
+- **Lange Chats** springen beim Nachladen nicht mehr zurück.
+- **Terminals** geben unter Windows nach dem Schließen alle Ressourcen frei.
+- **Teambereich:** Geht die Antwort des Servers verloren, erkennt NEXUS die eigene Änderung wieder. Es entsteht kein falscher Konflikt und keine doppelte Nachricht.
+
+## Lokale Modelle
+
+- **Modellnamen mit Hersteller**, zum Beispiel `qwen/qwen3-8b`, werden jetzt erkannt und lassen sich Profilen zuordnen. Das gilt auch für Varianten wie `@q4_k_m` und mehrere geladene Instanzen in LM Studio.
+- **Langsame Modelle:** NEXUS bricht nicht mehr nach drei Minuten ab, solange Text ankommt. Stattdessen gelten getrennte Grenzen: je drei Minuten bis zur Verbindung und bis zum ersten Antworttext, 90 Sekunden ohne neuen Text und höchstens 30 Minuten insgesamt.
+- Die Fehlermeldung nennt, welche Grenze erreicht war. Mit Ausfallprofil bietet NEXUS danach den Ersatz an.
+
+## Sparsame Modellwahl und Ausfallprofil
+
+- **Automatische Modellwahl im Board:** NEXUS bezieht jetzt Titel, Kriterien und Umfang der Skills ein. Bei gleicher Eignung nimmt es zuerst lokale Profile, danach Anbieter mit Kostenmeldung.
+- **Vorschau vor dem Speichern:** Für jeden Schritt sind Profil, Modell, Grund und die möglichen zusätzlichen Aufrufe zu sehen.
+- **Ausfallprofil:** Je Karte lässt sich ein Ersatz für nicht erreichbare Modelle festlegen. Nach einem abgebrochenen Aufruf pausiert die Karte und fragt, bevor der Ersatz weiterarbeitet.
+- Mit Ausfallprofil wiederholt NEXUS keinen Aufruf von selbst. Jeder Versuch zählt zum Limit der Karte.
+- Ältere pausierte Karten mit automatischer Modellwahl können nach dem Update eine neue Planung verlangen.
+
+## Weitere Anbieter und freie Prüferwahl
+
+- **OpenRouter** lässt sich unter **Verbindungen → Kompatible API** als Adresse einsetzen. NEXUS verlangt dafür einen eigenen Schlüssel und weist darauf hin, dass OpenRouter Eingaben an wechselnde Anbieter weiterleitet.
+- **Gemini** funktioniert experimentell über die Gemini API CLI 0.8.0 mit eigenem Google-Schlüssel. Nur Text, nur Direktaufträge. Mit gesetztem USD-Limit ist Gemini gesperrt, weil die CLI keine Kosten meldet.
+- **Reviews:** Codex, Claude Code, Ollama und LM Studio lassen sich frei als Entwurf und Prüfung kombinieren. Mischt ein Review lokal und online, sind zwei Profile und eine Bestätigung nötig.
+- **Frühere Inhalte:** Gehen Nachrichten oder Wissen an einen Online-Anbieter, fragt NEXUS jetzt immer nach, auch bei dauerhaft erlaubter Rolle.
+
 ## Schnellere Worktrees und Tests
 
 - Das Anlegen, Vergleichen und Übernehmen von Worktrees startet weniger Git-Prozesse. Die Sicherheitsprüfungen vor jeder Aktion bleiben.

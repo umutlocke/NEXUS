@@ -1,3 +1,4 @@
+import { geminiBase, openRouterBase, routingNotice } from '../shared/compatible'
 import { anthropicModels } from '../shared/anthropic'
 import { useState } from 'react'
 import { Keys } from './keys'
@@ -104,11 +105,49 @@ export function Connections({
               Nur Ziel ohne Zugangsdaten. Lokal http://127.0.0.1:8080/v1 ohne Schlüssel oder extern
               https://anbieter.de/v1. Auch lokale Dienste können Anfragen weiterleiten.
             </small>
+            <button
+              disabled={busy || active}
+              onClick={() => {
+                setBase(openRouterBase)
+                setModel('')
+                setUseKey(false)
+                setProblem('')
+              }}
+            >
+              OpenRouter-Adresse einsetzen
+            </button>
+            <button
+              disabled={busy || active}
+              onClick={() => {
+                setBase(geminiBase)
+                setModel('')
+                setUseKey(false)
+                setProblem('')
+              }}
+            >
+              Gemini API CLI auswählen
+            </button>
+            {base === geminiBase && (
+              <small>
+                Google · gemini-api 0.8.0 unter ~/.nexus/bin erforderlich. Gemini-Modell-ID eingeben
+                und eigenen Google-API-Schlüssel auswählen. Nur Text, kein Kontowechsel. Kosten
+                möglich.
+              </small>
+            )}
+            {base.trim().replace(/\/$/, '') === openRouterBase && (
+              <small>
+                {routingNotice} Modell-ID im Format Anbieter/Modell eingeben und eigenen
+                OpenRouter-Schlüssel ausdrücklich auswählen. Kosten möglich.
+              </small>
+            )}
             <input
               aria-label="API-Basisadresse"
               placeholder="Basisadresse mit /v1"
               value={base}
-              onChange={(e) => setBase(e.target.value)}
+              onChange={(e) => {
+                setBase(e.target.value)
+                setUseKey(false)
+              }}
             />
             <input
               aria-label="Modell-ID"
@@ -189,8 +228,8 @@ export function Connections({
           Gemini CLI lokal prüfen
         </button>
         <small>
-          {version && version + ' · '}Nur Installationsprüfung. Gemini und OpenRouter sind für
-          Aufträge deaktiviert.
+          {version && version + ' · '}Ältere Gemini CLI · nur Paketprüfung. Für Textaufträge oben
+          Gemini API CLI auswählen.
         </small>
       </div>
       <small className="providerNote">

@@ -24,6 +24,7 @@ export function Library({
   const [archived, archive] = useState(false)
   const [scope, group] = useState('')
   const [refresh, reload] = useState(0)
+  const [limit, more] = useState(200)
   const [form, set] = useState<Entry>(blank)
   const [current, select] = useState<Note>()
   const [error, warn] = useState('')
@@ -71,6 +72,7 @@ export function Library({
       clearTimeout(delay)
     }
   }, [query, archived, refresh])
+  useEffect(() => more(200), [query, archived, scope])
   useEffect(() => {
     if (initial) void open(initial)
   }, [initial])
@@ -223,7 +225,7 @@ export function Library({
       </div>
       {!editing && alert}
       <div className="shelf">
-        {shown.map((n) => (
+        {shown.slice(0, limit).map((n) => (
           <button key={n.id} className="book" onClick={() => void open(n.id)}>
             <small>
               {n.scope} · Version {n.version}
@@ -237,6 +239,7 @@ export function Library({
           </button>
         ))}
       </div>
+      {shown.length > limit && <button onClick={() => more(limit + 200)}>Weitere Einträge</button>}
       {!shown.length && (
         <p className="emptyNote">
           {archived || query || scope

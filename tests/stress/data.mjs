@@ -103,6 +103,53 @@ export async function seed(dir, size) {
     h.close()
   }
 }
+/** Links notes and cards, adds group messages and task histories. The plain profile has none of these. */
+export function connect(dir, size) {
+  const h = new History(join(dir, 'nexus.sqlite'))
+  h.db.exec('PRAGMA synchronous=OFF')
+  try {
+    const notes = []
+    for (let i = 0; i < size.notes; i++)
+      notes.push(
+        h.memory.edit({
+          type: 'save',
+          form: {
+            title: 'Verknüpft ' + i,
+            body: 'Wissen '.repeat(300),
+            tags: ['Gruppe' + (i % 10), 'Thema' + (i % 100)],
+            visible: true,
+            links: [...new Set([i - 1, i >> 1])]
+              .filter((n) => n >= 0 && n < i)
+              .map((n) => notes[n]),
+          },
+        }).id,
+      )
+    const cards = []
+    for (let i = 0; i < size.tasks / 4; i++) {
+      let task = h.tasks.save({
+        form: {
+          title: 'Abhängig ' + i,
+          depends: i ? [...new Set([cards[i - 1], cards[i >> 1]])] : [],
+        },
+      })
+      cards.push(task.id)
+      for (let k = 0; k < 5; k++)
+        task = h.tasks.record(task, 'Schritt ' + k, { kind: 'Beitrag', body: 'Text '.repeat(200) })
+    }
+    // One message to four members appears as four relations with the same text.
+    for (const room of h.bus.rooms())
+      for (let i = 0; i < size.letters / 100; i++)
+        h.bus.post({
+          id: randomUUID(),
+          room: room.id,
+          targets: room.members.map((m) => m.id),
+          body: 'An alle ' + i + ' ' + 'Gruppentext '.repeat(80),
+          priority: 'normal',
+        })
+  } finally {
+    h.close()
+  }
+}
 /** Counts that must survive every fault and restart. */
 export function counts(h) {
   const n = (table) => Number(h.db.prepare('SELECT count(*) n FROM ' + table).get().n)

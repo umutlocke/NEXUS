@@ -2,6 +2,7 @@ import { saveText } from './beta-download'
 import { useEffect, useRef, useState } from 'react'
 import { Play, Pause, StepBack, StepForward, Download } from 'lucide-react'
 import type { Fact } from '../shared/graph'
+import { complete, useTexts } from './fact-texts'
 import { formats, serialize, type Format } from '../shared/replay'
 export function Timeline({
   tape,
@@ -36,11 +37,24 @@ export function Timeline({
     play(false)
     seek(n)
   }
-  function save() {
-    saveText(serialize(tape, format), 'NEXUS-Zeitleiste.' + format, 'application/octet-stream')
+  const [saving, lock] = useState(false)
+  const [failed, warn] = useState(false)
+  async function save() {
+    lock(true)
+    warn(false)
+    try {
+      const full = await complete(tape)
+      saveText(serialize(full, format), 'NEXUS-Zeitleiste.' + format, 'application/octet-stream')
+    } catch {
+      warn(true)
+    } finally {
+      lock(false)
+    }
   }
   const events = tape.slice(0, count).filter((f) => !chat || !!f.message)
   const current = tape[count - 1]
+  const shown = events.slice(-limit)
+  const text = useTexts(shown)
   return (
     <div className="timeline">
       <div className="bar">
@@ -102,7 +116,7 @@ export function Timeline({
           <button onClick={() => more(limit + 40)}>Ältere Ereignisse</button>
         )}
         {!events.length && <p>Noch keine Chatnachricht.</p>}
-        {events.slice(-limit).map((f) => (
+        {shown.map((f) => (
           <div key={f.id} className={'fact' + (current.id === f.id ? ' present' : '')}>
             <small>
               {new Date(f.at).toLocaleTimeString('de-DE')} · {f.channel ?? f.relation}
@@ -113,7 +127,7 @@ export function Timeline({
               </b>
             </div>
             <small>{f.relation}</small>
-            <p>{f.text}</p>
+            <p>{text(f)}</p>
           </div>
         ))}
       </div>
@@ -131,11 +145,12 @@ export function Timeline({
               </option>
             ))}
           </select>
-          <button onClick={save}>
+          <button disabled={saving} onClick={() => void save()}>
             <Download />
             Exportieren
           </button>
         </div>
+        {failed && <p role="alert">Export fehlgeschlagen. Bitte erneut versuchen.</p>}
       </div>
     </div>
   )

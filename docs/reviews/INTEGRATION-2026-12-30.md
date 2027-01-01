@@ -187,9 +187,133 @@ Zeitlimits sind unverändert, keine Prüfung ist entfallen.
 
 Im [nächsten Lauf](https://github.com/umutlocke/NEXUS/actions/runs/53150765124) brauchte `npm test` unter Windows 48 statt 111 Sekunden und bestand. Auf Apple Silicon scheiterte ein Test beim Kopieren einer Git-Vorlage: Git räumt nach einem Commit im Hintergrund auf und löscht dabei eine Sperrdatei. Der Fehler ließ sich lokal nachstellen. Die Testhilfen schalten dieses Aufräumen jetzt ab. NEXUS selbst ist davon nicht betroffen.
 
-## Offen nach dem Zwischenschritt
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 10](https://github.com/umutlocke/NEXUS/pull/10), Commit 74a51f6. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53153622046) bestanden.
 
-- **M08e:** Nächste Etappe. Ein Konflikt in `tests/letters-ui.mjs`. Ändert `ui/app.tsx`, Graph, Leitstand und Chats, deshalb nach L03 und L11 erneut messen.
+## Etappe 8 · K06 und K07
+
+Beide Branches ohne Konflikte übernommen, kein neues Schema und keine neue npm-Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Anbieterfähigkeiten | Verfügbarkeit wird jetzt je Modell geprüft. OpenRouter und Gemini bleiben Direktaufträge mit Online- und Kostenrecht |
+| Kontextfreigaben | Frühere Nachrichten und Wissen erfordern vor jeder Online-Übertragung eine Bestätigung. Obsidian-Notizen erreichen weder ein Review noch einen zweiten Empfänger |
+| Notstopp | Trennt OpenRouter und Gemini wie jede kompatible API. Während eines Entwurfs geht danach nichts an die Prüfseite |
+| Gemischte Reviews | Zwei Profile und Bestätigung nötig. Dritte Empfänger und kostenpflichtige APIs werden abgelehnt. Folgefrage und Neustart behalten die Prüfseite |
+
+**Ergänzte Tests:** Notstopp während des Entwurfs eines gemischten Reviews und Obsidian-Notizen mit Online-Empfänger.
+
+**Tests unter Windows, lokal:** Build, 545 von 545 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Angepasster Test:** `memory-ui` scheiterte nach der Übernahme von K07, auf `main` bestand er. NEXUS fragt jetzt auch bei dauerhaft erlaubter Rolle nach, bevor Wissen an einen Online-Anbieter geht. Der Test lehnt zuerst ab, bestätigt dann und prüft, dass der Dialog Empfänger und Konto nennt, aber keinen Inhalt.
+
+**Nicht geprüft:** echte Aufrufe über OpenRouter und Gemini, Abrechnung, Start der Gemini-CLI auf macOS.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 11](https://github.com/umutlocke/NEXUS/pull/11), Commit 3b697b3. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53161912709) im ersten Anlauf bestanden.
+
+## Etappe 9 · K08 und K09
+
+`codex/k09-ersatz` enthält K08 und wurde ohne Konflikte übernommen. Kein neues Schema, keine neue Abhängigkeit.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Warteschlange | Plan und Freigabe gelten beim Start aus der Warteschlange erneut. Nach einem Ausfall pausiert die Karte |
+| Lokale Zeitlimits | K09 stufte die Meldungen des Branches `freebuff/local-model-timeouts` als Verbindungsfehler ein. Behoben |
+| Verbrauch | Jeder Versuch wird mit seinem Anbieter verbucht und zählt zum Kartenlimit. Automatische Wiederholungen sind mit Ausfallprofil aus |
+| Berechtigungen | Ersatz nur aus der Freigabeliste. Lokale Bindung, Rollenrechte, Delegation und USD-Limit gelten auch für ihn |
+| Notstopp | Nach einem Notstopp im Ersatzlauf startete die Karte wieder beim ausgefallenen Modell. Behoben |
+
+**Ergänzte Tests:** Notstopp im Ersatzlauf, vier Arten lokaler Zeitlimits, keine automatische Wiederholung samt Verbuchung. Ohne die jeweilige Korrektur oder Sperre schlagen sie fehl.
+
+**Tests unter Windows, lokal:** Build, 564 von 564 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** echte Ausfälle, echte Kontingentgrenzen und die Bedienung auf macOS.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 12](https://github.com/umutlocke/NEXUS/pull/12), Commit 0e5f1da. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53166555698) bestanden. Im Pull Request fehlte GitHub zuerst ein freier Rechner für Apple Silicon, die Wiederholung bestand.
+
+## Etappe 10 · Lokale Modelle
+
+| Branch | Stand | Übernahme |
+|---|---|---|
+| `freebuff/local-routing-integration` | 92a83fe | direkt |
+| `freebuff/local-model-timeouts`, `freebuff/local-model-discovery` | 0bd85b3, 0adbf6b | darin enthalten |
+| `codex/k08-modellwahl`, `codex/k09-ersatz` | 194244d, 7a71984 | darin enthalten, schon seit Etappe 9 in `main` |
+
+**Konflikte:** `core/runner.ts` und `tests/fallback.test.ts`. Freebuff 1 und die Integration hatten unabhängig voneinander denselben Fehler bei der Erkennung lokaler Zeitlimits behoben. Übernommen ist die Lösung von Freebuff 1 über die Fehlerklasse. Das Ausfallprofil bleibt nach einem Notstopp weiterhin erhalten, der Test dazu nutzt jetzt die echte Fehlerklasse und alle fünf Phasen.
+
+**Tests unter Windows, lokal:** Build, 623 von 623 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Grenze:** Denktext gilt nicht als Fortschritt. Denkt ein lokales Modell länger als drei Minuten ohne Antworttext, bricht NEXUS ab. Vorher lag die Grenze für den ganzen Aufruf bei drei Minuten.
+
+**Nicht geprüft:** echte Aufrufe an Ollama und LM Studio.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 13](https://github.com/umutlocke/NEXUS/pull/13), Commit d9fe926. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53173724336) bestanden.
+
+## Etappe 11 · M08 Langzeitstabilität
+
+`claude/m08e-abschlussmessung` (09d2b79) enthält `claude/m08-performance` vollständig. Kein neues Schema.
+
+**Konflikte**
+
+- `core/graph.ts`: M08 lädt Texte nach, K07 bestimmt den Prüfer aus dem gespeicherten Profil. Beides gilt jetzt zusammen.
+- `tests/letters-ui.mjs` und `tests/memory-ui.mjs`: Die Prüfungen beider Seiten bleiben erhalten.
+
+**Bestätigte gemeinsame Dateien:** `core/history.ts`, `shared/graph.ts`, `shared/collab.ts`, `ui/timeline.tsx` und `ui/fact-texts.ts`, wie in der [Übergabe](../uebergaben/M08.md) beschrieben.
+
+**Tests unter Windows, lokal:** Build, 628 von 628 Tests, 30 Oberflächentests, `smoke`, `beta-run`, `ram`, Lasttest, 12 RAM-Prüfungen und der Warteschlangentest `tests/stress/queue.mjs` bestanden. Mit vier gleichzeitigen Aufträgen blockiert das Fenster nicht, der Hauptprozess höchstens 118 ms.
+
+**Nicht geprüft:** Messungen auf macOS. Der mehrstündige Dauerlauf stammt vom Branch und wurde mit dem zusammengeführten Stand nicht wiederholt.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 14](https://github.com/umutlocke/NEXUS/pull/14), Commit 34a7ed8. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53177928018) bestanden.
+
+## Etappe 12 · L05a Darstellung von Nachrichten
+
+`claude/l05a-nachrichten` (ba5a929) wurde nach M08 ohne Konflikte übernommen. Die Scrollkorrektur in `ui/letters.tsx` stand wortgleich auf beiden Branches und ist nur einmal enthalten.
+
+**Geprüft im Code:** Der Parser liefert nur Daten, und die Oberfläche setzt an keiner Stelle HTML oder anklickbare Verweise ein.
+
+**Tests unter Windows, lokal:** Build, 636 von 636 Tests, 31 Oberflächentests, darunter neu `message-ui`, dazu `smoke`, `beta-run`, `ram`, Lasttest und 12 RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** macOS, gepacktes Programm, Vorleseprogramme, echte Modellantworten und das Schreiben in die echte Zwischenablage.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 15](https://github.com/umutlocke/NEXUS/pull/15), Commit 518fab5. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53179409533) vor der Übernahme bestanden.
+
+## Etappe 13 · Beta-Upgrade
+
+| Branch | Stand | Übernahme |
+|---|---|---|
+| `claude/k09c-upgrade-sicherheit` | e05bf6e | direkt |
+| `claude/beta-upgrade-abnahme` | e064266 | darin enthalten |
+
+**Doppelte Arbeit vermieden:** Die Integration und Claude 2 hatten beide behoben, dass NEXUS das Ausfallprofil nach einem Absturz vergisst. Übernommen ist die umfassendere Fassung von Claude 2, der Test der Integration bleibt zusätzlich.
+
+**Schema 9:** Die Integration hat der neuen Nummer zugestimmt. Seit K09 speichern Karten ein Feld, an dem ältere Stände scheitern. Mit der neuen Nummer lehnen Stände ab Schema 1 das Profil mit klarer Meldung ab. Tabellen ändern sich nicht.
+
+**Tests unter Windows, lokal:** Build, 682 Tests, 32 Oberflächentests, Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen mit Schema 9 bestanden. `upgrade-faults` bestand mit Abbrüchen vor jedem von 57 und 58 Schritten, vollem Datenträger, Sperren und nicht zu öffnenden Profilen.
+
+**Upgrade-Matrix von Claude 2:** 17 Ausgangsstände mit K06 bis K09 und lokalen Zeitlimits bestanden, geprüft mit Schema 8. Schema 9 wurde dort mit sechs Ausgangsständen getrennt erprobt.
+
+**Nicht geprüft:** die vollständige Matrix mit Schema 9, M08 und L05a, dazu macOS und das Upgrade mit dem Installationsassistenten.
+
+**Übernahme:** Seit dem 01.01.2027 in `main` mit [Pull Request 16](https://github.com/umutlocke/NEXUS/pull/16), Commit 751d0c0. [Lauf auf drei Plattformen](https://github.com/umutlocke/NEXUS/actions/runs/53183499158) vor der Übernahme bestanden. Für Apple Silicon fehlte GitHub zuerst ein freier Rechner, die Wiederholung bestand.
+
+## Etappe 14 · L05b Nachrichtenverwaltung
+
+`claude/l05b-nachrichtenverwaltung` (41b3a45) wurde ohne Konflikte übernommen. L05a war schon enthalten. `tests/letters-ui.mjs` bleibt in der strengeren Fassung aus M08.
+
+**Rechte bei Zitaten, am Code geprüft:** NEXUS entscheidet für jeden Empfänger einzeln, ob das Zitat mitgeht. Für ein zurückgehaltenes Zitat verlangt es **Kontext** und **Kontakt** nicht mehr, weil es nichts überträgt. Sobald ein fremdes Profil das Zitat erhält, gelten beide Rechte weiter. Die Integration hat das bestätigt.
+
+**Tests unter Windows, lokal:** Build, 695 Tests, 33 Oberflächentests, darunter neu `letter-manage-ui`, dazu Start, Neustart, Arbeitsspeicher, Last und zwölf RAM-Prüfungen bestanden.
+
+**Nicht geprüft:** Bedienung auf macOS, gepacktes Programm, Vorleseprogramme und echte Modelle.
+
+## Offen nach Etappe 14
+
+- **Upgrade-Matrix:** Mit Schema 9, M08 und L05a vollständig wiederholen, zuständig ist Claude 2.
+- **Schema für J11d:** Der Branch ergänzt `skillExclusions` in gespeicherten Aufgaben und braucht bei der Integration eine eigene Nummer. J12 erhält die danach freie.
+- **Versionsnummer:** 0.9.0-beta.8 ist beschlossen. Gesetzt wird sie erst, wenn alle dafür vorgesehenen Branches integriert sind.
+- **M08:** Abnahme auf macOS fehlt, D4 ist zurückgestellt.
+- **J11c:** `freebuff/j11c-backup` enthält K10, K11, J11, J11b und OB03 als zusammengefassten Commit 737f873 ohne gemeinsame Git-Geschichte, dazu einen früheren Stand des Beta-Upgrades. K10, K11 und OB03 deshalb nicht zusätzlich übernehmen. Die Integration von OB03 ist seit dem 01.01.2027 freigegeben.
+- **Vault-Abgleich unter Windows:** `install-vault-sync.ps1` registriert eine Hintergrundaufgabe, deren Terminalfenster kurz aufblinken und den Fokus nehmen kann. Die dauerhafte Korrektur läuft getrennt. Bis dahin die Aufgaben auf bereits umgestellten Rechnern nicht löschen oder neu einrichten. Ist die Aufgabe noch vorhanden, bricht das Skript ohne Änderung ab.
 - **J08:** `core/git.ts` und `tests/git.test.ts` fehlen auf dem Branch. Bis zur Integration laufen Verweise aus dem Verlauf von Freebuff 2 auf `docs/uebergaben/J08.md` ins Leere.
 - **Notstopp bei Windows-Störung:** Unterprozesse auch ohne den Windows-Dienst für Prozessabfragen finden und beenden.
 - **Testaussetzer:** Zwei Meldungen von Claude 3 sind nicht erklärt. `emergency-ui` hing einmal 330 Sekunden, und ein gefilterter Lauf von `npm test` nannte 478 von 494 Tests ohne sichtbaren Fehlschlag.

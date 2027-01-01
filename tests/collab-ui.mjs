@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { once } from 'node:events'
+import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { setup, createTeamServer } from '../dist/core/team-server.js'
 import { History } from '../dist/core/history.js'
@@ -15,7 +16,30 @@ const keys = setup(dir, 'Werkstatt', [
 const server = createTeamServer(dir)
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
-const origin = 'http://127.0.0.1:' + server.address().port
+const target = 'http://127.0.0.1:' + server.address().port
+// Forwards everything. On request it stores a change and then loses the answer.
+let lose = false
+let offline = false
+const proxy = createServer(async (req, res) => {
+  const chunks = []
+  for await (const part of req) chunks.push(part)
+  const body = Buffer.concat(chunks)
+  const answer = await fetch(target + req.url, {
+    method: req.method,
+    headers: { authorization: req.headers.authorization, 'content-type': 'application/json' },
+    body,
+  })
+  const text = await answer.text()
+  if (offline || (lose && JSON.parse(body).action !== 'read')) {
+    lose = false
+    return req.socket.destroy()
+  }
+  res.writeHead(answer.status, { 'content-type': 'application/json' })
+  res.end(text)
+})
+proxy.listen(0, '127.0.0.1')
+await once(proxy, 'listening')
+const origin = 'http://127.0.0.1:' + proxy.address().port
 const apps = []
 const errors = []
 async function open(index) {
@@ -102,13 +126,16 @@ try {
   await b.d.locator('.teamList button').filter({ hasText: 'Privat 0' }).click()
   assert.equal(await b.body.inputValue(), 'Freigegebener Ausschnitt')
   await b.click('Teamchat')
-  await b.d.getByLabel('Teamnachricht').fill('Dokument prüfen')
+  await b.d.getByLabel('Teamnachricht').fill('Dokument **heute** prüfen')
   await b.click('An Team senden')
-  await b.d.locator('article').filter({ hasText: 'Dokument prüfen' }).waitFor()
+  await b.d.locator('article').filter({ hasText: 'Dokument heute prüfen' }).waitFor()
+  // The list styles bold text as a title of its own. Inside a message it stays in the line.
+  const bold = b.d.locator('.teamTalk .md strong')
+  assert.equal(await bold.evaluate((el) => getComputedStyle(el).display), 'inline')
   await a.click('Teamchat')
   await a.click('Abgleichen')
   await a.click('Als Aufgabe übernehmen')
-  assert.equal(await a.body.inputValue(), 'Bob · Dokument prüfen')
+  assert.equal(await a.body.inputValue(), 'Bob · Dokument **heute** prüfen')
   await a.click('Im Team speichern')
   await a.d.getByText('Version 1', { exact: true }).waitFor()
   await a.click('Neuer Eintrag')
@@ -124,6 +151,44 @@ try {
     await a.p.evaluate(async () => (await window.nexus.snapshot()).team.agents.length),
     0,
   )
+  // A lost answer must neither look like a conflict nor create a second message.
+  await b.d.getByRole('button', { name: /^Einträge \d+$/ }).click()
+  await b.click('Neuer Eintrag')
+  await b.title.fill('Verlorene Antwort')
+  lose = true
+  await b.click('Im Team speichern')
+  await b.d.getByText('Version 1', { exact: true }).waitFor()
+  assert.equal(await b.d.getByRole('alert').count(), 0)
+  await b.body.fill('Zweite Fassung')
+  lose = true
+  await b.click('Im Team speichern')
+  await b.body.fill('Danach weitergeschrieben')
+  await b.d.getByText('Version 2 · ungespeichert', { exact: true }).waitFor()
+  assert.equal(await b.d.getByRole('alert').count(), 0)
+  assert.equal(await b.body.inputValue(), 'Danach weitergeschrieben')
+  await b.click('Im Team speichern')
+  await b.d.getByText('Version 3', { exact: true }).waitFor()
+  await b.click('Teamchat')
+  await b.d.getByLabel('Teamnachricht').fill('Nur einmal')
+  lose = true
+  await b.click('An Team senden')
+  await b.d.getByRole('alert').filter({ hasText: 'möglicherweise schon gespeichert' }).waitFor()
+  const empty = () =>
+    b.p.waitForFunction(() => !document.querySelector('[aria-label=Teamnachricht]').value)
+  await empty()
+  assert.equal(await b.d.locator('article').filter({ hasText: 'Nur einmal' }).count(), 1)
+  // The check after one second fails as well. The member sends the same text again.
+  await b.d.getByLabel('Teamnachricht').fill('Wiederholt')
+  offline = true
+  await b.click('An Team senden')
+  await b.d.getByRole('alert').filter({ hasText: 'möglicherweise schon gespeichert' }).waitFor()
+  await b.p.waitForTimeout(1500)
+  assert.equal(await b.d.getByLabel('Teamnachricht').inputValue(), 'Wiederholt')
+  offline = false
+  await b.click('An Team senden')
+  await empty()
+  assert.equal(await b.d.locator('article').filter({ hasText: 'Wiederholt' }).count(), 1)
+  assert.equal(await b.d.getByRole('alert').count(), 0)
   await b.click('Trennen')
   await b.d.getByLabel('Persönlicher Schlüssel').waitFor()
   assert.equal(await b.p.evaluate(() => window.nexus.teamExchange({ action: 'read' })), null)
@@ -131,6 +196,8 @@ try {
   console.log('Zwei Profile, Aufgaben, Konflikte, Freigabe und Trennung OK')
 } finally {
   for (const app of apps.reverse()) await app.close()
+  proxy.close()
+  proxy.closeAllConnections()
   const closing = once(server, 'close')
   server.close()
   server.closeAllConnections()

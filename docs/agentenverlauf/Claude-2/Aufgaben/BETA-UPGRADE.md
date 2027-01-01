@@ -20,6 +20,7 @@ tags: [nexus, agentenverlauf, claude-2, beta-upgrade]
 - Teilphase d · U2 und U3: abgeschlossen. Kurze Sperren werden abgewartet, ungültige Profile mit deutscher Meldung abgelehnt
 - Teilphase e · Wiederholung der Matrix auf dem Stand mit `main`: abgeschlossen, 15 Pfade bestanden
 - Teilphase f · Empfehlung zur Versionsvergabe und Abstimmung mit J11: abgeschlossen
-- Offen: macOS, Upgrade mit dem Installationsassistenten, Entscheidung über die nächste Versionsnummer
+- Entschieden: Die nächste Version heißt 0.9.0-beta.8, die Nummer setzt Claude 1 bei der Integration
+- Offen: macOS, Upgrade mit dem Installationsassistenten, Matrix auf dem Stand mit K06 bis K09
 
 Matrix, Entscheidungen und Fehler stehen in der [Übergabe](../../../uebergaben/BETA-UPGRADE.md). Der Ablauf steht in der [Chronik](../CHRONIK-BETA-UPGRADE.md).

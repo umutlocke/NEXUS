@@ -99,7 +99,12 @@ it('sendet wartende Aufträge und Folgefragen nie an ein anderes Ziel', async ()
       model: providers.compatible.id,
       provider: 'compatible',
     })
-    const h = new Harness(db, providers.invoke.bind(providers), () => {})
+    const h = new Harness(
+      db,
+      providers.invoke.bind(providers),
+      () => {},
+      (details) => details.some((x) => x.includes('Aktuelles Konto')),
+    )
     const input = { mode: 'direct', author: 'compatible', agents: { compatible: id } }
     const state = (run: string) => db.runs().find((r) => r.id === run)!.state
     const first = h.start({ ...input, prompt: 'Erster' }, () => true)!
@@ -121,4 +126,18 @@ it('sendet wartende Aufträge und Folgefragen nie an ein anderes Ziel', async ()
     server.closeAllConnections()
     server.close()
   }
+})
+
+it('bindet OpenRouter an den offiziellen Zielpfad und eine bewusste Schlüsselfreigabe', () => {
+  const router = { base: 'https://openrouter.ai/api/v1', key: true, model: 'org/model:free' }
+  expect(endpoint(router).notice).toContain('weitere Modellanbieter')
+  expect(endpoint({ ...router, base: router.base + '/' }).id).toBe(endpoint(router).id)
+  expect(
+    endpoint({ ...router, base: 'https://openrouter.ai.example.org/api/v1' }).notice,
+  ).toBeNull()
+  expect(() => endpoint({ ...router, base: 'https://openrouter.ai/v1' })).toThrow(/OpenRouter/)
+  expect(() => endpoint({ ...router, key: false })).toThrow(/OpenRouter/)
+  expect(() => endpoint({ ...router, model: 'unspecified' })).toThrow(/OpenRouter/)
+  expect(() => connection(router)).toThrow(/Schlüssel/)
+  expect(connection(router, 'test-only').id).toBe(endpoint(router).id)
 })
