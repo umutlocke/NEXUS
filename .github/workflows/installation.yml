@@ -1,0 +1,63 @@
+name: NEXUS installation
+# Installs real packages on fresh machines: old version, upgrade, removal, new installation.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - package.json
+      - electron-builder.yml
+      - core/schema.ts
+      - tests/install-upgrade.mjs
+      - .github/workflows/installation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upgrade:
+    name: ${{ matrix.os }} from ${{ matrix.old.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, macos-15-intel]
+        # Packages on GitHub expire after seven days, so the old version is built from its commit.
+        old:
+          - { version: 0.8.2, commit: ecc57b48655bd4adae53b12a764d99f6d8107671 }
+          - { version: 0.9.0-beta.7, commit: 9a802fb6ea32a36694b96bb554ee572bf1181ca3 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run package:${{ runner.os == 'Windows' && 'win' || 'mac' }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ matrix.old.commit }}
+          path: old
+          persist-credentials: false
+      - run: npm ci && npm run package:${{ runner.os == 'Windows' && 'win' || 'mac' }}
+        working-directory: old
+      - name: Install, upgrade, remove, install again
+        run: node tests/install-upgrade.mjs old/release/NEXUS-*.${{ runner.os == 'Windows' && 'exe' || 'dmg' }} release/NEXUS-*.${{ runner.os == 'Windows' && 'exe' || 'dmg' }} ${{ matrix.old.version }}
+      - name: Full profile change with both programs
+        run: node tests/beta-upgrade.mjs old/$APP $APP ${{ matrix.old.version }}
+        env:
+          APP: ${{ runner.os == 'Windows' && 'release/win-unpacked/NEXUS.exe' || runner.arch == 'ARM64' && 'release/mac-arm64/NEXUS.app/Contents/MacOS/NEXUS' || 'release/mac/NEXUS.app/Contents/MacOS/NEXUS' }}
+      - name: Interrupted upgrades and blocked databases
+        run: node tests/upgrade-faults.mjs
