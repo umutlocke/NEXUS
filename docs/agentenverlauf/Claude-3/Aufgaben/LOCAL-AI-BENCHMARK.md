@@ -5,13 +5,13 @@ agent: Claude 3
 chat: NEXUS 3
 hauptchat: NEXUS 1
 aufgaben: [LOCAL-AI-BENCHMARK]
-aktualisiert: 2027-01-01
+aktualisiert: 2027-01-02
 tags: [nexus, agentenverlauf, claude-3]
 ---
 
 # Lokale KI-Leistungsprüfung
 
-**Stand:** Bestandsaufnahme und Benchmark fertig auf `claude/local-ai-benchmark`, nicht in `main`. Mit einem echten Modell wurde noch nichts gemessen. Alles Weitere steht in der [Übergabedatei](../../../uebergaben/LOCAL-AI-BENCHMARK.md).
+**Stand:** Bestandsaufnahme und Benchmark fertig in `main`. Der vollständige Testablauf für Beta 8 ist auf `claude/local-ai-benchmark` vorbereitet. Mit einem echten Modell wurde noch nichts gemessen. Alles Weitere steht in der [Übergabedatei](../../../uebergaben/LOCAL-AI-BENCHMARK.md).
 
 ## Chronik, 01.01.2027
 
@@ -22,8 +22,12 @@ tags: [nexus, agentenverlauf, claude-3]
 - Dabei fiel auf, dass Windows auf diesem Rechner weniger Speicher zusagen kann, als frei ist. Der Benchmark überwacht das jetzt.
 - Der Nutzer wies auf ein zweites Modell hin. Die erste Bestandsaufnahme hatte es übersehen, weil sie nur die Standardordner durchsuchte.
 
+## 02.01.2027
+
+- Der Nutzer beauftragt den vollständigen Leistungstest für Beta 8 mit zwölf Punkten, über LM Studio und erst nach ausdrücklicher Startfreigabe. Der Ablauf ist gebaut und ohne Modell geprobt.
+
 ## Offen
 
-- Belastungstest am 02.01.2027. Die Freigabe des Nutzers liegt vor, gemessen wird Qwen3.5-9B über Ollama. Der Benchmark muss dafür noch erweitert werden.
-- Denken als Fortschritt werten (Z1), Entscheidung nach der Messung. Die beiden anderen Schwächen sind auf `claude/lokale-ki-fehler` behoben.
+- Belastungstest mit Qwen3.5-9B über LM Studio. Vorbereitet, wartet auf die Startfreigabe des Nutzers.
+- Denken als Fortschritt werten (Z1), Entscheidung nach der Messung. Die beiden anderen Schwächen sind behoben, auch in `main`.
 - Erledigt durch LOCAL-MODELS: NEXUS erkennt Modellnamen mit Schrägstrich.

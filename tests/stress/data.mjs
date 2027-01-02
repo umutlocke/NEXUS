@@ -22,7 +22,7 @@ export function temporary(name) {
       ),
   }
 }
-const allow = {
+export const allow = {
   online: 'allow',
   review: 'allow',
   context: 'allow',

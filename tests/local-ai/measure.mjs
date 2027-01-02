@@ -29,7 +29,7 @@ export const exceeded = (phases) =>
 /** Same endpoint as NEXUS. Fixed sampling and a token limit keep runs comparable. */
 export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
   const start = performance.now()
-  const result = { start, end: start, text: '', error: null }
+  const result = { start, end: start, text: '', error: null, cut: false }
   let first, firstText, usage, finish, headers, firstVisible, lastVisible
   let pause = 0
   try {
@@ -91,7 +91,8 @@ export async function ask(origin, model, prompt, signal, maxTokens = 4000) {
         usage = event.usage ?? usage
       }
     }
-    if (finish === 'length') throw Error('Antwort am Tokenlimit gekürzt')
+    result.cut = finish === 'length'
+    if (result.cut) throw Error('Antwort am Tokenlimit gekürzt')
     if (!complete || finish !== 'stop') throw Error('Antwort unvollständig')
     if (!result.text.trim()) throw Error('Kein sichtbarer Text')
   } catch (error) {

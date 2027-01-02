@@ -63,6 +63,8 @@ export function choose(models, agents, wanted) {
     throw Error(`LM Studio meldet ${model.parallel} gleichzeitige Anfragen, nötig sind ${agents}`)
   return model
 }
+/** Failed calls. An answer cut by the token limit of this benchmark is weak, but not unstable. */
+const failures = (summary) => summary.errors - (summary.cuts ?? 0)
 /** More agents only after a complete, error-free run of the same setup with one agent less. */
 export function previous(results, model, agents) {
   if (agents === 1) return
@@ -73,7 +75,7 @@ export function previous(results, model, agents) {
       r.model.quantization === model.quantization &&
       r.model.context === model.context &&
       r.complete &&
-      !r.summary.errors &&
+      !failures(r.summary) &&
       r.load.ramFreeMin >= 3,
   )
   if (!found)
@@ -104,7 +106,7 @@ export function advise(results, model) {
       reason: `${agents} Agent(en): ${reason}`,
     })
     if (!run) return best ? stay('nicht gemessen') : null
-    if (!run.complete || run.summary.errors) return stay('Lauf unvollständig oder mit Fehlern')
+    if (!run.complete || failures(run.summary)) return stay('Lauf unvollständig oder mit Fehlern')
     if (run.summary.limits.some((l) => l.over)) return stay('Zeitlimit von NEXUS überschritten')
     const { ramFreeMin, commitFreeMin } = run.load ?? {}
     if (!(ramFreeMin >= 3) || commitFreeMin < 3)
@@ -144,6 +146,7 @@ export function summarize(calls) {
   const one = (list) => ({
     calls: list.length,
     errors: list.filter((c) => c.error).length,
+    cuts: list.filter((c) => c.cut).length,
     quality: round(list.reduce((a, c) => a + c.quality, 0) / list.length, 2),
     firstTokenMs: median(list.map((c) => c.firstTokenMs)),
     firstTextMs: median(list.map((c) => c.firstTextMs)),
@@ -276,7 +279,7 @@ ${Object.entries(s.groups)
   .join('\n')}
 ${row('**Alle**', s)}
 
-Zeiten und Token/s sind Mediane. Fehler zählen bei der Qualität als 0.
+Davon am Tokenlimit der Prüfung gekürzt: ${s.cuts}. Zeiten und Token/s sind Mediane. Fehler zählen bei der Qualität als 0.
 
 | Gesamter Rechner | Wert |
 |---|---|

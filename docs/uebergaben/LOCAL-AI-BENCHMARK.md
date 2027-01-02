@@ -165,25 +165,51 @@ Der Bericht nennt am Ende eine Agentenzahl. Eine Stufe gilt als geeignet, wenn:
 
 Ohne Messung gibt es keine Empfehlung. Die Schwellen sind Startwerte und nach Phase C zu prüfen.
 
-## Anleitung für Phase C
+## Phase C: vollständiger Leistungstest für Beta 8
 
-**Erst nach bestandener Beta-Abnahme und Freigabe durch den Nutzer.**
+**Stand 02.01.2027: vorbereitet, wartet auf die Startfreigabe des Nutzers.** Bis dahin wird kein Modell geladen. Während der Messung pausieren alle anderen Agenten.
 
-**Geplant für den 02.01.2027 mit Qwen3.5-9B über Ollama.** Der Nutzer hat Claude 3 mit allen Schritten beauftragt. Das große Modell wird nicht gemessen, es ist für diesen Rechner zu groß.
+Gemessen wird Qwen3.5-9B, Q4_K_M, über **LM Studio**. Der frühere Plan mit Ollama entfällt, der Nutzer möchte LM Studio. Das große Modell passt nicht auf diesen Rechner und wird nicht gemessen.
 
-1. Mit dem Nutzer klären, ob es losgehen kann: andere Agenten pausieren, große Programme geschlossen, kein Spiel.
-2. Den Benchmark für Ollama erweitern und gegen einen künstlichen Dienst prüfen. Bisher spricht er nur LM Studio an.
-3. Ollama nur für diese Messung starten, mit dem vorhandenen Modellordner und abgeschaltetem Aufräumen (`OLLAMA_NOPRUNE`), damit dort nichts verändert wird. Keine Downloads, keine dauerhaften Einstellungen.
-4. Kurze Runde mit 10 Aufgaben, daraus die Dauer schätzen.
-5. Vollständiger Lauf mit einem Agenten, mit und ohne Denken. NEXUS kann Denken bei Ollama steuern, wenn das Modell es meldet. Das beantwortet auch Z1.
-6. Zwei Agenten nur, wenn der vorige Lauf fehlerfrei war und genug Speicher frei blieb.
-7. Ollama beenden.
+Die vorhandene Datei gehört zu einem anderen Projekt. LM Studio braucht deshalb einen zweiten Verweis auf dieselbe Datei in seinem Modellordner (fester Link). Er kopiert nichts und lässt das Original unverändert. Die Kopfdaten zeigen ein gewöhnliches llama.cpp-Format. Ob LM Studio es lädt, zeigt erst der Versuch.
 
-Für LM Studio bleibt der Weg: Modell selbst laden, dann `node tests/local-ai/run.mjs`, mit Messung `--belastungstest-freigegeben`, dazu `--runden` und `--agenten`.
+### Ablauf
 
-Die Ergebnisse landen als JSON und Markdown in `tests/local-ai/ergebnisse/` und werden erst nach Durchsicht eingecheckt.
+`node tests/local-ai/session.mjs` prüft nur den Rechner. `--probelauf` übt alle Schritte mit einem künstlichen Dienst. Erst `--startfreigabe --modell <Kennung>` misst, mit `--kurz` nur eine Runde mit einem Agenten.
 
-Die Messung stellt die gleiche Art von Anfrage wie NEXUS, läuft aber nicht durch `core/local.ts`. So läuft sie weiter, wenn NEXUS schon abbrechen würde, und zeigt, um wie viel ein Limit verfehlt wurde. Ein Durchlauf in NEXUS selbst gehört als letzter Schritt zu Phase C.
+| Punkt des Auftrags | Messung |
+|---|---|
+| 1 Hardware | Prozessor, Arbeitsspeicher, freie Werte vor dem Start |
+| 2 System im Leerlauf | 60 Sekunden ohne NEXUS und Modell |
+| 3 NEXUS im Leerlauf | 60 Sekunden mit leerem Testprofil, CPU und Speicher aller NEXUS-Prozesse |
+| 4 bis 6 Ein bis vier Agenten | Je 3 Runden mit 10 Aufgaben je Agent. Mehr als vier erlaubt NEXUS nicht |
+| 7 bis 9 Auslastung, Tempo, erstes Token | Bei jedem Lauf, zwei Messpunkte je Sekunde |
+| 10 Stabilität | Fehler, Zeitlimits, Temperatur. Abbruch eines laufenden Auftrags in NEXUS, danach muss das Modell wieder antworten |
+| 11 Freigabe | Zeit bis zum Leerlaufwert nach jedem Lauf, nach Abbruch und nach dem Entladen |
+| 12 Bedienbarkeit | NEXUS wird bei jedem Lauf laufend bedient: Ansicht wechseln, Daten lesen, Bildabstand, Aussetzer. Verglichen wird mit dem Leerlauf |
+| Zusätzlich: echter Weg | Ein und zwei Chat-Aufträge durch Warteschlange und Zeitlimits von NEXUS |
+| Zusätzlich: Kontext | 8.192 bis 131.072 Token: Ladezeit, Grafikspeicher, Lesetempo und ein versteckter Fakt in der Mitte |
+
+Geladen wird für alle Läufe gleich: 32.768 Token Kontext, 4 Plätze, ganz auf der Grafikkarte. So unterscheiden sich die Läufe nur in der Zahl der Agenten.
+
+### Schutz
+
+- Die nächste Stufe beginnt nur nach einem fehlerfreien Lauf mit mindestens 3 GiB freiem Arbeitsspeicher. Am Tokenlimit der Prüfung gekürzte Antworten zählen als schwache Antwort, nicht als Ausfall.
+- Abbruch bei weniger als 1,5 GiB freiem oder zusagbarem Speicher, ab 86 Grad oder bei einem Spiel. Danach wird das Modell entladen.
+- NEXUS läuft mit einem eigenen Testprofil. Alle Anbieter außer LM Studio sind gesperrt, andere Netzadressen auch.
+- Kontext und Plätze gelten nur für diesen Ladevorgang. Dauerhafte Einstellungen in LM Studio oder Windows ändert die Messung nicht.
+- Ist in LM Studio schon ein Modell geladen, beginnt die Messung nicht. Einen Dienst, der vorher lief, beendet sie nicht.
+
+### Geprüft, ohne Modell
+
+| Prüfung | Ergebnis |
+|---|---|
+| Probelauf mit echtem NEXUS-Fenster und künstlichem Dienst | Alle Schritte vollständig, drei Aufträge fertig, einer wie vorgesehen abgebrochen |
+| Vorgetäuschter Speichermangel im Lauf mit zwei Agenten | Abbruch, beide Anfragen beendet, Modell entladen |
+| `npm test` | 945 bestanden, 11 übersprungen |
+| Rechner am 02.01.2027 | 16,1 GiB Arbeitsspeicher, 14,4 GiB zusagbar und 9,8 GiB Grafikspeicher frei, CPU 6 % |
+
+Die Ergebnisse landen in `tests/local-ai/ergebnisse/` und werden erst nach Durchsicht eingecheckt.
 
 ## Vorläufige Empfehlung
 
@@ -231,7 +257,7 @@ Gerechnet mit denselben Annahmen, ohne Messung und ohne Preise.
 | Beta-Upgrade-Abnahme bestanden | Teilweise. Unter Windows bestanden und in `main` 751d0c0. Offen sind macOS, der Installationsassistent und die Wiederholung mit dem aktuellen `main` durch Claude 2 |
 | Ausdrückliche Freigabe des Nutzers für den Belastungstest | Erteilt am 01.01.2027, auf Wunsch des Nutzers auf den 02.01.2027 verschoben |
 | Andere Agenten und große Programme pausieren | Offen. Beim Vorabcheck am 01.01.2027 war der Prozessor zu 64 % belegt, zusagbar waren 6,2 GiB Speicher |
-| Ollama mit Qwen3.5-9B gestartet | Offen, übernimmt Claude 3 im Auftrag des Nutzers |
+| Startfreigabe für Phase C | Offen, Nutzer |
 | Kein Spiel aktiv | Vor jedem Lauf zu prüfen |
 
 ## Verlauf

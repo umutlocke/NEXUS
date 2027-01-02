@@ -4,6 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 import { LOCAL_TIMEOUT_DEFAULTS } from '../core/local-timeouts'
 import { ask, busy, danger, exceeded, load, nexusLimits } from './local-ai/measure.mjs'
 import { advise, benchmark, choose, loaded, markdown, overlap, previous } from './local-ai/run.mjs'
+import { fakeStudio } from './local-ai/fake.mjs'
 import { long, runCode, tasks } from './local-ai/tasks.mjs'
 
 let server: Server | undefined
@@ -194,6 +195,37 @@ it('erlaubt zwei Agenten erst nach stabilem Lauf mit einem', () => {
   ])
     expect(() => previous([{ ...good, ...bad }], model, 2)).toThrow('Zuerst')
   expect(() => previous([good], model, 3)).toThrow('Zuerst')
+})
+it('wertet eine am Tokenlimit gekürzte Antwort nicht als Ausfall', async () => {
+  const model = { id: 'a', quantization: 'Q4', context: 8192 }
+  const run = (summary: object) => [
+    { agents: 1, model, complete: true, summary, load: { ramFreeMin: 4 } },
+  ]
+  expect(() => previous(run({ errors: 2, cuts: 2 }), model, 2)).not.toThrow()
+  expect(() => previous(run({ errors: 2, cuts: 1 }), model, 2)).toThrow('Zuerst')
+  const { origin } = await fake({ finish: 'length' })
+  const [loadedModel] = await loaded(origin)
+  const result = await benchmark({ origin, model: loadedModel, rounds: 1, list: [tasks[0]] })
+  expect(result.reason, 'das Aufwärmen muss vollständig sein').toContain('Aufwärmen')
+})
+it('lädt und entlädt im Probelauf nur das eigene Modell', async () => {
+  const studio = await fakeStudio()
+  try {
+    expect(await loaded(studio.origin)).toEqual([])
+    await studio.lms('load', 'probe', '--context-length', '8192', '--estimate-only')
+    expect(await loaded(studio.origin), 'Schätzung lädt nichts').toEqual([])
+    await studio.lms(
+      ...['load', 'probe', '--context-length', '32768', '--parallel', '4'],
+      ...['--identifier', 'nexus-messung'],
+    )
+    expect(await loaded(studio.origin)).toMatchObject([
+      { id: 'nexus-messung', context: 32768, parallel: 4 },
+    ])
+    await studio.lms('unload', 'nexus-messung')
+    expect(await loaded(studio.origin)).toEqual([])
+  } finally {
+    studio.close()
+  }
 })
 it('misst zwei Agenten gleichzeitig und schreibt einen Bericht', async () => {
   const { origin, seen } = await fake({ delay: 30 })

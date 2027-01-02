@@ -41,10 +41,10 @@ export const idle = (page) =>
     'Aufträge enden',
     120000,
   )
-export async function launch(dir) {
+export async function launch(dir, host = 'tests/stress/host.cjs') {
   const app = await _electron.launch({
     args: [
-      'tests/stress/host.cjs',
+      host,
       '--smoke',
       '--user-data-dir=' + dir,
       '--disable-background-timer-throttling',
