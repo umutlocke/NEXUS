@@ -46,7 +46,7 @@ function installed() {
     [
       '-NoProfile',
       '-Command',
-      `Get-ItemProperty 'HKCU:\\${key}','HKLM:\\${key}' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'NEXUS*' | ForEach-Object DisplayVersion`,
+      `Get-ItemProperty 'HKCU:\\${key}','HKLM:\\${key}' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'NEXUS*' | ForEach-Object DisplayVersion; exit 0`,
     ],
     { encoding: 'utf8' },
   )
@@ -68,7 +68,8 @@ function install(file) {
   } finally {
     execFileSync('hdiutil', ['detach', volume])
   }
-  execFileSync('codesign', ['--verify', '--deep', '--strict', folder])
+  // Apple Silicon only starts signed programs. Intel packages are not signed yet.
+  if (process.arch === 'arm64') execFileSync('codesign', ['--verify', '--deep', '--strict', folder])
 }
 async function uninstall() {
   if (!win) return rmSync(folder, { recursive: true })

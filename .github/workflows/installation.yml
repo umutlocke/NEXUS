@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   upgrade:
+    name: ${{ matrix.os }} from ${{ matrix.old.version }}
     strategy:
       fail-fast: false
       matrix:
